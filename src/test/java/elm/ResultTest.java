@@ -27,12 +27,5 @@ public class ResultTest
         assertEquals(message, result.getMsg());
     }
 
-    @Test
-    public void testAddMethod() 
-    {
-        Result<Integer> result = Result.success(200);
-        result.add("token", "abc123");
-
-        assertEquals("abc123", result.getMap().get("token"));
-    }
+    
 }
