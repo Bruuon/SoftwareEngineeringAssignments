@@ -1,6 +1,6 @@
--- 轻量级多商家外卖服务平台第一批建表脚本
+-- 轻量级多商家外卖服务平台建表脚本
 -- 需求基线：docs/database-design.md
--- 说明：仅创建 admins、users、merchants、shops 四张表，不插入初始化数据。
+-- 说明：创建 admins、users、merchants、shops、categories、dishes、dish_flavors、setmeals、setmeal_dishes，不插入初始化数据。
 
 CREATE TABLE IF NOT EXISTS `admins` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '管理员ID',
@@ -82,3 +82,96 @@ CREATE TABLE IF NOT EXISTS `shops` (
   CONSTRAINT `chk_shops_business_status` CHECK (`business_status` IN (0, 1, 2, 3)),
   CONSTRAINT `chk_shops_platform_status` CHECK (`platform_status` IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='店铺及经营状态表';
+
+CREATE TABLE IF NOT EXISTS `categories` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '分类ID',
+  `shop_id` BIGINT NOT NULL COMMENT '所属店铺ID',
+  `type` TINYINT NOT NULL COMMENT '分类类型：1菜品分类，2套餐分类',
+  `name` VARCHAR(50) NOT NULL COMMENT '分类名称',
+  `sort` INT NOT NULL DEFAULT 0 COMMENT '排序值',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  CONSTRAINT `uk_categories_shop_id_name_type` UNIQUE (`shop_id`, `name`, `type`),
+  KEY `idx_categories_shop_id_type_sort` (`shop_id`, `type`, `sort`),
+  CONSTRAINT `fk_categories_shop_id_shops` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `chk_categories_type` CHECK (`type` IN (1, 2)),
+  CONSTRAINT `chk_categories_sort` CHECK (`sort` >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='店铺分类表';
+
+CREATE TABLE IF NOT EXISTS `dishes` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '菜品ID',
+  `shop_id` BIGINT NOT NULL COMMENT '所属店铺ID',
+  `category_id` BIGINT NOT NULL COMMENT '所属分类ID',
+  `name` VARCHAR(100) NOT NULL COMMENT '菜品名称',
+  `price` DECIMAL(10, 2) NOT NULL COMMENT '菜品价格',
+  `stock` INT NOT NULL DEFAULT 0 COMMENT '菜品库存',
+  `image` VARCHAR(255) NULL COMMENT '菜品图片地址',
+  `description` VARCHAR(500) NULL COMMENT '菜品描述',
+  `status` TINYINT NOT NULL DEFAULT 0 COMMENT '售卖状态：0下架，1上架',
+  `is_deleted` TINYINT NOT NULL DEFAULT 0 COMMENT '逻辑删除：0未删除，1已删除',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  CONSTRAINT `uk_dishes_shop_id_name` UNIQUE (`shop_id`, `name`),
+  KEY `idx_dishes_shop_category_status_deleted` (`shop_id`, `category_id`, `status`, `is_deleted`),
+  KEY `idx_dishes_category_id` (`category_id`),
+  CONSTRAINT `fk_dishes_shop_id_shops` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_dishes_category_id_categories` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `chk_dishes_price` CHECK (`price` > 0),
+  CONSTRAINT `chk_dishes_stock` CHECK (`stock` >= 0),
+  CONSTRAINT `chk_dishes_status` CHECK (`status` IN (0, 1)),
+  CONSTRAINT `chk_dishes_is_deleted` CHECK (`is_deleted` IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='菜品表';
+
+CREATE TABLE IF NOT EXISTS `dish_flavors` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '菜品口味ID',
+  `dish_id` BIGINT NOT NULL COMMENT '所属菜品ID',
+  `name` VARCHAR(50) NOT NULL COMMENT '口味名称',
+  `value` VARCHAR(255) NOT NULL COMMENT '口味选项JSON字符串',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  CONSTRAINT `uk_dish_flavors_dish_id_name` UNIQUE (`dish_id`, `name`),
+  CONSTRAINT `fk_dish_flavors_dish_id_dishes` FOREIGN KEY (`dish_id`) REFERENCES `dishes` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='菜品口味表';
+
+CREATE TABLE IF NOT EXISTS `setmeals` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '套餐ID',
+  `shop_id` BIGINT NOT NULL COMMENT '所属店铺ID',
+  `category_id` BIGINT NOT NULL COMMENT '所属分类ID',
+  `name` VARCHAR(100) NOT NULL COMMENT '套餐名称',
+  `price` DECIMAL(10, 2) NOT NULL COMMENT '套餐价格',
+  `image` VARCHAR(255) NULL COMMENT '套餐图片地址',
+  `description` VARCHAR(500) NULL COMMENT '套餐描述',
+  `status` TINYINT NOT NULL DEFAULT 0 COMMENT '售卖状态：0下架，1上架',
+  `is_deleted` TINYINT NOT NULL DEFAULT 0 COMMENT '逻辑删除：0未删除，1已删除',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  CONSTRAINT `uk_setmeals_shop_id_name` UNIQUE (`shop_id`, `name`),
+  KEY `idx_setmeals_shop_category_status_deleted` (`shop_id`, `category_id`, `status`, `is_deleted`),
+  KEY `idx_setmeals_category_id` (`category_id`),
+  CONSTRAINT `fk_setmeals_shop_id_shops` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_setmeals_category_id_categories` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `chk_setmeals_price` CHECK (`price` > 0),
+  CONSTRAINT `chk_setmeals_status` CHECK (`status` IN (0, 1)),
+  CONSTRAINT `chk_setmeals_is_deleted` CHECK (`is_deleted` IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='套餐表';
+
+CREATE TABLE IF NOT EXISTS `setmeal_dishes` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '套餐菜品关系ID',
+  `setmeal_id` BIGINT NOT NULL COMMENT '套餐ID',
+  `dish_id` BIGINT NOT NULL COMMENT '菜品ID',
+  `copies` INT NOT NULL COMMENT '菜品份数',
+  `sort` INT NOT NULL DEFAULT 0 COMMENT '排序值',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  CONSTRAINT `uk_setmeal_dishes_setmeal_id_dish_id` UNIQUE (`setmeal_id`, `dish_id`),
+  KEY `idx_setmeal_dishes_dish_id` (`dish_id`),
+  CONSTRAINT `fk_setmeal_dishes_setmeal_id_setmeals` FOREIGN KEY (`setmeal_id`) REFERENCES `setmeals` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_setmeal_dishes_dish_id_dishes` FOREIGN KEY (`dish_id`) REFERENCES `dishes` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `chk_setmeal_dishes_copies` CHECK (`copies` > 0),
+  CONSTRAINT `chk_setmeal_dishes_sort` CHECK (`sort` >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='套餐菜品关系表';
