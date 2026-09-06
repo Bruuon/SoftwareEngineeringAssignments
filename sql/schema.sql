@@ -175,3 +175,110 @@ CREATE TABLE IF NOT EXISTS `setmeal_dishes` (
   CONSTRAINT `chk_setmeal_dishes_copies` CHECK (`copies` > 0),
   CONSTRAINT `chk_setmeal_dishes_sort` CHECK (`sort` >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='套餐菜品关系表';
+
+CREATE TABLE IF NOT EXISTS `address_books` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '地址ID',
+  `user_id` BIGINT NOT NULL COMMENT '所属顾客ID',
+  `consignee` VARCHAR(50) NOT NULL COMMENT '收货人',
+  `phone` VARCHAR(20) NOT NULL COMMENT '收货手机号',
+  `region` VARCHAR(100) NOT NULL COMMENT '所在地区',
+  `address_detail` VARCHAR(255) NOT NULL COMMENT '详细地址',
+  `label` VARCHAR(20) NULL COMMENT '地址标签',
+  `is_default` TINYINT NOT NULL DEFAULT 0 COMMENT '是否默认地址：0否，1是',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_address_books_user_id_is_default` (`user_id`, `is_default`),
+  CONSTRAINT `fk_address_books_user_id_users` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `chk_address_books_is_default` CHECK (`is_default` IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='顾客收货地址表';
+
+CREATE TABLE IF NOT EXISTS `shopping_cart_items` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '购物车条目ID',
+  `user_id` BIGINT NOT NULL COMMENT '所属顾客ID',
+  `shop_id` BIGINT NOT NULL COMMENT '所属店铺ID',
+  `dish_id` BIGINT NULL COMMENT '菜品ID',
+  `setmeal_id` BIGINT NULL COMMENT '套餐ID',
+  `item_type` TINYINT NOT NULL COMMENT '条目类型：1菜品，2套餐',
+  `dish_flavor` VARCHAR(255) NULL COMMENT '菜品口味',
+  `quantity` INT NOT NULL DEFAULT 1 COMMENT '购买数量',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_shopping_cart_items_user_id_shop_id` (`user_id`, `shop_id`),
+  KEY `idx_shopping_cart_items_shop_id` (`shop_id`),
+  KEY `idx_shopping_cart_items_dish_id` (`dish_id`),
+  KEY `idx_shopping_cart_items_setmeal_id` (`setmeal_id`),
+  CONSTRAINT `fk_cart_items_user_id_users` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_cart_items_shop_id_shops` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_cart_items_dish_id_dishes` FOREIGN KEY (`dish_id`) REFERENCES `dishes` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_cart_items_setmeal_id_setmeals` FOREIGN KEY (`setmeal_id`) REFERENCES `setmeals` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `chk_cart_items_item_type` CHECK (`item_type` IN (1, 2)),
+  CONSTRAINT `chk_cart_items_quantity` CHECK (`quantity` > 0),
+  CONSTRAINT `chk_cart_items_target` CHECK (
+    (`item_type` = 1 AND `dish_id` IS NOT NULL AND `setmeal_id` IS NULL)
+    OR (`item_type` = 2 AND `setmeal_id` IS NOT NULL AND `dish_id` IS NULL)
+  )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='购物车条目表';
+
+CREATE TABLE IF NOT EXISTS `orders` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '订单ID',
+  `order_no` VARCHAR(32) NOT NULL COMMENT '订单号',
+  `user_id` BIGINT NOT NULL COMMENT '下单顾客ID',
+  `shop_id` BIGINT NOT NULL COMMENT '下单店铺ID',
+  `address_book_id` BIGINT NULL COMMENT '下单地址来源ID',
+  `status` TINYINT NOT NULL DEFAULT 1 COMMENT '订单状态：1待付款，2待派送，3已派送，4已完成，5已取消',
+  `amount` DECIMAL(10, 2) NOT NULL COMMENT '订单金额',
+  `payment_method` TINYINT NULL COMMENT '支付方式：1虚拟支付',
+  `paid_at` DATETIME NULL COMMENT '支付时间',
+  `dispatched_at` DATETIME NULL COMMENT '派送时间',
+  `completed_at` DATETIME NULL COMMENT '完成时间',
+  `cancelled_at` DATETIME NULL COMMENT '取消时间',
+  `cancel_reason` VARCHAR(255) NULL COMMENT '取消原因',
+  `remark` VARCHAR(255) NULL COMMENT '订单备注',
+  `consignee` VARCHAR(50) NOT NULL COMMENT '收货人快照',
+  `phone` VARCHAR(20) NOT NULL COMMENT '收货手机号快照',
+  `region` VARCHAR(100) NOT NULL COMMENT '所在地区快照',
+  `address_detail` VARCHAR(255) NOT NULL COMMENT '详细地址快照',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '下单时间',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  CONSTRAINT `uk_orders_order_no` UNIQUE (`order_no`),
+  KEY `idx_orders_user_status_created_at` (`user_id`, `status`, `created_at`),
+  KEY `idx_orders_shop_status_created_at` (`shop_id`, `status`, `created_at`),
+  CONSTRAINT `fk_orders_user_id_users` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_orders_shop_id_shops` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `chk_orders_status` CHECK (`status` IN (1, 2, 3, 4, 5)),
+  CONSTRAINT `chk_orders_amount` CHECK (`amount` > 0),
+  CONSTRAINT `chk_orders_payment_method` CHECK (`payment_method` IS NULL OR `payment_method` IN (1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订单表';
+
+CREATE TABLE IF NOT EXISTS `order_details` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '订单明细ID',
+  `order_id` BIGINT NOT NULL COMMENT '订单ID',
+  `dish_id` BIGINT NULL COMMENT '菜品ID',
+  `setmeal_id` BIGINT NULL COMMENT '套餐ID',
+  `item_type` TINYINT NOT NULL COMMENT '条目类型：1菜品，2套餐',
+  `item_name` VARCHAR(100) NOT NULL COMMENT '商品名称快照',
+  `item_image` VARCHAR(255) NULL COMMENT '商品图片快照',
+  `dish_flavor` VARCHAR(255) NULL COMMENT '菜品口味快照',
+  `unit_price` DECIMAL(10, 2) NOT NULL COMMENT '商品单价快照',
+  `quantity` INT NOT NULL COMMENT '购买数量',
+  `amount` DECIMAL(10, 2) NOT NULL COMMENT '明细金额',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_order_details_order_id` (`order_id`),
+  KEY `idx_order_details_dish_id` (`dish_id`),
+  KEY `idx_order_details_setmeal_id` (`setmeal_id`),
+  CONSTRAINT `fk_order_details_order_id_orders` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_order_details_dish_id_dishes` FOREIGN KEY (`dish_id`) REFERENCES `dishes` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_order_details_setmeal_id_setmeals` FOREIGN KEY (`setmeal_id`) REFERENCES `setmeals` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `chk_order_details_item_type` CHECK (`item_type` IN (1, 2)),
+  CONSTRAINT `chk_order_details_target` CHECK (
+    (`item_type` = 1 AND `dish_id` IS NOT NULL AND `setmeal_id` IS NULL)
+    OR (`item_type` = 2 AND `setmeal_id` IS NOT NULL AND `dish_id` IS NULL)
+  ),
+  CONSTRAINT `chk_order_details_quantity` CHECK (`quantity` > 0),
+  CONSTRAINT `chk_order_details_unit_price` CHECK (`unit_price` > 0),
+  CONSTRAINT `chk_order_details_amount` CHECK (`amount` > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订单明细表';
