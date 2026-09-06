@@ -6,6 +6,6 @@ import lombok.Data;
 public class UpdateUserDTO 
 {
     private String nickname;
-    private String gender;
+    private Integer gender;
     private String avatar;
 }
