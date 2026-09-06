@@ -5,11 +5,11 @@ import elm.common.exception.DuplicateException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
 import java.sql.SQLIntegrityConstraintViolationException;
 
 /**
@@ -29,58 +29,79 @@ import java.sql.SQLIntegrityConstraintViolationException;
 public class GlobalExceptionHandler {
 
     /**
-     * 数据库唯一键冲突，从异常信息中解析出冲突的值回给前端。
+     * 数据库唯一键冲突
      */
     @ExceptionHandler(SQLIntegrityConstraintViolationException.class)
     public ResponseEntity<Result<Object>> handleDuplicateKey(SQLIntegrityConstraintViolationException ex) {
-        throw new UnsupportedOperationException("待实现");
+        Result<Object> r = Result.success(null);
+        r.setCode(0);
+        r.setMsg("数据重复，唯一键冲突");
+        return new ResponseEntity<>(r, HttpStatus.CONFLICT);
     }
 
     /**
-     * 业务规则违反。
+     * 业务规则违反
      */
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<Result<Object>> handleBusiness(BusinessException ex) {
-        throw new UnsupportedOperationException("待实现");
+        Result<Object> r = Result.success(null);
+        r.setCode(0);
+        r.setMsg(ex.getMessage());
+        return new ResponseEntity<>(r, HttpStatus.CONFLICT);
     }
 
     /**
-     * 唯一键冲突（业务层主动抛出，区别于数据库兜底的那条）。
+     * 唯一键冲突（业务层主动抛出）
      */
     @ExceptionHandler(DuplicateException.class)
     public ResponseEntity<Result<Object>> handleDuplicate(DuplicateException ex) {
-        throw new UnsupportedOperationException("待实现");
+        Result<Object> r = Result.success(null);
+        r.setCode(0);
+        r.setMsg(ex.getMessage());
+        return new ResponseEntity<>(r, HttpStatus.CONFLICT);
     }
 
     /**
-     * 资源不存在。
+     * 资源不存在
      */
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<Result<Object>> handleNotFound(NotFoundException ex) {
-        throw new UnsupportedOperationException("待实现");
+        Result<Object> r = Result.success(null);
+        r.setCode(0);
+        r.setMsg(ex.getMessage());
+        return new ResponseEntity<>(r, HttpStatus.NOT_FOUND);
     }
 
     /**
-     * 越权访问。
+     * 越权访问
      */
     @ExceptionHandler(ForbiddenException.class)
     public ResponseEntity<Result<Object>> handleForbidden(ForbiddenException ex) {
-        throw new UnsupportedOperationException("待实现");
+        Result<Object> r = Result.success(null);
+        r.setCode(0);
+        r.setMsg(ex.getMessage());
+        return new ResponseEntity<>(r, HttpStatus.FORBIDDEN);
     }
 
     /**
-     * 手工参数校验失败。
+     * 手工参数校验失败
      */
     @ExceptionHandler(ParamException.class)
     public ResponseEntity<Result<Object>> handleParam(ParamException ex) {
-        throw new UnsupportedOperationException("待实现");
+        Result<Object> r = Result.success(null);
+        r.setCode(0);
+        r.setMsg(ex.getMessage());
+        return new ResponseEntity<>(r, HttpStatus.BAD_REQUEST);
     }
 
     /**
-     * Bean Validation 校验失败，data 中带出所有出错的字段名。
+     * Bean Validation 校验失败
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Result<Object>> handleValidation(MethodArgumentNotValidException ex) {
-        throw new UnsupportedOperationException("待实现");
+        Result<Object> r = Result.success(null);
+        r.setCode(0);
+        r.setMsg("参数校验失败");
+        return new ResponseEntity<>(r, HttpStatus.BAD_REQUEST);
     }
 }
