@@ -28,6 +28,10 @@ public class CategoryServiceImpl implements CategoryService {
             throw new ParamException("分类类型只能为1或2");
         }
 
+        if (dto.getName() == null || dto.getName().trim().isEmpty()) {
+            throw new ParamException("分类名称不能为空");
+        }
+
         throw new UnsupportedOperationException("待实现");
     }
 }
