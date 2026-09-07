@@ -1,11 +1,15 @@
 package elm.common;
 
+import elm.common.exception.ParamException;
+
 /**
  * 分页查询入参。page 默认 1，pageSize 默认 10，pageSize 取值范围 [1, 100]。
  */
 public class PageQuery {
 
     public static final int DEFAULT_PAGE = 1;
+
+    public static final int MIN_PAGE = 1;
 
     public static final int DEFAULT_PAGE_SIZE = 10;
 
@@ -27,11 +31,24 @@ public class PageQuery {
 
     /**
      * 补默认值并校验取值范围。
+     * 越界在这里就拦掉，不要让它落到数据库层——pageSize 过大等于一次拉全表。
      *
      * @throws elm.common.exception.ParamException 参数越界时抛出
      */
     public void normalize() {
-        throw new UnsupportedOperationException("待实现");
+        if (page == null) {
+            page = DEFAULT_PAGE;
+        }
+        if (pageSize == null) {
+            pageSize = DEFAULT_PAGE_SIZE;
+        }
+        if (page < MIN_PAGE) {
+            throw new ParamException("page 必须大于等于 " + MIN_PAGE + "，实际为 " + page);
+        }
+        if (pageSize < MIN_PAGE_SIZE || pageSize > MAX_PAGE_SIZE) {
+            throw new ParamException("pageSize 必须在 " + MIN_PAGE_SIZE + " 到 " + MAX_PAGE_SIZE
+                    + " 之间，实际为 " + pageSize);
+        }
     }
 
     public Integer getPage() {

@@ -57,6 +57,32 @@ class LoginCheckFilterTest {
     }
 
     @Test
+    @DisplayName("注册接口在白名单内，未登录也能访问")
+    void doFilter_passesRegisterUri() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/users");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, chain);
+
+        verify(chain, times(1)).doFilter(request, response);
+        assertEquals(200, response.getStatus(),
+                "注册必须免登录，否则新用户既进不来也注册不了");
+    }
+
+    @Test
+    @DisplayName("白名单按方法区分，同路径的其他方法仍需登录")
+    void doFilter_returns401ForOtherMethodOnSameUri() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/users");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, chain);
+
+        assertEquals(401, response.getStatus(),
+                "白名单只放行 POST 注册，同 URI 的查询不能跟着放行");
+        verify(chain, never()).doFilter(any(), any());
+    }
+
+    @Test
     @DisplayName("未登录访问受保护路径返回 401，且不放行")
     void doFilter_returns401WhenNoSession() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/orders");
