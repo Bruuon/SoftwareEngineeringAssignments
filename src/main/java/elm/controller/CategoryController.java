@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 public class CategoryController {
@@ -23,8 +24,13 @@ public class CategoryController {
     private CategoryService categoryService;
 
     @GetMapping("/api/v1/shops/{shopId}/categories")
-    public ResponseEntity<Result<List<CategoryResponseDTO>>> listByShopId(@PathVariable Long shopId) {
-        return ResponseEntity.ok(categoryService.listByShopId(shopId));
+    public ResponseEntity<Result<List<CategoryResponseDTO>>> listByShopId(
+            @PathVariable Long shopId,
+            @RequestParam Integer type) {
+
+        return ResponseEntity.ok(
+                categoryService.listByShopId(shopId, type)
+        );
     }
 
     @PostMapping("/api/v1/merchant/shops/{shopId}/categories")

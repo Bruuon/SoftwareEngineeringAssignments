@@ -130,4 +130,40 @@ class CategoryServiceTest {
 
         assertEquals("排序值不能小于0", exception.getMessage());
     }
+
+    @Test
+    void listByShopId_shouldThrowParamException_whenShopIdIsNull() {
+        CategoryServiceImpl categoryService = new CategoryServiceImpl();
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> categoryService.listByShopId(null, 1)
+        );
+
+        assertEquals("店铺ID不能为空", exception.getMessage());
+    }
+
+    @Test
+    void listByShopId_shouldThrowParamException_whenTypeIsNull() {
+        CategoryServiceImpl categoryService = new CategoryServiceImpl();
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> categoryService.listByShopId(10L, null)
+        );
+
+        assertEquals("分类类型不能为空", exception.getMessage());
+    }
+
+    @Test
+    void listByShopId_shouldThrowParamException_whenTypeIsInvalid() {
+        CategoryServiceImpl categoryService = new CategoryServiceImpl();
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> categoryService.listByShopId(10L, 3)
+        );
+
+        assertEquals("分类类型只能为1或2", exception.getMessage());
+    }
 }

@@ -13,7 +13,9 @@ import java.util.List;
 public class CategoryServiceImpl implements CategoryService {
 
     @Override
-    public Result<List<CategoryResponseDTO>> listByShopId(Long shopId) {
+    public Result<List<CategoryResponseDTO>> listByShopId(
+            Long shopId,
+            Integer type) {
         throw new UnsupportedOperationException("待实现");
     }
 

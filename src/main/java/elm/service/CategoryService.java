@@ -8,7 +8,10 @@ import java.util.List;
 
 public interface CategoryService {
 
-    Result<List<CategoryResponseDTO>> listByShopId(Long shopId);
+    Result<List<CategoryResponseDTO>> listByShopId(
+            Long shopId,
+            Integer type
+    );
 
     Result<CategoryResponseDTO> create(
             Long merchantId,
