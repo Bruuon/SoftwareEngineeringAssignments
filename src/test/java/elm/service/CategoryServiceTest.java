@@ -5,6 +5,7 @@ import elm.dto.CreateCategoryDTO;
 import elm.service.impl.CategoryServiceImpl;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class CategoryServiceTest {
@@ -28,5 +29,27 @@ class CategoryServiceTest {
                 ParamException.class,
                 () -> categoryService.create(merchantId, shopId, dto)
         );
+    }
+
+    @Test
+    void create_shouldThrowParamException_whenNameIsBlank() {
+        // Given
+        CategoryServiceImpl categoryService = new CategoryServiceImpl();
+
+        Long merchantId = 1L;
+        Long shopId = 10L;
+
+        CreateCategoryDTO dto = new CreateCategoryDTO();
+        dto.setType(1);
+        dto.setName("   ");
+        dto.setSort(1);
+
+        // When + Then
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> categoryService.create(merchantId, shopId, dto)
+        );
+
+        assertEquals("分类名称不能为空", exception.getMessage());
     }
 }
