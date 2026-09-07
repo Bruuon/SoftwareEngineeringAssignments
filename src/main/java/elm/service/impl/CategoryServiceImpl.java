@@ -16,6 +16,19 @@ public class CategoryServiceImpl implements CategoryService {
     public Result<List<CategoryResponseDTO>> listByShopId(
             Long shopId,
             Integer type) {
+
+        if (shopId == null) {
+            throw new ParamException("店铺ID不能为空");
+        }
+
+        if (type == null) {
+            throw new ParamException("分类类型不能为空");
+        }
+
+        if (type != 1 && type != 2) {
+            throw new ParamException("分类类型只能为1或2");
+        }
+
         throw new UnsupportedOperationException("待实现");
     }
 
