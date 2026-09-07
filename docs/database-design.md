@@ -496,7 +496,7 @@ platform_status = 1
 | 表名 | 初步关键字段 | 说明 |
 | --- | --- | --- |
 | `shops` | `id`, `merchant_id`, `shop_name`, `address`, `phone`, `audit_status`, `business_status`, `platform_status`, `reject_reason`, `reviewed_by`, `reviewed_at`, `created_at`, `updated_at` | 店铺归属于商家，审核状态、经营状态、平台状态分离 |
-| `categories` | `id`, `shop_id`, `type`, `name`, `sort`, `created_at`, `updated_at` | 分类属于店铺，`type` 区分菜品分类和套餐分类 |
+| `categories` | `id`, `shop_id`, `type`, `name`, `sort`, `is_deleted`, `created_at`, `updated_at` | 分类属于店铺，`type` 区分菜品分类和套餐分类，使用逻辑删除 |
 | `dishes` | `id`, `shop_id`, `category_id`, `name`, `price`, `stock`, `image`, `description`, `status`, `is_deleted`, `created_at`, `updated_at` | 菜品直接保存 `shop_id`，并与分类所属店铺保持一致 |
 | `dish_flavors` | `id`, `dish_id`, `name`, `value`, `created_at`, `updated_at` | 口味属于菜品 |
 | `setmeals` | `id`, `shop_id`, `category_id`, `name`, `price`, `image`, `description`, `status`, `is_deleted`, `created_at`, `updated_at` | 套餐直接保存 `shop_id`，不维护独立库存 |
@@ -624,7 +624,9 @@ platform_status = 1
 
 逻辑删除与名称唯一规则：
 
-- 菜品和套餐使用逻辑删除。
+- 分类、菜品和套餐使用逻辑删除。
+
+- 同店铺内分类名称唯一。
 
 - 同店铺内菜品名称唯一。
 
@@ -638,6 +640,24 @@ platform_status = 1
 
 - 该简化规则用于避免三周项目引入复杂的软删除唯一索引方案。
 
+分类删除策略：
+
+- `categories` 使用 `is_deleted` 逻辑删除。
+
+- 删除前由 Service 检查是否关联未删除菜品或套餐。
+
+- 有关联未删除菜品或套餐时拒绝删除。
+
+- 删除成功时将 `is_deleted` 更新为 `1`。
+
+- 分类列表排除已逻辑删除记录。
+
+- 逻辑删除后名称继续占用，如需使用同名分类应恢复原记录。
+
+- Java 属性使用 `isDeleted` 并添加 `@TableLogic`。
+
+- 这是为统一老师的业务逻辑删除要求与 M3 测试契约。
+
 建议围绕主要查询场景建立索引：
 
 | 表 | 索引或约束 | 查询场景 | 说明 |
@@ -646,6 +666,7 @@ platform_status = 1
 | `orders` | 联合索引：`user_id + status + created_at` | 顾客按状态查看自己的订单列表 | 支持按时间倒序分页 |
 | `orders` | 联合索引：`shop_id + status + created_at` | 商家按店铺和状态处理订单 | 支持商家端订单管理 |
 | `categories` | 联合唯一约束：`shop_id + name + type` | 店铺内分类维护 | 分类名只在同店铺同类型内唯一 |
+| `categories` | 联合索引：`shop_id + type + is_deleted + sort` | 店铺分类列表 | 排除已逻辑删除分类并按排序值展示 |
 | `dishes` | 联合索引：`shop_id + category_id + status` | 店铺菜单按分类查询上架菜品 | 不为低区分度状态字段单独机械建索引 |
 | `dishes` | 联合唯一约束：`shop_id + name` | 店铺内菜品维护 | 逻辑删除后仍保留原名称占用 |
 | `setmeals` | 联合索引：`shop_id + category_id + status` | 店铺菜单按分类查询上架套餐 | 不为低区分度状态字段单独机械建索引 |
@@ -857,7 +878,7 @@ amount
 | 外键策略 | 使用物理外键，禁止级联删除历史数据 | 保证引用存在，同时保护历史交易 |
 | 菜品/套餐归属 | `dishes`、`setmeals` 直接保存 `shop_id` | 简化店铺菜单查询和商家数据隔离 |
 | 价格金额类型 | 使用 `DECIMAL(10, 2)` / `BigDecimal` | 避免浮点精度问题 |
-| 删除策略 | 按业务对象选择，不机械添加 `is_deleted` | 不同业务对象的历史保留要求不同 |
+| 删除策略 | 按业务对象选择；分类、菜品和套餐使用 `is_deleted` | 统一老师的业务逻辑删除要求与 M3 测试契约 |
 | 审计字段 | 按业务需要设置，不要求每表完全相同 | 避免课程项目过度复杂 |
 
 ## 13. 设计风险与后续验证
@@ -918,14 +939,26 @@ amount
 | 店铺 | 通过经营状态关店 |
 | 菜品 | 逻辑删除 |
 | 套餐 | 逻辑删除 |
-| 分类 | 无关联商品时物理删除 |
+| 分类 | 逻辑删除，删除前由 Service 检查是否关联未删除菜品或套餐 |
 | 地址 | 物理删除，订单依靠快照保留历史数据 |
 | 购物车条目 | 物理删除 |
 | 订单、订单明细 | 不删除 |
 
-菜品和套餐名称唯一规则：
+分类、菜品和套餐名称唯一规则：
 
-- 菜品和套餐使用逻辑删除。
+- 分类、菜品和套餐使用逻辑删除。
+
+- 删除分类前，Service 检查是否关联未删除菜品或套餐；有关联时拒绝删除。
+
+- 分类删除成功时，将 `categories.is_deleted` 更新为 `1`。
+
+- 分类列表排除已逻辑删除记录。
+
+- Java 分类实体属性使用 `isDeleted` 并添加 `@TableLogic`。
+
+- 该规则用于统一老师的业务逻辑删除要求与 M3 测试契约。
+
+- 同店铺内分类名称唯一。
 
 - 同店铺内菜品名称唯一。
 
@@ -947,3 +980,4 @@ amount
 | V0.2 | 2026-09-05 | 组长/后端业务与数据库负责人 | 确定账号、状态、库存、订单和外键等当前开发基线 | 待小组评审 |
 | V0.3 | 2026-09-05 | 组长/后端业务与数据库负责人 | 修复 Markdown 格式并完善购物车口味、订单字段、地址引用、套餐关联和索引设计 | 待小组评审 |
 | V0.4 | 2026-09-05 | 组长/后端业务与数据库负责人 | 补充默认地址事务规则、订单口味快照和套餐库存汇总校验 | 待小组评审 |
+| V0.5 | 2026-09-07 | 组长/后端业务与数据库负责人 | 将分类删除策略调整为 `is_deleted` 逻辑删除并同步索引设计 | 待小组评审 |

@@ -89,14 +89,16 @@ CREATE TABLE IF NOT EXISTS `categories` (
   `type` TINYINT NOT NULL COMMENT '分类类型：1菜品分类，2套餐分类',
   `name` VARCHAR(50) NOT NULL COMMENT '分类名称',
   `sort` INT NOT NULL DEFAULT 0 COMMENT '排序值',
+  `is_deleted` TINYINT NOT NULL DEFAULT 0 COMMENT '逻辑删除：0未删除，1已删除',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`id`),
   CONSTRAINT `uk_categories_shop_id_name_type` UNIQUE (`shop_id`, `name`, `type`),
-  KEY `idx_categories_shop_id_type_sort` (`shop_id`, `type`, `sort`),
+  KEY `idx_categories_shop_type_deleted_sort` (`shop_id`, `type`, `is_deleted`, `sort`),
   CONSTRAINT `fk_categories_shop_id_shops` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
   CONSTRAINT `chk_categories_type` CHECK (`type` IN (1, 2)),
-  CONSTRAINT `chk_categories_sort` CHECK (`sort` >= 0)
+  CONSTRAINT `chk_categories_sort` CHECK (`sort` >= 0),
+  CONSTRAINT `chk_categories_is_deleted` CHECK (`is_deleted` IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='店铺分类表';
 
 CREATE TABLE IF NOT EXISTS `dishes` (
