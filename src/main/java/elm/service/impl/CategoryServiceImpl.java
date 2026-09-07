@@ -5,6 +5,7 @@ import elm.dto.CategoryResponseDTO;
 import elm.dto.CreateCategoryDTO;
 import elm.service.CategoryService;
 import org.springframework.stereotype.Service;
+import elm.common.exception.ParamException;
 
 import java.util.List;
 
@@ -21,6 +22,12 @@ public class CategoryServiceImpl implements CategoryService {
             Long merchantId,
             Long shopId,
             CreateCategoryDTO dto) {
+
+        if (dto.getType() == null
+                || (dto.getType() != 1 && dto.getType() != 2)) {
+            throw new ParamException("分类类型只能为1或2");
+        }
+
         throw new UnsupportedOperationException("待实现");
     }
 }
