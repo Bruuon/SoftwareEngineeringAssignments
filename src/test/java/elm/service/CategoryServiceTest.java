@@ -5,10 +5,20 @@ import elm.dto.CreateCategoryDTO;
 import elm.service.impl.CategoryServiceImpl;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class CategoryServiceTest {
+
+    private CreateCategoryDTO createValidDTO() {
+        CreateCategoryDTO dto = new CreateCategoryDTO();
+        dto.setType(1);
+        dto.setName("热销");
+        dto.setSort(1);
+        return dto;
+    }
 
     @Test
     //调用新增分类方法时，如果分类类型非法，就应该抛出参数异常。
@@ -51,5 +61,73 @@ class CategoryServiceTest {
         );
 
         assertEquals("分类名称不能为空", exception.getMessage());
+    }
+
+    @Test
+    void create_shouldThrowParamException_whenDtoIsNull() {
+        CategoryServiceImpl categoryService = new CategoryServiceImpl();
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> categoryService.create(1L, 10L, null)
+        );
+
+        assertEquals("分类信息不能为空", exception.getMessage());
+    }
+
+    @Test
+    void create_shouldThrowParamException_whenMerchantIdIsNull() {
+        CategoryServiceImpl categoryService = new CategoryServiceImpl();
+        CreateCategoryDTO dto = createValidDTO();
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> categoryService.create(null, 10L, dto)
+        );
+
+        assertEquals("商家ID不能为空", exception.getMessage());
+    }
+
+    @Test
+    void create_shouldThrowParamException_whenShopIdIsNull() {
+        CategoryServiceImpl categoryService = new CategoryServiceImpl();
+        CreateCategoryDTO dto = createValidDTO();
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> categoryService.create(1L, null, dto)
+        );
+
+        assertEquals("店铺ID不能为空", exception.getMessage());
+    }
+
+    @Test
+    void create_shouldThrowParamException_whenNameExceeds50Characters() {
+        CategoryServiceImpl categoryService = new CategoryServiceImpl();
+        CreateCategoryDTO dto = createValidDTO();
+
+        dto.setName(String.join("", Collections.nCopies(51, "a")));
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> categoryService.create(1L, 10L, dto)
+        );
+
+        assertEquals("分类名称长度不能超过50个字符", exception.getMessage());
+    }
+
+    @Test
+    void create_shouldThrowParamException_whenSortIsNegative() {
+        CategoryServiceImpl categoryService = new CategoryServiceImpl();
+        CreateCategoryDTO dto = createValidDTO();
+
+        dto.setSort(-1);
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> categoryService.create(1L, 10L, dto)
+        );
+
+        assertEquals("排序值不能小于0", exception.getMessage());
     }
 }
