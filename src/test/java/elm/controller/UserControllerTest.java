@@ -12,6 +12,7 @@ import elm.dto.RegisterDTO;
 import elm.dto.UpdateUserDTO;
 import elm.dto.UserResponseDTO;
 import elm.entity.User;
+import elm.filter.LoginCheckFilter;
 import elm.service.UserService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,6 +22,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -129,8 +131,10 @@ public class UserControllerTest {
     @Test
     @DisplayName("已登录用户查询个人信息返回 200")
     void getMe_已登录_返回200() throws Exception {
-        LoginUser loginUser = new LoginUser(1L, UserRole.CUSTOMER);
-        BaseContext.setCurrentUser(loginUser);
+        // 登录态由 Session 承载，过滤器读出后写入 BaseContext；
+        // 直接写 BaseContext 会绕过过滤器，测不到真实鉴权链路
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(LoginCheckFilter.SESSION_KEY, new LoginUser(1L, UserRole.CUSTOMER));
 
         UserResponseDTO dto = new UserResponseDTO();
         dto.setId(1L);
@@ -140,7 +144,7 @@ public class UserControllerTest {
 
         when(userService.getCurrentUser(anyLong())).thenReturn(Result.success(dto));
 
-        mockMvc.perform(get("/api/v1/users/me"))
+        mockMvc.perform(get("/api/v1/users/me").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(1))
                 .andExpect(jsonPath("$.data.phone").value("13800138000"))
@@ -158,8 +162,8 @@ public class UserControllerTest {
     @Test
     @DisplayName("修改个人信息成功返回 200")
     void updateMe_修改个人信息成功_返回200() throws Exception {
-        LoginUser loginUser = new LoginUser(1L, UserRole.CUSTOMER);
-        BaseContext.setCurrentUser(loginUser);
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(LoginCheckFilter.SESSION_KEY, new LoginUser(1L, UserRole.CUSTOMER));
 
         UpdateUserDTO dto = new UpdateUserDTO();
         dto.setNickname("新昵称");
@@ -168,6 +172,7 @@ public class UserControllerTest {
                 .thenReturn(Result.success(null, "修改成功"));
 
         mockMvc.perform(patch("/api/v1/users/me")
+                        .session(session)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk())
