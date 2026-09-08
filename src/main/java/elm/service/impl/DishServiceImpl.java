@@ -15,6 +15,7 @@ import elm.mapper.DishFlavorMapper;
 import elm.service.DishService;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import elm.common.exception.BusinessException;
@@ -125,7 +126,59 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
-    public Result<ProductResponseDTO> createProduct(Long merchantId, Long shopId, CreateProductDTO dto) {
+    public Result<ProductResponseDTO> createProduct(
+            Long merchantId,
+            Long shopId,
+            CreateProductDTO dto) {
+
+        if (dto == null) {
+            throw new ParamException("商品信息不能为空");
+        }
+
+        if (merchantId == null) {
+            throw new ParamException("商家ID不能为空");
+        }
+
+        if (shopId == null) {
+            throw new ParamException("店铺ID不能为空");
+        }
+
+        if (dto.getCategoryId() == null) {
+            throw new ParamException("商品分类不能为空");
+        }
+
+        if (dto.getName() == null || dto.getName().trim().isEmpty()) {
+            throw new ParamException("商品名称不能为空");
+        }
+
+        if (dto.getName().trim().length() > 100) {
+            throw new ParamException("商品名称长度不能超过100个字符");
+        }
+
+        if (dto.getPrice() == null) {
+            throw new ParamException("商品价格不能为空");
+        }
+
+        if (dto.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ParamException("商品价格必须大于0");
+        }
+
+        if (dto.getStock() != null && dto.getStock() < 0) {
+            throw new ParamException("商品库存不能小于0");
+        }
+
+        if (dto.getStatus() != null
+                && dto.getStatus() != 0
+                && dto.getStatus() != 1) {
+            throw new ParamException("商品状态只能为0或1");
+        }
+
+        /*
+         * 下一批接入：
+         * 1. 店铺归属校验；
+         * 2. 分类归属校验；
+         * 3. 商品与口味入库。
+         */
         throw new UnsupportedOperationException("待实现");
     }
 
