@@ -1,5 +1,6 @@
 package elm.service;
 
+import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
@@ -299,8 +300,8 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("assertShopAvailable 休息中抛出 ForbiddenException")
-    void assertShopAvailable_休息中_抛出ForbiddenException() {
+    @DisplayName("assertShopAvailable 休息中抛出 BusinessException")
+    void assertShopAvailable_休息中_抛出BusinessException() {
         Long shopId = 1L;
 
         Shop shop = new Shop();
@@ -311,12 +312,12 @@ public class ShopServiceTest {
 
         when(shopMapper.selectById(shopId)).thenReturn(shop);
 
-        assertThrows(ForbiddenException.class, () -> shopService.assertShopAvailable(shopId));
+        assertThrows(BusinessException.class, () -> shopService.assertShopAvailable(shopId));
     }
 
     @Test
-    @DisplayName("assertShopAvailable 已关店抛出 ForbiddenException")
-    void assertShopAvailable_已关店_抛出ForbiddenException() {
+    @DisplayName("assertShopAvailable 已关店抛出 BusinessException")
+    void assertShopAvailable_已关店_抛出BusinessException() {
         Long shopId = 1L;
 
         Shop shop = new Shop();
@@ -327,7 +328,49 @@ public class ShopServiceTest {
 
         when(shopMapper.selectById(shopId)).thenReturn(shop);
 
-        assertThrows(ForbiddenException.class, () -> shopService.assertShopAvailable(shopId));
+        assertThrows(BusinessException.class, () -> shopService.assertShopAvailable(shopId));
+    }
+
+    @Test
+    @DisplayName("isAvailable 营业中返回 true")
+    void isAvailable_营业中_返回true() {
+        Long shopId = 1L;
+
+        Shop shop = new Shop();
+        shop.setId(shopId);
+        shop.setAuditStatus(1);
+        shop.setBusinessStatus(1);
+        shop.setPlatformStatus(1);
+
+        when(shopMapper.selectById(shopId)).thenReturn(shop);
+
+        assertTrue(shopService.isAvailable(shopId));
+    }
+
+    @Test
+    @DisplayName("isAvailable 临时闭店返回 false 而不是抛异常")
+    void isAvailable_临时闭店_返回false() {
+        Long shopId = 1L;
+
+        Shop shop = new Shop();
+        shop.setId(shopId);
+        shop.setAuditStatus(1);
+        shop.setBusinessStatus(2);
+        shop.setPlatformStatus(1);
+
+        when(shopMapper.selectById(shopId)).thenReturn(shop);
+
+        // 购物车列表要给每个店铺分组打「能否下单」的标，
+        // 一家店打烊不该让整个购物车接口失败，所以这里要布尔值而不是异常
+        assertFalse(shopService.isAvailable(shopId));
+    }
+
+    @Test
+    @DisplayName("isAvailable 店铺不存在返回 false")
+    void isAvailable_店铺不存在_返回false() {
+        when(shopMapper.selectById(1L)).thenReturn(null);
+
+        assertFalse(shopService.isAvailable(1L));
     }
 
     // ==================== 审核店铺 ====================

@@ -49,6 +49,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -255,13 +256,25 @@ class CartServiceImplTest {
     @Test
     @DisplayName("店铺临时闭店时不能加入购物车")
     void addItem_rejectsClosedShop() {
-        Shop shop = shop(SHOP_A);
-        shop.setBusinessStatus(ShopStatus.BUSINESS_TEMP_CLOSED);
-        when(shopService.getById(SHOP_A)).thenReturn(shop);
+        // 能否下单由 ShopService 统一判定，购物车不自己重写一遍规则
+        doThrow(new BusinessException("该店铺临时闭店中，不可下单"))
+                .when(shopService).assertShopAvailable(SHOP_A);
         givenOnSaleDish(DISH_ID, SHOP_A, 10);
 
         assertThrows(BusinessException.class, () -> cartService.addItem(dishDTO()));
         verify(cartItemMapper, never()).insert(any());
+    }
+
+    @Test
+    @DisplayName("加购前调用店铺可用性校验，不自行判定店铺状态")
+    void addItem_delegatesShopCheck() {
+        givenOpenShop(SHOP_A);
+        givenOnSaleDish(DISH_ID, SHOP_A, 10);
+        when(cartItemMapper.selectOne(any())).thenReturn(null);
+
+        cartService.addItem(dishDTO());
+
+        verify(shopService, times(1)).assertShopAvailable(SHOP_A);
     }
 
     @Test
@@ -440,13 +453,13 @@ class CartServiceImplTest {
     }
 
     @Test
-    @DisplayName("店铺已打烊时该分组标记为不可下单")
+    @DisplayName("店铺已打烊时该分组标记为不可下单，但接口本身不失败")
     void listGrouped_marksClosedShopNotOrderable() {
         when(cartItemMapper.selectList(any()))
                 .thenReturn(Collections.singletonList(cartRow(50L, CURRENT_USER, SHOP_A, 1)));
-        Shop closed = shop(SHOP_A);
-        closed.setBusinessStatus(ShopStatus.BUSINESS_TEMP_CLOSED);
-        when(shopService.getById(SHOP_A)).thenReturn(closed);
+        when(shopService.getById(SHOP_A)).thenReturn(shop(SHOP_A));
+        // 列表要的是布尔值：一家店打烊不该让整个购物车接口报错
+        when(shopService.isAvailable(SHOP_A)).thenReturn(false);
         givenOnSaleDish(DISH_ID, SHOP_A, 10);
 
         List<CartShopGroupVO> groups = cartService.listGrouped();
@@ -567,6 +580,7 @@ class CartServiceImplTest {
 
     private void givenOpenShop(long shopId) {
         when(shopService.getById(shopId)).thenReturn(shop(shopId));
+        when(shopService.isAvailable(shopId)).thenReturn(true);
     }
 
     private Dish dish(long id, long shopId, int stock) {
