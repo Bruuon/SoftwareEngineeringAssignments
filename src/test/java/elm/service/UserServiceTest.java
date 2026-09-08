@@ -10,6 +10,7 @@ import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.dto.RegisterDTO;
 import elm.dto.UpdateUserDTO;
+import elm.dto.UserResponseDTO;
 import elm.entity.User;
 import elm.mapper.UserMapper;
 import elm.service.impl.UserServiceImpl;
@@ -51,6 +52,7 @@ public class UserServiceTest {
 
         when(userMapper.selectOne(any())).thenReturn(null);
         when(userMapper.insert(any())).thenReturn(1);
+        when(passwordEncoder.encode(anyString())).thenReturn("encrypted");
 
         Result<Object> result = userService.register(dto);
 
@@ -126,7 +128,7 @@ public class UserServiceTest {
     // ==================== 个人信息 ====================
 
     @Test
-    @DisplayName("查询个人信息成功返回 User")
+    @DisplayName("查询个人信息成功返回 UserResponseDTO")
     void getCurrentUser_成功_返回User() {
         Long userId = 1L;
 
@@ -139,12 +141,11 @@ public class UserServiceTest {
 
         when(userMapper.selectById(userId)).thenReturn(mockUser);
 
-        Result<User> result = userService.getCurrentUser(userId);
+        Result<UserResponseDTO> result = userService.getCurrentUser(userId);
 
         assertEquals(ResultCode.SUCCESS, result.getCode());
         assertNotNull(result.getData());
         assertEquals("测试用户", result.getData().getNickname());
-        assertNull(result.getData().getPassword());
         verify(userMapper, times(1)).selectById(userId);
     }
 
