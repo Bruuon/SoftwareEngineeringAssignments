@@ -20,14 +20,50 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import elm.common.PageQuery;
+import elm.common.Result;
+import elm.common.exception.NotFoundException;
+import elm.dto.ProductResponseDTO;
+import elm.entity.DishFlavor;
+import elm.mapper.DishFlavorMapper;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
+
+import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.mock;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import elm.common.PageResult;
+
 @ExtendWith(MockitoExtension.class)
 class DishServiceTest {
 
     @Mock
     private DishMapper dishMapper;
 
+    @Mock
+    private DishFlavorMapper dishFlavorMapper;
+
     @InjectMocks
     private DishServiceImpl dishService;
+
+    @BeforeAll
+    static void initializeMyBatisPlusMetadata() {
+        MybatisConfiguration configuration = new MybatisConfiguration();
+        MapperBuilderAssistant assistant =
+                new MapperBuilderAssistant(configuration, "");
+
+        TableInfoHelper.initTableInfo(assistant, Dish.class);
+        TableInfoHelper.initTableInfo(assistant, DishFlavor.class);
+    }
 
     @Test
     void getById_shouldReturnDish_whenDishExists() {
@@ -136,5 +172,140 @@ class DishServiceTest {
 
         assertEquals("扣减数量必须大于0", exception.getMessage());
         verify(dishMapper, never()).deductStock(1L, 0);
+    }
+
+    @Test
+    void getProduct_shouldReturnProductWithFlavors_whenProductExists() {
+        Dish dish = new Dish();
+        dish.setId(1L);
+        dish.setShopId(10L);
+        dish.setCategoryId(20L);
+        dish.setName("宫保鸡丁");
+        dish.setPrice(new BigDecimal("28.00"));
+        dish.setStock(100);
+        dish.setStatus(1);
+        dish.setIsDeleted(0);
+
+        DishFlavor flavor = new DishFlavor();
+        flavor.setId(101L);
+        flavor.setDishId(1L);
+        flavor.setName("辣度");
+        flavor.setValue("[\"不辣\",\"微辣\"]");
+
+        when(dishMapper.selectById(1L)).thenReturn(dish);
+        when(dishFlavorMapper.selectList(any()))
+                .thenReturn(Collections.singletonList(flavor));
+
+        Result<ProductResponseDTO> result =
+                dishService.getProduct(1L);
+
+        assertEquals(Integer.valueOf(1), result.getCode());
+        assertEquals(Long.valueOf(1L), result.getData().getId());
+        assertEquals("宫保鸡丁", result.getData().getName());
+        assertEquals(new BigDecimal("28.00"), result.getData().getPrice());
+
+        assertEquals(1, result.getData().getFlavors().size());
+        assertEquals("辣度",
+                result.getData().getFlavors().get(0).getName());
+
+        verify(dishMapper).selectById(1L);
+        verify(dishFlavorMapper).selectList(any());
+    }
+
+    @Test
+    void getProduct_shouldThrowNotFoundException_whenProductDoesNotExist() {
+        when(dishMapper.selectById(99L)).thenReturn(null);
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> dishService.getProduct(99L)
+        );
+
+        assertEquals("商品不存在", exception.getMessage());
+        verify(dishMapper).selectById(99L);
+        verify(dishFlavorMapper, never()).selectList(any());
+    }
+
+    @Test
+    void getProduct_shouldThrowParamException_whenProductIdIsNull() {
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.getProduct(null)
+        );
+
+        assertEquals("商品ID不能为空", exception.getMessage());
+        verify(dishMapper, never()).selectById(null);
+    }
+
+    @Test
+    void listProducts_shouldReturnPagedProducts_whenProductsExist() {
+        PageQuery pageQuery = mock(PageQuery.class);
+
+        doNothing().when(pageQuery).normalize();
+        when(pageQuery.getPage()).thenReturn(1);
+        when(pageQuery.getPageSize()).thenReturn(10);
+
+        Dish dish = new Dish();
+        dish.setId(1L);
+        dish.setShopId(10L);
+        dish.setCategoryId(20L);
+        dish.setName("宫保鸡丁");
+        dish.setPrice(new BigDecimal("28.00"));
+        dish.setStock(100);
+        dish.setStatus(1);
+
+        when(dishMapper.selectPage(any(), any()))
+                .thenAnswer(invocation -> {
+                    Page<Dish> page = invocation.getArgument(0);
+                    page.setRecords(Collections.singletonList(dish));
+                    page.setTotal(1);
+                    return page;
+                });
+
+        Result<PageResult<ProductResponseDTO>> result =
+                dishService.listProducts(10L, null, pageQuery);
+
+        assertEquals(Integer.valueOf(1), result.getCode());
+        assertNotNull(result.getData());
+        assertEquals(1, result.getData().getRecords().size());
+        assertEquals(
+                "宫保鸡丁",
+                result.getData().getRecords().get(0).getName()
+        );
+        assertEquals(Long.valueOf(1L), result.getData().getTotal());
+        assertEquals(Integer.valueOf(1), result.getData().getPage());
+        assertEquals(Integer.valueOf(10), result.getData().getPageSize());
+        verify(pageQuery).normalize();
+        verify(dishMapper).selectPage(any(), any());
+    }
+
+    @Test
+    void listProducts_shouldReturnEmptyList_whenProductsDoNotExist() {
+        PageQuery pageQuery = mock(PageQuery.class);
+
+        doNothing().when(pageQuery).normalize();
+        when(pageQuery.getPage()).thenReturn(1);
+        when(pageQuery.getPageSize()).thenReturn(10);
+
+        when(dishMapper.selectPage(any(), any()))
+                .thenAnswer(invocation -> {
+                    Page<Dish> page = invocation.getArgument(0);
+                    page.setRecords(Collections.emptyList());
+                    page.setTotal(0);
+                    return page;
+                });
+
+        Result<PageResult<ProductResponseDTO>> result =
+                dishService.listProducts(10L, 20L, pageQuery);
+
+        assertNotNull(result.getData());
+        assertNotNull(result.getData().getRecords());
+        assertEquals(0, result.getData().getRecords().size());
+        assertEquals(Long.valueOf(0L), result.getData().getTotal());
+        assertEquals(Integer.valueOf(1), result.getData().getPage());
+        assertEquals(Integer.valueOf(10), result.getData().getPageSize());
+
+        verify(pageQuery).normalize();
+        verify(dishMapper).selectPage(any(), any());
     }
 }

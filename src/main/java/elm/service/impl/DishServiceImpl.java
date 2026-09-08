@@ -14,6 +14,7 @@ import elm.common.exception.BusinessException;
 import elm.common.exception.ParamException;
 import elm.mapper.DishMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import elm.common.PageResult;
 
 @Service
 public class DishServiceImpl implements DishService {
@@ -22,7 +23,10 @@ public class DishServiceImpl implements DishService {
     private DishMapper dishMapper;
 
     @Override
-    public Result<List<ProductResponseDTO>> listProducts(Long shopId, Long categoryId, PageQuery pageQuery) {
+    public Result<PageResult<ProductResponseDTO>> listProducts(
+            Long shopId,
+            Long categoryId,
+            PageQuery pageQuery) {
         throw new UnsupportedOperationException("待实现");
     }
 

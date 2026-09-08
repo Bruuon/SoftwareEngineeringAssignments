@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import elm.common.PageResult;
 
 @RestController
 public class ProductController {
@@ -27,12 +28,19 @@ public class ProductController {
     private DishService dishService;
 
     @GetMapping("/api/v1/shops/{shopId}/products")
-    public ResponseEntity<Result<List<ProductResponseDTO>>> listProducts(
+    public ResponseEntity<Result<PageResult<ProductResponseDTO>>> listProducts(
             @PathVariable Long shopId,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer pageSize) {
-        return ResponseEntity.ok(dishService.listProducts(shopId, categoryId, new PageQuery(page, pageSize)));
+
+        return ResponseEntity.ok(
+                dishService.listProducts(
+                        shopId,
+                        categoryId,
+                        new PageQuery(page, pageSize)
+                )
+        );
     }
 
     @GetMapping("/api/v1/products/{productId}")

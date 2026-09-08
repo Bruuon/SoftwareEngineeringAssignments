@@ -7,11 +7,15 @@ import elm.dto.ProductResponseDTO;
 import elm.dto.UpdateProductDTO;
 import elm.entity.Dish;
 
-import java.util.List;
+import elm.common.PageResult;
 
 public interface DishService {
 
-    Result<List<ProductResponseDTO>> listProducts(Long shopId, Long categoryId, PageQuery pageQuery);
+    Result<PageResult<ProductResponseDTO>> listProducts(
+            Long shopId,
+            Long categoryId,
+            PageQuery pageQuery
+    );
 
     Result<ProductResponseDTO> getProduct(Long productId);
 
