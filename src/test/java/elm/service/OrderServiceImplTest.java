@@ -118,9 +118,18 @@ class OrderServiceImplTest {
         TableInfoHelper.initTableInfo(assistant, OrderDetail.class);
     }
 
+    private final java.util.concurrent.atomic.AtomicLong generatedOrderId =
+            new java.util.concurrent.atomic.AtomicLong(600L);
+
     @BeforeEach
     void login() {
         BaseContext.setCurrentUser(new LoginUser(CURRENT_USER, UserRole.CUSTOMER));
+        // 真实的 MyBatis-Plus 在 insert 之后会把自增主键回写到实体上，
+        // mock 不会，于是明细拿不到 orderId。这里模拟回写，否则测的就不是真实行为。
+        when(orderMapper.insert(any(Order.class))).thenAnswer(invocation -> {
+            invocation.getArgument(0, Order.class).setId(generatedOrderId.getAndIncrement());
+            return 1;
+        });
         when(shopService.getById(SHOP_A)).thenReturn(openShop(SHOP_A));
         when(shopService.isAvailable(SHOP_A)).thenReturn(true);
         when(addressBookService.getById(ADDRESS_ID)).thenReturn(address());
