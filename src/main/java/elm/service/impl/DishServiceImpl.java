@@ -192,7 +192,84 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
-    public Result<ProductResponseDTO> updateProduct(Long merchantId, Long productId, UpdateProductDTO dto) {
+    public Result<ProductResponseDTO> updateProduct(
+            Long merchantId,
+            Long productId,
+            UpdateProductDTO dto) {
+
+        if (dto == null) {
+            throw new ParamException("商品信息不能为空");
+        }
+
+        if (merchantId == null) {
+            throw new ParamException("商家ID不能为空");
+        }
+
+        if (productId == null) {
+            throw new ParamException("商品ID不能为空");
+        }
+
+        boolean noFieldProvided =
+                dto.getCategoryId() == null
+                        && dto.getName() == null
+                        && dto.getPrice() == null
+                        && dto.getStock() == null
+                        && dto.getImage() == null
+                        && dto.getDescription() == null
+                        && dto.getStatus() == null
+                        && dto.getFlavors() == null;
+
+        if (noFieldProvided) {
+            throw new ParamException(
+                    "至少提供一个需要修改的商品字段"
+            );
+        }
+
+        if (dto.getName() != null) {
+            if (dto.getName().trim().isEmpty()) {
+                throw new ParamException("商品名称不能为空");
+            }
+
+            if (dto.getName().trim().length() > 100) {
+                throw new ParamException(
+                        "商品名称长度不能超过100个字符"
+                );
+            }
+        }
+
+        if (dto.getPrice() != null
+                && dto.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ParamException("商品价格必须大于0");
+        }
+
+        if (dto.getStock() != null && dto.getStock() < 0) {
+            throw new ParamException("商品库存不能小于0");
+        }
+
+        if (dto.getStatus() != null
+                && dto.getStatus() != 0
+                && dto.getStatus() != 1) {
+            throw new ParamException("商品状态只能为0或1");
+        }
+
+        if (dto.getImage() != null
+                && dto.getImage().length() > 255) {
+            throw new ParamException(
+                    "商品图片地址长度不能超过255个字符"
+            );
+        }
+
+        if (dto.getDescription() != null
+                && dto.getDescription().length() > 500) {
+            throw new ParamException(
+                    "商品描述长度不能超过500个字符"
+            );
+        }
+
+        if (dto.getFlavors() != null) {
+            validateProductFlavors(dto.getFlavors());
+        }
+
         throw new UnsupportedOperationException("待实现");
     }
 
