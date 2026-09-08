@@ -4,6 +4,7 @@ import elm.common.exception.BusinessException;
 import elm.common.exception.ParamException;
 import elm.dto.CreateProductDTO;
 import elm.dto.ProductFlavorDTO;
+import elm.dto.UpdateProductDTO;
 import elm.entity.Dish;
 import elm.mapper.DishMapper;
 import elm.service.impl.DishServiceImpl;
@@ -551,6 +552,175 @@ class DishServiceTest {
         );
 
         assertEquals("口味选项长度不能超过255个字符", exception.getMessage());
+    }
+
+    private UpdateProductDTO validUpdateProductDTO() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        dto.setName("新名称");
+        return dto;
+    }
+
+    @Test
+    void updateProduct_shouldThrowParamException_whenDtoIsNull() {
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.updateProduct(1L, 100L, null)
+        );
+
+        assertEquals("商品信息不能为空", exception.getMessage());
+    }
+
+    @Test
+    void updateProduct_shouldThrowParamException_whenMerchantIdIsNull() {
+        UpdateProductDTO dto = validUpdateProductDTO();
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.updateProduct(null, 100L, dto)
+        );
+
+        assertEquals("商家ID不能为空", exception.getMessage());
+    }
+
+    @Test
+    void updateProduct_shouldThrowParamException_whenProductIdIsNull() {
+        UpdateProductDTO dto = validUpdateProductDTO();
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.updateProduct(1L, null, dto)
+        );
+
+        assertEquals("商品ID不能为空", exception.getMessage());
+    }
+
+    @Test
+    void updateProduct_shouldThrowParamException_whenNoFieldIsProvided() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("至少提供一个需要修改的商品字段", exception.getMessage());
+    }
+
+    @Test
+    void updateProduct_shouldThrowParamException_whenNameIsBlank() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        dto.setName("   ");
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("商品名称不能为空", exception.getMessage());
+    }
+
+    @Test
+    void updateProduct_shouldThrowParamException_whenNameIsTooLong() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        dto.setName(String.join("", Collections.nCopies(101, "菜")));
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("商品名称长度不能超过100个字符", exception.getMessage());
+    }
+
+    @Test
+    void updateProduct_shouldThrowParamException_whenPriceIsNotPositive() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        dto.setPrice(BigDecimal.ZERO);
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("商品价格必须大于0", exception.getMessage());
+    }
+
+    @Test
+    void updateProduct_shouldThrowParamException_whenStockIsNegative() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        dto.setStock(-1);
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("商品库存不能小于0", exception.getMessage());
+    }
+
+    @Test
+    void updateProduct_shouldThrowParamException_whenStatusIsInvalid() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        dto.setStatus(2);
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("商品状态只能为0或1", exception.getMessage());
+    }
+
+    @Test
+    void updateProduct_shouldThrowParamException_whenImageIsTooLong() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        dto.setImage(String.join("", Collections.nCopies(256, "a")));
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals(
+                "商品图片地址长度不能超过255个字符",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void updateProduct_shouldThrowParamException_whenDescriptionIsTooLong() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        dto.setDescription(
+                String.join("", Collections.nCopies(501, "菜"))
+        );
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals(
+                "商品描述长度不能超过500个字符",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void updateProduct_shouldThrowParamException_whenFlavorIsInvalid() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+
+        ProductFlavorDTO flavor = new ProductFlavorDTO();
+        flavor.setName(" ");
+        flavor.setValue("[\"不辣\",\"微辣\"]");
+
+        dto.setFlavors(Collections.singletonList(flavor));
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("口味名称不能为空", exception.getMessage());
     }
 
     private CreateProductDTO validCreateProductDTO() {
