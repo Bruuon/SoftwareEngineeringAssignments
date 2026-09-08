@@ -29,8 +29,22 @@ import static org.mockito.Mockito.when;
 import elm.common.Result;
 import elm.dto.CategoryResponseDTO;
 
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
+
 @ExtendWith(MockitoExtension.class)
 class CategoryServiceTest {
+
+    @BeforeAll
+    static void initializeMyBatisPlusMetadata() {
+        MybatisConfiguration configuration = new MybatisConfiguration();
+        MapperBuilderAssistant assistant =
+                new MapperBuilderAssistant(configuration, "");
+
+        TableInfoHelper.initTableInfo(assistant, Category.class);
+    }
 
     @Mock
     private CategoryMapper categoryMapper;

@@ -8,9 +8,18 @@ import org.springframework.stereotype.Service;
 import elm.common.exception.ParamException;
 
 import java.util.List;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import elm.entity.Category;
+import elm.mapper.CategoryMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.util.ArrayList;
 
 @Service
 public class CategoryServiceImpl implements CategoryService {
+
+    @Autowired
+    private CategoryMapper categoryMapper;
 
     @Override
     public Result<List<CategoryResponseDTO>> listByShopId(
@@ -29,7 +38,32 @@ public class CategoryServiceImpl implements CategoryService {
             throw new ParamException("分类类型只能为1或2");
         }
 
-        throw new UnsupportedOperationException("待实现");
+        LambdaQueryWrapper<Category> queryWrapper =
+                new LambdaQueryWrapper<>();
+
+        queryWrapper.eq(Category::getShopId, shopId)
+                .eq(Category::getType, type)
+                .orderByAsc(Category::getSort)
+                .orderByAsc(Category::getId);
+
+        List<Category> categories =
+                categoryMapper.selectList(queryWrapper);
+
+        List<CategoryResponseDTO> responseList = new ArrayList<>();
+
+        for (Category category : categories) {
+            CategoryResponseDTO dto = new CategoryResponseDTO();
+            dto.setId(category.getId());
+            dto.setType(category.getType());
+            dto.setName(category.getName());
+            dto.setSort(category.getSort());
+            dto.setCreatedAt(category.getCreatedAt());
+            dto.setUpdatedAt(category.getUpdatedAt());
+
+            responseList.add(dto);
+        }
+
+        return Result.success(responseList);
     }
 
     @Override
