@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import elm.common.BaseContext;
 import elm.common.ItemType;
 import elm.common.OrderStatus;
+import elm.common.PageResult;
 import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
@@ -124,7 +125,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public Page<OrderVO> pageByUser(OrderQuery query) {
+    public PageResult<OrderVO> pageByUser(OrderQuery query) {
         // 越界参数在这里就拦掉，不落到数据库层
         query.normalize();
 
@@ -136,11 +137,11 @@ public class OrderServiceImpl implements OrderService {
                         .eq(query.getShopId() != null, Order::getShopId, query.getShopId())
                         .orderByDesc(Order::getCreatedAt));
 
-        Page<OrderVO> voPage = new Page<>(result.getCurrent(), result.getSize(), result.getTotal());
-        voPage.setRecords(result.getRecords() == null
+        List<OrderVO> records = result.getRecords() == null
                 ? new ArrayList<>()
-                : result.getRecords().stream().map(this::toOrderVO).collect(Collectors.toList()));
-        return voPage;
+                : result.getRecords().stream().map(this::toOrderVO).collect(Collectors.toList());
+        return new PageResult<>(records, result.getTotal(),
+                (int) result.getCurrent(), (int) result.getSize());
     }
 
     @Override

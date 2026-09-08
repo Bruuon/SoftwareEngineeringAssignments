@@ -1,6 +1,6 @@
 package elm.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import elm.common.PageResult;
 import elm.dto.CreateOrderDTO;
 import elm.dto.OrderQuery;
 import elm.vo.OrderDetailVO;
@@ -24,8 +24,12 @@ public interface OrderService {
 
     /**
      * 分页查询当前用户的订单，可按状态与店铺过滤。
+     *
+     * 返回 PageResult 而不是 MyBatis-Plus 的 Page：Page 会把 orders、
+     * optimizeCountSql 这些内部字段一起序列化出去，且与商品模块的分页结构不一致，
+     * 前端要适配两种形状。
      */
-    Page<OrderVO> pageByUser(OrderQuery query);
+    PageResult<OrderVO> pageByUser(OrderQuery query);
 
     /**
      * 查询订单详情（含明细）。只能查自己的订单。
