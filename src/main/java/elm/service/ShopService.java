@@ -77,6 +77,15 @@ public interface ShopService {
     void assertShopAvailable(Long shopId);
 
     /**
+     * 判断店铺当前是否可下单，不抛异常。
+     *
+     * 与 assertShopAvailable 共用同一条规则，只是返回形态不同：
+     * 需要拦截时用 assert 版本，需要打标（如购物车列表逐店标记能否结算）时用本方法——
+     * 一家店打烊不应该让整个购物车接口失败。
+     */
+    boolean isAvailable(Long shopId);
+
+    /**
      * 获取店铺名称（供 M5/M6 展示）
      */
     String getShopName(Long shopId);

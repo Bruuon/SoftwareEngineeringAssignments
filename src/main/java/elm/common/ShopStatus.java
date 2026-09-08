@@ -1,10 +1,10 @@
 package elm.common;
 
-import elm.entity.Shop;
-
 /**
- * 店铺状态。一家店能不能被下单，要三个状态同时满足，
- * 判断逻辑只写在这里一处，购物车与订单共用。
+ * 店铺状态取值常量。
+ *
+ * 「能否下单」的判定规则不在这里——那是 ShopService.assertShopAvailable /
+ * isAvailable 的职责，全平台唯一入口。本类只提供状态字面量，避免各处写魔数。
  */
 public final class ShopStatus {
 
@@ -21,16 +21,5 @@ public final class ShopStatus {
     public static final int PLATFORM_ENABLED = 1;
 
     private ShopStatus() {
-    }
-
-    /**
-     * 该店铺当前是否可加购、可下单。
-     * 审核未通过、平台停用、非营业中（休息/临时闭店/已关店）任意一条都不行。
-     */
-    public static boolean isOrderable(Shop shop) {
-        return shop != null
-                && Integer.valueOf(AUDIT_APPROVED).equals(shop.getAuditStatus())
-                && Integer.valueOf(PLATFORM_ENABLED).equals(shop.getPlatformStatus())
-                && Integer.valueOf(BUSINESS_OPEN).equals(shop.getBusinessStatus());
     }
 }

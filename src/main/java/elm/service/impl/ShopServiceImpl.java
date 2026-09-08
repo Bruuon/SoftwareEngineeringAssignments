@@ -1,6 +1,7 @@
 package elm.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
@@ -172,25 +173,54 @@ public class ShopServiceImpl implements ShopService {
         return shopMapper.selectById(shopId);
     }
 
+    /**
+     * 店铺能否被下单，是全平台唯一的判定入口——购物车、订单、商品都走这里，
+     * 规则变更只改本方法。
+     *
+     * 抛 BusinessException 而不是 ForbiddenException：403 表达的是「你没有权限」，
+     * 是关于人的；店铺打烊换谁来都不接单，是资源当前状态与请求冲突，语义上属于 409。
+     * assertOwnedBy 那种「这家店不是你的」才是真正的 403。
+     */
     @Override
     public void assertShopAvailable(Long shopId) {
         Shop shop = getById(shopId);
+        String reason = unavailableReason(shop);
+        if (reason != null) {
+            throw new BusinessException(reason);
+        }
+    }
 
+    /**
+     * 与 assertShopAvailable 同一套规则，只是返回布尔值。
+     * 购物车列表要逐店标记能否结算，一家店打烊不该让整个接口失败。
+     */
+    @Override
+    public boolean isAvailable(Long shopId) {
+        if (shopId == null) {
+            return false;
+        }
+        Shop shop = shopMapper.selectById(shopId);
+        return shop != null && unavailableReason(shop) == null;
+    }
+
+    /** 不可下单的原因，可下单时返回 null。规则的唯一定义处 */
+    private String unavailableReason(Shop shop) {
         if (shop.getBusinessStatus() == 3) {
-            throw new ForbiddenException("该店铺已关店，不可下单");
+            return "该店铺已关店，不可下单";
         }
         if (shop.getBusinessStatus() == 2) {
-            throw new ForbiddenException("该店铺临时闭店中，不可下单");
+            return "该店铺临时闭店中，不可下单";
         }
         if (shop.getBusinessStatus() == 0) {
-            throw new ForbiddenException("该店铺休息中，不可下单");
+            return "该店铺休息中，不可下单";
         }
         if (shop.getPlatformStatus() == 0) {
-            throw new ForbiddenException("该店铺已被平台停用");
+            return "该店铺已被平台停用";
         }
         if (shop.getAuditStatus() != 1) {
-            throw new ForbiddenException("该店铺审核未通过");
+            return "该店铺审核未通过";
         }
+        return null;
     }
 
     @Override
