@@ -8,7 +8,9 @@ import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.dto.AuthLoginDTO;
+import elm.entity.Merchant;
 import elm.entity.User;
+import elm.mapper.MerchantMapper;
 import elm.mapper.UserMapper;
 import elm.service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +22,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Autowired
     private UserMapper userMapper;
+
+    @Autowired
+    private MerchantMapper merchantMapper;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -42,43 +47,73 @@ public class AuthServiceImpl implements AuthService {
             throw new ParamException("不支持的登录角色");
         }
 
-        // 2. 目前只实现顾客登录
-        if (userRole != UserRole.CUSTOMER) {
-            throw new ParamException("当前仅支持顾客登录");
-        }
-
-        // 3. 账号不能为空
+        // 2. 账号不能为空
         if (account == null || account.isEmpty()) {
             throw new ParamException("账号不能为空");
         }
 
-        // 4. 密码不能为空
+        // 3. 密码不能为空
         if (password == null || password.isEmpty()) {
             throw new ParamException("密码不能为空");
         }
 
-        // 5. 查询用户
+        // 4. 根据不同角色查询不同表
+        switch (userRole) {
+            case CUSTOMER:
+                return loginCustomer(account, password);
+            case MERCHANT:
+                return loginMerchant(account, password);
+            case ADMIN:
+                throw new ParamException("管理员登录暂未实现");
+            default:
+                throw new ParamException("不支持的登录角色");
+        }
+    }
+
+    private Result<Object> loginCustomer(String account, String password) {
         User user = userMapper.selectOne(new LambdaQueryWrapper<User>()
                 .eq(User::getPhone, account));
 
-        // 6. 用户不存在
         if (user == null) {
             throw new NotFoundException("用户不存在");
         }
 
-        // 7. 密码比对
         if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new ParamException("手机号或密码错误");
         }
 
-        // 8. 账号状态校验
         Integer status = user.getStatus();
         if (status == null || status == 0) {
             throw new ForbiddenException("账号已被禁用");
         }
 
-        // 9. 登录成功，返回对应的角色
-        LoginUser loginUser = new LoginUser(user.getId(), userRole);
+        LoginUser loginUser = new LoginUser(user.getId(), UserRole.CUSTOMER);
+        return Result.success(loginUser, "登录成功");
+    }
+
+    private Result<Object> loginMerchant(String account, String password) {
+        Merchant merchant = merchantMapper.selectOne(new LambdaQueryWrapper<Merchant>()
+                .eq(Merchant::getUsername, account)
+                .or()
+                .eq(Merchant::getPhone, account));
+
+        if (merchant == null) {
+            throw new NotFoundException("商家不存在");
+        }
+
+        if (!passwordEncoder.matches(password, merchant.getPassword())) {
+            throw new ParamException("账号或密码错误");
+        }
+
+        Integer status = merchant.getStatus();
+        if (status == null || status == 0) {
+            throw new ForbiddenException("商家账号待审核或已被拒绝");
+        }
+        if (status == 2) {
+            throw new ForbiddenException("商家注册申请已被拒绝");
+        }
+
+        LoginUser loginUser = new LoginUser(merchant.getId(), UserRole.MERCHANT);
         return Result.success(loginUser, "登录成功");
     }
 }
