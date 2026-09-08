@@ -1,0 +1,97 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------------< elm:eleme-lite >---------------------------
+[INFO] Building eleme-lite 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] 2 problems were encountered while building the effective model for com.alibaba:druid:jar:1.1.23 during dependency collection step for project (use -X to see details)
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ eleme-lite ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 1 resource
+[INFO] Copying 15 resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ eleme-lite ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 83 source files to D:\eleme-lite\target\classes
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ eleme-lite ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\eleme-lite\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ eleme-lite ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 13 source files to D:\eleme-lite\target\test-classes
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ eleme-lite ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running elm.service.CategoryServiceTest
+00:18:28.483 [main] DEBUG org.apache.ibatis.logging.LogFactory - Logging initialized using 'class org.apache.ibatis.logging.slf4j.Slf4jImpl' adapter.
+[ERROR] Tests run: 17, Failures: 4, Errors: 1, Skipped: 0, Time elapsed: 0.95 s <<< FAILURE! - in elm.service.CategoryServiceTest
+[ERROR] create_shouldInsertCategoryAndReturnResponse_whenInputIsValid  Time elapsed: 0.024 s  <<< ERROR!
+java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.CategoryServiceTest.create_shouldInsertCategoryAndReturnResponse_whenInputIsValid(CategoryServiceTest.java:204)
+
+[ERROR] create_shouldThrowDuplicateException_whenNameConflicts  Time elapsed: 0.005 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.DuplicateException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.CategoryServiceTest.create_shouldThrowDuplicateException_whenNameConflicts(CategoryServiceTest.java:276)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.CategoryServiceTest.lambda$create_shouldThrowDuplicateException_whenNameConflicts$11(CategoryServiceTest.java:278)
+	at elm.service.CategoryServiceTest.create_shouldThrowDuplicateException_whenNameConflicts(CategoryServiceTest.java:276)
+
+[ERROR] create_shouldThrowNotFoundException_whenShopDoesNotExist  Time elapsed: 0.003 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.CategoryServiceTest.create_shouldThrowNotFoundException_whenShopDoesNotExist(CategoryServiceTest.java:230)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.CategoryServiceTest.lambda$create_shouldThrowNotFoundException_whenShopDoesNotExist$8(CategoryServiceTest.java:232)
+	at elm.service.CategoryServiceTest.create_shouldThrowNotFoundException_whenShopDoesNotExist(CategoryServiceTest.java:230)
+
+[ERROR] create_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant  Time elapsed: 0.003 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.ForbiddenException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.CategoryServiceTest.create_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant(CategoryServiceTest.java:244)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.CategoryServiceTest.lambda$create_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant$9(CategoryServiceTest.java:246)
+	at elm.service.CategoryServiceTest.create_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant(CategoryServiceTest.java:244)
+
+[ERROR] create_shouldThrowBusinessException_whenInsertFails  Time elapsed: 0.003 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.BusinessException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.CategoryServiceTest.create_shouldThrowBusinessException_whenInsertFails(CategoryServiceTest.java:260)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.CategoryServiceTest.lambda$create_shouldThrowBusinessException_whenInsertFails$10(CategoryServiceTest.java:262)
+	at elm.service.CategoryServiceTest.create_shouldThrowBusinessException_whenInsertFails(CategoryServiceTest.java:260)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   CategoryServiceTest.create_shouldThrowBusinessException_whenInsertFails:260 Unexpected exception type thrown ==> expected: <elm.common.exception.BusinessException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CategoryServiceTest.create_shouldThrowDuplicateException_whenNameConflicts:276 Unexpected exception type thrown ==> expected: <elm.common.exception.DuplicateException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CategoryServiceTest.create_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant:244 Unexpected exception type thrown ==> expected: <elm.common.exception.ForbiddenException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   CategoryServiceTest.create_shouldThrowNotFoundException_whenShopDoesNotExist:230 Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+[ERROR] Errors: 
+[ERROR]   CategoryServiceTest.create_shouldInsertCategoryAndReturnResponse_whenInputIsValid:204 ? UnsupportedOperation
+[INFO] 
+[ERROR] Tests run: 17, Failures: 4, Errors: 1, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  15.995 s
+[INFO] Finished at: 2026-09-09T00:18:29+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.22.2:test (default-test) on project eleme-lite: There are test failures.
+[ERROR] 
+[ERROR] Please refer to D:\eleme-lite\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

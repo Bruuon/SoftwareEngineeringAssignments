@@ -1,11 +1,16 @@
 package elm.service;
 
 import elm.common.exception.BusinessException;
+import elm.common.exception.DuplicateException;
+import elm.common.exception.ForbiddenException;
 import elm.common.exception.ParamException;
 import elm.dto.CreateProductDTO;
 import elm.dto.ProductFlavorDTO;
 import elm.dto.UpdateProductDTO;
+import elm.entity.Category;
 import elm.entity.Dish;
+import elm.entity.Shop;
+import elm.mapper.CategoryMapper;
 import elm.mapper.DishMapper;
 import elm.service.impl.DishServiceImpl;
 import org.junit.jupiter.api.Test;
@@ -34,10 +39,11 @@ import elm.entity.DishFlavor;
 import elm.mapper.DishFlavorMapper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
+import org.mockito.ArgumentCaptor;
+import org.springframework.dao.DuplicateKeyException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -58,6 +64,12 @@ class DishServiceTest {
     @Mock
     private DishFlavorMapper dishFlavorMapper;
 
+    @Mock
+    private CategoryMapper categoryMapper;
+
+    @Mock
+    private ShopService shopService;
+
     @InjectMocks
     private DishServiceImpl dishService;
 
@@ -69,6 +81,46 @@ class DishServiceTest {
 
         TableInfoHelper.initTableInfo(assistant, Dish.class);
         TableInfoHelper.initTableInfo(assistant, DishFlavor.class);
+        TableInfoHelper.initTableInfo(assistant, Category.class);
+    }
+
+    private Shop shopOwnedBy(Long merchantId) {
+        Shop shop = new Shop();
+        shop.setId(10L);
+        shop.setMerchantId(merchantId);
+        return shop;
+    }
+
+    private Category category(Long id, Long shopId, Integer type) {
+        Category category = new Category();
+        category.setId(id);
+        category.setShopId(shopId);
+        category.setType(type);
+        category.setName("热销");
+        category.setIsDeleted(0);
+        return category;
+    }
+
+    private Dish existingDish() {
+        Dish dish = new Dish();
+        dish.setId(100L);
+        dish.setShopId(10L);
+        dish.setCategoryId(20L);
+        dish.setName("宫保鸡丁");
+        dish.setPrice(new BigDecimal("28.00"));
+        dish.setStock(100);
+        dish.setImage("https://example.com/dish.jpg");
+        dish.setDescription("经典川菜");
+        dish.setStatus(1);
+        dish.setIsDeleted(0);
+        return dish;
+    }
+
+    private ProductFlavorDTO flavor(String name, String value) {
+        ProductFlavorDTO flavor = new ProductFlavorDTO();
+        flavor.setName(name);
+        flavor.setValue(value);
+        return flavor;
     }
 
     @Test
@@ -557,6 +609,231 @@ class DishServiceTest {
         assertEquals("口味选项长度不能超过255个字符", exception.getMessage());
     }
 
+    @Test
+    void createProduct_shouldInsertDishAndFlavors_whenInputIsValid() {
+        CreateProductDTO dto = validCreateProductDTO();
+        dto.setName("  宫保鸡丁  ");
+        dto.setStock(null);
+        dto.setStatus(null);
+
+        ProductFlavorDTO flavor = flavor(
+                "  辣度  ",
+                " [\"不辣\",\"微辣\"] "
+        );
+        flavor.setId(999L);
+        dto.setFlavors(Collections.singletonList(flavor));
+
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(categoryMapper.selectById(20L))
+                .thenReturn(category(20L, 10L, 1));
+        when(dishMapper.insert(any(Dish.class)))
+                .thenAnswer(invocation -> {
+                    Dish dish = invocation.getArgument(0);
+                    dish.setId(100L);
+                    return 1;
+                });
+        when(dishFlavorMapper.insert(any(DishFlavor.class)))
+                .thenReturn(1);
+
+        Result<ProductResponseDTO> result =
+                dishService.createProduct(1L, 10L, dto);
+
+        assertEquals(Integer.valueOf(1), result.getCode());
+        assertNotNull(result.getData());
+        assertEquals(Long.valueOf(100L), result.getData().getId());
+        assertEquals("宫保鸡丁", result.getData().getName());
+        assertEquals(Integer.valueOf(0), result.getData().getStock());
+        assertEquals(Integer.valueOf(0), result.getData().getStatus());
+        assertEquals(1, result.getData().getFlavors().size());
+        assertNull(result.getData().getFlavors().get(0).getId());
+        assertEquals(
+                "辣度",
+                result.getData().getFlavors().get(0).getName()
+        );
+
+        ArgumentCaptor<Dish> dishCaptor =
+                ArgumentCaptor.forClass(Dish.class);
+        verify(dishMapper).insert(dishCaptor.capture());
+
+        Dish savedDish = dishCaptor.getValue();
+        assertEquals(Long.valueOf(10L), savedDish.getShopId());
+        assertEquals(Long.valueOf(20L), savedDish.getCategoryId());
+        assertEquals("宫保鸡丁", savedDish.getName());
+        assertEquals(Integer.valueOf(0), savedDish.getStock());
+        assertEquals(Integer.valueOf(0), savedDish.getStatus());
+        assertEquals(Integer.valueOf(0), savedDish.getIsDeleted());
+
+        ArgumentCaptor<DishFlavor> flavorCaptor =
+                ArgumentCaptor.forClass(DishFlavor.class);
+        verify(dishFlavorMapper).insert(flavorCaptor.capture());
+
+        DishFlavor savedFlavor = flavorCaptor.getValue();
+        assertEquals(Long.valueOf(100L), savedFlavor.getDishId());
+        assertEquals("辣度", savedFlavor.getName());
+        assertEquals("[\"不辣\",\"微辣\"]", savedFlavor.getValue());
+    }
+
+    @Test
+    void createProduct_shouldThrowNotFoundException_whenShopDoesNotExist() {
+        CreateProductDTO dto = validCreateProductDTO();
+        when(shopService.getById(10L)).thenReturn(null);
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("店铺不存在", exception.getMessage());
+        verify(categoryMapper, never()).selectById(20L);
+        verify(dishMapper, never()).insert(any(Dish.class));
+    }
+
+    @Test
+    void createProduct_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant() {
+        CreateProductDTO dto = validCreateProductDTO();
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(2L));
+
+        ForbiddenException exception = assertThrows(
+                ForbiddenException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("无权操作该店铺", exception.getMessage());
+        verify(categoryMapper, never()).selectById(20L);
+        verify(dishMapper, never()).insert(any(Dish.class));
+    }
+
+    @Test
+    void createProduct_shouldThrowNotFoundException_whenCategoryDoesNotExist() {
+        CreateProductDTO dto = validCreateProductDTO();
+
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(categoryMapper.selectById(20L)).thenReturn(null);
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("分类不存在", exception.getMessage());
+        verify(dishMapper, never()).insert(any(Dish.class));
+    }
+
+    @Test
+    void createProduct_shouldThrowNotFoundException_whenCategoryIsDeleted() {
+        CreateProductDTO dto = validCreateProductDTO();
+        Category category = category(20L, 10L, 1);
+        category.setIsDeleted(1);
+
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(categoryMapper.selectById(20L)).thenReturn(category);
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("分类不存在", exception.getMessage());
+        verify(dishMapper, never()).insert(any(Dish.class));
+    }
+
+    @Test
+    void createProduct_shouldThrowForbiddenException_whenCategoryBelongsToOtherShop() {
+        CreateProductDTO dto = validCreateProductDTO();
+
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(categoryMapper.selectById(20L))
+                .thenReturn(category(20L, 99L, 1));
+
+        ForbiddenException exception = assertThrows(
+                ForbiddenException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("分类不属于当前店铺", exception.getMessage());
+        verify(dishMapper, never()).insert(any(Dish.class));
+    }
+
+    @Test
+    void createProduct_shouldThrowBusinessException_whenCategoryIsSetmealType() {
+        CreateProductDTO dto = validCreateProductDTO();
+
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(categoryMapper.selectById(20L))
+                .thenReturn(category(20L, 10L, 2));
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品只能选择菜品分类", exception.getMessage());
+        verify(dishMapper, never()).insert(any(Dish.class));
+    }
+
+    @Test
+    void createProduct_shouldThrowBusinessException_whenDishInsertFails() {
+        CreateProductDTO dto = validCreateProductDTO();
+
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(categoryMapper.selectById(20L))
+                .thenReturn(category(20L, 10L, 1));
+        when(dishMapper.insert(any(Dish.class))).thenReturn(0);
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品创建失败", exception.getMessage());
+        verify(dishFlavorMapper, never()).insert(any(DishFlavor.class));
+    }
+
+    @Test
+    void createProduct_shouldThrowBusinessException_whenFlavorInsertFails() {
+        CreateProductDTO dto = validCreateProductDTO();
+        dto.setFlavors(Collections.singletonList(
+                flavor("辣度", "[\"不辣\",\"微辣\"]")
+        ));
+
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(categoryMapper.selectById(20L))
+                .thenReturn(category(20L, 10L, 1));
+        when(dishMapper.insert(any(Dish.class)))
+                .thenAnswer(invocation -> {
+                    Dish dish = invocation.getArgument(0);
+                    dish.setId(100L);
+                    return 1;
+                });
+        when(dishFlavorMapper.insert(any(DishFlavor.class)))
+                .thenReturn(0);
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品口味保存失败", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowDuplicateException_whenUniqueKeyConflicts() {
+        CreateProductDTO dto = validCreateProductDTO();
+
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(categoryMapper.selectById(20L))
+                .thenReturn(category(20L, 10L, 1));
+        when(dishMapper.insert(any(Dish.class)))
+                .thenThrow(new DuplicateKeyException("duplicate"));
+
+        DuplicateException exception = assertThrows(
+                DuplicateException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品名称或口味名称已存在", exception.getMessage());
+    }
+
     private UpdateProductDTO validUpdateProductDTO() {
         UpdateProductDTO dto = new UpdateProductDTO();
         dto.setName("新名称");
@@ -724,6 +1001,235 @@ class DishServiceTest {
         );
 
         assertEquals("口味名称不能为空", exception.getMessage());
+    }
+
+    @Test
+    void updateProduct_shouldModifyFieldsAndKeepFlavors_whenFlavorsIsNull() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        dto.setName("  新名称  ");
+        dto.setPrice(new BigDecimal("30.00"));
+
+        Dish dish = existingDish();
+
+        DishFlavor oldFlavor = new DishFlavor();
+        oldFlavor.setId(1L);
+        oldFlavor.setDishId(100L);
+        oldFlavor.setName("辣度");
+        oldFlavor.setValue("[\"不辣\",\"微辣\"]");
+
+        when(dishMapper.selectById(100L)).thenReturn(dish);
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(dishMapper.updateById(any(Dish.class))).thenReturn(1);
+        when(dishFlavorMapper.selectList(any()))
+                .thenReturn(Collections.singletonList(oldFlavor));
+
+        Result<ProductResponseDTO> result =
+                dishService.updateProduct(1L, 100L, dto);
+
+        assertEquals(Integer.valueOf(1), result.getCode());
+        assertEquals("新名称", result.getData().getName());
+        assertEquals(new BigDecimal("30.00"), result.getData().getPrice());
+        assertEquals(1, result.getData().getFlavors().size());
+        assertEquals("辣度",
+                result.getData().getFlavors().get(0).getName());
+
+        ArgumentCaptor<Dish> dishCaptor =
+                ArgumentCaptor.forClass(Dish.class);
+        verify(dishMapper).updateById(dishCaptor.capture());
+        assertEquals("新名称", dishCaptor.getValue().getName());
+        assertEquals(new BigDecimal("30.00"),
+                dishCaptor.getValue().getPrice());
+
+        verify(dishFlavorMapper, never()).delete(any());
+        verify(dishFlavorMapper, never()).insert(any(DishFlavor.class));
+    }
+
+    @Test
+    void updateProduct_shouldClearFlavors_whenFlavorsIsEmptyList() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        dto.setFlavors(Collections.emptyList());
+
+        when(dishMapper.selectById(100L)).thenReturn(existingDish());
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(dishMapper.updateById(any(Dish.class))).thenReturn(1);
+
+        Result<ProductResponseDTO> result =
+                dishService.updateProduct(1L, 100L, dto);
+
+        assertNotNull(result.getData().getFlavors());
+        assertTrue(result.getData().getFlavors().isEmpty());
+        verify(dishFlavorMapper).delete(any());
+        verify(dishFlavorMapper, never()).insert(any(DishFlavor.class));
+    }
+
+    @Test
+    void updateProduct_shouldReplaceFlavors_whenFlavorsAreProvided() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        ProductFlavorDTO flavor = flavor(
+                "温度",
+                "[\"常温\",\"加热\"]"
+        );
+        flavor.setId(999L);
+        dto.setFlavors(Collections.singletonList(flavor));
+
+        when(dishMapper.selectById(100L)).thenReturn(existingDish());
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(dishMapper.updateById(any(Dish.class))).thenReturn(1);
+        when(dishFlavorMapper.insert(any(DishFlavor.class)))
+                .thenReturn(1);
+
+        Result<ProductResponseDTO> result =
+                dishService.updateProduct(1L, 100L, dto);
+
+        assertEquals(1, result.getData().getFlavors().size());
+        assertNull(result.getData().getFlavors().get(0).getId());
+        assertEquals("温度",
+                result.getData().getFlavors().get(0).getName());
+
+        verify(dishFlavorMapper).delete(any());
+
+        ArgumentCaptor<DishFlavor> flavorCaptor =
+                ArgumentCaptor.forClass(DishFlavor.class);
+        verify(dishFlavorMapper).insert(flavorCaptor.capture());
+        assertEquals(Long.valueOf(100L), flavorCaptor.getValue().getDishId());
+        assertEquals("温度", flavorCaptor.getValue().getName());
+    }
+
+    @Test
+    void updateProduct_shouldThrowNotFoundException_whenProductDoesNotExist() {
+        UpdateProductDTO dto = validUpdateProductDTO();
+        when(dishMapper.selectById(100L)).thenReturn(null);
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("商品不存在", exception.getMessage());
+        verify(shopService, never()).getById(10L);
+        verify(dishMapper, never()).updateById(any(Dish.class));
+    }
+
+    @Test
+    void updateProduct_shouldThrowNotFoundException_whenShopDoesNotExist() {
+        UpdateProductDTO dto = validUpdateProductDTO();
+
+        when(dishMapper.selectById(100L)).thenReturn(existingDish());
+        when(shopService.getById(10L)).thenReturn(null);
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("店铺不存在", exception.getMessage());
+        verify(dishMapper, never()).updateById(any(Dish.class));
+    }
+
+    @Test
+    void updateProduct_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant() {
+        UpdateProductDTO dto = validUpdateProductDTO();
+
+        when(dishMapper.selectById(100L)).thenReturn(existingDish());
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(2L));
+
+        ForbiddenException exception = assertThrows(
+                ForbiddenException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("无权操作该店铺", exception.getMessage());
+        verify(dishMapper, never()).updateById(any(Dish.class));
+    }
+
+    @Test
+    void updateProduct_shouldThrowNotFoundException_whenNewCategoryDoesNotExist() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        dto.setCategoryId(21L);
+
+        when(dishMapper.selectById(100L)).thenReturn(existingDish());
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(categoryMapper.selectById(21L)).thenReturn(null);
+
+        NotFoundException exception = assertThrows(
+                NotFoundException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("分类不存在", exception.getMessage());
+        verify(dishMapper, never()).updateById(any(Dish.class));
+    }
+
+    @Test
+    void updateProduct_shouldThrowForbiddenException_whenNewCategoryBelongsToOtherShop() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        dto.setCategoryId(21L);
+
+        when(dishMapper.selectById(100L)).thenReturn(existingDish());
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(categoryMapper.selectById(21L))
+                .thenReturn(category(21L, 99L, 1));
+
+        ForbiddenException exception = assertThrows(
+                ForbiddenException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("分类不属于当前店铺", exception.getMessage());
+        verify(dishMapper, never()).updateById(any(Dish.class));
+    }
+
+    @Test
+    void updateProduct_shouldThrowBusinessException_whenNewCategoryIsSetmealType() {
+        UpdateProductDTO dto = new UpdateProductDTO();
+        dto.setCategoryId(21L);
+
+        when(dishMapper.selectById(100L)).thenReturn(existingDish());
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(categoryMapper.selectById(21L))
+                .thenReturn(category(21L, 10L, 2));
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("商品只能选择菜品分类", exception.getMessage());
+        verify(dishMapper, never()).updateById(any(Dish.class));
+    }
+
+    @Test
+    void updateProduct_shouldThrowBusinessException_whenUpdateFails() {
+        UpdateProductDTO dto = validUpdateProductDTO();
+
+        when(dishMapper.selectById(100L)).thenReturn(existingDish());
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(dishMapper.updateById(any(Dish.class))).thenReturn(0);
+
+        BusinessException exception = assertThrows(
+                BusinessException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("商品修改失败", exception.getMessage());
+        verify(dishFlavorMapper, never()).delete(any());
+    }
+
+    @Test
+    void updateProduct_shouldThrowDuplicateException_whenUniqueKeyConflicts() {
+        UpdateProductDTO dto = validUpdateProductDTO();
+
+        when(dishMapper.selectById(100L)).thenReturn(existingDish());
+        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
+        when(dishMapper.updateById(any(Dish.class)))
+                .thenThrow(new DuplicateKeyException("duplicate"));
+
+        DuplicateException exception = assertThrows(
+                DuplicateException.class,
+                () -> dishService.updateProduct(1L, 100L, dto)
+        );
+
+        assertEquals("商品名称或口味名称已存在", exception.getMessage());
     }
 
     @Test

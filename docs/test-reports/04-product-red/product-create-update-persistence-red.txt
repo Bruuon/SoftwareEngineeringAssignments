@@ -1,0 +1,214 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------------< elm:eleme-lite >---------------------------
+[INFO] Building eleme-lite 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] 2 problems were encountered while building the effective model for com.alibaba:druid:jar:1.1.23 during dependency collection step for project (use -X to see details)
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ eleme-lite ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 1 resource
+[INFO] Copying 15 resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ eleme-lite ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ eleme-lite ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\eleme-lite\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ eleme-lite ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ eleme-lite ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running elm.service.DishServiceTest
+00:19:03.734 [main] DEBUG org.apache.ibatis.logging.LogFactory - Logging initialized using 'class org.apache.ibatis.logging.slf4j.Slf4jImpl' adapter.
+[ERROR] Tests run: 68, Failures: 17, Errors: 4, Skipped: 0, Time elapsed: 1.267 s <<< FAILURE! - in elm.service.DishServiceTest
+[ERROR] createProduct_shouldThrowNotFoundException_whenShopDoesNotExist  Time elapsed: 0.019 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.createProduct_shouldThrowNotFoundException_whenShopDoesNotExist(DishServiceTest.java:681)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$createProduct_shouldThrowNotFoundException_whenShopDoesNotExist$27(DishServiceTest.java:683)
+	at elm.service.DishServiceTest.createProduct_shouldThrowNotFoundException_whenShopDoesNotExist(DishServiceTest.java:681)
+
+[ERROR] createProduct_shouldInsertDishAndFlavors_whenInputIsValid  Time elapsed: 0.007 s  <<< ERROR!
+java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.createProduct_shouldInsertDishAndFlavors_whenInputIsValid(DishServiceTest.java:639)
+
+[ERROR] updateProduct_shouldThrowNotFoundException_whenNewCategoryDoesNotExist  Time elapsed: 0.004 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.updateProduct_shouldThrowNotFoundException_whenNewCategoryDoesNotExist(DishServiceTest.java:1154)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$updateProduct_shouldThrowNotFoundException_whenNewCategoryDoesNotExist$52(DishServiceTest.java:1156)
+	at elm.service.DishServiceTest.updateProduct_shouldThrowNotFoundException_whenNewCategoryDoesNotExist(DishServiceTest.java:1154)
+
+[ERROR] updateProduct_shouldThrowBusinessException_whenUpdateFails  Time elapsed: 0.003 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.BusinessException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.updateProduct_shouldThrowBusinessException_whenUpdateFails(DishServiceTest.java:1209)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$updateProduct_shouldThrowBusinessException_whenUpdateFails$55(DishServiceTest.java:1211)
+	at elm.service.DishServiceTest.updateProduct_shouldThrowBusinessException_whenUpdateFails(DishServiceTest.java:1209)
+
+[ERROR] updateProduct_shouldThrowNotFoundException_whenShopDoesNotExist  Time elapsed: 0.003 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.updateProduct_shouldThrowNotFoundException_whenShopDoesNotExist(DishServiceTest.java:1120)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$updateProduct_shouldThrowNotFoundException_whenShopDoesNotExist$50(DishServiceTest.java:1122)
+	at elm.service.DishServiceTest.updateProduct_shouldThrowNotFoundException_whenShopDoesNotExist(DishServiceTest.java:1120)
+
+[ERROR] createProduct_shouldThrowBusinessException_whenCategoryIsSetmealType  Time elapsed: 0.003 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.BusinessException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.createProduct_shouldThrowBusinessException_whenCategoryIsSetmealType(DishServiceTest.java:765)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$createProduct_shouldThrowBusinessException_whenCategoryIsSetmealType$32(DishServiceTest.java:767)
+	at elm.service.DishServiceTest.createProduct_shouldThrowBusinessException_whenCategoryIsSetmealType(DishServiceTest.java:765)
+
+[ERROR] updateProduct_shouldThrowNotFoundException_whenProductDoesNotExist  Time elapsed: 0.002 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.updateProduct_shouldThrowNotFoundException_whenProductDoesNotExist(DishServiceTest.java:1103)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$updateProduct_shouldThrowNotFoundException_whenProductDoesNotExist$49(DishServiceTest.java:1105)
+	at elm.service.DishServiceTest.updateProduct_shouldThrowNotFoundException_whenProductDoesNotExist(DishServiceTest.java:1103)
+
+[ERROR] createProduct_shouldThrowForbiddenException_whenCategoryBelongsToOtherShop  Time elapsed: 0.004 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.ForbiddenException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.createProduct_shouldThrowForbiddenException_whenCategoryBelongsToOtherShop(DishServiceTest.java:748)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$createProduct_shouldThrowForbiddenException_whenCategoryBelongsToOtherShop$31(DishServiceTest.java:750)
+	at elm.service.DishServiceTest.createProduct_shouldThrowForbiddenException_whenCategoryBelongsToOtherShop(DishServiceTest.java:748)
+
+[ERROR] createProduct_shouldThrowDuplicateException_whenUniqueKeyConflicts  Time elapsed: 0.006 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.DuplicateException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.createProduct_shouldThrowDuplicateException_whenUniqueKeyConflicts(DishServiceTest.java:829)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$createProduct_shouldThrowDuplicateException_whenUniqueKeyConflicts$36(DishServiceTest.java:831)
+	at elm.service.DishServiceTest.createProduct_shouldThrowDuplicateException_whenUniqueKeyConflicts(DishServiceTest.java:829)
+
+[ERROR] updateProduct_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant  Time elapsed: 0.004 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.ForbiddenException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.updateProduct_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant(DishServiceTest.java:1136)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$updateProduct_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant$51(DishServiceTest.java:1138)
+	at elm.service.DishServiceTest.updateProduct_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant(DishServiceTest.java:1136)
+
+[ERROR] createProduct_shouldThrowNotFoundException_whenCategoryIsDeleted  Time elapsed: 0.003 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.createProduct_shouldThrowNotFoundException_whenCategoryIsDeleted(DishServiceTest.java:731)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$createProduct_shouldThrowNotFoundException_whenCategoryIsDeleted$30(DishServiceTest.java:733)
+	at elm.service.DishServiceTest.createProduct_shouldThrowNotFoundException_whenCategoryIsDeleted(DishServiceTest.java:731)
+
+[ERROR] createProduct_shouldThrowNotFoundException_whenCategoryDoesNotExist  Time elapsed: 0.002 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.createProduct_shouldThrowNotFoundException_whenCategoryDoesNotExist(DishServiceTest.java:713)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$createProduct_shouldThrowNotFoundException_whenCategoryDoesNotExist$29(DishServiceTest.java:715)
+	at elm.service.DishServiceTest.createProduct_shouldThrowNotFoundException_whenCategoryDoesNotExist(DishServiceTest.java:713)
+
+[ERROR] updateProduct_shouldReplaceFlavors_whenFlavorsAreProvided  Time elapsed: 0.003 s  <<< ERROR!
+java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.updateProduct_shouldReplaceFlavors_whenFlavorsAreProvided(DishServiceTest.java:1082)
+
+[ERROR] createProduct_shouldThrowBusinessException_whenDishInsertFails  Time elapsed: 0.003 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.BusinessException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.createProduct_shouldThrowBusinessException_whenDishInsertFails(DishServiceTest.java:783)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$createProduct_shouldThrowBusinessException_whenDishInsertFails$33(DishServiceTest.java:785)
+	at elm.service.DishServiceTest.createProduct_shouldThrowBusinessException_whenDishInsertFails(DishServiceTest.java:783)
+
+[ERROR] updateProduct_shouldThrowForbiddenException_whenNewCategoryBelongsToOtherShop  Time elapsed: 0.004 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.ForbiddenException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.updateProduct_shouldThrowForbiddenException_whenNewCategoryBelongsToOtherShop(DishServiceTest.java:1173)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$updateProduct_shouldThrowForbiddenException_whenNewCategoryBelongsToOtherShop$53(DishServiceTest.java:1175)
+	at elm.service.DishServiceTest.updateProduct_shouldThrowForbiddenException_whenNewCategoryBelongsToOtherShop(DishServiceTest.java:1173)
+
+[ERROR] createProduct_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant  Time elapsed: 0.003 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.ForbiddenException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.createProduct_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant(DishServiceTest.java:696)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$createProduct_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant$28(DishServiceTest.java:698)
+	at elm.service.DishServiceTest.createProduct_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant(DishServiceTest.java:696)
+
+[ERROR] updateProduct_shouldModifyFieldsAndKeepFlavors_whenFlavorsIsNull  Time elapsed: 0.003 s  <<< ERROR!
+java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.updateProduct_shouldModifyFieldsAndKeepFlavors_whenFlavorsIsNull(DishServiceTest.java:1027)
+
+[ERROR] updateProduct_shouldClearFlavors_whenFlavorsIsEmptyList  Time elapsed: 0.003 s  <<< ERROR!
+java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.updateProduct_shouldClearFlavors_whenFlavorsIsEmptyList(DishServiceTest.java:1057)
+
+[ERROR] createProduct_shouldThrowBusinessException_whenFlavorInsertFails  Time elapsed: 0.003 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.BusinessException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.createProduct_shouldThrowBusinessException_whenFlavorInsertFails(DishServiceTest.java:811)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$createProduct_shouldThrowBusinessException_whenFlavorInsertFails$35(DishServiceTest.java:813)
+	at elm.service.DishServiceTest.createProduct_shouldThrowBusinessException_whenFlavorInsertFails(DishServiceTest.java:811)
+
+[ERROR] updateProduct_shouldThrowDuplicateException_whenUniqueKeyConflicts  Time elapsed: 0.005 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.DuplicateException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.updateProduct_shouldThrowDuplicateException_whenUniqueKeyConflicts(DishServiceTest.java:1227)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$updateProduct_shouldThrowDuplicateException_whenUniqueKeyConflicts$56(DishServiceTest.java:1229)
+	at elm.service.DishServiceTest.updateProduct_shouldThrowDuplicateException_whenUniqueKeyConflicts(DishServiceTest.java:1227)
+
+[ERROR] updateProduct_shouldThrowBusinessException_whenNewCategoryIsSetmealType  Time elapsed: 0.004 s  <<< FAILURE!
+org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.BusinessException> but was: <java.lang.UnsupportedOperationException>
+	at elm.service.DishServiceTest.updateProduct_shouldThrowBusinessException_whenNewCategoryIsSetmealType(DishServiceTest.java:1192)
+Caused by: java.lang.UnsupportedOperationException: ��ʵ��
+	at elm.service.DishServiceTest.lambda$updateProduct_shouldThrowBusinessException_whenNewCategoryIsSetmealType$54(DishServiceTest.java:1194)
+	at elm.service.DishServiceTest.updateProduct_shouldThrowBusinessException_whenNewCategoryIsSetmealType(DishServiceTest.java:1192)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   DishServiceTest.createProduct_shouldThrowBusinessException_whenCategoryIsSetmealType:765 Unexpected exception type thrown ==> expected: <elm.common.exception.BusinessException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.createProduct_shouldThrowBusinessException_whenDishInsertFails:783 Unexpected exception type thrown ==> expected: <elm.common.exception.BusinessException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.createProduct_shouldThrowBusinessException_whenFlavorInsertFails:811 Unexpected exception type thrown ==> expected: <elm.common.exception.BusinessException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.createProduct_shouldThrowDuplicateException_whenUniqueKeyConflicts:829 Unexpected exception type thrown ==> expected: <elm.common.exception.DuplicateException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.createProduct_shouldThrowForbiddenException_whenCategoryBelongsToOtherShop:748 Unexpected exception type thrown ==> expected: <elm.common.exception.ForbiddenException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.createProduct_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant:696 Unexpected exception type thrown ==> expected: <elm.common.exception.ForbiddenException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.createProduct_shouldThrowNotFoundException_whenCategoryDoesNotExist:713 Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.createProduct_shouldThrowNotFoundException_whenCategoryIsDeleted:731 Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.createProduct_shouldThrowNotFoundException_whenShopDoesNotExist:681 Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.updateProduct_shouldThrowBusinessException_whenNewCategoryIsSetmealType:1192 Unexpected exception type thrown ==> expected: <elm.common.exception.BusinessException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.updateProduct_shouldThrowBusinessException_whenUpdateFails:1209 Unexpected exception type thrown ==> expected: <elm.common.exception.BusinessException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.updateProduct_shouldThrowDuplicateException_whenUniqueKeyConflicts:1227 Unexpected exception type thrown ==> expected: <elm.common.exception.DuplicateException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.updateProduct_shouldThrowForbiddenException_whenNewCategoryBelongsToOtherShop:1173 Unexpected exception type thrown ==> expected: <elm.common.exception.ForbiddenException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.updateProduct_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant:1136 Unexpected exception type thrown ==> expected: <elm.common.exception.ForbiddenException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.updateProduct_shouldThrowNotFoundException_whenNewCategoryDoesNotExist:1154 Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.updateProduct_shouldThrowNotFoundException_whenProductDoesNotExist:1103 Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+[ERROR]   DishServiceTest.updateProduct_shouldThrowNotFoundException_whenShopDoesNotExist:1120 Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>
+[ERROR] Errors: 
+[ERROR]   DishServiceTest.createProduct_shouldInsertDishAndFlavors_whenInputIsValid:639 ? UnsupportedOperation
+[ERROR]   DishServiceTest.updateProduct_shouldClearFlavors_whenFlavorsIsEmptyList:1057 ? UnsupportedOperation
+[ERROR]   DishServiceTest.updateProduct_shouldModifyFieldsAndKeepFlavors_whenFlavorsIsNull:1027 ? UnsupportedOperation
+[ERROR]   DishServiceTest.updateProduct_shouldReplaceFlavors_whenFlavorsAreProvided:1082 ? UnsupportedOperation
+[INFO] 
+[ERROR] Tests run: 68, Failures: 17, Errors: 4, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  8.079 s
+[INFO] Finished at: 2026-09-09T00:19:05+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.22.2:test (default-test) on project eleme-lite: There are test failures.
+[ERROR] 
+[ERROR] Please refer to D:\eleme-lite\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
