@@ -36,6 +36,7 @@ import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -45,6 +46,8 @@ import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import elm.common.PageResult;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
 class DishServiceTest {
@@ -721,6 +724,157 @@ class DishServiceTest {
         );
 
         assertEquals("口味名称不能为空", exception.getMessage());
+    }
+
+    @Test
+    void listProducts_shouldThrowParamException_whenShopIdIsNull() {
+        PageQuery pageQuery = mock(PageQuery.class);
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.listProducts(null, null, pageQuery)
+        );
+
+        assertEquals("店铺ID不能为空", exception.getMessage());
+        verify(pageQuery, never()).normalize();
+        verify(dishMapper, never()).selectPage(any(), any());
+    }
+
+    @Test
+    void listProducts_shouldThrowParamException_whenPageQueryIsNull() {
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.listProducts(10L, null, null)
+        );
+
+        assertEquals("分页参数不能为空", exception.getMessage());
+        verify(dishMapper, never()).selectPage(any(), any());
+    }
+
+    @Test
+    void listProducts_shouldUseNormalizedPaginationValues() {
+        PageQuery pageQuery = mock(PageQuery.class);
+
+        doNothing().when(pageQuery).normalize();
+        when(pageQuery.getPage()).thenReturn(2);
+        when(pageQuery.getPageSize()).thenReturn(5);
+
+        when(dishMapper.selectPage(any(), any()))
+                .thenAnswer(invocation -> {
+                    Page<Dish> page = invocation.getArgument(0);
+
+                    assertEquals(2L, page.getCurrent());
+                    assertEquals(5L, page.getSize());
+
+                    page.setRecords(Collections.emptyList());
+                    page.setTotal(12L);
+                    return page;
+                });
+
+        Result<PageResult<ProductResponseDTO>> result =
+                dishService.listProducts(10L, null, pageQuery);
+
+        assertNotNull(result.getData());
+        assertEquals(Long.valueOf(12L), result.getData().getTotal());
+        assertEquals(Integer.valueOf(2), result.getData().getPage());
+        assertEquals(Integer.valueOf(5), result.getData().getPageSize());
+
+        verify(pageQuery).normalize();
+        verify(dishMapper).selectPage(any(), any());
+    }
+
+    @Test
+    void getProduct_shouldMapAllResponseFields() {
+        LocalDateTime createdAt =
+                LocalDateTime.of(2026, 9, 8, 10, 0);
+        LocalDateTime updatedAt =
+                LocalDateTime.of(2026, 9, 8, 11, 0);
+
+        Dish dish = new Dish();
+        dish.setId(1L);
+        dish.setShopId(10L);
+        dish.setCategoryId(20L);
+        dish.setName("宫保鸡丁");
+        dish.setPrice(new BigDecimal("28.00"));
+        dish.setStock(100);
+        dish.setImage("https://example.com/dish.jpg");
+        dish.setDescription("经典川菜");
+        dish.setStatus(1);
+        dish.setIsDeleted(0);
+        dish.setCreatedAt(createdAt);
+        dish.setUpdatedAt(updatedAt);
+
+        DishFlavor flavor = new DishFlavor();
+        flavor.setId(101L);
+        flavor.setDishId(1L);
+        flavor.setName("辣度");
+        flavor.setValue("[\"不辣\",\"微辣\"]");
+
+        when(dishMapper.selectById(1L)).thenReturn(dish);
+        when(dishFlavorMapper.selectList(any()))
+                .thenReturn(Collections.singletonList(flavor));
+
+        Result<ProductResponseDTO> result =
+                dishService.getProduct(1L);
+
+        ProductResponseDTO response = result.getData();
+
+        assertNotNull(response);
+        assertEquals(Long.valueOf(1L), response.getId());
+        assertEquals(Long.valueOf(20L), response.getCategoryId());
+        assertEquals("宫保鸡丁", response.getName());
+        assertEquals(new BigDecimal("28.00"), response.getPrice());
+        assertEquals(Integer.valueOf(100), response.getStock());
+        assertEquals(
+                "https://example.com/dish.jpg",
+                response.getImage()
+        );
+        assertEquals("经典川菜", response.getDescription());
+        assertEquals(Integer.valueOf(1), response.getStatus());
+        assertEquals(createdAt, response.getCreatedAt());
+        assertEquals(updatedAt, response.getUpdatedAt());
+
+        assertNotNull(response.getFlavors());
+        assertEquals(1, response.getFlavors().size());
+        assertEquals(
+                Long.valueOf(101L),
+                response.getFlavors().get(0).getId()
+        );
+        assertEquals(
+                "辣度",
+                response.getFlavors().get(0).getName()
+        );
+        assertEquals(
+                "[\"不辣\",\"微辣\"]",
+                response.getFlavors().get(0).getValue()
+        );
+    }
+
+    @Test
+    void getProduct_shouldReturnEmptyFlavorList_whenProductHasNoFlavors() {
+        Dish dish = new Dish();
+        dish.setId(1L);
+        dish.setShopId(10L);
+        dish.setCategoryId(20L);
+        dish.setName("米饭");
+        dish.setPrice(new BigDecimal("2.00"));
+        dish.setStock(100);
+        dish.setStatus(1);
+        dish.setIsDeleted(0);
+
+        when(dishMapper.selectById(1L)).thenReturn(dish);
+        when(dishFlavorMapper.selectList(any()))
+                .thenReturn(Collections.emptyList());
+
+        Result<ProductResponseDTO> result =
+                dishService.getProduct(1L);
+
+        assertNotNull(result.getData());
+        assertNotNull(result.getData().getFlavors());
+        assertTrue(result.getData().getFlavors().isEmpty());
+
+        verify(dishMapper).selectById(1L);
+        verify(dishFlavorMapper).selectList(any());
     }
 
     private CreateProductDTO validCreateProductDTO() {
