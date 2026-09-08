@@ -1,10 +1,18 @@
 package elm.service.impl;
 
 import elm.common.Result;
+import elm.common.exception.BusinessException;
+import elm.common.exception.DuplicateException;
+import elm.common.exception.ForbiddenException;
+import elm.common.exception.NotFoundException;
 import elm.dto.CategoryResponseDTO;
 import elm.dto.CreateCategoryDTO;
+import elm.entity.Shop;
 import elm.service.CategoryService;
+import elm.service.ShopService;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import elm.common.exception.ParamException;
 
 import java.util.List;
@@ -20,6 +28,9 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Autowired
     private CategoryMapper categoryMapper;
+
+    @Autowired
+    private ShopService shopService;
 
     @Override
     public Result<List<CategoryResponseDTO>> listByShopId(
@@ -52,20 +63,13 @@ public class CategoryServiceImpl implements CategoryService {
         List<CategoryResponseDTO> responseList = new ArrayList<>();
 
         for (Category category : categories) {
-            CategoryResponseDTO dto = new CategoryResponseDTO();
-            dto.setId(category.getId());
-            dto.setType(category.getType());
-            dto.setName(category.getName());
-            dto.setSort(category.getSort());
-            dto.setCreatedAt(category.getCreatedAt());
-            dto.setUpdatedAt(category.getUpdatedAt());
-
-            responseList.add(dto);
+            responseList.add(toCategoryResponse(category));
         }
 
         return Result.success(responseList);
     }
 
+    @Transactional
     @Override
     public Result<CategoryResponseDTO> create(
             Long merchantId,
@@ -101,6 +105,45 @@ public class CategoryServiceImpl implements CategoryService {
             throw new ParamException("排序值不能小于0");
         }
 
-        throw new UnsupportedOperationException("待实现");
+        Shop shop = shopService.getById(shopId);
+
+        if (shop == null) {
+            throw new NotFoundException("店铺不存在");
+        }
+
+        if (!merchantId.equals(shop.getMerchantId())) {
+            throw new ForbiddenException("无权操作该店铺");
+        }
+
+        Category category = new Category();
+        category.setShopId(shopId);
+        category.setType(dto.getType());
+        category.setName(dto.getName().trim());
+        category.setSort(dto.getSort() == null ? 0 : dto.getSort());
+        category.setIsDeleted(0);
+
+        try {
+            int affectedRows = categoryMapper.insert(category);
+
+            if (affectedRows != 1) {
+                throw new BusinessException("分类创建失败");
+            }
+        } catch (DuplicateKeyException exception) {
+            throw new DuplicateException("分类名称已存在");
+        }
+
+        return Result.success(toCategoryResponse(category));
+    }
+
+    private CategoryResponseDTO toCategoryResponse(Category category) {
+        CategoryResponseDTO dto = new CategoryResponseDTO();
+        dto.setId(category.getId());
+        dto.setType(category.getType());
+        dto.setName(category.getName());
+        dto.setSort(category.getSort());
+        dto.setCreatedAt(category.getCreatedAt());
+        dto.setUpdatedAt(category.getUpdatedAt());
+
+        return dto;
     }
 }

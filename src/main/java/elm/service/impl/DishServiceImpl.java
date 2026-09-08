@@ -4,16 +4,24 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import elm.common.PageQuery;
 import elm.common.Result;
+import elm.common.exception.DuplicateException;
+import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.dto.CreateProductDTO;
 import elm.dto.ProductFlavorDTO;
 import elm.dto.ProductResponseDTO;
 import elm.dto.UpdateProductDTO;
+import elm.entity.Category;
 import elm.entity.Dish;
 import elm.entity.DishFlavor;
+import elm.entity.Shop;
+import elm.mapper.CategoryMapper;
 import elm.mapper.DishFlavorMapper;
 import elm.service.DishService;
+import elm.service.ShopService;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -32,6 +40,12 @@ public class DishServiceImpl implements DishService {
 
     @Autowired
     private DishFlavorMapper dishFlavorMapper;
+
+    @Autowired
+    private CategoryMapper categoryMapper;
+
+    @Autowired
+    private ShopService shopService;
 
     @Override
     public Result<PageResult<ProductResponseDTO>> listProducts(
@@ -126,6 +140,7 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
+    @Transactional
     public Result<ProductResponseDTO> createProduct(
             Long merchantId,
             Long shopId,
@@ -188,10 +203,45 @@ public class DishServiceImpl implements DishService {
 
         validateProductFlavors(dto.getFlavors());
 
-        throw new UnsupportedOperationException("待实现");
+        validateShopOwnership(merchantId, shopId);
+        requireDishCategory(dto.getCategoryId(), shopId);
+
+        Dish dish = new Dish();
+        dish.setShopId(shopId);
+        dish.setCategoryId(dto.getCategoryId());
+        dish.setName(dto.getName().trim());
+        dish.setPrice(dto.getPrice());
+        dish.setStock(dto.getStock() == null ? 0 : dto.getStock());
+        dish.setImage(dto.getImage());
+        dish.setDescription(dto.getDescription());
+        dish.setStatus(dto.getStatus() == null ? 0 : dto.getStatus());
+        dish.setIsDeleted(0);
+
+        List<ProductFlavorDTO> flavorResponses;
+
+        try {
+            int affectedRows = dishMapper.insert(dish);
+
+            if (affectedRows != 1) {
+                throw new BusinessException("商品创建失败");
+            }
+
+            flavorResponses = saveProductFlavors(
+                    dish.getId(),
+                    dto.getFlavors()
+            );
+        } catch (DuplicateKeyException exception) {
+            throw new DuplicateException("商品名称或口味名称已存在");
+        }
+
+        ProductResponseDTO response = toProductResponse(dish);
+        response.setFlavors(flavorResponses);
+
+        return Result.success(response);
     }
 
     @Override
+    @Transactional
     public Result<ProductResponseDTO> updateProduct(
             Long merchantId,
             Long productId,
@@ -270,7 +320,69 @@ public class DishServiceImpl implements DishService {
             validateProductFlavors(dto.getFlavors());
         }
 
-        throw new UnsupportedOperationException("待实现");
+        Dish dish = getById(productId);
+
+        if (dish == null) {
+            throw new NotFoundException("商品不存在");
+        }
+
+        validateShopOwnership(merchantId, dish.getShopId());
+
+        if (dto.getCategoryId() != null) {
+            requireDishCategory(dto.getCategoryId(), dish.getShopId());
+            dish.setCategoryId(dto.getCategoryId());
+        }
+
+        if (dto.getName() != null) {
+            dish.setName(dto.getName().trim());
+        }
+
+        if (dto.getPrice() != null) {
+            dish.setPrice(dto.getPrice());
+        }
+
+        if (dto.getStock() != null) {
+            dish.setStock(dto.getStock());
+        }
+
+        if (dto.getImage() != null) {
+            dish.setImage(dto.getImage());
+        }
+
+        if (dto.getDescription() != null) {
+            dish.setDescription(dto.getDescription());
+        }
+
+        if (dto.getStatus() != null) {
+            dish.setStatus(dto.getStatus());
+        }
+
+        List<ProductFlavorDTO> flavorResponses;
+
+        try {
+            int affectedRows = dishMapper.updateById(dish);
+
+            if (affectedRows != 1) {
+                throw new BusinessException("商品修改失败");
+            }
+
+            if (dto.getFlavors() == null) {
+                flavorResponses = queryProductFlavors(productId);
+            } else {
+                deleteProductFlavors(productId);
+                flavorResponses = saveProductFlavors(
+                        productId,
+                        dto.getFlavors()
+                );
+            }
+        } catch (DuplicateKeyException exception) {
+            throw new DuplicateException("商品名称或口味名称已存在");
+        }
+
+        ProductResponseDTO response = toProductResponse(dish);
+        response.setFlavors(flavorResponses);
+
+        return Result.success(response);
     }
 
     @Override
@@ -356,5 +468,90 @@ public class DishServiceImpl implements DishService {
         dto.setUpdatedAt(dish.getUpdatedAt());
 
         return dto;
+    }
+
+    private void validateShopOwnership(Long merchantId, Long shopId) {
+        Shop shop = shopService.getById(shopId);
+
+        if (shop == null) {
+            throw new NotFoundException("店铺不存在");
+        }
+
+        if (!merchantId.equals(shop.getMerchantId())) {
+            throw new ForbiddenException("无权操作该店铺");
+        }
+    }
+
+    private void requireDishCategory(Long categoryId, Long shopId) {
+        Category category = categoryMapper.selectById(categoryId);
+
+        if (category == null
+                || Integer.valueOf(1).equals(category.getIsDeleted())) {
+            throw new NotFoundException("分类不存在");
+        }
+
+        if (!shopId.equals(category.getShopId())) {
+            throw new ForbiddenException("分类不属于当前店铺");
+        }
+
+        if (!Integer.valueOf(1).equals(category.getType())) {
+            throw new BusinessException("商品只能选择菜品分类");
+        }
+    }
+
+    private List<ProductFlavorDTO> saveProductFlavors(
+            Long dishId,
+            List<ProductFlavorDTO> flavors) {
+
+        List<ProductFlavorDTO> flavorResponses = new ArrayList<>();
+
+        if (flavors == null || flavors.isEmpty()) {
+            return flavorResponses;
+        }
+
+        for (ProductFlavorDTO flavor : flavors) {
+            DishFlavor dishFlavor = new DishFlavor();
+            dishFlavor.setDishId(dishId);
+            dishFlavor.setName(flavor.getName().trim());
+            dishFlavor.setValue(flavor.getValue().trim());
+
+            int affectedRows = dishFlavorMapper.insert(dishFlavor);
+
+            if (affectedRows != 1) {
+                throw new BusinessException("商品口味保存失败");
+            }
+
+            flavorResponses.add(toFlavorResponse(dishFlavor));
+        }
+
+        return flavorResponses;
+    }
+
+    private void deleteProductFlavors(Long dishId) {
+        LambdaQueryWrapper<DishFlavor> wrapper =
+                new LambdaQueryWrapper<>();
+
+        wrapper.eq(DishFlavor::getDishId, dishId);
+
+        dishFlavorMapper.delete(wrapper);
+    }
+
+    private List<ProductFlavorDTO> queryProductFlavors(Long dishId) {
+        LambdaQueryWrapper<DishFlavor> wrapper =
+                new LambdaQueryWrapper<>();
+
+        wrapper.eq(DishFlavor::getDishId, dishId)
+                .orderByAsc(DishFlavor::getId);
+
+        List<DishFlavor> flavors =
+                dishFlavorMapper.selectList(wrapper);
+
+        List<ProductFlavorDTO> flavorResponses = new ArrayList<>();
+
+        for (DishFlavor flavor : flavors) {
+            flavorResponses.add(toFlavorResponse(flavor));
+        }
+
+        return flavorResponses;
     }
 }
