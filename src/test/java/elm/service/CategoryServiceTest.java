@@ -10,7 +10,33 @@ import java.util.Collections;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import elm.entity.Category;
+import elm.mapper.CategoryMapper;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import elm.common.Result;
+import elm.dto.CategoryResponseDTO;
+
+@ExtendWith(MockitoExtension.class)
 class CategoryServiceTest {
+
+    @Mock
+    private CategoryMapper categoryMapper;
+
+    @InjectMocks
+    private CategoryServiceImpl categoryService;
 
     private CreateCategoryDTO createValidDTO() {
         CreateCategoryDTO dto = new CreateCategoryDTO();
@@ -165,5 +191,65 @@ class CategoryServiceTest {
         );
 
         assertEquals("分类类型只能为1或2", exception.getMessage());
+    }
+
+    @Test
+    void listByShopId_shouldReturnCategoryList_whenCategoriesExist() {
+        // Given：准备 Mapper 将要返回的数据库实体
+        Category first = new Category();
+        first.setId(1L);
+        first.setShopId(10L);
+        first.setType(1);
+        first.setName("热销");
+        first.setSort(1);
+
+        Category second = new Category();
+        second.setId(2L);
+        second.setShopId(10L);
+        second.setType(1);
+        second.setName("主食");
+        second.setSort(2);
+
+        List<Category> categories = Arrays.asList(first, second);
+
+        when(categoryMapper.selectList(any()))
+                .thenReturn(categories);
+
+        // When：调用真实 Service
+        Result<List<CategoryResponseDTO>> result =
+                categoryService.listByShopId(10L, 1);
+
+        // Then：检查返回结果
+        assertEquals(Integer.valueOf(1), result.getCode());
+        assertNotNull(result.getData());
+        assertEquals(2, result.getData().size());
+
+        assertEquals(Long.valueOf(1L), result.getData().get(0).getId());
+        assertEquals("热销", result.getData().get(0).getName());
+        assertEquals(Integer.valueOf(1), result.getData().get(0).getType());
+        assertEquals(Integer.valueOf(1), result.getData().get(0).getSort());
+
+        assertEquals(Long.valueOf(2L), result.getData().get(1).getId());
+        assertEquals("主食", result.getData().get(1).getName());
+
+        verify(categoryMapper).selectList(any());
+    }
+
+    @Test
+    void listByShopId_shouldReturnEmptyList_whenCategoriesDoNotExist() {
+        // Given
+        when(categoryMapper.selectList(any()))
+                .thenReturn(Collections.emptyList());
+
+        // When
+        Result<List<CategoryResponseDTO>> result =
+                categoryService.listByShopId(10L, 1);
+
+        // Then
+        assertEquals(Integer.valueOf(1), result.getCode());
+        assertNotNull(result.getData());
+        assertEquals(0, result.getData().size());
+
+        verify(categoryMapper).selectList(any());
     }
 }
