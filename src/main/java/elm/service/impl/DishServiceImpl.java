@@ -173,12 +173,21 @@ public class DishServiceImpl implements DishService {
             throw new ParamException("商品状态只能为0或1");
         }
 
-        /*
-         * 下一批接入：
-         * 1. 店铺归属校验；
-         * 2. 分类归属校验；
-         * 3. 商品与口味入库。
-         */
+        if (dto.getImage() != null && dto.getImage().length() > 255) {
+            throw new ParamException(
+                    "商品图片地址长度不能超过255个字符"
+            );
+        }
+
+        if (dto.getDescription() != null
+                && dto.getDescription().length() > 500) {
+            throw new ParamException(
+                    "商品描述长度不能超过500个字符"
+            );
+        }
+
+        validateProductFlavors(dto.getFlavors());
+
         throw new UnsupportedOperationException("待实现");
     }
 
@@ -216,6 +225,42 @@ public class DishServiceImpl implements DishService {
 
         if (affectedRows == 0) {
             throw new BusinessException("商品不存在或库存不足");
+        }
+    }
+
+    private void validateProductFlavors(
+            List<ProductFlavorDTO> flavors) {
+
+        if (flavors == null || flavors.isEmpty()) {
+            return;
+        }
+
+        for (ProductFlavorDTO flavor : flavors) {
+            if (flavor == null) {
+                throw new ParamException("商品口味不能为空");
+            }
+
+            if (flavor.getName() == null
+                    || flavor.getName().trim().isEmpty()) {
+                throw new ParamException("口味名称不能为空");
+            }
+
+            if (flavor.getName().trim().length() > 50) {
+                throw new ParamException(
+                        "口味名称长度不能超过50个字符"
+                );
+            }
+
+            if (flavor.getValue() == null
+                    || flavor.getValue().trim().isEmpty()) {
+                throw new ParamException("口味选项不能为空");
+            }
+
+            if (flavor.getValue().length() > 255) {
+                throw new ParamException(
+                        "口味选项长度不能超过255个字符"
+                );
+            }
         }
     }
 
