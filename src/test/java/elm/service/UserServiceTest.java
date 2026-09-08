@@ -8,9 +8,9 @@ import elm.common.exception.DuplicateException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
-import elm.dto.LoginDTO;
 import elm.dto.RegisterDTO;
 import elm.dto.UpdateUserDTO;
+import elm.dto.UserResponseDTO;
 import elm.entity.User;
 import elm.mapper.UserMapper;
 import elm.service.impl.UserServiceImpl;
@@ -20,9 +20,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -31,6 +33,9 @@ public class UserServiceTest {
 
     @Mock
     private UserMapper userMapper;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -47,6 +52,7 @@ public class UserServiceTest {
 
         when(userMapper.selectOne(any())).thenReturn(null);
         when(userMapper.insert(any())).thenReturn(1);
+        when(passwordEncoder.encode(anyString())).thenReturn("encrypted");
 
         Result<Object> result = userService.register(dto);
 
@@ -61,6 +67,7 @@ public class UserServiceTest {
         RegisterDTO dto = new RegisterDTO();
         dto.setPhone("13800138000");
         dto.setPassword("123456");
+        dto.setNickname("测试用户");
 
         User existUser = new User();
         existUser.setPhone("13800138000");
@@ -94,90 +101,34 @@ public class UserServiceTest {
         verify(userMapper, never()).selectOne(any());
     }
 
-    // ==================== 登录 ====================
-
     @Test
-    @DisplayName("登录成功返回 LoginUser")
-    void login_成功_返回LoginUser() {
-        LoginDTO dto = new LoginDTO();
-        dto.setPhone("13800138000");
+    @DisplayName("注册手机号为空抛出 ParamException")
+    void register_手机号为空_抛出ParamException() {
+        RegisterDTO dto = new RegisterDTO();
+        dto.setPhone("");
         dto.setPassword("123456");
-
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setPhone("13800138000");
-        mockUser.setPassword("e10adc3949ba59abbe56e057f20f883e");
-        mockUser.setStatus(1);
-
-        when(userMapper.selectOne(any())).thenReturn(mockUser);
-
-        Result<Object> result = userService.login(dto);
-
-        assertEquals(ResultCode.SUCCESS, result.getCode());
-        assertEquals("登录成功", result.getMsg());
-        assertNotNull(result.getData());
-        assertTrue(result.getData() instanceof LoginUser);
-        LoginUser loginUser = (LoginUser) result.getData();
-        assertEquals(1L, loginUser.getId());
-        assertEquals(UserRole.USER, loginUser.getRole());
-        verify(userMapper, times(1)).selectOne(any());
+        dto.setNickname("测试用户");
+        assertThrows(ParamException.class, () -> userService.register(dto));
+        verify(userMapper, never()).insert(any());
+        verify(userMapper, never()).selectOne(any());
     }
 
     @Test
-    @DisplayName("登录用户不存在抛出 NotFoundException")
-    void login_用户不存在_抛出NotFoundException() {
-        LoginDTO dto = new LoginDTO();
-        dto.setPhone("13900139000");
-        dto.setPassword("123456");
-
-        when(userMapper.selectOne(any())).thenReturn(null);
-
-        assertThrows(NotFoundException.class, () -> userService.login(dto));
-        verify(userMapper, times(1)).selectOne(any());
-    }
-
-    @Test
-    @DisplayName("登录密码错误抛出 ParamException")
-    void login_密码错误_抛出ParamException() {
-        LoginDTO dto = new LoginDTO();
-        dto.setPhone("13800138000");
-        dto.setPassword("wrong");
-
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setPhone("13800138000");
-        mockUser.setPassword("e10adc3949ba59abbe56e057f20f883e");
-        mockUser.setStatus(1);
-
-        when(userMapper.selectOne(any())).thenReturn(mockUser);
-
-        assertThrows(ParamException.class, () -> userService.login(dto));
-        verify(userMapper, times(1)).selectOne(any());
-    }
-
-    @Test
-    @DisplayName("登录账号被禁用抛出 ForbiddenException")
-    void login_账号被禁用_抛出ForbiddenException() {
-        LoginDTO dto = new LoginDTO();
+    @DisplayName("注册昵称为空抛出 ParamException")
+    void register_昵称为空_抛出ParamException() {
+        RegisterDTO dto = new RegisterDTO();
         dto.setPhone("13800138000");
         dto.setPassword("123456");
-
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setPhone("13800138000");
-        mockUser.setPassword("e10adc3949ba59abbe56e057f20f883e");
-        mockUser.setStatus(0);
-
-        when(userMapper.selectOne(any())).thenReturn(mockUser);
-
-        assertThrows(ForbiddenException.class, () -> userService.login(dto));
-        verify(userMapper, times(1)).selectOne(any());
+        dto.setNickname("   ");
+        assertThrows(ParamException.class, () -> userService.register(dto));
+        verify(userMapper, never()).insert(any());
+        verify(userMapper, never()).selectOne(any());
     }
 
     // ==================== 个人信息 ====================
 
     @Test
-    @DisplayName("查询个人信息成功返回 User")
+    @DisplayName("查询个人信息成功返回 UserResponseDTO")
     void getCurrentUser_成功_返回User() {
         Long userId = 1L;
 
@@ -190,12 +141,11 @@ public class UserServiceTest {
 
         when(userMapper.selectById(userId)).thenReturn(mockUser);
 
-        Result<User> result = userService.getCurrentUser(userId);
+        Result<UserResponseDTO> result = userService.getCurrentUser(userId);
 
         assertEquals(ResultCode.SUCCESS, result.getCode());
         assertNotNull(result.getData());
         assertEquals("测试用户", result.getData().getNickname());
-        assertNull(result.getData().getPassword());
         verify(userMapper, times(1)).selectById(userId);
     }
 
@@ -249,5 +199,30 @@ public class UserServiceTest {
         assertThrows(NotFoundException.class, () -> userService.updateCurrentUser(dto, userId));
         verify(userMapper, times(1)).selectById(userId);
         verify(userMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("修改个人信息传入空昵称不更新昵称")
+    void updateCurrentUser_空昵称_不更新昵称() {
+        Long userId = 1L;
+        UpdateUserDTO dto = new UpdateUserDTO();
+        dto.setNickname("   ");
+
+        User mockUser = new User();
+        mockUser.setId(1L);
+        mockUser.setPhone("13800138000");
+        mockUser.setNickname("测试用户");
+        mockUser.setStatus(1);
+
+        when(userMapper.selectById(userId)).thenReturn(mockUser);
+        when(userMapper.updateById(any())).thenReturn(1);
+
+        Result<Object> result = userService.updateCurrentUser(dto, userId);
+
+        assertEquals(ResultCode.SUCCESS, result.getCode());
+        assertEquals("修改成功", result.getMsg());
+        verify(userMapper).updateById(argThat(user -> 
+            user.getNickname().equals("测试用户")
+        ));
     }
 }

@@ -43,6 +43,12 @@
             <artifactId>spring-boot-starter-aop</artifactId>
         </dependency>
 
+        <!-- Spring Security（BCrypt 密码加密） -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
         <!-- 测试依赖，排除 JUnit4，强制使用 JUnit5 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

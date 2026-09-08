@@ -1,0 +1,15 @@
+# 仓库内一律以 LF 存储；工作区行尾交给各人的 core.autocrlf / core.eol 决定。
+# 不写 eol=lf —— 那会强制工作区也用 LF，覆盖 Git for Windows 的 autocrlf=true，
+# 反而让所有文件显示成待修改。
+* text=auto
+
+# 二进制文件不做任何行尾转换
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.jar   binary
+*.woff  binary
+*.woff2 binary

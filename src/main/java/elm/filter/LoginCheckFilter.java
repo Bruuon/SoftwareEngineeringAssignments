@@ -1,41 +1,86 @@
 package elm.filter;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import elm.common.BaseContext;
+import elm.common.LoginUser;
+import elm.common.Result;
+
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
-/**
- * 登录校验过滤器。
- *
- * 白名单内的路径直接放行；其余路径要求 Session 中存在登录身份，
- * 否则直接返回 401（不进入 DispatcherServlet，所以不走 GlobalExceptionHandler）。
- *
- * 放行前把登录身份写入 BaseContext，请求结束后必须清理，否则 Tomcat 线程复用会串号。
- */
 public class LoginCheckFilter implements Filter {
 
-    /** Session 中保存登录身份的 key，全组统一使用此常量，不要写字面量 */
     public static final String SESSION_KEY = "loginUser";
 
-    /** 无需登录即可访问的路径 */
     public static final String[] WHITE_LIST = new String[]{
-            "/api/v1/users/login",
-            "/api/v1/merchants/login"
+            "POST /api/v1/users",            // 顾客注册
+            "POST /api/v1/auth/login",       // 统一登录
+            "POST /api/v1/merchants"         // 商家注册
     };
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain)
             throws IOException, ServletException {
-        throw new UnsupportedOperationException("待实现");
+        HttpServletRequest request = (HttpServletRequest) servletRequest;
+        HttpServletResponse response = (HttpServletResponse) servletResponse;
+
+        if (isWhiteListed(request.getMethod(), request.getRequestURI())) {
+            filterChain.doFilter(servletRequest, servletResponse);
+            return;
+        }
+
+        LoginUser loginUser = resolveLoginUser(request);
+        if (loginUser == null) {
+            writeUnauthorized(response);
+            return;
+        }
+
+        try {
+            BaseContext.setCurrentUser(loginUser);
+            filterChain.doFilter(servletRequest, servletResponse);
+        } finally {
+            BaseContext.remove();
+        }
     }
 
-    /**
-     * 判断请求路径是否命中白名单。
-     */
-    public boolean isWhiteListed(String requestUri) {
-        throw new UnsupportedOperationException("待实现");
+    public boolean isWhiteListed(String method, String requestUri) {
+        if (method == null || requestUri == null) {
+            return false;
+        }
+        String target = method.toUpperCase() + " " + stripTrailingSlash(requestUri);
+        for (String allowed : WHITE_LIST) {
+            if (allowed.equals(target)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private LoginUser resolveLoginUser(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            return null;
+        }
+        Object attribute = session.getAttribute(SESSION_KEY);
+        return attribute instanceof LoginUser ? (LoginUser) attribute : null;
+    }
+
+    private void writeUnauthorized(HttpServletResponse response) throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json;charset=UTF-8");
+        response.getWriter().write(objectMapper.writeValueAsString(Result.error("未登录")));
+    }
+
+    private String stripTrailingSlash(String uri) {
+        return uri.length() > 1 && uri.endsWith("/") ? uri.substring(0, uri.length() - 1) : uri;
     }
 }

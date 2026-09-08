@@ -36,6 +36,19 @@ class PageQueryTest {
     }
 
     @Test
+    @DisplayName("page 下越界：1 通过，0 拒绝")
+    void normalize_rejectsPageBelowMin() {
+        assertDoesNotThrow(() -> new PageQuery(PageQuery.MIN_PAGE, 10).normalize(),
+                "page 等于下限时应当通过");
+
+        ParamException ex = assertThrows(ParamException.class,
+                () -> new PageQuery(0, 10).normalize(),
+                "page 为 0 时应抛出参数异常，MyBatis-Plus 拿到 current=0 会返回空页而不是报错");
+        assertEquals(true, ex.getMessage().contains("page"),
+                "异常信息应指明是哪个参数出错，实际为：" + ex.getMessage());
+    }
+
+    @Test
     @DisplayName("pageSize 上越界：100 通过，101 拒绝")
     void normalize_rejectsSizeAboveMax() {
         assertDoesNotThrow(() -> new PageQuery(1, PageQuery.MAX_PAGE_SIZE).normalize(),
