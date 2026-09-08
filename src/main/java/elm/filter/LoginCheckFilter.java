@@ -4,8 +4,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import elm.common.BaseContext;
 import elm.common.LoginUser;
 import elm.common.Result;
+import org.springframework.stereotype.Component;
 
 import javax.servlet.Filter;
+import javax.servlet.annotation.WebFilter;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
@@ -14,6 +16,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
+
+@Component 
 
 public class LoginCheckFilter implements Filter {
 
@@ -30,6 +34,7 @@ public class LoginCheckFilter implements Filter {
     @Override
     public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain)
             throws IOException, ServletException {
+                System.out.println("=== LoginCheckFilter 执行了 ===");
         HttpServletRequest request = (HttpServletRequest) servletRequest;
         HttpServletResponse response = (HttpServletResponse) servletResponse;
 
