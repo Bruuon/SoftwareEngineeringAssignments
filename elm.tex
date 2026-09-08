@@ -1,0 +1,1597 @@
+% !TeX program = xelatex
+% 瑞吉外卖系统——软件需求规格说明书（SRS）
+% 编译方式：XeLaTeX
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,shapes.multipart,calc,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- 通用 TikZ 样式 ----------
+\tikzset{
+  start/.style={circle,draw,fill=black,minimum size=5pt,inner sep=0pt},
+  endc/.style={circle,draw,minimum size=6pt,inner sep=0pt},
+  action/.style={rectangle,rounded corners=2pt,draw,align=center,font=\scriptsize,minimum height=0.75cm,minimum width=1.8cm},
+  decision/.style={diamond,draw,aspect=1.8,align=center,font=\scriptsize,minimum height=0.9cm},
+  arr/.style={-{Stealth[length=2mm]},thick},
+  uml/.style={rectangle split,rectangle split parts=2,rectangle split horizontal=false,
+              draw,align=left,font=\scriptsize,text width=3.0cm,inner sep=3pt},
+  ucase/.style={ellipse,draw,align=center,font=\scriptsize,inner sep=2pt},
+  actor/.style={draw,thick},
+  state/.style={rectangle,rounded corners=3pt,draw,align=center,font=\scriptsize,minimum height=0.75cm,minimum width=1.6cm}
+}
+
+% 用例描述环境：以【字段】开头
+\newenvironment{ucase}[1]{%
+  \par\medskip\noindent\textbf{\small #1}\par\vspace{2pt}%
+  \begin{description}[leftmargin=5em,style=nextline,font=\normalfont\bfseries,itemsep=1pt,parsep=0pt]%
+}{\end{description}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries 瑞吉外卖系统——软件需求规格说明书}\\[1em]
+\begin{tabular}{ll}
+\toprule
+\textbf{文档类型} & 软件需求规格说明书（Software Requirements Specification）\\
+\textbf{文档版本} & V1.0\\
+\textbf{编写日期} & 2026-09-01\\
+\bottomrule
+\end{tabular}
+\end{center}
+\tableofcontents
+\newpage
+
+%================================================================
+\section{简介}
+%================================================================
+
+\subsection{背景}
+
+随着本地生活服务线上化率持续提升，社区周边大量中小餐饮商家仍缺乏低门槛、标准化的线上经营工具。现有第三方外卖平台抽成较高，商家自主性受限；消费者也缺乏一个能够集中浏览周边多商家菜品、便捷比价和下单的本地化平台。
+
+本项目旨在构建一个轻量级多商家外卖服务平台，为商家提供零门槛入驻开店、商品上架与订单处理能力，为消费者提供跨店浏览、比价、加购与下单的统一入口，并通过平台层面的商品与订单管理，保证多商家场景下的数据隔离与交易一致性。
+
+
+\begin{longtable}{@{}p{4cm}p{10.5cm}@{}}
+\toprule
+\textbf{术语/缩略语} & \textbf{解释}\\
+\midrule
+\endhead
+SRS & Software Requirements Specification，软件需求规格说明书\\
+O2O & Online to Offline，线上到线下经营模式\\
+菜品（Dish） & 门店可供顾客选购的单品，如“宫保鸡丁”，可带多种口味；与课程所称"商品"为同一概念\\
+套餐（Setmeal） & 由多个菜品按份数组合而成、以优惠价整体售卖的菜品集合\\
+分类（Category） & 对菜品、套餐的归类，分为菜品分类与套餐分类\\
+口味（Flavor） & 菜品的可选口味，如辣度、甜度、忌口等\\
+商家（Merchant） & 在平台开设店铺的经营者，拥有店铺管理权限\\
+店铺（Shop） & 商家在平台上开设的线上门店，是菜品和套餐的载体\\
+入驻 & 商家在平台注册并创建店铺的过程\\
+营业状态 & 店铺的营业状态，包括“营业中”、“休息中”、“临时闭店”三种\\
+临时闭店 & 店铺因特殊情况临时停止接单，用户可浏览但不可下单\\
+库存（Stock） & 菜品或套餐的可售数量，下单时系统自动扣减\\
+数据隔离 & 商家仅能管理自己店铺的数据，消费者仅能查看购买自己的订单\\
+购物车（Shopping Cart） & 顾客临时存放待购菜品/套餐的容器\\
+订单（Orders） & 顾客一次下单生成的交易记录\\
+订单明细（OrderDetail） & 订单中每一个菜品/套餐的明细行\\
+地址簿（AddressBook） & 顾客维护的收货地址列表\\
+起售/停售 & 菜品或套餐的上下架状态，停售后顾客不可见\\
+员工（Employee） & 门店后台操作人员，通过账号密码登录后台（系统管理员管理）\\
+顾客/用户（User） & 移动端消费者，通过手机号+短信验证码登录\\
+短信验证码 & 通过短信服务发送的一次性登录校验码\\
+RBAC & Role-Based Access Control，基于角色的访问控制\\
+ORM & Object Relational Mapping，对象关系映射\\
+MyBatis-Plus & 基于 MyBatis 的 ORM 框架，本项目持久层实现\\
+REST API & 基于 HTTP 的接口风格，前后端通过 JSON 交互\\
+\bottomrule
+\end{longtable}
+
+\subsection{约束}
+
+影响系统需求、设计、实现与测试的限制包括：
+\begin{itemize}
+  \item \textbf{技术约束}：后端基于 Java 8 + Spring Boot 2.4.5 + MyBatis-Plus 3.4.2 实现；数据库采用 MySQL 8；连接池采用 Druid。
+    \item \textbf{登录认证方式}：系统支持三类主体登录认证——
+        顾客（消费者）采用“手机号 + 短信验证码 + Session”认证；
+        商家采用“账号 + 密码 + Session”认证；
+        平台管理员采用“账号 + 密码 + Session”认证，由平台方统一分配，不开放公开注册。
+        沿用现有短信通道（阿里云短信服务）。
+  \item \textbf{主键与公共字段}：主键统一采用雪花算法（ASSIGN\_ID）；创建时间、更新时间、创建人、更新人由框架自动填充。
+  \item \textbf{文件存储}：菜品/套餐图片上传后存于服务器本地磁盘（如 img 目录），沿用现有图片存储方式，不引入独立文件服务器。
+  \item \textbf{前端形态}：前端为内嵌于后端项目的静态页面（Vue2 + Element-UI 后台、Vant 移动端），与后端同端口（8080）一体化部署。
+  \item \textbf{部署约束}：沿用企业现有服务器与网络环境，系统为 B/S 架构，客户端仅需浏览器。
+
+    \item \textbf{TDD 测试约束}：所有核心接口必须“先写测试用例，再写业务代码”；核心接口测试覆盖率要求达到 100\%；关键业务方法（Service 层）测试覆盖率要求达到 90\% 以上；测试用例须覆盖正常场景、异常场景与边界场景。
+
+    \item \textbf{架构约束}：必须采用标准四层架构（Controller → Service → Mapper → Entity），各层职责明确，禁止跨层调用；按业务领域划分为独立模块（用户、商家、店铺、商品、购物车、订单），模块间通过接口交互；模块间解耦，单一需求变更影响范围应控制在 1--2 个模块内，避免大面积重构。
+
+\end{itemize}
+
+\subsection{参考资料}
+
+\begin{longtable}{@{}p{1.2cm}p{6.5cm}p{3.5cm}p{3cm}@{}}
+\toprule
+\textbf{编号} & \textbf{名称} & \textbf{来源/提供者} & \textbf{说明}\\
+\midrule
+\endhead
+R1 & 瑞吉外卖项目课程资料与源码 & 项目方 & 业务与技术实现参考\\
+R2 & Spring Boot 官方参考文档 & Spring 官网 & 框架用法\\
+R3 & MyBatis-Plus 官方文档 & Baomidou & ORM 与分页配置\\
+R4 & 门店经营现状调研纪要 & 门店经理访谈 & 需求来源\\
+R5 & 阿里云短信服务接入文档 & 阿里云 & 短信验证码接口\\
+R6 & 课程阶段要求文档 & 课程教师 & 含 TDD 规范、验收标准、交叉验收要求等\\
+\bottomrule
+\end{longtable}
+
+%================================================================
+\section{目标、涉众分析和范围}
+%================================================================
+
+\subsection{目标}
+
+系统最终希望达到的业务效果包括：
+\begin{itemize}
+  \item 为商家提供低门槛入驻开店、店铺信息维护、商品与分类管理、库存管理、本店订单处理能力；
+  \item 为顾客提供跨店浏览与比价、购物车管理、下单与订单追踪、收货地址管理；
+  \item 为平台提供统一的商家管理、店铺管理、商品与订单管理能力；
+  \item 确保多商家场景下的数据隔离，商家仅能操作自己店铺的数据，顾客仅能查看自己的订单；
+  \item 通过模块化解耦架构，保证需求变更时影响范围可控，满足课程 TDD 开发要求。
+\end{itemize}
+
+
+\subsection{涉众分析}
+
+\begin{longtable}{@{}p{3cm}p{11.5cm}@{}}
+\toprule
+\textbf{涉众} & \textbf{主要诉求}\\
+\midrule
+\endhead
+顾客（移动端用户） & 便捷注册与登录；浏览平台内店铺与商品、查看价格与库存；
+管理购物车并下单；查询个人订单；维护个人信息与收货地址\\
+商家 & 低门槛注册入驻；自主开店、关店与临时闭店；维护店铺信息与商品、库存；
+及时处理本店订单；\textbf{确保自身经营数据不被其他商家访问}\\
+平台管理员 & 审核商家入驻；管理店铺上下线；停用违规账号；掌握平台运行状况\\
+项目干系人/管理层 & 控制项目范围与进度，确保系统达成经营目标\\
+\bottomrule
+\end{longtable}
+
+\subsection{范围}
+
+\textbf{系统边界}：本系统为多商家外卖平台，覆盖“商家入驻—店铺管理—商品上架—顾客浏览—加购—下单—订单履约”的完整交易闭环。
+
+\textbf{与其他系统的关系}：
+\begin{itemize}
+  \item 通过阿里云短信服务接口发送顾客登录验证码；
+  \item 支付方式本阶段仅记录支付方式，不接入真实支付渠道。
+\end{itemize}
+
+\textbf{使用范围}：供平台入驻商家（商家端）、消费者（移动端）及平台管理员（后台）使用。
+
+\textbf{不包含的内容}：
+\begin{itemize}
+  \item 不包含商家资质线下审核，入驻由平台管理员人工审核；
+  \item 不包含平台佣金结算与分账；
+  \item 不与财务软件对接，支付流水与订单数据不自动同步至财务系统，对账与记账由财务人员依据系统导出的订单数据人工完成；
+  \item 不包含退款与售后处理流程，仅支持订单支付前取消；
+  \item 不包含骑手调度与配送追踪；
+  \item 不包含营销活动（优惠券、满减、会员积分等）。
+\end{itemize}
+
+%================================================================
+\section{业务概念分析}
+%================================================================
+
+\subsection{概述}
+
+从业务角度看，系统需要管理的核心对象主要包括：\textbf{商家}、\textbf{店铺}、\textbf{菜品}、\textbf{套餐}、\textbf{分类}、\textbf{购物车}、\textbf{订单}与\textbf{订单明细}、\textbf{收货地址}，以及两类操作者——\textbf{顾客（用户）}与\textbf{员工}。其中菜品与套餐是菜单的组成单元，购物车是下单的临时容器，订单是交易结果的承载。
+
+\subsection{业务概念一览}
+
+系统的核心业务概念及其关系如图~\ref{fig:class} 所示。
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=Stealth, node distance=0.7cm,
+  mult/.style={font=\scriptsize, inner sep=0.5pt, fill=white}]
+
+  % ---------- 用户列 ----------
+  \node[uml] (addr) {
+    \textbf{AddressBook（地址）}
+    \nodepart{second}
+    -id: Long\\
+    -用户id: Long\\
+    -收货人: String\\
+    -手机号: String\\
+    -详细地址: String\\
+    -是否默认: Integer
+  };
+
+  \node[uml, below=of addr] (user) {
+    \textbf{User（顾客）}
+    \nodepart{second}
+    -id: Long\\
+    -姓名: String\\
+    -手机号: String\\
+    -性别: String\\
+    -状态: Integer
+  };
+
+  \node[uml, below=of user] (cart) {
+    \textbf{ShoppingCart（购物车）}
+    \nodepart{second}
+    -id: Long\\
+    -用户id: Long\\
+    -菜品id: Long\\
+    -套餐id: Long\\
+    -数量: Integer\\
+    -金额: BigDecimal
+  };
+
+  % ---------- 订单列 ----------
+  \node[uml, right=1.5cm of user] (order) {
+    \textbf{Orders（订单）}
+    \nodepart{second}
+    -id: Long\\
+    -订单号: String\\
+    -订单状态: Integer\\
+    -下单用户id: Long\\
+    -店铺id: Long\\
+    -地址id: Long\\
+    -实收金额: BigDecimal\\
+    -支付方式: Integer
+  };
+
+  \node[uml, below=of order] (od) {
+    \textbf{OrderDetail（订单明细）}
+    \nodepart{second}
+    -id: Long\\
+    -订单id: Long\\
+    -菜品id: Long\\
+    -套餐id: Long\\
+    -数量: Integer\\
+    -金额: BigDecimal
+  };
+
+  % ---------- 菜单列 ----------
+  \node[uml, right=1.5cm of order] (cat) {
+    \textbf{Category（分类）}
+    \nodepart{second}
+    -id: Long\\
+    -店铺id: Long\\
+    -类型: Integer\\
+    -分类名称: String\\
+    -顺序: Integer
+  };
+
+  \node[uml, below=of cat] (dish) {
+    \textbf{Dish（菜品）}
+    \nodepart{second}
+    -id: Long\\
+    -菜品分类id: Long\\
+    -菜品名称: String\\
+    -菜品价格: BigDecimal\\
+    -状态: Integer\\
+    -顺序: Integer
+  };
+
+  \node[uml, below=of dish] (flavor) {
+    \textbf{DishFlavor（口味）}
+    \nodepart{second}
+    -id: Long\\
+    -菜品id: Long\\
+    -口味名称: String\\
+    -口味数据: String
+  };
+
+  % ---------- 套餐列 ----------
+  \node[uml, right=1.5cm of cat] (setm) {
+    \textbf{Setmeal（套餐）}
+    \nodepart{second}
+    -id: Long\\
+    -分类id: Long\\
+    -套餐名称: String\\
+    -套餐价格: BigDecimal\\
+    -状态: Integer
+  };
+
+  \node[uml, right=1.5cm of dish] (smd) {
+    \textbf{SetmealDish（套餐菜品）}
+    \nodepart{second}
+    -id: Long\\
+    -套餐id: Long\\
+    -菜品id: Long\\
+    -份数: Integer
+  };
+
+  % ---------- 新增：商家与店铺 ----------
+  \node[uml, above=of cat] (shop) {
+    \textbf{Shop（店铺）}
+    \nodepart{second}
+    -id: Long\\
+    -商家id: Long\\
+    -店铺名称: String\\
+    -店铺地址: String\\
+    -联系电话: String\\
+    -状态: Integer
+  };
+
+  \node[uml, left=1.5cm of shop] (merchant) {
+    \textbf{Merchant（商家）}
+    \nodepart{second}
+    -id: Long\\
+    -用户名: String\\
+    -商家名称: String\\
+    -密码: String\\
+    -手机号: String\\
+    -状态: Integer
+  };
+
+
+  % ==================================================
+  % 原有关系：保持不变
+  % ==================================================
+
+  % ---------- 竖直连线 ----------
+  \draw[arr] (user.north) -- (addr.south)
+       node[mult, pos=0.3, left=4pt]{1}
+       node[mult, pos=0.7, left=4pt]{0..*};
+
+  \draw[arr] (user.south) -- (cart.north)
+       node[mult, pos=0.3, left=4pt]{1}
+       node[mult, pos=0.7, left=4pt]{0..*};
+
+  \draw[arr] (order.south) -- (od.north)
+       node[mult, pos=0.3, left=4pt]{1}
+       node[mult, pos=0.7, left=4pt]{1..*};
+
+  \draw[arr] (cat.south) -- (dish.north)
+       node[mult, pos=0.3, left=4pt]{1}
+       node[mult, pos=0.7, left=4pt]{0..*};
+
+  \draw[arr] (dish.south) -- (flavor.north)
+       node[mult, pos=0.3, left=4pt]{1}
+       node[mult, pos=0.7, left=4pt]{0..*};
+
+  \draw[arr] (setm.south) -- (smd.north)
+       node[mult, pos=0.3, left=4pt]{1}
+       node[mult, pos=0.7, left=4pt]{1..*};
+
+    \draw[arr]
+       (shop.south) -- (cat.north)
+       node[mult, pos=0.3, left=4pt]{1}
+       node[mult, pos=0.7, left=4pt]{0..*};
+
+
+  % ---------- 水平连线 ----------
+  \draw[arr] (addr.east) -- (order.west)
+       node[mult, pos=0.3, above=4pt]{1}
+       node[mult, pos=0.7, above=4pt]{0..*};
+
+  \draw[arr] (cat.east) -- (setm.west)
+       node[mult, pos=0.1, above=4pt]{1}
+       node[mult, pos=0.8, above=4pt]{0..*};
+
+  \draw[arr] (smd.west) -- (dish.east)
+       node[mult, pos=0.2, above=4pt]{0..*}
+       node[mult, pos=0.9, above=4pt]{1};
+
+  \draw[arr] (shop.west) -- (order.east)
+       node[mult, pos=0.3, above]{1}
+       node[mult, pos=0.7, above]{0..*};
+
+    \draw[arr]
+       (merchant.east) -- (shop.west)
+       node[mult, pos=0.1, above=4pt]{1}
+       node[mult, pos=0.8, above=4pt]{0..*};
+
+
+  \draw[arr] (user.east) -- (order.west)
+       node[mult, pos=0.1, below=4pt]{1}
+       node[mult, pos=0.8, below=4pt]{0..*};
+
+
+  % ---------- 原有虚线关联：保持方向和数量不变 ----------
+  % OrderDetail -> Dish
+  \draw[dashed,arr]
+       (od.east)
+       to[bend left=15]
+       node[mult, pos=0.8, above=4pt]{0..1}
+       (dish.south west);
+
+  % OrderDetail -> Setmeal
+  \draw[dashed,arr]
+       (od.east)
+       to[bend right=10]
+       node[mult, pos=0.95, above=4pt]{0..1}
+       (setm.south west);
+
+  % ShoppingCart -> Dish
+  \draw[dashed,arr]
+       (cart.east)
+       to[bend right=15]
+       node[mult, pos=0.95, below=6pt]{0..1}
+       (dish.south west);
+
+  % ShoppingCart -> Setmeal
+  \draw[dashed,arr]
+       (cart.east)
+       to[bend right=25]
+       node[mult, pos=0.94, below=8pt]{0..1}
+       (setm.south west);
+
+
+\end{tikzpicture}%
+}
+\caption{核心业务概念类图}
+\label{fig:class}
+\end{figure}
+
+
+
+\subsection{商家与店铺}
+
+商家（Merchant）是平台的供给侧主体，通过注册入驻后获得商家身份。每个商家可在平台上开设一个或多个店铺（Shop）。
+
+店铺包含以下核心属性：
+\begin{itemize}
+  \item 店铺名称（唯一）
+  \item 店铺地址
+  \item 联系电话
+  \item 营业时间
+  \item 店铺状态：营业中、休息中、临时闭店
+  \item 归属商家ID
+\end{itemize}
+
+店铺状态说明：
+\begin{itemize}
+  \item \textbf{营业中}：正常营业，用户可浏览商品并下单
+  \item \textbf{休息中}：暂停营业，用户可浏览但不可下单
+  \item \textbf{临时闭店}：紧急闭店，用户可浏览但不可下单
+\end{itemize}
+
+商家与店铺的关系为“一对多”：一个商家可拥有多个店铺，每个店铺归属唯一商家。店铺状态变更由商家在商家端操作。
+
+
+\subsection{外卖订单}
+
+“外卖订单（Orders）”是顾客一次交易行为的载体，是系统的核心业务对象之一，相关对象及其关系如下：
+
+\begin{itemize}
+  \item \textbf{订单（Orders）}：记录订单号、状态、下单顾客、关联地址、下单/结账时间、支付方式、实收金额、收货信息等。
+  \item \textbf{订单状态（status）}：订单在不同阶段的状态值——1 待付款、2 待派送、3 已派送、4 已完成、5 已取消。
+  \item \textbf{订单明细（OrderDetail）}：订单的每个条目，记录菜品或套餐、口味、数量、金额，与订单构成“一对多”聚合关系。
+  \item \textbf{收货地址（AddressBook）}：订单关联一个收货地址，地址归属于某顾客，与订单构成“一对多”关系。
+\end{itemize}
+
+一个订单对应多条订单明细，关联一个收货地址；订单由顾客发起，供后台员工查看与处理。
+
+\subsection{菜品与套餐}
+
+“菜品与套餐”是菜单的组成单元，相关对象及其关系如下：
+
+\begin{itemize}
+  \item \textbf{分类（Category）}：将菜品、套餐归类，type 区分“菜品分类”与“套餐分类”，一个分类下可有多个菜品或套餐。
+  \item \textbf{菜品（Dish）}：门店单品，含名称、价格、分类、图片、起售/停售状态、排序等。
+  \item \textbf{口味（DishFlavor）}：菜品可具备的多个口味选项（如辣度、忌口），一个菜品对应多条口味，构成“一对多”关系。
+  \item \textbf{套餐（Setmeal）}：由多个菜品按份数组合、以优惠价售卖，含名称、价格、分类、状态等。
+  \item \textbf{套餐菜品（SetmealDish）}：套餐与菜品之间的关联实体，记录套餐包含哪些菜品及份数，体现“多对多”关系。
+\end{itemize}
+
+菜品与套餐均可被加入购物车、进入订单明细。
+
+%================================================================
+\section{业务流程分析}
+%================================================================
+
+\subsection{概述}
+
+本节采用 UML \textbf{活动图}描述业务流程的执行顺序与分支，采用\textbf{状态机图}描述关键对象（订单、菜品/套餐）的状态变化，采用\textbf{顺序图}描述关键用例中对象之间的消息交互。
+
+\subsection{顾客点餐与下单流程}
+
+\textbf{(1) 活动图}：顾客从浏览店铺到完成下单的流程如图~\ref{fig:act_order} 所示。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=0.6cm]
+  \node[start] (s) {};
+  \node[action,below=of s] (browseShop) {浏览店铺列表};
+  \node[action,below=of browseShop] (enterShop) {进入店铺};
+  \node[action,below=of enterShop] (browse) {浏览商品};
+  \node[action,below=of browse] (addcart) {加入购物车};
+  \node[decision,below=of addcart] (more) {继续选购？};
+  \node[action,right=of more] (submit) {进入结算\\确认订单};
+  \node[decision,right=of submit] (hasaddr) {已有收货地址？};
+  \node[action,above=of hasaddr] (newaddr) {新增/选择收货地址};
+  \node[action,above=of newaddr] (checkStock) {校验库存};
+  \node[decision,above=of checkStock] (stockOk) {库存充足？};
+  \node[action,above=of stockOk] (pay) {提交订单\\（记录支付方式）};
+  \node[action,above=of pay] (done) {下单完成};
+  \node[endc,above=of done] (e) {};
+  \node[action,left=of stockOk] (stockFail) {提示库存不足\\修改购物车};
+  \node[action,below=of stockFail] (wait) {等待};
+
+  \draw[arr] (s)--(browseShop);
+  \draw[arr] (browseShop)--(enterShop);
+  \draw[arr] (enterShop)--(browse);
+  \draw[arr] (browse)--(addcart);
+  \draw[arr] (addcart)--(more);
+  \draw[arr] (more.west) -- ++(-1.8,0) |- (browse.west)
+     node[pos=0.25,left,font=\scriptsize]{是};
+  \draw[arr] (more) -- node[above=4pt,font=\scriptsize]{否} (submit);
+  \draw[arr] (submit)--(hasaddr);
+  \draw[arr] (hasaddr) -- node[right=4pt,font=\scriptsize]{否} (newaddr);
+  \draw[arr] (hasaddr.east) -- ++(1.2,0) |- (checkStock.east)
+     node[pos=0.25,right,font=\scriptsize]{是};
+  \draw[arr] (newaddr)--(checkStock);
+  \draw[arr] (checkStock)--(stockOk);
+  \draw[arr] (stockOk) -- node[right=4pt,font=\scriptsize]{是} (pay);
+  \draw[arr] (stockOk.north) -- ++(0,0.3) -- ++(-2.9,0) -- (stockFail.north)
+     node[pos=0.5,left,font=\scriptsize]{否};
+  \draw[arr] (stockFail.south) -- (wait.north);
+  \draw[arr] (wait.east) -- ++(0.5,0) |- (addcart.east);
+  \draw[arr] (pay)--(done);
+  \draw[arr] (done)--(e);
+\end{tikzpicture}
+\caption{顾客点餐与下单活动图}
+\label{fig:act_order}
+\end{figure}
+
+\textbf{(2) 状态机图}：订单状态的变化如图~\ref{fig:sm_order} 所示。
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=1.6cm]
+  \node[start] (s) {};
+  \node[state,right=of s] (p1) {待付款\\(1)};
+  \node[state,right=of p1] (p2) {待派送\\(2)};
+  \node[state,right=of p2] (p3) {已派送\\(3)};
+  \node[state,right=of p3] (p4) {已完成\\(4)};
+  \node[endc,right=of p4] (e) {};
+  \node[state,below=2.2cm of p1] (cancel) {已取消\\(5)};
+
+  \draw[arr] (s)--(p1) node[midway,above,font=\scriptsize]{提交订单};
+  \draw[arr] (p1)--(p2) node[midway,above,font=\scriptsize]{支付成功};
+  \draw[arr] (p2)--(p3) node[midway,above,font=\scriptsize]{后台派送};
+  \draw[arr] (p3)--(p4) node[midway,above,font=\scriptsize]{确认完成};
+  \draw[arr] (p4)--(e);
+  \draw[arr] (p1)--(cancel)
+       node[midway,left,font=\scriptsize,align=right]{顾客取消\\/超时未支付};
+  \draw[arr] (p2) to[out=270,in=0]
+       node[pos=0.25,right,font=\scriptsize]{商家取消} (cancel.east);
+  \draw[arr] (cancel) -| (e);
+\end{tikzpicture}
+\caption{订单状态机图}
+\label{fig:sm_order}
+\end{figure}
+
+
+\subsection{后台菜品与订单管理流程}
+
+\textbf{(1) 活动图}：员工登录后台进行菜品/套餐/订单管理的流程如图~\ref{fig:act_backend} 所示。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=0.75cm]
+  \node[start] (s) {};
+  \node[action,below=of s] (login) {员工登录（账号密码）};
+  \node[decision,below=of login] (ok) {登录成功？};
+  \node[action,below=of ok] (choose) {选择管理模块};
+  \node[decision,below=of choose] (which) {管理对象};
+  \node[action,below left=1.6cm and 1.4cm of which] (dish) {菜品/套餐/分类管理};
+  \node[action,below right=1.6cm and 1.4cm of which] (order) {订单管理};
+  \node[action,below=1.6cm of which] (emp) {员工管理};
+  \node[endc,below=of which] (e) {};
+  \draw[arr] (s)--(login);
+  \draw[arr] (login)--(ok);
+  \draw[arr] (ok.west) -- ++(-1.0,0) |- (login.west)
+     node[pos=0.2,left,font=\scriptsize]{否};
+  \draw[arr] (ok) -- node[right,font=\scriptsize]{是} (choose);
+  \draw[arr] (choose)--(which);
+  \draw[arr] (which) -- node[left,font=\scriptsize]{菜单} (dish);
+  \draw[arr] (which) -- node[right,font=\scriptsize]{订单} (order);
+  \draw[arr] (which.south) -- (emp.north)
+     node[midway,right,font=\scriptsize]{账号};
+  \draw[arr] (dish)--(choose);
+  \draw[arr] (order)--(choose);
+  \draw[arr] (emp.south) -- ++(0,-0.5) -- ++(-5.5,0) |- (choose.west);
+\end{tikzpicture}
+\caption{后台管理活动图}
+\label{fig:act_backend}
+\end{figure}
+
+\textbf{(2) 状态机图}：菜品/套餐的起售与停售状态如图~\ref{fig:sm_dish} 所示。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=2.4cm]
+  \node[start] (s) {};
+  \node[state,right=of s] (on) {起售\\(status=1)};
+  \node[state,right=of on] (off) {停售\\(status=0)};
+  \draw[arr] (s)--(on);
+  \draw[arr] (on) to[bend left=20] node[above,font=\scriptsize]{停售} (off);
+  \draw[arr] (off) to[bend left=20] node[below,font=\scriptsize]{起售} (on);
+\end{tikzpicture}
+\caption{菜品/套餐状态机图}
+\label{fig:sm_dish}
+\end{figure}
+
+\textbf{(3) 顺序图}：顾客提交订单（下单）过程中各对象的交互如图~\ref{fig:seq_order} 所示。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\scriptsize,scale=0.95]
+  \node (cust) at (0,0)   {顾客};
+  \node (ctl)  at (2.6,0) {\shortstack{Order\\Controller}};
+  \node (svc)  at (5.2,0) {\shortstack{Order\\Service}};
+  \node (dao)  at (7.8,0) {\shortstack{Cart/Order\\Mapper}};
+
+  \draw[arr] (0,-0.3) -- node[above]{1. 提交订单} (2.6,-0.5);
+  \draw[arr] (2.6,-0.7) -- node[above]{2. 处理下单请求} (5.2,-0.9);
+  \draw[arr] (5.2,-0.7) -- node[above]{3. 查询购物车} (7.8,-0.9);
+  \draw[arr,dashed] (7.8,-1.7) -- node[above]{4. 返回购物车数据} (5.2,-1.9);
+  \draw[arr] (5.2,-2.5) -- node[above]{5. 保存订单+明细(事务)} (7.8,-2.7);
+  \draw[arr] (8.0,-2.9) -- node[above]{6. 清空购物车} (10.6,-3.1);
+  \draw[arr,dashed] (10.2,-3.4) -- node[above]{7. 返回订单结果} (7.6,-3.6);
+  \draw[arr,dashed] (7.6,-3.8) -- node[above]{8. 显示下单成功} (5,-4.0);
+\end{tikzpicture}
+\caption{下单流程顺序图}
+\label{fig:seq_order}
+\end{figure}
+
+\subsection{商家注册与入驻流程}
+
+商家访问注册页面 → 填写商家信息（手机号、密码、商家名称、联系人） → 提交注册 → 系统校验手机号唯一 → 注册成功 → 商家登录 → 进入开店页 → 填写店铺信息 → 提交开店申请 → 系统校验店铺名称唯一 → 创建店铺（状态默认：待审核） → 等待平台管理员审核 → 审核通过后店铺状态变为“营业中”
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=0.6cm]
+  \node[start] (s) {};
+  \node[action,below=of s] (register) {商家填写注册信息};
+  \node[action,below=of register] (submitReg) {提交注册};
+  \node[decision,below=of submitReg] (phoneOk) {手机号唯一？};
+  \node[action,right=of phoneOk] (regFail) {提示“手机号已注册”};
+  \node[action,below=of phoneOk] (login) {商家登录};
+  \node[action,below=of login] (fillShop) {填写店铺信息};
+  \node[action,below=of fillShop] (submitShop) {提交开店申请};
+  \node[decision,below=of submitShop] (nameOk) {店铺名称唯一？};
+  \node[action,right=of nameOk] (shopFail) {提示“店铺名称已存在”};
+  \node[action,below=of nameOk] (createShop) {创建店铺（状态：待审核）};
+  \node[action,below=of createShop] (audit) {平台管理员审核};
+  \node[decision,below=of audit] (auditOk) {审核通过？};
+  \node[action,below=of auditOk] (open) {店铺状态变为“营业中”};
+  \node[endc,below=of open] (e) {};
+
+  \draw[arr] (s) -- (register);
+  \draw[arr] (register) -- (submitReg);
+  \draw[arr] (submitReg) -- (phoneOk);
+  \draw[arr] (phoneOk) -- node[right,font=\scriptsize]{是} (login);
+  \draw[arr] (phoneOk.east) -- node[above,font=\scriptsize]{否} (regFail.west);
+  \draw[arr] (regFail.north) -- ++(0,2.8) -- (register.east)
+       node[pos=0.5,above,font=\scriptsize]{重新填写};
+  \draw[arr] (login) -- (fillShop);
+  \draw[arr] (fillShop) -- (submitShop);
+  \draw[arr] (submitShop) -- (nameOk);
+  \draw[arr] (nameOk) -- node[right,font=\scriptsize]{是} (createShop);
+  \draw[arr] (nameOk.east) -- node[above,font=\scriptsize]{否} (shopFail.west);
+  \draw[arr] (shopFail.north) -- ++(0,2.9) -- (fillShop.east)
+       node[pos=0.5,above,font=\scriptsize]{重新填写};
+  \draw[arr] (createShop) -- (audit);
+  \draw[arr] (audit) -- (auditOk);
+  \draw[arr] (auditOk) -- node[right,font=\scriptsize]{是} (open);
+  \draw[arr] (auditOk.west) -- ++(-1.2,0) |- (createShop.west)
+       node[pos=0.2,left,font=\scriptsize]{否（修改后重新提交）};
+  \draw[arr] (open) -- (e);
+\end{tikzpicture}
+\caption{商家注册与入驻活动图}
+\label{fig:act_merchant_register}
+\end{figure}
+
+
+\subsection{开店/关店/临时闭店流程}
+
+商家登录 → 进入店铺管理页面 → 选择操作：
+\begin{itemize}
+  \item \textbf{开店}：当前无店铺 → 填写店铺信息 → 提交开店申请 → 平台管理员审核 → 审核通过后开店成功
+  \item \textbf{关店}：当前店铺营业中 → 点击“关店” → 确认关店 → 店铺状态变为“已关店”（停止接单）
+  \item \textbf{临时闭店}：当前店铺营业中 → 点击“临时闭店” → 确认 → 店铺状态变为“临时闭店”（暂停接单，用户可浏览不可下单）
+\end{itemize}
+
+
+\subsection{店铺状态机图}
+
+店铺状态流转如图~\ref{fig:sm_shop} 所示。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=2.2cm]
+  \node[start] (s) {};
+  \node[state,right=of s] (auditing) {待审核};
+  \node[state,right=of auditing] (open) {营业中};
+  \node[state,below=of open] (rest) {休息中};
+  \node[state,right=of rest] (closed) {临时闭店};
+  \node[state,below=of rest] (off) {已关店};
+  \node[endc,right=of off] (e) {};
+
+  \draw[arr] (s) -- (auditing)
+       node[midway,above,font=\scriptsize]{商家提交开店申请};
+  \draw[arr] (auditing) -- (open)
+       node[midway,above,font=\scriptsize]{管理员审核通过};
+  \draw[arr] (auditing.south) -- ++(0,-0.4) -| (off.east)
+       node[pos=0.2,below,font=\scriptsize]{管理员驳回};
+  \draw[arr] (open) -- (rest)
+       node[midway,left,font=\scriptsize]{商家操作};
+  \draw[arr] (rest) -- (open)
+       node[midway,right,font=\scriptsize]{商家操作};
+  \draw[arr] (open) -- (closed)
+       node[midway,above,font=\scriptsize]{商家操作};
+  \draw[arr] (closed) -- (open)
+       node[midway,below,font=\scriptsize]{商家操作};
+  \draw[arr] (rest) -- (off)
+       node[midway,left,font=\scriptsize]{商家关店};
+  \draw[arr] (closed) -- (off)
+       node[midway,right,font=\scriptsize]{商家关店};
+  \draw[arr] (off) -- (e);
+\end{tikzpicture}
+\caption{店铺状态机图}
+\label{fig:sm_shop}
+\end{figure}
+
+店铺状态说明：
+\begin{itemize}
+  \item \textbf{待审核}：商家提交开店申请后的初始状态，等待平台管理员审核
+  \item \textbf{营业中}：正常营业，用户可浏览商品并下单
+  \item \textbf{休息中}：暂停营业，用户可浏览但不可下单
+  \item \textbf{临时闭店}：紧急闭店，用户可浏览但不可下单
+  \item \textbf{已关店}：店铺永久关闭，不再接受订单
+\end{itemize}
+
+
+\subsection{用户注册流程}
+
+顾客访问注册页面 → 填写手机号、密码、昵称 → 提交注册 → 系统校验手机号唯一 → 校验密码复杂度 → 加密密码 → 创建用户账号 → 注册成功 → 跳转登录页
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=0.6cm]
+  \node[start] (s) {};
+  \node[action,below=of s] (fill) {填写注册信息\\（手机号、密码、昵称）};
+  \node[action,below=of fill] (submit) {提交注册};
+  \node[decision,below=of submit] (phoneOk) {手机号唯一？};
+  \node[decision,below=of phoneOk] (pwdOk) {密码复杂度符合？};
+  \node[action,right=of phoneOk] (phoneFail) {提示“手机号已注册”};
+  \node[action,right=of pwdOk] (pwdFail) {提示密码规则};
+  \node[action,below=of pwdOk] (encrypt) {加密密码};
+  \node[action,below=of encrypt] (save) {创建用户账号};
+  \node[action,below=of save] (done) {注册成功};
+  \node[endc,below=of done] (e) {};
+
+  \draw[arr] (s) -- (fill);
+  \draw[arr] (fill) -- (submit);
+  \draw[arr] (submit) -- (phoneOk);
+  \draw[arr] (phoneOk) -- node[right,font=\scriptsize]{是} (pwdOk);
+  \draw[arr] (phoneOk.east) -- node[above,font=\scriptsize]{否} (phoneFail.west);
+  \draw[arr] (phoneFail.south) -- ++(0,-0.4) -| (fill.east)
+       node[pos=0.2,right,font=\scriptsize]{重新填写};
+  \draw[arr] (pwdOk) -- node[right,font=\scriptsize]{是} (encrypt);
+  \draw[arr] (pwdOk.east) -- node[above,font=\scriptsize]{否} (pwdFail.west);
+  \draw[arr] (pwdFail.south) -- ++(0,-0.4) -| (fill.east)
+       node[pos=0.2,right,font=\scriptsize]{重新填写};
+  \draw[arr] (encrypt) -- (save);
+  \draw[arr] (save) -- (done);
+  \draw[arr] (done) -- (e);
+\end{tikzpicture}
+\caption{用户注册活动图}
+\label{fig:act_user_register}
+\end{figure}
+
+
+\subsection{购物车增删改完整流程}
+
+\begin{enumerate}
+  \item \textbf{加入购物车}：
+    顾客在商品详情页点击“加入购物车” → 系统校验库存 → 库存充足则加入（同一商品数量累加） → 返回加入成功
+
+  \item \textbf{查看购物车}：
+    顾客进入购物车页面 → 系统按店铺分组展示所有已加商品（含名称、价格、数量、小计） → 显示购物车总价
+
+  \item \textbf{修改数量}：
+    顾客点击“+1”或“-1” → 系统更新数量 → 数量为0时自动删除该商品 → 返回更新后的购物车
+
+  \item \textbf{删除单项}：
+    顾客点击某商品的“删除”按钮 → 系统弹出确认框 → 顾客确认 → 系统删除该商品 → 返回更新后的购物车
+
+  \item \textbf{清空购物车}：
+    顾客点击“清空购物车” → 系统弹出确认框 → 顾客确认 → 系统删除该用户所有购物车记录 → 购物车为空
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=0.6cm]
+  \node[start] (s) {};
+  \node[action,below=of s] (view) {查看购物车};
+  \node[decision,below=of view] (op) {选择操作};
+  \node[action,below left=1.8cm and 1.5cm of op] (add) {加入购物车\\（从商品详情页）};
+  \node[action,below=of op] (mod) {修改数量};
+  \node[action,below right=1.8cm and 1.5cm of op] (del) {删除单项};
+  \node[action,right=of op] (clear) {清空购物车};
+  \node[action,below=of add] (addDone) {加入成功};
+  \node[action,below=of mod] (modDone) {数量更新};
+  \node[action,below=of del] (delDone) {删除成功};
+  \node[action,below=of clear] (clearDone) {清空成功};
+  \node[endc,below=2.0cm of modDone] (e) {};
+
+  \draw[arr] (s) -- (view);
+  \draw[arr] (view) -- (op);
+  \draw[arr] (op) -- node[left,font=\scriptsize]{加入} (add);
+  \draw[arr] (op) -- node[right,font=\scriptsize]{修改} (mod);
+  \draw[arr] (op) -- node[right,font=\scriptsize]{删除} (del);
+  \draw[arr] (op) -- node[above,font=\scriptsize]{清空} (clear);
+  \draw[arr] (add) -- (addDone);
+  \draw[arr] (mod) -- (modDone);
+  \draw[arr] (del) -- (delDone);
+  \draw[arr] (clear) -- (clearDone);
+  \draw[arr] (addDone.south) -- ++(0,-0.3) -| (view.west);
+  \draw[arr] (modDone.south) -- ++(0,-0.3) -| (view.west);
+  \draw[arr] (delDone.south) -- ++(0,-0.3) -| (view.west);
+  \draw[arr] (clearDone.south) -- ++(0,-0.3) -| (view.west);
+  \draw[arr] (modDone) -- (e);
+\end{tikzpicture}
+\caption{购物车增删改活动图}
+\label{fig:act_cart}
+\end{figure}
+
+%================================================================
+\section{功能性需求}
+%================================================================
+
+\subsection{执行者分析}
+
+系统的执行者分为三类：顾客与商家均为在平台注册的账号主体，二者共有注册、登录、
+退出与个人信息维护等行为，故抽象出父执行者\textbf{“注册用户”}；
+平台管理员由平台方直接分配，不经公开注册流程，因此独立于该继承体系。
+执行者及其继承关系如图~\ref{fig:actor} 所示。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+  \newcommand{\act}[3]{%
+    \begin{scope}[shift={(#2,#3)}]
+      \draw[thick] (0,0.2) circle (0.22);
+      \draw[thick] (0,0) -- (0,-0.6);
+      \draw[thick] (-0.35,-0.25) -- (0.35,-0.25);
+      \draw[thick] (0,-0.6) -- (-0.3,-1.0);
+      \draw[thick] (0,-0.6) -- (0.3,-1.0);
+      \node[align=center] at (0,-1.4) {#1};
+    \end{scope}}
+
+  \act{\textbf{注册用户}\\（抽象）}{3.2}{0}
+  \act{顾客}{0}{-3.6}
+  \act{商家}{6.4}{-3.6}
+  \act{平台管理员}{11.2}{-1.8}
+
+  % UML 泛化：空心三角箭头指向父执行者
+  \draw[-{Triangle[open,length=3mm,width=3mm]},thick]
+       (0.3,-3.2) -- (2.7,-2.0);
+  \draw[-{Triangle[open,length=3mm,width=3mm]},thick]
+       (6.1,-3.2) -- (3.7,-2.0);
+  \node[align=left,anchor=west] at (12.6,-1.8)
+       {\footnotesize 平台管理员不经公开注册，\\
+        \footnotesize 由平台方直接分配账号，\\
+        \footnotesize 故不继承“注册用户”。};
+\end{tikzpicture}
+\caption{执行者及其继承关系}
+\label{fig:actor}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{注册用户（抽象执行者）}：不直接对应现实中的某类人员，
+        用于归纳顾客与商家共有的账号行为——注册、登录、退出、
+        查询与修改个人信息、账号状态校验。
+  \item \textbf{顾客}：平台的需求侧用户，浏览店铺与商品、管理购物车、
+        提交订单、查询订单、维护收货地址。
+  \item \textbf{商家}：平台的供给侧用户，注册入驻后开设店铺，
+        维护店铺营业状态、商品分类、商品与库存，并处理本店订单。
+        商家仅能操作\textbf{自己名下店铺}的数据。
+  \item \textbf{平台管理员}：审核商家入驻、管理店铺上下线、
+        停用违规账号，不参与具体经营活动。
+\end{itemize}
+
+\textbf{与原系统的差异}：原“门店员工／门店经理／财务人员／系统管理员”的
+内部科层式执行者结构已整体废弃——平台化后不存在门店内部的层级审批，
+原 \texttt{Employee} 的职责由\textbf{商家}承担，
+原“系统管理员”升级为\textbf{平台管理员}。
+
+
+
+\subsection{总用例图}
+
+系统总体用例图如图~\ref{fig:ucase} 所示，涵盖课程阶段一要求的
+用户、商家、店铺、商品、购物车、订单六大功能模块。
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+  % ---------- 系统边界 ----------
+  \draw[thick] (1.5,1.0) rectangle (17.0,-12.4);
+  \node[font=\normalsize] at (9.25,1.6) {\textbf{瑞吉外卖平台}};
+
+  % ---------- 顾客用例（左列） ----------
+  \node[ucase] (c1) at (4.2, 0.2)   {注册与登录};
+  \node[ucase] (c2) at (4.2,-1.25)  {维护个人信息};
+  \node[ucase] (c3) at (4.2,-2.7)   {浏览店铺列表};
+  \node[ucase] (c4) at (4.2,-4.15)  {查看店铺详情};
+  \node[ucase] (c5) at (4.2,-5.6)   {浏览商品与详情};
+  \node[ucase] (c6) at (4.2,-7.05)  {管理购物车};
+  \node[ucase] (c7) at (4.2,-8.5)   {提交订单};
+  \node[ucase] (c8) at (4.2,-9.95)  {查看我的订单};
+  \node[ucase] (c9) at (4.2,-11.4)  {管理收货地址};
+
+  % ---------- 商家用例（右列） ----------
+  \node[ucase] (m1) at (14.2, 0.2)  {注册与登录};
+  \node[ucase] (m2) at (14.2,-1.25) {维护商家信息};
+  \node[ucase] (m3) at (14.2,-2.7)  {开店与关店};
+  \node[ucase] (m4) at (14.2,-4.15) {临时闭店};
+  \node[ucase] (m5) at (14.2,-5.6)  {管理商品分类};
+  \node[ucase] (m6) at (14.2,-7.05) {管理商品与库存};
+  \node[ucase] (m7) at (14.2,-8.5)  {管理套餐};
+  \node[ucase] (m8) at (14.2,-9.95) {处理本店订单};
+
+  % ---------- 平台管理员用例（中部） ----------
+  \node[ucase] (a1) at (7.9,-8.6)   {审核商家入驻};
+  \node[ucase] (a2) at (11.4,-8.6)  {管理店铺与账号};
+
+  % ---------- 执行者 ----------
+  \newcommand{\act}[3]{%
+    \begin{scope}[shift={(#2,#3)}]
+      \draw[thick] (0,0.2) circle (0.22);
+      \draw[thick] (0,0) -- (0,-0.6);
+      \draw[thick] (-0.35,-0.25) -- (0.35,-0.25);
+      \draw[thick] (0,-0.6) -- (-0.3,-1.0);
+      \draw[thick] (0,-0.6) -- (0.3,-1.0);
+      \node[align=center] at (0,-1.4) {#1};
+    \end{scope}}
+  \act{顾客}{-0.5}{-5.2}
+  \act{商家}{19.3}{-4.7}
+  \act{平台管理员}{9.65}{-11.0}
+
+  % ---------- 关联：顾客 ----------
+  \foreach \u in {c1,c2,c3,c4,c5,c6,c7,c8,c9}
+    \draw[arr] (-0.1,-5.5) -- (\u.west);
+
+  % ---------- 关联：商家 ----------
+  \foreach \u in {m1,m2,m3,m4,m5,m6,m7,m8}
+    \draw[arr] (18.9,-5.0) -- (\u.east);
+
+  % ---------- 关联：平台管理员 ----------
+  \draw[arr] (9.65,-11.0) -- (a1.south);
+  \draw[arr] (9.65,-11.0) -- (a2.south);
+\end{tikzpicture}%
+}
+\caption{系统总用例图}
+\label{fig:ucase}
+\end{figure}
+
+\subsection{顾客（移动端用户）的用例}
+
+顾客通过手机号+短信验证码登录，可使用以下功能。核心用例详述如下：
+
+\subsubsection{1. 管理自己的购物车}
+包含 1.1 加入菜品/套餐到购物车、1.2 修改购物车条目数量、1.3 删除购物车条目、1.4 查看/清空购物车。
+
+\subsubsection{2. 管理自己的订单}
+包含 2.1 提交订单（下单）、2.2 查看自己的订单、2.3 查看订单明细、2.4 再来一单。
+
+\begin{ucase}{2.1 提交订单（下单）}
+  \item[编号] UC-2.1
+  \item[名称] 提交订单
+  \item[执行者] 顾客
+  \item[优先级] 高
+  \item[描述] 顾客确认购物车内容与收货地址后提交订单，系统生成订单并清空购物车。
+  \item[前置条件] 顾客已登录；购物车非空；已选择收货地址。
+  \item[基本流程] ① 顾客进入结算页；② 选择/确认收货地址与支付方式、备注；③ 提交订单；④ 系统在一个事务中保存订单与订单明细，清空购物车；⑤ 返回下单成功与订单号。
+  \item[结束状况] 生成一条订单及多条明细，购物车被清空。
+  \item[可选流程] 无地址时跳转新增地址后继续。
+  \item[异常流程] 提交过程中数据异常则事务回滚，订单不生成。
+  \item[说明] 下单不完成真实支付，仅记录支付方式。
+\end{ucase}
+
+\subsubsection{3. 管理自己的收货地址}
+包含 3.1 新增地址、3.2 修改地址、3.3 删除地址、3.4 设置默认地址。
+
+\begin{ucase}{3.1 新增地址}
+  \item[编号] UC-3.1
+  \item[名称] 新增地址
+  \item[执行者] 消费者
+  \item[优先级] 高
+  \item[描述] 消费者新增一条收货地址，方便下单时快速选择。
+  \item[前置条件] 消费者已登录。
+  \item[基本流程] ①消费者进入地址管理页面；②点击“新增地址”按钮；③系统显示新增地址表单；④消费者填写收货人姓名、联系电话、所在地区、详细地址；⑤消费者可勾选“设为默认地址”；⑥消费者点击“保存”提交；⑦系统校验表单信息完整、格式正确；⑧系统保存地址信息，关联当前用户；⑨系统返回保存成功信息。
+  \item[结束状况] 系统新增一条收货地址记录。
+  \item[可选流程] ①消费者勾选“设为默认地址” → ②系统将该地址设为默认，原默认地址取消。
+  \item[异常流程] ①收货人姓名为空 → 系统提示“请填写收货人姓名”；②联系电话格式错误 → ③系统提示“请填写正确的手机号”；④详细地址为空 → 系统提示“请填写详细地址”。
+  \item[说明] 每个用户可添加多条收货地址，默认地址只能有一个。
+\end{ucase}
+
+\begin{ucase}{3.2 修改地址}
+  \item[编号] UC-3.2
+  \item[名称] 修改地址
+  \item[执行者] 消费者
+  \item[优先级] 高
+  \item[描述] 消费者修改已有的收货地址信息。
+  \item[前置条件] 消费者已登录；地址存在。
+  \item[基本流程] ① 消费者进入地址管理页面；② 选择要修改的地址，点击“修改”按钮；③ 系统回显地址信息；④ 消费者修改收货人姓名、联系电话、所在地区、详细地址；⑤ 消费者点击“保存”提交；⑥ 系统校验修改后信息完整、格式正确；⑦ 系统更新地址信息；⑧ 系统返回修改成功信息。
+  \item[结束状况] 收货地址信息更新成功。
+  \item[可选流程] 无。
+  \item[异常流程] ① 收货人姓名为空 → 系统提示“请填写收货人姓名”；②  联系电话格式错误 → 系统提示“请填写正确的手机号”；③ 详细地址为空 → 系统提示“请填写详细地址”。
+  \item[说明] 修改后若该地址为默认地址，无需额外操作。
+\end{ucase}
+
+\begin{ucase}{3.3 删除地址}
+  \item[编号] UC-3.3
+  \item[名称] 删除地址
+  \item[执行者] 消费者
+  \item[优先级] 高
+  \item[描述] 消费者删除不再使用的收货地址。
+  \item[前置条件] 消费者已登录；地址存在。
+  \item[基本流程] ① 消费者进入地址管理页面；② 选择要删除的地址，点击“删除”按钮；③ 系统弹出确认框：“确定要删除该地址吗？”；④ 消费者点击“确定”；⑤ 系统删除该地址记录；⑥ 系统返回删除成功信息。
+  \item[结束状况] 该收货地址被删除。
+  \item[可选流程] ① 消费者点击“取消” → 取消删除操作。
+  \item[异常流程] ① 地址不存在 → 返回404；② 删除他人地址 → ③ 返回403。
+  \item[说明] 若删除的是默认地址，系统自动将剩余地址中最新的一条设为默认地址。
+\end{ucase}
+
+\begin{ucase}{3.4 设置默认地址}
+  \item[编号] UC-3.4
+  \item[名称] 设置默认地址
+  \item[执行者] 消费者
+  \item[优先级] 高
+  \item[描述] 消费者将某条地址设为默认地址，下单时自动选中。
+  \item[前置条件] 消费者已登录；地址存在。
+  \item[基本流程] ① 消费者进入地址管理页面；② 选择要设为默认的地址，点击“设为默认”按钮；③ 系统取消原默认地址的默认标记；④ 系统将该地址标记为默认地址；⑤ 系统返回设置成功信息。
+  \item[结束状况] 该地址被标记为默认地址，原默认地址取消默认标记。
+  \item[可选流程] 无
+  \item[异常流程] ① 地址不存在 → 返回404；② 操作他人地址 → ③返回403。
+  \item[说明] 每个用户只能有一个默认地址。
+\end{ucase}
+
+
+\subsubsection{4. 浏览菜品与套餐}
+包含 4.1 查看菜品分类、4.2 查看分类下的菜品列表、4.3 查看分类下的套餐列表。
+
+\begin{ucase}{4.1. 查看菜品分类}
+  \item[编号] UC-4.1
+  \item[名称] 查看菜品分类
+  \item[执行者] 消费者
+  \item[优先级] 高
+  \item[描述] 用户查看店铺下的菜品分类列表。
+  \item[前置条件] 无
+  \item[基本流程] ①用户进入某店铺页面；②系统查询该店铺下的所有菜品分类；③系统按排序号升序返回分类列表。
+  \item[结束状况] 系统数据不会发生变化。
+  \item[可选流程] 无
+  \item[异常流程] ①店铺不存在 → 返回404。
+  \item[说明] 菜品分类区分类型：①菜品分类，②套餐分类。仅返回该店铺下的分类。
+\end{ucase}
+
+\begin{ucase}{4.2. 查看分类下的菜品列表}
+  \item[编号] UC-4.2
+  \item[名称] 查看分类下的菜品列表
+  \item[执行者] 消费者
+  \item[优先级] 高
+  \item[描述] 用户查看某个分类下的所有菜品列表。
+  \item[前置条件] 无
+  \item[基本流程] ① 用户选择某个菜品分类；② 系统查询该分类下状态为“上架”的菜品；③ 系统按排序号升序返回菜品列表；④ 系统同时返回每个菜品的口味列表。
+  \item[结束状况] 系统数据不会发生变化。
+  \item[可选流程] 无
+  \item[异常流程] ①分类不存在 → ②返回404。
+  \item[说明] 仅返回“上架”状态的菜品，已下架菜品不可见。库存为0的菜品仍展示，但标识为“已售罄”。
+\end{ucase}
+
+\begin{ucase}{4.3. 查看分类下的套餐列表}
+  \item[编号] UC-4.3
+  \item[名称] 查看分类下的套餐列表
+  \item[执行者] 消费者
+  \item[优先级] 低
+  \item[描述] 用户查看某个分类下的所有套餐列表。
+  \item[前置条件] 无。
+  \item[基本流程] ① 用户选择某个套餐分类；② 系统查询该分类下状态为“上架”的套餐；③ 系统按排序号升序返回套餐列表；④ 系统同时返回每个套餐包含的菜品信息。
+  \item[结束状况] 系统数据不会发生变化。
+  \item[可选流程] 无。
+  \item[异常流程] ①分类不存在 → ②返回404。
+  \item[说明] 仅返回“上架”状态的套餐。套餐列表展示：名称、价格、图片、包含菜品简介。
+\end{ucase}
+
+\subsection{门店员工（后台）的用例}
+
+门店员工通过账号密码登录后台，可使用以下功能：
+
+\subsubsection{5. 登录系统}
+\begin{ucase}{5 登录系统}
+  \item[编号] UC-5
+  \item[优先级] 高
+  \item[描述] 员工输入账号密码登录后台，成功后服务端保存 Session。
+  \item[前置条件] 员工账号存在且状态为启用。
+  \item[基本流程] ① 输入用户名、密码；② 系统校验；③ 校验通过则写入 Session 并跳转首页。
+  \item[结束状况] 登录成功，进入后台首页。
+  \item[异常流程] 账号或密码错误提示“登录失败”；账号被禁用提示“账号已禁用”。
+\end{ucase}
+
+\subsubsection{6. 管理菜品分类}
+包含 6.1 新增分类、6.2 修改分类、6.3 删除分类、6.4 分页查询分类。
+
+\begin{ucase}{6.1. 新增分类}
+  \item[编号] UC-6.1
+  \item[名称] 新增分类
+  \item[执行者] 门店员工
+  \item[优先级] 高
+  \item[描述] 门店员工新增菜品或套餐的分类。
+  \item[前置条件] 门店员工已登录。
+  \item[基本流程] ① 门店员工进入分类管理页面；② 点击“新增分类”按钮；③ 系统显示新增分类表单；④ 门店员工填写分类名称、选择分类类型（菜品/套餐）、设置排序号；⑤ 门店员工点击“提交”；⑥ 系统校验分类名称唯一；⑦ 系统保存分类信息；⑧ 系统显示“新增分类成功”。
+  \item[结束状况] 系统创建新分类记录。
+  \item[可选流程] 无。
+  \item[异常流程] 分类名称已存在 → 系统提示“该分类名称已存在，请重新输入”； 分类名称为空 → 系统提示“请填写分类名称”。
+  \item[说明] 分类类型为：菜品分类，套餐分类。排序号越小显示越靠前。
+\end{ucase}
+
+\begin{ucase}{6.2. 修改分类}
+  \item[编号] UC-6.2
+  \item[名称] 修改分类
+  \item[执行者] 门店员工
+  \item[优先级] 高
+  \item[描述] 门店员工修改已有分类的名称或排序号。
+  \item[前置条件] 门店员工已登录；分类存在。
+  \item[基本流程] ① 门店员工在分类列表中点击“修改”按钮；② 系统弹出修改分类表单，回显原有信息；③ 门店员工修改分类名称或排序号；④ 门店员工点击“保存”；⑤ 系统更新分类信息；⑥ 系统显示“修改分类成功”。
+  \item[结束状况] 分类信息更新成功。
+  \item[可选流程] 无。
+  \item[异常流程]  修改后分类名称与其他分类重复 → 系统提示“该分类名称已存在”；分类名称为空 → 系统提示“请填写分类名称”。
+  \item[说明] 分类类型不可修改。
+\end{ucase}
+
+\begin{ucase}{6.3. 删除分类}
+  \item[编号] UC-6.3
+  \item[名称] 删除分类
+  \item[执行者] 门店员工
+  \item[优先级] 高
+  \item[描述] 门店员工删除不再使用的分类。
+  \item[前置条件] 门店员工已登录；分类存在。
+  \item[基本流程] ① 门店员工在分类列表中点击“删除”按钮；② 系统弹出确认框：“确定要删除该分类吗？”；③ 门店员工点击“确认”；④ 系统检查该分类下是否关联菜品或套餐；⑤ 系统删除分类；⑥ 系统显示“删除分类成功”。
+  \item[结束状况] 分类被删除，不再显示在列表中。
+  \item[可选流程]  门店员工点击“取消” → 取消删除操作。
+  \item[异常流程]  该分类下已关联菜品 → 系统提示“该分类已关联菜品，无法删除”； 该分类下已关联套餐 → 系统提示“该分类已关联套餐，无法删除”。
+  \item[说明] 删除分类前需校验是否有关联数据，有关联则不允许删除。
+\end{ucase}
+
+\begin{ucase}{6.4. 分页查询分类}
+  \item[编号] UC-6.4
+  \item[名称] 分页查询分类
+  \item[执行者] 门店员工
+  \item[优先级] 高
+  \item[描述] 门店员工分页查看所有分类列表。
+  \item[前置条件] 门店员工已登录。
+  \item[基本流程] ① 门店员工进入分类管理页面；② 系统默认按排序号升序显示分类列表；③ 门店员工可切换页码查看；④ 门店员工可按分类类型（菜品/套餐）筛选。
+  \item[结束状况] 系统数据不会发生变化。
+  \item[可选流程] 无
+  \item[异常流程] 无
+  \item[说明] 分类列表显示：分类名称、类型、排序号、创建时间、更新时间。分页参数：page（页码，默认1）、pageSize（每页条数，默认10）。
+\end{ucase}
+
+\subsubsection{7. 管理菜品}
+包含 7.1 新增菜品（含口味）、7.2 修改菜品、7.3 删除菜品、7.4 分页查询菜品、7.5 起售/停售菜品、7.6 上传菜品图片。
+
+\begin{ucase}{7.1. 新增菜品（含口味）}
+  \item[编号] UC-7.1
+  \item[名称] 新增菜品
+  \item[执行者] 门店员工
+  \item[优先级] 高
+  \item[描述] 门店员工新增菜品，同时设置菜品口味。
+  \item[前置条件] 门店员工已登录。
+  \item[基本流程] ① 门店员工进入菜品管理页面，点击“新增菜品”；② 系统显示新增菜品表单；③ 门店员工选择菜品分类、填写菜品名称、价格、描述、库存、图片；④ 门店员工填写菜品口味（如：不辣/微辣/中辣/特辣）；⑤ 门店员工点击“提交”；⑥ 系统校验同店铺内菜品名称唯一；⑦ 系统校验价格大于0、库存大于等于0；⑧ 系统创建菜品记录（状态默认为“下架”）；⑨ 系统保存菜品口味；⑩ 系统显示“新增菜品成功”。
+  \item[结束状况] 菜品创建成功，状态为“下架”，口味同时保存。
+  \item[可选流程]  菜品无口味 → 可跳过口味填写。
+  \item[异常流程] 同店铺菜品名称重复 → 系统提示“该菜品名称已存在”； 价格小于等于0 → 系统提示“价格必须大于0”； 库存小于0 → 系统提示“库存不能为负数”。
+  \item[说明] 菜品默认下架，需手动上架后用户端才可见。新增菜品和口味在一个事务中完成。
+\end{ucase}
+
+\begin{ucase}{7.2. 修改菜品}
+  \item[编号] UC-7.2
+  \item[名称] 修改菜品
+  \item[执行者] 门店员工
+  \item[优先级] 高
+  \item[描述] 门店员工修改已有菜品的信息。
+  \item[前置条件] 门店员工已登录；菜品存在。
+  \item[基本流程] ① 门店员工在菜品列表中点击“修改”按钮；② 系统回显菜品信息和口味列表；③ 门店员工修改菜品名称、价格、描述、库存、图片；④ 门店员工修改口味列表（新增/删除/修改）；⑤ 门店员工点击“保存”；⑥ 系统校验修改后信息的合法性；⑦ 系统更新菜品信息；⑧ 系统删除旧口味，保存新口味；⑨ 系统显示“修改菜品成功”。
+  \item[结束状况] 菜品信息更新成功，口味同步更新。
+  \item[可选流程] 无。
+  \item[异常流程]  修改后名称与同店铺其他菜品重复 → 系统提示“该菜品名称已存在”； 价格小于等于0 → 系统提示“价格必须大于0”。
+  \item[说明] 修改菜品和口味在一个事务中完成（先删旧口味，再存新口味）。
+\end{ucase}
+
+\begin{ucase}{7.3. 删除菜品}
+  \item[编号] UC-7.3
+  \item[名称] 删除菜品
+  \item[执行者] 门店员工
+  \item[优先级] 高
+  \item[描述] 门店员工删除菜品（逻辑删除）。
+  \item[前置条件] 门店员工已登录；菜品存在。
+  \item[基本流程] ① 门店员工在菜品列表中点击“删除”；② 系统弹出确认框；③ 门店员工确认删除；④ 系统将菜品标记为已删除（逻辑删除）；⑤ 系统显示“删除菜品成功”。
+  \item[结束状况] 菜品被逻辑删除，不再显示在商品列表中。
+  \item[可选流程] 门店员工点击“取消” → 取消删除操作。
+  \item[异常流程] 菜品不存在 → 返回404。
+  \item[说明] 使用逻辑删除（is\_deleted字段），便于数据恢复。已删除菜品不显示在用户端和后台管理端的商品列表中。
+\end{ucase}
+
+\begin{ucase}{7.4. 分页查询菜品}
+  \item[编号] UC-7.4
+  \item[名称] 分页查询菜品
+  \item[执行者] 门店员工
+  \item[优先级] 高
+  \item[描述] 门店员工分页查看所有菜品列表。
+  \item[前置条件] 门店员工已登录。
+  \item[基本流程] ① 门店员工进入菜品管理页面；② 系统默认按更新时间降序显示菜品列表；③ 门店员工可按菜品名称模糊搜索；④ 门店员工可切换页码查看；⑤ 每行菜品显示：名称、分类、价格、库存、状态（上架/下架）、图片。
+  \item[结束状况] 系统数据不会发生变化。
+  \item[可选流程] 无。
+  \item[异常流程] 无。
+  \item[说明] 分页参数：page（页码，默认1）、pageSize（每页条数，默认10）。返回数据中回填分类名称。
+\end{ucase}
+
+\begin{ucase}{7.5. 起售/停售菜品}
+  \item[编号] UC-7.5
+  \item[名称] 起售/停售菜品
+  \item[执行者] 门店员工
+  \item[优先级] 高
+  \item[描述] 门店员工将菜品上架或下架。
+  \item[前置条件] 门店员工已登录；菜品存在。
+  \item[基本流程] ① 门店员工在菜品列表中点击“起售”或“停售”；② 系统切换菜品的上架状态；③ 系统返回操作成功信息。
+  \item[结束状况] 菜品上架状态更新。
+  \item[可选流程] 无。
+  \item[异常流程]  菜品不存在 → 返回404。
+  \item[说明] 起售后用户端可见并可购买。停售后用户端不可见（或显示“已下架”）。
+\end{ucase}
+
+\begin{ucase}{7.6. 上传菜品图片}
+  \item[编号] UC-7.6
+  \item[名称] 上传菜品图片
+  \item[执行者] 门店员工
+  \item[优先级] 中
+  \item[描述] 门店员工上传菜品图片。
+  \item[前置条件] 门店员工已登录。
+  \item[基本流程] ① 门店员工在新增/修改菜品页面点击“上传图片”；② 系统弹出文件选择框；③ 门店员工选择本地图片文件；④ 系统校验文件格式和大小；⑤ 系统上传图片并生成访问URL；⑥ 系统返回图片URL。
+  \item[结束状况] 图片上传成功，返回可访问的图片URL。
+  \item[可选流程] 无。
+  \item[异常流程] 文件格式不支持（非jpg/png） → 系统提示“请上传jpg或png格式图片”；④. 文件大小超过限制 → 系统提示“图片大小不能超过2MB”。
+  \item[说明] 支持常见图片格式：jpg、jpeg、png。
+\end{ucase}
+
+\subsubsection{8. 管理套餐}
+包含 8.1 新增套餐（含菜品）、8.2 修改套餐、8.3 删除套餐、8.4 分页查询套餐、8.5 起售/停售套餐。
+
+\begin{ucase}{8.1. 新增套餐（含菜品）}
+  \item[编号] UC-8.1
+  \item[名称] 新增套餐
+  \item[执行者] 门店员工
+  \item[优先级] 中
+  \item[描述] 门店员工新增套餐，选择多个菜品组合成一个套餐。
+  \item[前置条件] 门店员工已登录。
+  \item[基本流程] ① 门店员工进入套餐管理页面，点击“新增套餐”；② 系统显示新增套餐表单；③ 门店员工选择套餐分类、填写套餐名称、价格、描述、图片；④ 门店员工选择套餐包含的菜品及数量；⑤ 门店员工点击“提交”；⑥ 系统校验套餐名称唯一；⑦ 系统校验价格大于0；⑧ 系统创建套餐记录（状态默认为“下架”）；⑨ 系统保存套餐-菜品关联关系；⑩ 系统显示“新增套餐成功”。
+  \item[结束状况] 套餐创建成功，状态为“下架”，关联菜品同时保存。
+  \item[可选流程] 无。
+  \item[异常流程] ⑥. 同店铺套餐名称重复 → 系统提示“该套餐名称已存在”；⑦. 价格小于等于0 → 系统提示“价格必须大于0”；④. 未选择任何菜品 → 系统提示“请至少选择一道菜品”。
+  \item[说明] 套餐默认下架，需手动上架后用户端才可见。一个套餐可包含多个菜品，每个菜品可设置数量。
+\end{ucase}
+
+\begin{ucase}{8.2. 修改套餐}
+  \item[编号] UC-8.2
+  \item[名称] 修改套餐
+  \item[执行者] 门店员工
+  \item[优先级] 中
+  \item[描述] 门店员工修改已有套餐的信息。
+  \item[前置条件] 门店员工已登录；套餐存在。
+  \item[基本流程] ① 门店员工在套餐列表中点击“修改”按钮；② 系统回显套餐信息及关联菜品列表；③ 门店员工修改套餐名称、价格、描述、图片；④ 门店员工修改关联菜品及数量；⑤ 门店员工点击“保存”；⑥ 系统校验修改后信息的合法性；⑦ 系统更新套餐信息；⑧ 系统删除旧关联，保存新关联；⑨ 系统显示“修改套餐成功”。
+  \item[结束状况] 套餐信息更新成功，关联菜品同步更新。
+  \item[可选流程] 无
+  \item[异常流程]  修改后名称与其他套餐重复 → 系统提示“该套餐名称已存在”；⑥. 价格小于等于0 → 系统提示“价格必须大于0”。
+  \item[说明] 修改套餐在一个事务中完成（先删旧关联，再存新关联）。
+\end{ucase}
+
+\begin{ucase}{8.3. 删除套餐}
+  \item[编号] UC-8.3
+  \item[名称] 删除套餐
+  \item[执行者] 门店员工
+  \item[优先级] 中
+  \item[描述] 门店员工删除套餐（支持批量删除）。
+  \item[前置条件] 门店员工已登录；套餐存在。
+  \item[基本流程] ① 门店员工在套餐列表中勾选一个或多个套餐；② 点击“删除”；③ 系统弹出确认框；④ 门店员工点击“确认”；⑤ 系统检查套餐状态是否为“在售”；⑥ 系统删除套餐记录；⑦ 系统删除套餐-菜品关联记录；⑧ 系统显示“删除套餐成功”。
+  \item[结束状况] 套餐及关联关系被删除。
+  \item[可选流程]  门店员工点击“取消” → 取消删除操作。
+  \item[异常流程]  套餐状态为“在售” → 系统提示“套餐正在售卖中，不能删除”。
+  \item[说明] 在售套餐不可删除，需先停售再删除。
+\end{ucase}
+
+\begin{ucase}{8.4. 分页查询套餐}
+  \item[编号] UC-8.4
+  \item[名称] 分页查询套餐
+  \item[执行者] 门店员工
+  \item[优先级] 中
+  \item[描述] 门店员工分页查看套餐列表。
+  \item[前置条件] 门店员工已登录。
+  \item[基本流程] ① 门店员工进入套餐管理页面；② 系统默认按更新时间降序显示套餐列表；③ 门店员工可按套餐名称模糊搜索；④ 门店员工可切换页码查看；⑤ 每行套餐显示：名称、分类、价格、状态（上架/下架）、图片。
+  \item[结束状况] 系统数据不会发生变化。
+  \item[可选流程] 无
+  \item[异常流程] 无
+  \item[说明] 分页参数：page（页码，默认1）、pageSize（每页条数，默认10）。返回数据中回填分类名称。
+\end{ucase}
+
+\begin{ucase}{8.5. 起售/停售套餐}
+  \item[编号] UC-8.5
+  \item[名称] 起售/停售套餐
+  \item[执行者] 门店员工
+  \item[优先级] 中
+  \item[描述] 门店员工将套餐上架或下架。
+  \item[前置条件] 门店员工已登录；套餐存在。
+  \item[基本流程] ① 门店员工在套餐列表中点击“起售”或“停售”；② 系统切换套餐的上架状态；③ 系统返回操作成功信息。
+  \item[结束状况] 套餐上架状态更新。
+  \item[可选流程] 无。
+  \item[异常流程]  套餐不存在 → 返回404。
+  \item[说明] 起售后用户端可见并可购买。停售后用户端不可见。
+\end{ucase}
+
+\subsubsection{9. 管理订单}
+包含 9.1 分页查询订单、9.2 修改订单状态（派送/完成）。
+
+\begin{ucase}{9.1. 分页查询订单}
+  \item[编号] UC-9.1
+  \item[名称] 分页查询订单
+  \item[执行者] 后台管理员
+  \item[优先级] 高
+  \item[描述] 后台管理员分页查看所有订单列表。
+  \item[前置条件] 后台管理员已登录。
+  \item[基本流程] ① 后台管理员进入订单管理页面；② 系统默认按创建时间倒序返回订单列表；③ 后台管理员可按订单状态筛选；④ 后台管理员可按下单时间范围筛选；⑤ 系统支持分页展示。
+  \item[结束状况] 系统数据不会发生变化。
+  \item[可选流程] 无。
+  \item[异常流程] 无。
+  \item[说明] 订单列表显示：订单号、用户信息、总价、状态、创建时间。
+\end{ucase}
+
+\begin{ucase}{9.2. 修改订单状态（派送/完成）}
+  \item[编号] UC-9.2
+  \item[名称] 修改订单状态
+  \item[执行者] 后台管理员、商家
+  \item[优先级] 高
+  \item[描述] 后台管理员或商家修改订单状态（派送/完成）。
+  \item[前置条件] 操作者已登录且有权限；订单存在；订单状态为“已支付”。
+  \item[基本流程] ① 操作者在订单详情页点击“派送”或“完成”；② 系统校验订单当前状态；③ 系统更新订单状态；④ 系统返回操作成功信息。
+  \item[结束状况] 订单状态更新。
+  \item[可选流程] 无。
+  \item[异常流程] ②. 订单状态不是“已支付” → 系统提示“当前状态不可操作”。
+  \item[说明] 派送和完成是订单状态流转的关键节点。
+\end{ucase}
+
+\subsection{门店经理的用例}
+
+门店经理在员工功能基础上，额外承担订单整体把控与经营数据查看：
+
+\subsubsection{10. 修改订单状态（派送）}
+\begin{ucase}{10 修改订单状态}
+  \item[执行者] 门店经理/员工
+  \item[优先级] 中
+  \item[描述] 将“待派送”状态的订单置为“已派送”。
+  \item[前置条件] 订单状态为“待派送”。
+  \item[基本流程] ① 进入订单列表；② 对目标订单点击“派送”；③ 系统更新订单状态。
+  \item[结束状况] 订单状态更新为“已派送”。
+  \item[异常流程] 状态不合法时提示操作失败。
+\end{ucase}
+
+\subsubsection{11. 查看经营数据}
+包含 11.1 查看订单统计、11.2 导出统计报表（说明：导出功能为规划项，当前以订单分页查询为主）。
+
+\subsection{系统管理员的用例}
+
+\subsubsection{12. 管理系统用户（员工账号）}
+包含 12.1 新增员工、12.2 修改员工、12.3 启用/停用员工、12.4 分页查询员工。
+
+\begin{ucase}{12.1 新增员工}
+\item[编号] UC-12.1
+\item[名称] 新增员工
+\item[执行者] 系统管理员
+\item[优先级] 中
+\item[描述] 管理员新增后台员工账号，设置初始密码。
+\item[前置条件] 管理员已登录。
+\item[基本流程] ① 填写员工信息；② 系统校验信息合法性；③ 保存员工账号，设置初始密码。
+\item[结束状况] 新增一条员工记录，账号状态为启用。
+\item[异常流程] 用户名已存在时提示"账号已存在"。
+\end{ucase}
+
+\begin{ucase}{12.2. 修改员工}
+  \item[编号] UC-12.2
+  \item[名称] 修改员工
+  \item[执行者] 系统管理员
+  \item[优先级] 中
+  \item[描述] 系统管理员修改已有员工的信息。
+  \item[前置条件] 系统管理员已登录；员工账号存在。
+  \item[基本流程] ① 系统管理员在员工列表中点击“修改”按钮；② 系统回显员工信息；③ 系统管理员修改员工姓名、手机号、角色；④ 系统管理员点击“保存”；⑤ 系统校验修改后信息的合法性；⑥ 系统更新员工信息；⑦ 系统显示“修改员工成功”。
+  \item[结束状况] 员工信息更新成功。
+  \item[可选流程] 无。
+  \item[异常流程] 无。
+  \item[说明] 用户名不可修改。
+\end{ucase}
+
+\begin{ucase}{12.3. 启用/停用员工}
+  \item[编号] UC-12.3
+  \item[名称] 启用/停用员工
+  \item[执行者] 系统管理员
+  \item[优先级] 中
+  \item[描述] 系统管理员启用或停用员工账号。
+  \item[前置条件] 系统管理员已登录；员工账号存在。
+  \item[基本流程] ① 系统管理员在员工列表中点击“启用”或“停用”按钮；② 系统切换员工账号状态；③ 系统返回操作成功信息。
+  \item[结束状况] 员工账号状态更新。
+  \item[可选流程] 无。
+  \item[异常流程] 无。
+  \item[说明] 账号被停用后，员工将无法登录后台系统。
+\end{ucase}
+
+\begin{ucase}{12.4. 分页查询员工}
+  \item[编号] UC-12.4
+  \item[名称] 分页查询员工
+  \item[执行者] 系统管理员
+  \item[优先级] 中
+  \item[描述] 系统管理员分页查看员工列表。
+  \item[前置条件] 系统管理员已登录。
+  \item[基本流程] ① 系统管理员进入员工管理页面；② 系统默认按更新时间降序显示员工列表；③ 系统管理员可按员工姓名模糊搜索；④ 系统管理员可切换页码查看；⑤ 每行员工显示：姓名、用户名、手机号、角色、状态（启用/停用）、创建时间。
+  \item[结束状况] 系统数据不会发生变化。
+  \item[可选流程] 无。
+  \item[异常流程] 无。
+  \item[说明] 分页参数：page（页码，默认1）、pageSize（每页条数，默认10）。
+\end{ucase}
+
+\subsection{其他功能性需求}
+
+除上述用例外，还需满足以下不易以用例图表达的功能性需求：
+\begin{itemize}
+  \item \textbf{短信验证码通知}：顾客登录时，系统调用阿里云短信服务向顾客手机号发送验证码，验证通过后完成登录。
+  \item \textbf{操作结果提示}：各类新增、修改、删除、上下架操作完成后，前端给出明确的成功/失败提示。
+  \item \textbf{公共字段自动填充}：创建/更新时间、创建/更新人由系统自动填充，不依赖前端传入。
+  \item \textbf{统一响应格式}：所有接口返回统一的 JSON 结构（code/msg/data），前端据此统一处理。
+\end{itemize}
+
+%================================================================
+\section{非功能性需求}
+%================================================================
+
+ \subsection{系统架构要求}
+
+系统采用 B/S 架构，部署图如图~\ref{fig:deploy} 所示，构件图如图~\ref{fig:component} 所示。
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+  \node[draw,minimum width=2.6cm,align=center] (pc) at (0,1) {顾客移动端\\浏览器};
+  \node[draw,minimum width=2.6cm,align=center] (pc2) at (0,-1) {门店 PC\\浏览器};
+  \node[draw,minimum width=3.2cm,align=center] (web) at (5,0) {Web 服务器\\Spring Boot\\（含静态前端）};
+  \node[draw,minimum width=3.2cm,align=center] (db) at (5,-2.8) {数据库服务器\\MySQL 8};
+  \node[draw,minimum width=3.0cm,align=center] (sms) at (9,0) {阿里云\\短信服务};
+  \node[draw,minimum width=3.0cm,align=center] (fs) at (5,2.2) {文件存储\\本地磁盘 img};
+
+  \draw[arr] (pc) -- (web);
+  \draw[arr] (pc2) -- (web);
+  \draw[arr] (web) -- (db);
+  \draw[arr] (web) -- (sms) node[midway,above]{短信接口};
+  \draw[arr] (web) -- (fs) node[midway,left]{上传/读取图片};
+\end{tikzpicture}
+\caption{系统部署图}
+\label{fig:deploy}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+  \node[draw,minimum width=3.4cm,align=center,minimum height=1.1cm] (fe) at (0,0) {前端构件\\backend / front 静态页面\\(Vue2 + Element-UI / Vant)};
+  \node[draw,minimum width=3.6cm,align=center,minimum height=1.5cm] (be) at (6,0) {后端构件\\Controller / Service /\\Mapper (Spring Boot)};
+  \node[draw,minimum width=3.2cm,align=center,minimum height=1.1cm] (db) at (6,-2.6) {MySQL 数据库};
+  \node[draw,minimum width=3.2cm,align=center,minimum height=1.1cm] (sms) at (12,0) {阿里云短信 SDK};
+  \draw[arr] (fe) -- node[above]{HTTP/JSON} (be);
+  \draw[arr] (be) -- node[left]{JDBC} (db);
+  \draw[arr] (be) -- node[above]{SDK 调用} (sms);
+\end{tikzpicture}
+\caption{系统构件图}
+\label{fig:component}
+\end{figure}
+
+\textbf{运行环境}：
+\begin{itemize}
+  \item 服务器：JDK 8、Spring Boot 2.4.5，内嵌 Tomcat，单端口 8080；
+  \item 数据库：MySQL 8，数据库名 reggie；
+  \item 客户端：主流浏览器（PC 端为后台，移动端为顾客端）。
+\end{itemize}
+
+\subsection{接口}
+
+系统对外/对前端的主要接口（REST API）如下表所示（列举代表性接口）：
+
+\begin{longtable}{@{}p{3.2cm}p{2.2cm}p{3.4cm}p{2.6cm}p{3.0cm}@{}}
+\toprule
+\textbf{接口范围/名称} & \textbf{方法} & \textbf{路径} & \textbf{主要输入参数} & \textbf{主要返回参数}\\
+\midrule
+\endhead
+员工登录 & POST & /employee/login & username, password & code, msg, data(员工信息)\\
+员工退出 & POST & /employee/logout & — & code, msg\\
+顾客短信登录 & POST & /user/login\\
+发送验证码 & POST & /user/sendMsg & phone & code, msg\\
+分类分页查询 & GET & /category/page & page, pageSize & 分页记录\\
+新增分类 & POST & /category & name, type, sort & code, msg\\
+菜品分页查询 & GET & /dish/page & page, pageSize, name & 分页记录(含分类名)\\
+新增菜品 & POST & /dish & dishDto(菜品+口味) & code, msg\\
+套餐分页查询 & GET & /setmeal/page & page, pageSize, name & 分页记录\\
+新增套餐 & POST & /setmeal & setmealDto(套餐+菜品) & code, msg\\
+购物车新增 & POST & /shoppingCart/add & dishId/setmealId, number & code, msg\\
+提交订单 & POST & /order/submit & orders(含地址等) & code, msg\\
+订单分页查询 & GET & /order/page & page, pageSize & 分页记录\\
+订单状态修改 & PUT & /order & status & code, msg\\
+员工分页查询 & GET & /employee/page & page, pageSize, name & 分页记录\\
+新增员工 & POST & /employee & employee & code, msg\\
+文件上传 & POST & /common/upload & file & 文件名(uuid)\\
+\bottomrule
+\end{longtable}
+
+\textbf{输入输出格式}：请求与响应均采用 JSON；响应统一封装为 \texttt{\{code, msg, data\}}，其中 code=1 表示成功、0 表示失败。
+
+
+\subsection{性能}
+
+\begin{itemize}
+  \item \textbf{响应速度}：常规查询与页面操作在正常负载下应在 1~3 秒内完成响应。
+  \item \textbf{吞吐能力}：单门店日常经营规模下，系统应稳定支持并发访问；分页查询、索引优化应避免大数据量全表扫描。
+  \item \textbf{可承受压力}：在门店高峰（午/晚市）应保持可用，数据库连接池（Druid）需合理配置。
+\end{itemize}
+
+\subsection{界面}
+
+\begin{itemize}
+  \item \textbf{界面流}：后台为“登录页 → 首页（左侧菜单：分类/菜品/套餐/订单/员工）→ 各列表页 → 新增/编辑弹窗”；顾客端为“首页（分类与菜品套餐列表）→ 购物车 → 结算页 → 下单成功页”。
+  \item \textbf{首页}：后台首页展示门店信息与导航；顾客端首页展示分类与推荐菜品/套餐。
+  \item \textbf{报表格式}：订单列表以表格分页展示，字段含订单号、金额、状态、下单时间等。
+  \item \textbf{界面风格}：后台采用 Element-UI 组件风格（蓝色主调、简洁表单），顾客端采用 Vant 移动端风格，整体以清晰、易用为目标。
+\end{itemize}
+
+%================================================================
+\section{附录}
+%================================================================
+
+需求分析过程中获得的原始资料与中间材料如下：
+
+\begin{longtable}{@{}p{1.2cm}p{5cm}p{2.5cm}p{2.5cm}p{4cm}@{}}
+\toprule
+\textbf{编号} & \textbf{名称} & \textbf{提供者} & \textbf{日期} & \textbf{说明}\\
+\midrule
+\endhead
+A1 & 门店经营现状调研记录 & 门店经理 & 2026-08-20 & 需求来源访谈\\
+A2 & 现有菜品/套餐清单 & 门店员工 & 2026-08-22 & 菜单数据\\
+A3 & 项目源码与接口清单 & 项目方 & 2026-08-25 & 现状系统\\
+A4 & 阿里云短信接入资料 & 项目方 & 2026-08-28 & 短信通道\\
+\bottomrule
+\end{longtable}
+
+%================================================================
+\section{版本修订记录}
+%================================================================
+
+\begin{longtable}{@{}p{1.2cm}p{2.0cm}p{2.8cm}p{5.2cm}p{2.4cm}@{}}
+\toprule
+\textbf{版本} & \textbf{日期} & \textbf{作者} & \textbf{内容提要} & \textbf{备注}\\
+\midrule
+\endhead
+V0.1 & 2026-08-29 & 需求组 & 完成需求框架，确定章节结构 & 初稿\\
+V0.9 & 2026-09-01 & 需求组 & 完成全部内容并通过内部评审 & 评审稿\\
+V1.0 & 2026-09-01 & 需求组 & 与客户（门店方）确认需求，发布基线 & 正式版\\
+\bottomrule
+\end{longtable}
+
+\end{document}

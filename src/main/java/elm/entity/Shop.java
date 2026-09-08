@@ -19,19 +19,19 @@ public class Shop implements Serializable {
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    private Long merchantId;       // 归属商家
-
+    private Long merchantId;
     private String shopName;
-
     private String address;
-
     private String phone;
-
-    private Integer auditStatus;    // 0-待审核 1-已通过 2-已拒绝
-
-    private Integer businessStatus; // 0-休息中 1-营业中 2-临时闭店 3-已关店
-
-    private Integer platformStatus; // 0-停用 1-启用
+    private String description;
+    private String logo;
+    private Integer auditStatus;
+    private Integer businessStatus;
+    private Integer platformStatus;
+    private String rejectReason;
+    private Long reviewedBy;
+    private LocalDateTime reviewedAt;
+    private LocalDateTime closedAt;
 
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
