@@ -10,9 +10,16 @@ import elm.service.DishService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import elm.common.exception.BusinessException;
+import elm.common.exception.ParamException;
+import elm.mapper.DishMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Service
 public class DishServiceImpl implements DishService {
+
+    @Autowired
+    private DishMapper dishMapper;
 
     @Override
     public Result<List<ProductResponseDTO>> listProducts(Long shopId, Long categoryId, PageQuery pageQuery) {
@@ -36,11 +43,33 @@ public class DishServiceImpl implements DishService {
 
     @Override
     public Dish getById(Long dishId) {
-        throw new UnsupportedOperationException("待实现");
+        if (dishId == null) {
+            throw new ParamException("商品ID不能为空");
+        }
+
+        Dish dish = dishMapper.selectById(dishId);
+
+        if (dish == null || Integer.valueOf(1).equals(dish.getIsDeleted())) {
+            return null;
+        }
+
+        return dish;
     }
 
     @Override
     public void deductStock(Long dishId, int qty) {
-        throw new UnsupportedOperationException("待实现");
+        if (dishId == null) {
+            throw new ParamException("商品ID不能为空");
+        }
+
+        if (qty <= 0) {
+            throw new ParamException("扣减数量必须大于0");
+        }
+
+        int affectedRows = dishMapper.deductStock(dishId, qty);
+
+        if (affectedRows == 0) {
+            throw new BusinessException("商品不存在或库存不足");
+        }
     }
 }
