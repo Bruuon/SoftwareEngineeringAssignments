@@ -3,6 +3,7 @@ package elm.service;
 import elm.common.exception.BusinessException;
 import elm.common.exception.ParamException;
 import elm.dto.CreateProductDTO;
+import elm.dto.ProductFlavorDTO;
 import elm.entity.Dish;
 import elm.mapper.DishMapper;
 import elm.service.impl.DishServiceImpl;
@@ -433,6 +434,123 @@ class DishServiceTest {
         );
 
         assertEquals("商品状态只能为0或1", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenDescriptionIsTooLong() {
+        CreateProductDTO dto = validCreateProductDTO();
+        dto.setDescription(
+                String.join("", Collections.nCopies(501, "菜"))
+        );
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品描述长度不能超过500个字符", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenImageIsTooLong() {
+        CreateProductDTO dto = validCreateProductDTO();
+        dto.setImage(String.join("", Collections.nCopies(256, "a")));
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品图片地址长度不能超过255个字符", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenFlavorIsNull() {
+        CreateProductDTO dto = validCreateProductDTO();
+        dto.setFlavors(Collections.singletonList(null));
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品口味不能为空", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenFlavorNameIsBlank() {
+        CreateProductDTO dto = validCreateProductDTO();
+
+        ProductFlavorDTO flavor = new ProductFlavorDTO();
+        flavor.setName("   ");
+        flavor.setValue("[\"不辣\",\"微辣\"]");
+
+        dto.setFlavors(Collections.singletonList(flavor));
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("口味名称不能为空", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenFlavorNameIsTooLong() {
+        CreateProductDTO dto = validCreateProductDTO();
+
+        ProductFlavorDTO flavor = new ProductFlavorDTO();
+        flavor.setName(
+                String.join("", Collections.nCopies(51, "辣"))
+        );
+        flavor.setValue("[\"不辣\",\"微辣\"]");
+
+        dto.setFlavors(Collections.singletonList(flavor));
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("口味名称长度不能超过50个字符", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenFlavorValueIsBlank() {
+        CreateProductDTO dto = validCreateProductDTO();
+
+        ProductFlavorDTO flavor = new ProductFlavorDTO();
+        flavor.setName("辣度");
+        flavor.setValue("   ");
+
+        dto.setFlavors(Collections.singletonList(flavor));
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("口味选项不能为空", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenFlavorValueIsTooLong() {
+        CreateProductDTO dto = validCreateProductDTO();
+
+        ProductFlavorDTO flavor = new ProductFlavorDTO();
+        flavor.setName("辣度");
+        flavor.setValue(
+                String.join("", Collections.nCopies(256, "a"))
+        );
+
+        dto.setFlavors(Collections.singletonList(flavor));
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("口味选项长度不能超过255个字符", exception.getMessage());
     }
 
     private CreateProductDTO validCreateProductDTO() {
