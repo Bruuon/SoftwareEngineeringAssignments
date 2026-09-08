@@ -47,7 +47,7 @@ class LoginCheckFilterTest {
     @Test
     @DisplayName("白名单路径直接放行，不校验登录态")
     void doFilter_passesWhiteListedUri() throws Exception {
-        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/users/login");
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/v1/auth/login");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         filter.doFilter(request, response, chain);
@@ -99,7 +99,7 @@ class LoginCheckFilterTest {
     @DisplayName("已登录放行，并把登录身份写入 BaseContext")
     void doFilter_populatesBaseContext() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/orders");
-        request.getSession().setAttribute(LoginCheckFilter.SESSION_KEY, new LoginUser(1L, UserRole.USER));
+        request.getSession().setAttribute(LoginCheckFilter.SESSION_KEY, new LoginUser(1L, UserRole.CUSTOMER));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         // BaseContext 会在过滤器结束时被清理，所以必须在放行的那一刻捕获，不能等 doFilter 返回后再断言
@@ -113,7 +113,7 @@ class LoginCheckFilterTest {
 
         assertNotNull(captured.get(), "放行时 BaseContext 中应已写入登录身份");
         assertEquals(1L, captured.get().getId());
-        assertEquals(UserRole.USER, captured.get().getRole(),
+        assertEquals(UserRole.CUSTOMER, captured.get().getRole(),
                 "身份类型必须一并写入，M2 的越权校验依赖它区分用户与商家");
     }
 
@@ -121,7 +121,7 @@ class LoginCheckFilterTest {
     @DisplayName("请求结束后清理 ThreadLocal，避免线程复用串号")
     void doFilter_clearsThreadLocal() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/orders");
-        request.getSession().setAttribute(LoginCheckFilter.SESSION_KEY, new LoginUser(1L, UserRole.USER));
+        request.getSession().setAttribute(LoginCheckFilter.SESSION_KEY, new LoginUser(1L, UserRole.CUSTOMER));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         filter.doFilter(request, response, chain);
@@ -134,7 +134,7 @@ class LoginCheckFilterTest {
     @DisplayName("放行过程中抛异常也要清理 ThreadLocal")
     void doFilter_clearsThreadLocalOnException() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/orders");
-        request.getSession().setAttribute(LoginCheckFilter.SESSION_KEY, new LoginUser(1L, UserRole.USER));
+        request.getSession().setAttribute(LoginCheckFilter.SESSION_KEY, new LoginUser(1L, UserRole.CUSTOMER));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         doAnswer(invocation -> {

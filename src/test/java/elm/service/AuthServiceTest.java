@@ -75,7 +75,7 @@ class AuthServiceTest {
         assertTrue(result.getData() instanceof LoginUser);
         LoginUser loginUser = (LoginUser) result.getData();
         assertEquals(1L, loginUser.getId());
-        assertEquals(UserRole.USER, loginUser.getRole());
+        assertEquals(UserRole.CUSTOMER, loginUser.getRole());
     }
 
     @Test

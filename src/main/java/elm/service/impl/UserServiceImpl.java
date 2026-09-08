@@ -6,6 +6,7 @@ import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.dto.RegisterDTO;
 import elm.dto.UpdateUserDTO;
+import elm.dto.UserResponseDTO;
 import elm.entity.User;
 import elm.mapper.UserMapper;
 import elm.service.UserService;
@@ -48,7 +49,7 @@ public class UserServiceImpl implements UserService {
             throw new DuplicateException("手机号已被注册");
         }
 
-        // 密码加密（BCrypt）
+        // 密码加密
         String encryptedPassword = passwordEncoder.encode(dto.getPassword());
 
         // 创建新用户
@@ -64,13 +65,21 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Result<User> getCurrentUser(Long userId) {
+    public Result<UserResponseDTO> getCurrentUser(Long userId) {
         User user = userMapper.selectById(userId);
         if (user == null) {
             throw new NotFoundException("用户不存在");
         }
-        user.setPassword(null);
-        return Result.success(user);
+
+        UserResponseDTO dto = new UserResponseDTO();
+        dto.setId(user.getId());
+        dto.setPhone(user.getPhone());
+        dto.setNickname(user.getNickname());
+        dto.setGender(user.getGender());
+        dto.setAvatar(user.getAvatar());
+        dto.setStatus(user.getStatus());
+
+        return Result.success(dto);
     }
 
     @Override
