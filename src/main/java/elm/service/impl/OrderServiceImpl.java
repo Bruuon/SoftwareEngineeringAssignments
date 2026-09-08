@@ -1,8 +1,24 @@
 package elm.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import elm.common.BaseContext;
+import elm.common.ItemType;
+import elm.common.OrderStatus;
+import elm.common.PageResult;
+import elm.common.exception.BusinessException;
+import elm.common.exception.ForbiddenException;
+import elm.common.exception.NotFoundException;
+import elm.common.exception.ParamException;
 import elm.dto.CreateOrderDTO;
 import elm.dto.OrderQuery;
+import elm.entity.AddressBook;
+import elm.entity.Dish;
+import elm.entity.Order;
+import elm.entity.OrderDetail;
+import elm.entity.Setmeal;
+import elm.entity.ShoppingCartItem;
 import elm.mapper.OrderDetailMapper;
 import elm.mapper.OrderMapper;
 import elm.service.AddressBookService;
@@ -12,12 +28,28 @@ import elm.service.OrderService;
 import elm.service.SetmealService;
 import elm.service.ShopService;
 import elm.vo.OrderDetailVO;
+import elm.vo.OrderItemVO;
 import elm.vo.OrderVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
- * 订单服务实现。红灯阶段，方法体待实现。
+ * 订单服务实现。
+ *
+ * 两条贯穿全类的约束：
+ *
+ * 一、金额全程 BigDecimal，落库前 setScale(2, HALF_UP)。任何中途转 int 的写法
+ *     都会让 9.90 × 3 变成 29 元，是用户直接感知的资损。
+ *
+ * 二、购物车允许跨店，所以下单只结算 dto.shopId 那家店的行，也只清空那家店的车。
+ *     用无条件的清空会把用户在别家店挑好的商品一起删掉。
  */
 @Service
 public class OrderServiceImpl implements OrderService {
@@ -43,18 +75,191 @@ public class OrderServiceImpl implements OrderService {
     @Autowired
     private AddressBookService addressBookService;
 
+    /**
+     * 下单。订单与明细在同一事务中落库，扣库存失败则整体回滚。
+     *
+     * 扣库存放在落库之前：库存不足时订单与明细都不该产生，
+     * 让异常在写入任何数据之前抛出，事务回滚的范围最小。
+     */
     @Override
+    @Transactional
     public OrderVO create(CreateOrderDTO dto) {
-        throw new UnsupportedOperationException("待实现");
+        if (dto.getShopId() == null) {
+            throw new ParamException("shopId 不能为空，一个订单只能属于一家店铺");
+        }
+        if (dto.getAddressBookId() == null) {
+            throw new ParamException("addressBookId 不能为空");
+        }
+
+        // 店铺能否下单由 ShopService 统一判定，本模块不重写规则
+        shopService.assertShopAvailable(dto.getShopId());
+        // 地址的存在性与属主校验在 AddressBookService 内部完成，不存在 404、非本人 403
+        AddressBook address = addressBookService.getById(dto.getAddressBookId());
+
+        List<ShoppingCartItem> rows = cartService.listByShop(dto.getShopId());
+        if (rows == null || rows.isEmpty()) {
+            throw new BusinessException("该店铺的购物车为空，不能下单");
+        }
+
+        List<OrderDetail> details = rows.stream().map(this::toDetail).collect(Collectors.toList());
+        BigDecimal amount = details.stream()
+                .map(OrderDetail::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)
+                .setScale(2, RoundingMode.HALF_UP);
+
+        // 先扣库存：不足时在写入任何数据之前抛出
+        rows.forEach(this::deductStockIfDish);
+
+        Order order = buildOrder(dto, address, amount);
+        orderMapper.insert(order);
+
+        details.forEach(detail -> {
+            detail.setOrderId(order.getId());
+            orderDetailMapper.insert(detail);
+        });
+
+        // 只清空本店的购物车，别家店的商品留在车里
+        cartService.clear(dto.getShopId());
+
+        return toOrderVO(order);
     }
 
     @Override
-    public Page<OrderVO> pageByUser(OrderQuery query) {
-        throw new UnsupportedOperationException("待实现");
+    public PageResult<OrderVO> pageByUser(OrderQuery query) {
+        // 越界参数在这里就拦掉，不落到数据库层
+        query.normalize();
+
+        Page<Order> page = new Page<>(query.getPage(), query.getPageSize());
+        Page<Order> result = orderMapper.selectPage(page,
+                new LambdaQueryWrapper<Order>()
+                        .eq(Order::getUserId, BaseContext.getCurrentId())
+                        .eq(query.getStatus() != null, Order::getStatus, query.getStatus())
+                        .eq(query.getShopId() != null, Order::getShopId, query.getShopId())
+                        .orderByDesc(Order::getCreatedAt));
+
+        List<OrderVO> records = result.getRecords() == null
+                ? new ArrayList<>()
+                : result.getRecords().stream().map(this::toOrderVO).collect(Collectors.toList());
+        return new PageResult<>(records, result.getTotal(),
+                (int) result.getCurrent(), (int) result.getSize());
     }
 
     @Override
     public OrderDetailVO getDetail(Long orderId) {
-        throw new UnsupportedOperationException("待实现");
+        Order order = orderMapper.selectById(orderId);
+        if (order == null) {
+            throw new NotFoundException("订单不存在");
+        }
+        if (!order.getUserId().equals(BaseContext.getCurrentId())) {
+            throw new ForbiddenException("无权查看他人的订单");
+        }
+
+        List<OrderDetail> details = orderDetailMapper.selectList(
+                new LambdaQueryWrapper<OrderDetail>().eq(OrderDetail::getOrderId, orderId));
+
+        OrderDetailVO vo = new OrderDetailVO();
+        copyOrderFields(order, vo);
+        vo.setDetails(details.stream().map(this::toItemVO).collect(Collectors.toList()));
+        return vo;
+    }
+
+    // ---------------- 组装 ----------------
+
+    /**
+     * 购物车行转订单明细。名称、图片、单价全部在此刻定格成快照，
+     * 商家事后改价、改名、下架都不影响已生成的订单。
+     */
+    private OrderDetail toDetail(ShoppingCartItem row) {
+        OrderDetail detail = new OrderDetail();
+        detail.setItemType(row.getItemType());
+        detail.setDishId(row.getDishId());
+        detail.setSetmealId(row.getSetmealId());
+        detail.setDishFlavor(row.getDishFlavor());
+        detail.setQuantity(row.getQuantity());
+
+        if (ItemType.DISH == row.getItemType()) {
+            Dish dish = dishService.getById(row.getDishId());
+            if (dish == null) {
+                throw new NotFoundException("菜品不存在或已下架，无法下单");
+            }
+            detail.setItemName(dish.getName());
+            detail.setItemImage(dish.getImage());
+            detail.setUnitPrice(dish.getPrice());
+        } else {
+            Setmeal setmeal = setmealService.getById(row.getSetmealId());
+            if (setmeal == null) {
+                throw new NotFoundException("套餐不存在或已下架，无法下单");
+            }
+            detail.setItemName(setmeal.getName());
+            detail.setItemImage(setmeal.getImage());
+            detail.setUnitPrice(setmeal.getPrice());
+        }
+
+        detail.setAmount(detail.getUnitPrice()
+                .multiply(BigDecimal.valueOf(row.getQuantity()))
+                .setScale(2, RoundingMode.HALF_UP));
+        return detail;
+    }
+
+    /** 套餐表没有库存字段，阶段一套餐不扣库存 */
+    private void deductStockIfDish(ShoppingCartItem row) {
+        if (ItemType.DISH == row.getItemType()) {
+            dishService.deductStock(row.getDishId(), row.getQuantity());
+        }
+    }
+
+    private Order buildOrder(CreateOrderDTO dto, AddressBook address, BigDecimal amount) {
+        Order order = new Order();
+        // 订单号对外展示，与自增主键分开：主键给外键用，订单号给用户看
+        order.setOrderNo(IdWorker.getIdStr());
+        order.setUserId(BaseContext.getCurrentId());
+        order.setShopId(dto.getShopId());
+        order.setAddressBookId(dto.getAddressBookId());
+        // 阶段一不接支付，下单直接进入待派送
+        order.setStatus(OrderStatus.PENDING_DISPATCH);
+        order.setAmount(amount);
+        order.setRemark(dto.getRemark());
+        // 地址快照：用户事后改地址簿不影响历史订单
+        order.setConsignee(address.getConsignee());
+        order.setPhone(address.getPhone());
+        order.setRegion(address.getRegion());
+        order.setAddressDetail(address.getAddressDetail());
+        return order;
+    }
+
+    private OrderVO toOrderVO(Order order) {
+        OrderVO vo = new OrderVO();
+        copyOrderFields(order, vo);
+        return vo;
+    }
+
+    private void copyOrderFields(Order order, OrderVO vo) {
+        vo.setId(order.getId());
+        vo.setOrderNo(order.getOrderNo());
+        vo.setShopId(order.getShopId());
+        vo.setShopName(shopService.getShopName(order.getShopId()));
+        vo.setStatus(order.getStatus());
+        vo.setAmount(order.getAmount());
+        vo.setRemark(order.getRemark());
+        vo.setConsignee(order.getConsignee());
+        vo.setPhone(order.getPhone());
+        vo.setRegion(order.getRegion());
+        vo.setAddressDetail(order.getAddressDetail());
+        vo.setCreatedAt(order.getCreatedAt());
+    }
+
+    private OrderItemVO toItemVO(OrderDetail detail) {
+        OrderItemVO vo = new OrderItemVO();
+        vo.setId(detail.getId());
+        vo.setItemType(detail.getItemType());
+        vo.setDishId(detail.getDishId());
+        vo.setSetmealId(detail.getSetmealId());
+        vo.setItemName(detail.getItemName());
+        vo.setItemImage(detail.getItemImage());
+        vo.setDishFlavor(detail.getDishFlavor());
+        vo.setUnitPrice(detail.getUnitPrice());
+        vo.setQuantity(detail.getQuantity());
+        vo.setAmount(detail.getAmount());
+        return vo;
     }
 }

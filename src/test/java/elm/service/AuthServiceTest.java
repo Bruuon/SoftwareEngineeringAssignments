@@ -101,17 +101,6 @@ class AuthServiceTest {
     }
 
     @Test
-    @DisplayName("商家登录暂未实现抛出 ParamException")
-    void login_merchantNotImplemented() {
-        AuthLoginDTO dto = new AuthLoginDTO();
-        dto.setRole("MERCHANT");
-        dto.setAccount("13900139000");
-        dto.setPassword("123456");
-
-        assertThrows(ParamException.class, () -> authService.login(dto));
-    }
-
-    @Test
     @DisplayName("账号为空抛出 ParamException")
     void login_accountEmpty() {
         AuthLoginDTO dto = new AuthLoginDTO();

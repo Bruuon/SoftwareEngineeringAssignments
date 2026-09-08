@@ -3,7 +3,6 @@ package elm.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import elm.common.BaseContext;
 import elm.common.ItemType;
-import elm.common.ShopStatus;
 import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
@@ -60,7 +59,8 @@ public class CartServiceImpl implements CartService {
         Long userId = BaseContext.getCurrentId();
         // 商品必须先查出来：店铺归属由商品反查得出，客户端传的 shopId 不作数
         Product product = resolveProduct(dto);
-        requireOrderableShop(product.shopId);
+        // 店铺能否下单由 ShopService 统一判定，本模块不重写规则
+        shopService.assertShopAvailable(product.shopId);
         requireOnSale(product);
 
         ShoppingCartItem existing = cartItemMapper.selectOne(dedupWrapper(userId, product));
@@ -160,13 +160,6 @@ public class CartServiceImpl implements CartService {
                 .eq(!product.isDish(), ShoppingCartItem::getSetmealId, product.id);
     }
 
-    private void requireOrderableShop(Long shopId) {
-        Shop shop = shopService.getById(shopId);
-        if (!ShopStatus.isOrderable(shop)) {
-            throw new BusinessException("店铺当前不营业，无法加入购物车");
-        }
-    }
-
     private void requireOnSale(Product product) {
         if (!product.onSale()) {
             throw new BusinessException("「" + product.name + "」已下架");
@@ -260,7 +253,7 @@ public class CartServiceImpl implements CartService {
         CartShopGroupVO group = new CartShopGroupVO();
         group.setShopId(shopId);
         group.setShopName(shop == null ? null : shop.getShopName());
-        group.setOrderable(ShopStatus.isOrderable(shop));
+        group.setOrderable(shopService.isAvailable(shopId));
         if (!group.getOrderable()) {
             group.setUnorderableReason("店铺当前不营业");
         }
