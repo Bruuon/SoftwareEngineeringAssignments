@@ -99,7 +99,7 @@ class CartServiceImplTest {
 
     @BeforeEach
     void login() {
-        BaseContext.setCurrentUser(new LoginUser(CURRENT_USER, UserRole.USER));
+        BaseContext.setCurrentUser(new LoginUser(CURRENT_USER, UserRole.CUSTOMER));
     }
 
     @AfterEach
