@@ -2,6 +2,7 @@ package elm.service;
 
 import elm.common.exception.BusinessException;
 import elm.common.exception.ParamException;
+import elm.dto.CreateProductDTO;
 import elm.entity.Dish;
 import elm.mapper.DishMapper;
 import elm.service.impl.DishServiceImpl;
@@ -307,5 +308,143 @@ class DishServiceTest {
 
         verify(pageQuery).normalize();
         verify(dishMapper).selectPage(any(), any());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenDtoIsNull() {
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, null)
+        );
+
+        assertEquals("商品信息不能为空", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenMerchantIdIsNull() {
+        CreateProductDTO dto = validCreateProductDTO();
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(null, 10L, dto)
+        );
+
+        assertEquals("商家ID不能为空", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenShopIdIsNull() {
+        CreateProductDTO dto = validCreateProductDTO();
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, null, dto)
+        );
+
+        assertEquals("店铺ID不能为空", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenCategoryIdIsNull() {
+        CreateProductDTO dto = validCreateProductDTO();
+        dto.setCategoryId(null);
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品分类不能为空", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenNameIsBlank() {
+        CreateProductDTO dto = validCreateProductDTO();
+        dto.setName("   ");
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品名称不能为空", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenNameIsTooLong() {
+        CreateProductDTO dto = validCreateProductDTO();
+        dto.setName(String.join("", Collections.nCopies(101, "菜")));
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品名称长度不能超过100个字符", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenPriceIsNull() {
+        CreateProductDTO dto = validCreateProductDTO();
+        dto.setPrice(null);
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品价格不能为空", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenPriceIsNotPositive() {
+        CreateProductDTO dto = validCreateProductDTO();
+        dto.setPrice(BigDecimal.ZERO);
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品价格必须大于0", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenStockIsNegative() {
+        CreateProductDTO dto = validCreateProductDTO();
+        dto.setStock(-1);
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品库存不能小于0", exception.getMessage());
+    }
+
+    @Test
+    void createProduct_shouldThrowParamException_whenStatusIsInvalid() {
+        CreateProductDTO dto = validCreateProductDTO();
+        dto.setStatus(2);
+
+        ParamException exception = assertThrows(
+                ParamException.class,
+                () -> dishService.createProduct(1L, 10L, dto)
+        );
+
+        assertEquals("商品状态只能为0或1", exception.getMessage());
+    }
+
+    private CreateProductDTO validCreateProductDTO() {
+        CreateProductDTO dto = new CreateProductDTO();
+        dto.setCategoryId(20L);
+        dto.setName("宫保鸡丁");
+        dto.setPrice(new BigDecimal("28.00"));
+        dto.setStock(100);
+        dto.setImage("https://example.com/dish.jpg");
+        dto.setDescription("经典川菜");
+        dto.setStatus(1);
+        dto.setFlavors(Collections.emptyList());
+        return dto;
     }
 }
