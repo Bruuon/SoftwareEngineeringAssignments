@@ -3,11 +3,8 @@ package elm.service.impl;
 import elm.common.Result;
 import elm.common.exception.BusinessException;
 import elm.common.exception.DuplicateException;
-import elm.common.exception.ForbiddenException;
-import elm.common.exception.NotFoundException;
 import elm.dto.CategoryResponseDTO;
 import elm.dto.CreateCategoryDTO;
-import elm.entity.Shop;
 import elm.service.CategoryService;
 import elm.service.ShopService;
 import org.springframework.dao.DuplicateKeyException;
@@ -105,15 +102,7 @@ public class CategoryServiceImpl implements CategoryService {
             throw new ParamException("排序值不能小于0");
         }
 
-        Shop shop = shopService.getById(shopId);
-
-        if (shop == null) {
-            throw new NotFoundException("店铺不存在");
-        }
-
-        if (!merchantId.equals(shop.getMerchantId())) {
-            throw new ForbiddenException("无权操作该店铺");
-        }
+        shopService.assertOwnedBy(shopId, merchantId);
 
         Category category = new Category();
         category.setShopId(shopId);

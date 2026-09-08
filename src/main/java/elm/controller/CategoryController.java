@@ -1,7 +1,10 @@
 package elm.controller;
 
 import elm.common.BaseContext;
+import elm.common.LoginUser;
 import elm.common.Result;
+import elm.common.UserRole;
+import elm.common.exception.ForbiddenException;
 import elm.dto.CategoryResponseDTO;
 import elm.dto.CreateCategoryDTO;
 import elm.service.CategoryService;
@@ -34,13 +37,16 @@ public class CategoryController {
     }
 
     @PostMapping("/api/v1/merchant/shops/{shopId}/categories")
-public ResponseEntity<Result<CategoryResponseDTO>> create(
-        @PathVariable Long shopId,
-        @RequestBody CreateCategoryDTO dto) {
+    public ResponseEntity<Result<CategoryResponseDTO>> create(
+            @PathVariable Long shopId,
+            @RequestBody CreateCategoryDTO dto) {
 
-    Long merchantId = BaseContext.getCurrentId();
+        LoginUser loginUser = BaseContext.getCurrentUser();
+        if (loginUser == null || loginUser.getRole() != UserRole.MERCHANT) {
+            throw new ForbiddenException("仅商家可操作");
+        }
 
-    return ResponseEntity.status(HttpStatus.CREATED)
-            .body(categoryService.create(merchantId, shopId, dto));
-}
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(categoryService.create(loginUser.getId(), shopId, dto));
+    }
 }

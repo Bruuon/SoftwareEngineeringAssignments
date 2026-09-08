@@ -1,0 +1,378 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------------< elm:eleme-lite >---------------------------
+[INFO] Building eleme-lite 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] 2 problems were encountered while building the effective model for com.alibaba:druid:jar:1.1.23 during dependency collection step for project (use -X to see details)
+[INFO] 
+[INFO] --- clean:3.1.0:clean (default-clean) @ eleme-lite ---
+[INFO] Deleting D:\eleme-lite\target
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ eleme-lite ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 1 resource
+[INFO] Copying 23 resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ eleme-lite ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 99 source files to D:\eleme-lite\target\classes
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ eleme-lite ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\eleme-lite\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ eleme-lite ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 22 source files to D:\eleme-lite\target\test-classes
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ eleme-lite ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running elm.common.BaseContextTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.048 s - in elm.common.BaseContextTest
+[INFO] Running elm.common.GlobalExceptionHandlerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.985 s - in elm.common.GlobalExceptionHandlerTest
+[INFO] Running elm.common.PageQueryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in elm.common.PageQueryTest
+[INFO] Running elm.common.ResultTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.242 s - in elm.common.ResultTest
+[INFO] Running elm.controller.AddressBookControllerSliceTest
+01:21:23.529 [main] DEBUG org.springframework.test.context.BootstrapUtils - Instantiating CacheAwareContextLoaderDelegate from class [org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate]
+01:21:23.546 [main] DEBUG org.springframework.test.context.BootstrapUtils - Instantiating BootstrapContext using constructor [public org.springframework.test.context.support.DefaultBootstrapContext(java.lang.Class,org.springframework.test.context.CacheAwareContextLoaderDelegate)]
+01:21:23.608 [main] DEBUG org.springframework.test.context.BootstrapUtils - Instantiating TestContextBootstrapper for test class [elm.controller.AddressBookControllerSliceTest] from class [org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTestContextBootstrapper]
+01:21:23.625 [main] INFO org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTestContextBootstrapper - Neither @ContextConfiguration nor @ContextHierarchy found for test class [elm.controller.AddressBookControllerSliceTest], using SpringBootContextLoader
+01:21:23.631 [main] DEBUG org.springframework.test.context.support.AbstractContextLoader - Did not detect default resource location for test class [elm.controller.AddressBookControllerSliceTest]: class path resource [elm/controller/AddressBookControllerSliceTest-context.xml] does not exist
+01:21:23.631 [main] DEBUG org.springframework.test.context.support.AbstractContextLoader - Did not detect default resource location for test class [elm.controller.AddressBookControllerSliceTest]: class path resource [elm/controller/AddressBookControllerSliceTestContext.groovy] does not exist
+01:21:23.631 [main] INFO org.springframework.test.context.support.AbstractContextLoader - Could not detect default resource locations for test class [elm.controller.AddressBookControllerSliceTest]: no resource found for suffixes {-context.xml, Context.groovy}.
+01:21:23.632 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [elm.controller.AddressBookControllerSliceTest]: AddressBookControllerSliceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+01:21:23.765 [main] DEBUG org.springframework.test.context.support.ActiveProfilesUtils - Could not find an 'annotation declaring class' for annotation type [org.springframework.test.context.ActiveProfiles] and class [elm.controller.AddressBookControllerSliceTest]
+01:21:23.889 [main] DEBUG org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider - Identified candidate component class: file [D:\eleme-lite\target\classes\elm\ElemeLiteApplication.class]
+01:21:23.890 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration elm.ElemeLiteApplication for test class elm.controller.AddressBookControllerSliceTest
+01:21:23.895 [main] DEBUG org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTestContextBootstrapper - @TestExecutionListeners is not present for class [elm.controller.AddressBookControllerSliceTest]: using defaults.
+01:21:23.895 [main] INFO org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTestContextBootstrapper - Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener, org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener]
+01:21:23.920 [main] INFO org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTestContextBootstrapper - Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@68d7a2df, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@59dc36d4, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@12fcc71f, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@5679e96b, org.springframework.boot.test.autoconfigure.SpringBootDependencyInjectionTestExecutionListener@3ed7821, org.springframework.test.context.support.DirtiesContextTestExecutionListener@3bbf841e, org.springframework.test.context.transaction.TransactionalTestExecutionListener@4f0f7849, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@56a4f272, org.springframework.test.context.event.EventPublishingTestExecutionListener@3ee0b4f7, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@79b84841, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@4d41ba0f, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@3c87e6b7, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@77bbadc, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@3c3a0032, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@7ceb4478]
+01:21:23.924 [main] DEBUG org.springframework.test.context.support.AbstractDirtiesContextTestExecutionListener - Before test class: context [DefaultTestContext@6e0c6a7a testClass = AddressBookControllerSliceTest, testInstance = [null], testMethod = [null], testException = [null], mergedContextConfiguration = [WebMergedContextConfiguration@467b684d testClass = AddressBookControllerSliceTest, locations = '{}', classes = '{class elm.ElemeLiteApplication}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTestContextBootstrapper=true}', contextCustomizers = set[[ImportsContextCustomizer@7baf1f5a key = [org.springframework.boot.autoconfigure.cache.CacheAutoConfiguration, org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration, org.springframework.boot.autoconfigure.data.web.SpringDataWebAutoConfiguration, org.springframework.boot.autoconfigure.freemarker.FreeMarkerAutoConfiguration, org.springframework.boot.autoconfigure.groovy.template.GroovyTemplateAutoConfiguration, org.springframework.boot.autoconfigure.gson.GsonAutoConfiguration, org.springframework.boot.autoconfigure.hateoas.HypermediaAutoConfiguration, org.springframework.boot.autoconfigure.http.HttpMessageConvertersAutoConfiguration, org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration, org.springframework.boot.autoconfigure.jsonb.JsonbAutoConfiguration, org.springframework.boot.autoconfigure.mustache.MustacheAutoConfiguration, org.springframework.boot.autoconfigure.task.TaskExecutionAutoConfiguration, org.springframework.boot.autoconfigure.thymeleaf.ThymeleafAutoConfiguration, org.springframework.boot.autoconfigure.validation.ValidationAutoConfiguration, org.springframework.boot.autoconfigure.web.servlet.error.ErrorMvcAutoConfiguration, org.springframework.boot.autoconfigure.web.servlet.HttpEncodingAutoConfiguration, org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcAutoConfiguration, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcWebClientAutoConfiguration, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcWebDriverAutoConfiguration, org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration, org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration, org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration, org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration, org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcSecurityConfiguration]], org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@102efc59, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@12d1f1d4, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@a46c660d, org.springframework.boot.test.autoconfigure.OverrideAutoConfigurationContextCustomizerFactory$DisableAutoConfigurationContextCustomizer@706fe5c6, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@282ffbf5, org.springframework.boot.test.autoconfigure.filter.TypeExcludeFiltersContextCustomizer@1abca2ae, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@150a1096, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@1bc776b7, org.springframework.boot.test.context.SpringBootTestArgs@1, org.springframework.boot.test.context.SpringBootTestWebEnvironment@0], resourceBasePath = 'src/main/webapp', contextLoader = 'org.springframework.boot.test.context.SpringBootContextLoader', parent = [null]], attributes = map[[empty]]], class annotated with @DirtiesContext [false] with mode [null].
+01:21:23.979 [main] DEBUG org.springframework.test.context.support.TestPropertySourceUtils - Adding inlined properties to environment: {spring.jmx.enabled=false, org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTestContextBootstrapper=true}
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v2.4.5)
+
+2026-09-09 01:21:24.594  INFO 19100 --- [           main] e.c.AddressBookControllerSliceTest       : Starting AddressBookControllerSliceTest using Java 11.0.30 on �ϵ���֯ with PID 19100 (started by 31060 in D:\eleme-lite)
+2026-09-09 01:21:24.598  INFO 19100 --- [           main] e.c.AddressBookControllerSliceTest       : No active profile set, falling back to default profiles: default
+2026-09-09 01:21:26.150  INFO 19100 --- [           main] o.s.s.concurrent.ThreadPoolTaskExecutor  : Initializing ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:28.296  INFO 19100 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 406f3795-58f4-4b03-b45f-af2cea8e0587
+
+2026-09-09 01:21:28.485  INFO 19100 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@73d91faf, org.springframework.security.web.context.SecurityContextPersistenceFilter@3ba46845, org.springframework.security.web.header.HeaderWriterFilter@28f90752, org.springframework.security.web.authentication.logout.LogoutFilter@534d0e20, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@1e6cb932, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@b8b2184, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@30fa8a6b, org.springframework.security.web.session.SessionManagementFilter@195498aa, org.springframework.security.web.access.ExceptionTranslationFilter@4a105556, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@79b8ecb]
+2026-09-09 01:21:28.550  INFO 19100 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-09 01:21:28.551  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-09 01:21:28.552  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-09-09 01:21:28.588  INFO 19100 --- [           main] e.c.AddressBookControllerSliceTest       : Started AddressBookControllerSliceTest in 4.599 seconds (JVM running for 7.943)
+2026-09-09 01:21:28.663  WARN 19100 --- [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PUT' not supported]
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.603 s - in elm.controller.AddressBookControllerSliceTest
+[INFO] Running elm.controller.AuthControllerTest
+2026-09-09 01:21:29.027  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Neither @ContextConfiguration nor @ContextHierarchy found for test class [elm.controller.AuthControllerTest], using SpringBootContextLoader
+2026-09-09 01:21:29.028  INFO 19100 --- [           main] o.s.t.c.support.AbstractContextLoader    : Could not detect default resource locations for test class [elm.controller.AuthControllerTest]: no resource found for suffixes {-context.xml, Context.groovy}.
+2026-09-09 01:21:29.028  INFO 19100 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [elm.controller.AuthControllerTest]: AuthControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-09 01:21:29.032  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration elm.ElemeLiteApplication for test class elm.controller.AuthControllerTest
+2026-09-09 01:21:29.038  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener, org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener]
+2026-09-09 01:21:29.039  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@2cd5b19c, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@7109b603, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@76b642aa, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@29b5e7db, org.springframework.boot.test.autoconfigure.SpringBootDependencyInjectionTestExecutionListener@286dfa20, org.springframework.test.context.support.DirtiesContextTestExecutionListener@1468e880, org.springframework.test.context.transaction.TransactionalTestExecutionListener@508f4bb5, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@5602e540, org.springframework.test.context.event.EventPublishingTestExecutionListener@11f9b95a, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@42066f0d, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@687e561b, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@299786b1, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@75f8d9b0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@4f7ae05, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@1e23ee0e]
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v2.4.5)
+
+2026-09-09 01:21:29.069  INFO 19100 --- [           main] elm.controller.AuthControllerTest        : Starting AuthControllerTest using Java 11.0.30 on �ϵ���֯ with PID 19100 (started by 31060 in D:\eleme-lite)
+2026-09-09 01:21:29.070  INFO 19100 --- [           main] elm.controller.AuthControllerTest        : No active profile set, falling back to default profiles: default
+Logging initialized using 'class org.apache.ibatis.logging.stdout.StdOutImpl' adapter.
+2026-09-09 01:21:30.030  INFO 19100 --- [           main] c.a.d.s.b.a.DruidDataSourceAutoConfigure : Init DruidDataSource
+2026-09-09 01:21:30.283  INFO 19100 --- [           main] com.alibaba.druid.pool.DruidDataSource   : {dataSource-1} inited
+Property 'mapperLocations' was not specified.
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.4.2 
+2026-09-09 01:21:34.677  INFO 19100 --- [           main] o.s.s.concurrent.ThreadPoolTaskExecutor  : Initializing ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:34.940  INFO 19100 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 6c656f2d-5189-499e-b4fe-41014cd2f801
+
+2026-09-09 01:21:35.005  INFO 19100 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@1812b564, org.springframework.security.web.context.SecurityContextPersistenceFilter@13cae908, org.springframework.security.web.header.HeaderWriterFilter@5c0f508b, org.springframework.security.web.authentication.logout.LogoutFilter@242ebd3b, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@43b74979, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@659ac28c, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@41433530, org.springframework.security.web.session.SessionManagementFilter@7a2ffb0b, org.springframework.security.web.access.ExceptionTranslationFilter@7d95a717, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@1b984ba5]
+2026-09-09 01:21:35.107  INFO 19100 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-09 01:21:35.107  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-09 01:21:35.108  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-09-09 01:21:35.122  INFO 19100 --- [           main] elm.controller.AuthControllerTest        : Started AuthControllerTest in 6.081 seconds (JVM running for 14.477)
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.205 s - in elm.controller.AuthControllerTest
+[INFO] Running elm.controller.CartControllerSliceTest
+2026-09-09 01:21:35.243  INFO 19100 --- [           main] .b.t.a.w.s.WebMvcTestContextBootstrapper : Neither @ContextConfiguration nor @ContextHierarchy found for test class [elm.controller.CartControllerSliceTest], using SpringBootContextLoader
+2026-09-09 01:21:35.244  INFO 19100 --- [           main] o.s.t.c.support.AbstractContextLoader    : Could not detect default resource locations for test class [elm.controller.CartControllerSliceTest]: no resource found for suffixes {-context.xml, Context.groovy}.
+2026-09-09 01:21:35.245  INFO 19100 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [elm.controller.CartControllerSliceTest]: CartControllerSliceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-09 01:21:35.248  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration elm.ElemeLiteApplication for test class elm.controller.CartControllerSliceTest
+2026-09-09 01:21:35.249  INFO 19100 --- [           main] .b.t.a.w.s.WebMvcTestContextBootstrapper : Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener, org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener]
+2026-09-09 01:21:35.249  INFO 19100 --- [           main] .b.t.a.w.s.WebMvcTestContextBootstrapper : Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@1e75bef1, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@169d5567, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@1e489957, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@68b3de47, org.springframework.boot.test.autoconfigure.SpringBootDependencyInjectionTestExecutionListener@5b827796, org.springframework.test.context.support.DirtiesContextTestExecutionListener@27c827ec, org.springframework.test.context.transaction.TransactionalTestExecutionListener@7d108063, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@b272860, org.springframework.test.context.event.EventPublishingTestExecutionListener@4351d055, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@25c06894, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@5c2ae7d7, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@6e7cb01a, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@236206f8, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@5c04ec8, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@e5f05f8]
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v2.4.5)
+
+2026-09-09 01:21:35.276  INFO 19100 --- [           main] elm.controller.CartControllerSliceTest   : Starting CartControllerSliceTest using Java 11.0.30 on �ϵ���֯ with PID 19100 (started by 31060 in D:\eleme-lite)
+2026-09-09 01:21:35.277  INFO 19100 --- [           main] elm.controller.CartControllerSliceTest   : No active profile set, falling back to default profiles: default
+2026-09-09 01:21:35.608  INFO 19100 --- [           main] o.s.s.concurrent.ThreadPoolTaskExecutor  : Initializing ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:35.735  INFO 19100 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 59174849-3992-4fde-ba9e-9bb931168a0b
+
+2026-09-09 01:21:35.787  INFO 19100 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@5afa0b1a, org.springframework.security.web.context.SecurityContextPersistenceFilter@20d92f1e, org.springframework.security.web.header.HeaderWriterFilter@36ec4071, org.springframework.security.web.authentication.logout.LogoutFilter@544733a4, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@3cf7433e, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@68cc6319, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@3d9cba2, org.springframework.security.web.session.SessionManagementFilter@5d8112e6, org.springframework.security.web.access.ExceptionTranslationFilter@16a15261, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@7359f3ac]
+2026-09-09 01:21:35.816  INFO 19100 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-09 01:21:35.817  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-09 01:21:35.817  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-09-09 01:21:35.828  INFO 19100 --- [           main] elm.controller.CartControllerSliceTest   : Started CartControllerSliceTest in 0.575 seconds (JVM running for 15.183)
+2026-09-09 01:21:35.858  WARN 19100 --- [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'PUT' not supported]
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.755 s - in elm.controller.CartControllerSliceTest
+[INFO] Running elm.controller.CategoryControllerTest
+2026-09-09 01:21:36.007  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Neither @ContextConfiguration nor @ContextHierarchy found for test class [elm.controller.CategoryControllerTest], using SpringBootContextLoader
+2026-09-09 01:21:36.008  INFO 19100 --- [           main] o.s.t.c.support.AbstractContextLoader    : Could not detect default resource locations for test class [elm.controller.CategoryControllerTest]: no resource found for suffixes {-context.xml, Context.groovy}.
+2026-09-09 01:21:36.008  INFO 19100 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [elm.controller.CategoryControllerTest]: CategoryControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-09 01:21:36.010  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration elm.ElemeLiteApplication for test class elm.controller.CategoryControllerTest
+2026-09-09 01:21:36.013  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener, org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener]
+2026-09-09 01:21:36.013  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@2305aad0, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@1c15a6aa, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@7dc963be, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@61c4fc34, org.springframework.boot.test.autoconfigure.SpringBootDependencyInjectionTestExecutionListener@6f9999f6, org.springframework.test.context.support.DirtiesContextTestExecutionListener@5e085259, org.springframework.test.context.transaction.TransactionalTestExecutionListener@68ea1eb5, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@2e096ac0, org.springframework.test.context.event.EventPublishingTestExecutionListener@d7c00de, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@11fa11b2, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@29ddaa8e, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@4c678a1f, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@217009bd, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@6046fba0, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@248ba4fc]
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v2.4.5)
+
+2026-09-09 01:21:36.044  INFO 19100 --- [           main] elm.controller.CategoryControllerTest    : Starting CategoryControllerTest using Java 11.0.30 on �ϵ���֯ with PID 19100 (started by 31060 in D:\eleme-lite)
+2026-09-09 01:21:36.045  INFO 19100 --- [           main] elm.controller.CategoryControllerTest    : No active profile set, falling back to default profiles: default
+Logging initialized using 'class org.apache.ibatis.logging.stdout.StdOutImpl' adapter.
+2026-09-09 01:21:36.446  INFO 19100 --- [           main] c.a.d.s.b.a.DruidDataSourceAutoConfigure : Init DruidDataSource
+2026-09-09 01:21:36.476  INFO 19100 --- [           main] com.alibaba.druid.pool.DruidDataSource   : {dataSource-2} inited
+Property 'mapperLocations' was not specified.
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.4.2 
+2026-09-09 01:21:38.511  INFO 19100 --- [           main] o.s.s.concurrent.ThreadPoolTaskExecutor  : Initializing ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:38.688  INFO 19100 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: f6cd7add-ff1f-46c5-8640-13cdfddd581e
+
+2026-09-09 01:21:38.755  INFO 19100 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@134ec0f3, org.springframework.security.web.context.SecurityContextPersistenceFilter@4fe9fb65, org.springframework.security.web.header.HeaderWriterFilter@6debf1b8, org.springframework.security.web.authentication.logout.LogoutFilter@721fc228, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@5de14222, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@6fb51e17, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@258ac1e6, org.springframework.security.web.session.SessionManagementFilter@701da311, org.springframework.security.web.access.ExceptionTranslationFilter@434a2a10, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@756030e2]
+2026-09-09 01:21:38.808  INFO 19100 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-09 01:21:38.808  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-09 01:21:38.809  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-09-09 01:21:38.825  INFO 19100 --- [           main] elm.controller.CategoryControllerTest    : Started CategoryControllerTest in 2.808 seconds (JVM running for 18.179)
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.878 s - in elm.controller.CategoryControllerTest
+[INFO] Running elm.controller.MerchantControllerTest
+2026-09-09 01:21:38.893  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Neither @ContextConfiguration nor @ContextHierarchy found for test class [elm.controller.MerchantControllerTest], using SpringBootContextLoader
+2026-09-09 01:21:38.894  INFO 19100 --- [           main] o.s.t.c.support.AbstractContextLoader    : Could not detect default resource locations for test class [elm.controller.MerchantControllerTest]: no resource found for suffixes {-context.xml, Context.groovy}.
+2026-09-09 01:21:38.894  INFO 19100 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [elm.controller.MerchantControllerTest]: MerchantControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-09 01:21:38.896  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration elm.ElemeLiteApplication for test class elm.controller.MerchantControllerTest
+2026-09-09 01:21:38.897  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener, org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener]
+2026-09-09 01:21:38.898  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@1ced1d14, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@237b54bc, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@5263f554, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@7d28efd5, org.springframework.boot.test.autoconfigure.SpringBootDependencyInjectionTestExecutionListener@95958d9, org.springframework.test.context.support.DirtiesContextTestExecutionListener@70fe33fa, org.springframework.test.context.transaction.TransactionalTestExecutionListener@3dfaa1e4, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@796a7c9, org.springframework.test.context.event.EventPublishingTestExecutionListener@44cab872, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@452a32f2, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@2db75e32, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@1f2d0ca2, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@e353e1d, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@1a1c308b, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@d4dbb34]
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v2.4.5)
+
+2026-09-09 01:21:38.927  INFO 19100 --- [           main] elm.controller.MerchantControllerTest    : Starting MerchantControllerTest using Java 11.0.30 on �ϵ���֯ with PID 19100 (started by 31060 in D:\eleme-lite)
+2026-09-09 01:21:38.928  INFO 19100 --- [           main] elm.controller.MerchantControllerTest    : No active profile set, falling back to default profiles: default
+Logging initialized using 'class org.apache.ibatis.logging.stdout.StdOutImpl' adapter.
+2026-09-09 01:21:39.351  INFO 19100 --- [           main] c.a.d.s.b.a.DruidDataSourceAutoConfigure : Init DruidDataSource
+2026-09-09 01:21:39.384  INFO 19100 --- [           main] com.alibaba.druid.pool.DruidDataSource   : {dataSource-3} inited
+Property 'mapperLocations' was not specified.
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.4.2 
+2026-09-09 01:21:41.297  INFO 19100 --- [           main] o.s.s.concurrent.ThreadPoolTaskExecutor  : Initializing ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:41.489  INFO 19100 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: aaf6ca82-ab0f-49d7-958e-f64496ebe9b9
+
+2026-09-09 01:21:41.558  INFO 19100 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@765d67dd, org.springframework.security.web.context.SecurityContextPersistenceFilter@120661d2, org.springframework.security.web.header.HeaderWriterFilter@439054a7, org.springframework.security.web.authentication.logout.LogoutFilter@16ca4532, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@36618b3b, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@7715d43c, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@2e68bd3d, org.springframework.security.web.session.SessionManagementFilter@4fc1eee5, org.springframework.security.web.access.ExceptionTranslationFilter@599fab92, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@1b9cfc19]
+2026-09-09 01:21:41.621  INFO 19100 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-09 01:21:41.621  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-09 01:21:41.622  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-09-09 01:21:41.631  INFO 19100 --- [           main] elm.controller.MerchantControllerTest    : Started MerchantControllerTest in 2.731 seconds (JVM running for 20.986)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.776 s - in elm.controller.MerchantControllerTest
+[INFO] Running elm.controller.OrderControllerSliceTest
+2026-09-09 01:21:41.676  INFO 19100 --- [           main] .b.t.a.w.s.WebMvcTestContextBootstrapper : Neither @ContextConfiguration nor @ContextHierarchy found for test class [elm.controller.OrderControllerSliceTest], using SpringBootContextLoader
+2026-09-09 01:21:41.676  INFO 19100 --- [           main] o.s.t.c.support.AbstractContextLoader    : Could not detect default resource locations for test class [elm.controller.OrderControllerSliceTest]: no resource found for suffixes {-context.xml, Context.groovy}.
+2026-09-09 01:21:41.676  INFO 19100 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [elm.controller.OrderControllerSliceTest]: OrderControllerSliceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-09 01:21:41.679  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration elm.ElemeLiteApplication for test class elm.controller.OrderControllerSliceTest
+2026-09-09 01:21:41.679  INFO 19100 --- [           main] .b.t.a.w.s.WebMvcTestContextBootstrapper : Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener, org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener]
+2026-09-09 01:21:41.681  INFO 19100 --- [           main] .b.t.a.w.s.WebMvcTestContextBootstrapper : Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@579cfcc4, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@57eb2555, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@490f2fad, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@3ed3e66d, org.springframework.boot.test.autoconfigure.SpringBootDependencyInjectionTestExecutionListener@e9947af, org.springframework.test.context.support.DirtiesContextTestExecutionListener@d60aa4, org.springframework.test.context.transaction.TransactionalTestExecutionListener@30942f54, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@11d557a5, org.springframework.test.context.event.EventPublishingTestExecutionListener@55b5ce0f, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@65067d37, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@74f9004c, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@4f2a0909, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@34947355, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@62ad5f35, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@5e6ad84c]
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v2.4.5)
+
+2026-09-09 01:21:41.707  INFO 19100 --- [           main] elm.controller.OrderControllerSliceTest  : Starting OrderControllerSliceTest using Java 11.0.30 on �ϵ���֯ with PID 19100 (started by 31060 in D:\eleme-lite)
+2026-09-09 01:21:41.708  INFO 19100 --- [           main] elm.controller.OrderControllerSliceTest  : No active profile set, falling back to default profiles: default
+2026-09-09 01:21:42.017  INFO 19100 --- [           main] o.s.s.concurrent.ThreadPoolTaskExecutor  : Initializing ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:42.137  INFO 19100 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: f63163e8-e9e2-48fb-9fdb-336cf1f7cb6b
+
+2026-09-09 01:21:42.207  INFO 19100 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@10b36d8a, org.springframework.security.web.context.SecurityContextPersistenceFilter@1315f1d5, org.springframework.security.web.header.HeaderWriterFilter@234dfc8e, org.springframework.security.web.authentication.logout.LogoutFilter@5fa0943d, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@3b32f0b4, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@77d7d2d0, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@318f47f1, org.springframework.security.web.session.SessionManagementFilter@18918ab9, org.springframework.security.web.access.ExceptionTranslationFilter@73ab649f, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@38e100ab]
+2026-09-09 01:21:42.233  INFO 19100 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-09 01:21:42.233  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-09 01:21:42.233  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-09-09 01:21:42.245  INFO 19100 --- [           main] elm.controller.OrderControllerSliceTest  : Started OrderControllerSliceTest in 0.561 seconds (JVM running for 21.599)
+2026-09-09 01:21:42.274  WARN 19100 --- [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'DELETE' not supported]
+2026-09-09 01:21:42.312  WARN 19100 --- [           main] .w.s.m.s.DefaultHandlerExceptionResolver : Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'POST' not supported]
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.693 s - in elm.controller.OrderControllerSliceTest
+[INFO] Running elm.controller.ProductControllerTest
+2026-09-09 01:21:42.376  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Neither @ContextConfiguration nor @ContextHierarchy found for test class [elm.controller.ProductControllerTest], using SpringBootContextLoader
+2026-09-09 01:21:42.377  INFO 19100 --- [           main] o.s.t.c.support.AbstractContextLoader    : Could not detect default resource locations for test class [elm.controller.ProductControllerTest]: no resource found for suffixes {-context.xml, Context.groovy}.
+2026-09-09 01:21:42.378  INFO 19100 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [elm.controller.ProductControllerTest]: ProductControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-09 01:21:42.382  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration elm.ElemeLiteApplication for test class elm.controller.ProductControllerTest
+2026-09-09 01:21:42.383  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener, org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener]
+2026-09-09 01:21:42.384  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@2a10407e, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@6edc8385, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@5a35efac, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@70d24586, org.springframework.boot.test.autoconfigure.SpringBootDependencyInjectionTestExecutionListener@58e9e852, org.springframework.test.context.support.DirtiesContextTestExecutionListener@52238861, org.springframework.test.context.transaction.TransactionalTestExecutionListener@279e4506, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@4582da06, org.springframework.test.context.event.EventPublishingTestExecutionListener@523e019c, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@1c10eb3a, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@49f32bcb, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@1af29a19, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@38624a3a, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@23b02f37, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@73cdf5f9]
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v2.4.5)
+
+2026-09-09 01:21:42.408  INFO 19100 --- [           main] elm.controller.ProductControllerTest     : Starting ProductControllerTest using Java 11.0.30 on �ϵ���֯ with PID 19100 (started by 31060 in D:\eleme-lite)
+2026-09-09 01:21:42.409  INFO 19100 --- [           main] elm.controller.ProductControllerTest     : No active profile set, falling back to default profiles: default
+Logging initialized using 'class org.apache.ibatis.logging.stdout.StdOutImpl' adapter.
+2026-09-09 01:21:42.815  INFO 19100 --- [           main] c.a.d.s.b.a.DruidDataSourceAutoConfigure : Init DruidDataSource
+2026-09-09 01:21:42.844  INFO 19100 --- [           main] com.alibaba.druid.pool.DruidDataSource   : {dataSource-4} inited
+Property 'mapperLocations' was not specified.
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.4.2 
+2026-09-09 01:21:44.787  INFO 19100 --- [           main] o.s.s.concurrent.ThreadPoolTaskExecutor  : Initializing ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:44.997  INFO 19100 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: c2a75eda-ec65-470d-bf1a-15122ffa8d98
+
+2026-09-09 01:21:45.066  INFO 19100 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@5fc3dfc1, org.springframework.security.web.context.SecurityContextPersistenceFilter@6dae5562, org.springframework.security.web.header.HeaderWriterFilter@1d09fb8e, org.springframework.security.web.authentication.logout.LogoutFilter@163b8acc, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@1cc5d8a9, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@4ec28534, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@67d6bb59, org.springframework.security.web.session.SessionManagementFilter@10bae3c0, org.springframework.security.web.access.ExceptionTranslationFilter@1ccdbae4, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@33671907]
+2026-09-09 01:21:45.129  INFO 19100 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-09 01:21:45.129  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-09 01:21:45.129  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-09-09 01:21:45.189  INFO 19100 --- [           main] elm.controller.ProductControllerTest     : Started ProductControllerTest in 2.804 seconds (JVM running for 24.545)
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.898 s - in elm.controller.ProductControllerTest
+[INFO] Running elm.controller.UserControllerTest
+2026-09-09 01:21:45.285  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Neither @ContextConfiguration nor @ContextHierarchy found for test class [elm.controller.UserControllerTest], using SpringBootContextLoader
+2026-09-09 01:21:45.286  INFO 19100 --- [           main] o.s.t.c.support.AbstractContextLoader    : Could not detect default resource locations for test class [elm.controller.UserControllerTest]: no resource found for suffixes {-context.xml, Context.groovy}.
+2026-09-09 01:21:45.287  INFO 19100 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [elm.controller.UserControllerTest]: UserControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-09 01:21:45.289  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration elm.ElemeLiteApplication for test class elm.controller.UserControllerTest
+2026-09-09 01:21:45.291  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener, org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener]
+2026-09-09 01:21:45.292  INFO 19100 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@3c4940d2, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@524241d9, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@6f55aef7, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@69c7fe78, org.springframework.boot.test.autoconfigure.SpringBootDependencyInjectionTestExecutionListener@1ffe7c42, org.springframework.test.context.support.DirtiesContextTestExecutionListener@5f72aaed, org.springframework.test.context.transaction.TransactionalTestExecutionListener@1d9295e2, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@4b708c16, org.springframework.test.context.event.EventPublishingTestExecutionListener@2700f556, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@6def1699, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@64dbb343, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@2b0483f2, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@b8e6981, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@1e40edb7, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@27381497]
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v2.4.5)
+
+2026-09-09 01:21:45.313  INFO 19100 --- [           main] elm.controller.UserControllerTest        : Starting UserControllerTest using Java 11.0.30 on �ϵ���֯ with PID 19100 (started by 31060 in D:\eleme-lite)
+2026-09-09 01:21:45.313  INFO 19100 --- [           main] elm.controller.UserControllerTest        : No active profile set, falling back to default profiles: default
+Logging initialized using 'class org.apache.ibatis.logging.stdout.StdOutImpl' adapter.
+2026-09-09 01:21:45.711  INFO 19100 --- [           main] c.a.d.s.b.a.DruidDataSourceAutoConfigure : Init DruidDataSource
+2026-09-09 01:21:45.749  INFO 19100 --- [           main] com.alibaba.druid.pool.DruidDataSource   : {dataSource-5} inited
+Property 'mapperLocations' was not specified.
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.4.2 
+2026-09-09 01:21:47.673  INFO 19100 --- [           main] o.s.s.concurrent.ThreadPoolTaskExecutor  : Initializing ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:47.858  INFO 19100 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 70ea1fb3-8ed9-46cc-afb5-fdddc31b4fe7
+
+2026-09-09 01:21:47.920  INFO 19100 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@62a89e92, org.springframework.security.web.context.SecurityContextPersistenceFilter@73fa97a9, org.springframework.security.web.header.HeaderWriterFilter@1147a8de, org.springframework.security.web.authentication.logout.LogoutFilter@13553828, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@93fb20b, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@2512eaaa, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@6ba8859b, org.springframework.security.web.session.SessionManagementFilter@29471e3e, org.springframework.security.web.access.ExceptionTranslationFilter@3459ccd9, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@76cf849f]
+2026-09-09 01:21:47.976  INFO 19100 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-09 01:21:47.976  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-09 01:21:47.977  INFO 19100 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-09-09 01:21:47.986  INFO 19100 --- [           main] elm.controller.UserControllerTest        : Started UserControllerTest in 2.691 seconds (JVM running for 27.341)
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.831 s - in elm.controller.UserControllerTest
+[INFO] Running elm.filter.LoginCheckFilterTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s - in elm.filter.LoginCheckFilterTest
+[INFO] Running elm.service.AddressBookServiceImplTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.168 s - in elm.service.AddressBookServiceImplTest
+[INFO] Running elm.service.AuthServiceTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.683 s - in elm.service.AuthServiceTest
+[INFO] Running elm.service.CartServiceImplTest
+[INFO] Tests run: 35, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.169 s - in elm.service.CartServiceImplTest
+[INFO] Running elm.service.CategoryServiceTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.063 s - in elm.service.CategoryServiceTest
+[INFO] Running elm.service.DishServiceTest
+[INFO] Tests run: 68, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.218 s - in elm.service.DishServiceTest
+[INFO] Running elm.service.MerchantServiceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.121 s - in elm.service.MerchantServiceTest
+[INFO] Running elm.service.OrderServiceImplTest
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.159 s - in elm.service.OrderServiceImplTest
+[INFO] Running elm.service.ShopServiceTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.045 s - in elm.service.ShopServiceTest
+[INFO] Running elm.service.UserServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s - in elm.service.UserServiceTest
+2026-09-09 01:21:49.907  INFO 19100 --- [extShutdownHook] o.s.s.concurrent.ThreadPoolTaskExecutor  : Shutting down ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:49.907  INFO 19100 --- [extShutdownHook] o.s.s.concurrent.ThreadPoolTaskExecutor  : Shutting down ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:49.908  INFO 19100 --- [extShutdownHook] o.s.s.concurrent.ThreadPoolTaskExecutor  : Shutting down ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:49.907  INFO 19100 --- [extShutdownHook] o.s.s.concurrent.ThreadPoolTaskExecutor  : Shutting down ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:49.909  INFO 19100 --- [extShutdownHook] o.s.s.concurrent.ThreadPoolTaskExecutor  : Shutting down ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:49.909  INFO 19100 --- [extShutdownHook] o.s.s.concurrent.ThreadPoolTaskExecutor  : Shutting down ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:49.909  INFO 19100 --- [extShutdownHook] o.s.s.concurrent.ThreadPoolTaskExecutor  : Shutting down ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:49.911  INFO 19100 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-3} closing ...
+2026-09-09 01:21:49.912  INFO 19100 --- [extShutdownHook] o.s.s.concurrent.ThreadPoolTaskExecutor  : Shutting down ExecutorService 'applicationTaskExecutor'
+2026-09-09 01:21:49.913  INFO 19100 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-2} closing ...
+2026-09-09 01:21:49.913  INFO 19100 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-1} closing ...
+2026-09-09 01:21:49.914  INFO 19100 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-2} closed
+2026-09-09 01:21:49.913  INFO 19100 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-3} closed
+2026-09-09 01:21:49.918  INFO 19100 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-5} closing ...
+2026-09-09 01:21:49.918  INFO 19100 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-1} closed
+2026-09-09 01:21:49.918  INFO 19100 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-4} closing ...
+2026-09-09 01:21:49.919  INFO 19100 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-5} closed
+2026-09-09 01:21:49.919  INFO 19100 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-4} closed
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 337, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  13:35 min
+[INFO] Finished at: 2026-09-09T01:21:50+08:00
+[INFO] ------------------------------------------------------------------------

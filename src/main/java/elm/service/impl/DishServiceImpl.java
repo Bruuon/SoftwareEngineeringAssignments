@@ -14,7 +14,6 @@ import elm.dto.UpdateProductDTO;
 import elm.entity.Category;
 import elm.entity.Dish;
 import elm.entity.DishFlavor;
-import elm.entity.Shop;
 import elm.mapper.CategoryMapper;
 import elm.mapper.DishFlavorMapper;
 import elm.service.DishService;
@@ -471,15 +470,7 @@ public class DishServiceImpl implements DishService {
     }
 
     private void validateShopOwnership(Long merchantId, Long shopId) {
-        Shop shop = shopService.getById(shopId);
-
-        if (shop == null) {
-            throw new NotFoundException("店铺不存在");
-        }
-
-        if (!merchantId.equals(shop.getMerchantId())) {
-            throw new ForbiddenException("无权操作该店铺");
-        }
+        shopService.assertOwnedBy(shopId, merchantId);
     }
 
     private void requireDishCategory(Long categoryId, Long shopId) {

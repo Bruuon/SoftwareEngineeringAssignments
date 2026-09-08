@@ -2,7 +2,6 @@ package elm.service;
 
 import elm.common.exception.ParamException;
 import elm.dto.CreateCategoryDTO;
-import elm.entity.Shop;
 import elm.service.impl.CategoryServiceImpl;
 import org.junit.jupiter.api.Test;
 
@@ -22,6 +21,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -66,13 +66,6 @@ class CategoryServiceTest {
         dto.setName("热销");
         dto.setSort(1);
         return dto;
-    }
-
-    private Shop shopOwnedBy(Long merchantId) {
-        Shop shop = new Shop();
-        shop.setId(10L);
-        shop.setMerchantId(merchantId);
-        return shop;
     }
 
     @Test
@@ -192,7 +185,6 @@ class CategoryServiceTest {
         dto.setName("  热销  ");
         dto.setSort(null);
 
-        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
         when(categoryMapper.insert(any(Category.class)))
                 .thenAnswer(invocation -> {
                     Category category = invocation.getArgument(0);
@@ -215,6 +207,7 @@ class CategoryServiceTest {
         verify(categoryMapper).insert(categoryCaptor.capture());
 
         Category savedCategory = categoryCaptor.getValue();
+        verify(shopService).assertOwnedBy(10L, 1L);
         assertEquals(Long.valueOf(10L), savedCategory.getShopId());
         assertEquals(Integer.valueOf(1), savedCategory.getType());
         assertEquals("热销", savedCategory.getName());
@@ -225,7 +218,8 @@ class CategoryServiceTest {
     @Test
     void create_shouldThrowNotFoundException_whenShopDoesNotExist() {
         CreateCategoryDTO dto = createValidDTO();
-        when(shopService.getById(10L)).thenReturn(null);
+        doThrow(new NotFoundException("店铺不存在"))
+                .when(shopService).assertOwnedBy(10L, 1L);
 
         NotFoundException exception = assertThrows(
                 NotFoundException.class,
@@ -239,7 +233,8 @@ class CategoryServiceTest {
     @Test
     void create_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant() {
         CreateCategoryDTO dto = createValidDTO();
-        when(shopService.getById(10L)).thenReturn(shopOwnedBy(2L));
+        doThrow(new ForbiddenException("无权操作该店铺"))
+                .when(shopService).assertOwnedBy(10L, 1L);
 
         ForbiddenException exception = assertThrows(
                 ForbiddenException.class,
@@ -254,7 +249,6 @@ class CategoryServiceTest {
     void create_shouldThrowBusinessException_whenInsertFails() {
         CreateCategoryDTO dto = createValidDTO();
 
-        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
         when(categoryMapper.insert(any(Category.class))).thenReturn(0);
 
         BusinessException exception = assertThrows(
@@ -269,7 +263,6 @@ class CategoryServiceTest {
     void create_shouldThrowDuplicateException_whenNameConflicts() {
         CreateCategoryDTO dto = createValidDTO();
 
-        when(shopService.getById(10L)).thenReturn(shopOwnedBy(1L));
         when(categoryMapper.insert(any(Category.class)))
                 .thenThrow(new DuplicateKeyException("duplicate"));
 

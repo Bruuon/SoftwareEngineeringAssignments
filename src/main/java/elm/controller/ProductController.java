@@ -1,8 +1,11 @@
 package elm.controller;
 
 import elm.common.BaseContext;
+import elm.common.LoginUser;
 import elm.common.PageQuery;
 import elm.common.Result;
+import elm.common.UserRole;
+import elm.common.exception.ForbiddenException;
 import elm.dto.CreateProductDTO;
 import elm.dto.ProductResponseDTO;
 import elm.dto.UpdateProductDTO;
@@ -44,23 +47,47 @@ public class ProductController {
     }
 
     @GetMapping("/api/v1/products/{productId}")
-    public ResponseEntity<Result<ProductResponseDTO>> getProduct(@PathVariable Long productId) {
-        return ResponseEntity.ok(dishService.getProduct(productId));
+    public ResponseEntity<Result<ProductResponseDTO>> getProduct(
+            @PathVariable Long productId) {
+
+        return ResponseEntity.ok(
+                dishService.getProduct(productId)
+        );
     }
 
     @PostMapping("/api/v1/merchant/shops/{shopId}/products")
     public ResponseEntity<Result<ProductResponseDTO>> createProduct(
             @PathVariable Long shopId,
             @RequestBody CreateProductDTO dto) {
-        Long merchantId = BaseContext.getCurrentId();
-        return ResponseEntity.status(HttpStatus.CREATED).body(dishService.createProduct(merchantId, shopId, dto));
+
+        LoginUser loginUser = requireMerchant();
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(dishService.createProduct(
+                        loginUser.getId(),
+                        shopId,
+                        dto
+                ));
     }
 
     @PatchMapping("/api/v1/merchant/products/{productId}")
     public ResponseEntity<Result<ProductResponseDTO>> updateProduct(
             @PathVariable Long productId,
             @RequestBody UpdateProductDTO dto) {
-        Long merchantId = BaseContext.getCurrentId();
-        return ResponseEntity.ok(dishService.updateProduct(merchantId, productId, dto));
+
+        LoginUser loginUser = requireMerchant();
+
+        return ResponseEntity.ok(
+                dishService.updateProduct(loginUser.getId(), productId, dto)
+        );
+    }
+
+    private LoginUser requireMerchant() {
+        LoginUser loginUser = BaseContext.getCurrentUser();
+        if (loginUser == null || loginUser.getRole() != UserRole.MERCHANT) {
+            throw new ForbiddenException("仅商家可操作");
+        }
+
+        return loginUser;
     }
 }
