@@ -1,9 +1,16 @@
 package elm.config;
 
 import elm.filter.LoginCheckFilter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
+
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Web 层组件注册。
@@ -13,6 +20,36 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 public class WebConfig {
+
+    /** 前端开发地址，逗号分隔。带凭证的 CORS 不允许 *，必须逐个列出 */
+    @Value("${elm.cors.allowed-origins:http://localhost:5173,http://127.0.0.1:5173}")
+    private List<String> allowedOrigins;
+
+    /**
+     * CORS 过滤器必须排在登录校验之前。
+     * 浏览器的 OPTIONS 预检不带 Session，若先到 LoginCheckFilter 会被拦成 401，
+     * 前端所有跨域请求都发不出去。CorsFilter 处理完预检会直接返回，不再往下走。
+     */
+    @Bean
+    public FilterRegistrationBean<CorsFilter> corsFilter() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(allowedOrigins);
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(Arrays.asList("*"));
+        // 登录态靠 Session Cookie，跨域必须允许携带凭证
+        config.setAllowCredentials(true);
+        config.setMaxAge(3600L);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/api/**", config);
+
+        FilterRegistrationBean<CorsFilter> registration = new FilterRegistrationBean<>();
+        registration.setFilter(new CorsFilter(source));
+        registration.addUrlPatterns("/api/*");
+        registration.setOrder(0);
+        registration.setName("corsFilter");
+        return registration;
+    }
 
     /**
      * 登记登录校验过滤器。
