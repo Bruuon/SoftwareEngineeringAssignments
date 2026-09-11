@@ -92,9 +92,8 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private Result<Object> loginMerchant(String account, String password) {
+        // 只能用手机号登录，数据库没有 username 字段
         Merchant merchant = merchantMapper.selectOne(new LambdaQueryWrapper<Merchant>()
-                .eq(Merchant::getUsername, account)
-                .or()
                 .eq(Merchant::getPhone, account));
 
         if (merchant == null) {
@@ -102,15 +101,22 @@ public class AuthServiceImpl implements AuthService {
         }
 
         if (!passwordEncoder.matches(password, merchant.getPassword())) {
-            throw new ParamException("账号或密码错误");
+            throw new ParamException("手机号或密码错误");
         }
 
-        Integer status = merchant.getStatus();
-        if (status == null || status == 0) {
-            throw new ForbiddenException("商家账号待审核或已被拒绝");
+        // 审核状态校验
+        Integer auditStatus = merchant.getAuditStatus();
+        if (auditStatus == null || auditStatus == 0) {
+            throw new ForbiddenException("商家账号待审核");
         }
-        if (status == 2) {
+        if (auditStatus == 2) {
             throw new ForbiddenException("商家注册申请已被拒绝");
+        }
+
+        // 账号状态校验
+        Integer accountStatus = merchant.getAccountStatus();
+        if (accountStatus == null || accountStatus == 0) {
+            throw new ForbiddenException("商家账号已被禁用");
         }
 
         LoginUser loginUser = new LoginUser(merchant.getId(), UserRole.MERCHANT);

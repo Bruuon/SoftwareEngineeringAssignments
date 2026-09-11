@@ -5,7 +5,6 @@ import elm.common.ResultCode;
 import elm.common.exception.DuplicateException;
 import elm.common.exception.ParamException;
 import elm.dto.MerchantRegisterDTO;
-import elm.dto.MerchantResponseDTO;
 import elm.entity.Merchant;
 import elm.mapper.MerchantMapper;
 import elm.service.impl.MerchantServiceImpl;
@@ -20,7 +19,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -44,11 +42,10 @@ public class MerchantServiceTest {
     @DisplayName("商家注册成功返回成功结果")
     void register_成功_返回成功结果() {
         MerchantRegisterDTO dto = new MerchantRegisterDTO();
-        dto.setUsername("test_merchant");
         dto.setPassword("123456");
         dto.setMerchantName("测试商家");
         dto.setPhone("13900139000");
-        dto.setAddress("北京市朝阳区");
+        dto.setContactName("张三");
 
         when(merchantMapper.selectOne(any())).thenReturn(null);
         when(passwordEncoder.encode(any())).thenReturn(realEncoder.encode("123456"));
@@ -62,16 +59,16 @@ public class MerchantServiceTest {
     }
 
     @Test
-    @DisplayName("商家注册用户名已存在抛出 DuplicateException")
-    void register_用户名已存在_抛出DuplicateException() {
+    @DisplayName("商家注册手机号已存在抛出 DuplicateException")
+    void register_手机号已存在_抛出DuplicateException() {
         MerchantRegisterDTO dto = new MerchantRegisterDTO();
-        dto.setUsername("test_merchant");
         dto.setPassword("123456");
         dto.setMerchantName("测试商家");
         dto.setPhone("13900139000");
+        dto.setContactName("张三");
 
         Merchant existMerchant = new Merchant();
-        existMerchant.setUsername("test_merchant");
+        existMerchant.setPhone("13900139000");
 
         when(merchantMapper.selectOne(any())).thenReturn(existMerchant);
 
@@ -80,29 +77,13 @@ public class MerchantServiceTest {
     }
 
     @Test
-    @DisplayName("商家注册手机号已存在抛出 DuplicateException")
-    void register_手机号已存在_抛出DuplicateException() {
+    @DisplayName("商家注册手机号为空抛出 ParamException")
+    void register_手机号为空_抛出ParamException() {
         MerchantRegisterDTO dto = new MerchantRegisterDTO();
-        dto.setUsername("test_merchant");
         dto.setPassword("123456");
         dto.setMerchantName("测试商家");
-        dto.setPhone("13900139000");
-
-        // 第一次查询 username 不存在
-        when(merchantMapper.selectOne(any())).thenReturn(null).thenReturn(new Merchant());
-
-        assertThrows(DuplicateException.class, () -> merchantService.register(dto));
-        verify(merchantMapper, never()).insert(any());
-    }
-
-    @Test
-    @DisplayName("商家注册用户名为空抛出 ParamException")
-    void register_用户名为空_抛出ParamException() {
-        MerchantRegisterDTO dto = new MerchantRegisterDTO();
-        dto.setUsername("");
-        dto.setPassword("123456");
-        dto.setMerchantName("测试商家");
-        dto.setPhone("13900139000");
+        dto.setPhone("");
+        dto.setContactName("张三");
 
         assertThrows(ParamException.class, () -> merchantService.register(dto));
         verify(merchantMapper, never()).insert(any());
@@ -113,10 +94,10 @@ public class MerchantServiceTest {
     @DisplayName("商家注册密码长度不足抛出 ParamException")
     void register_密码长度不足_抛出ParamException() {
         MerchantRegisterDTO dto = new MerchantRegisterDTO();
-        dto.setUsername("test_merchant");
         dto.setPassword("12345");
         dto.setMerchantName("测试商家");
         dto.setPhone("13900139000");
+        dto.setContactName("张三");
 
         assertThrows(ParamException.class, () -> merchantService.register(dto));
         verify(merchantMapper, never()).insert(any());
@@ -127,10 +108,10 @@ public class MerchantServiceTest {
     @DisplayName("商家注册商家名称为空抛出 ParamException")
     void register_商家名称为空_抛出ParamException() {
         MerchantRegisterDTO dto = new MerchantRegisterDTO();
-        dto.setUsername("test_merchant");
         dto.setPassword("123456");
         dto.setMerchantName("");
         dto.setPhone("13900139000");
+        dto.setContactName("张三");
 
         assertThrows(ParamException.class, () -> merchantService.register(dto));
         verify(merchantMapper, never()).insert(any());
@@ -138,13 +119,13 @@ public class MerchantServiceTest {
     }
 
     @Test
-    @DisplayName("商家注册手机号为空抛出 ParamException")
-    void register_手机号为空_抛出ParamException() {
+    @DisplayName("商家注册联系人姓名为空抛出 ParamException")
+    void register_联系人姓名为空_抛出ParamException() {
         MerchantRegisterDTO dto = new MerchantRegisterDTO();
-        dto.setUsername("test_merchant");
         dto.setPassword("123456");
         dto.setMerchantName("测试商家");
-        dto.setPhone("");
+        dto.setPhone("13900139000");
+        dto.setContactName("");
 
         assertThrows(ParamException.class, () -> merchantService.register(dto));
         verify(merchantMapper, never()).insert(any());
