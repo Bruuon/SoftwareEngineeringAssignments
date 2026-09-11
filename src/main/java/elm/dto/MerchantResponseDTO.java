@@ -5,9 +5,10 @@ import lombok.Data;
 @Data
 public class MerchantResponseDTO {
     private Long id;
-    private String username;
-    private String merchantName;
     private String phone;
-    private String address;
-    private Integer status;
+    private String merchantName;
+    private String contactName;
+    private Integer auditStatus;
+    private Integer accountStatus;
+    private String rejectReason;
 }

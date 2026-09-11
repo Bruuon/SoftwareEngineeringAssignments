@@ -14,6 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 @Service
 public class MerchantServiceImpl implements MerchantService {
 
@@ -26,8 +28,8 @@ public class MerchantServiceImpl implements MerchantService {
     @Override
     public Result<Object> register(MerchantRegisterDTO dto) {
         // 参数校验
-        if (dto.getUsername() == null || dto.getUsername().trim().isEmpty()) {
-            throw new ParamException("用户名不能为空");
+        if (dto.getPhone() == null || dto.getPhone().trim().isEmpty()) {
+            throw new ParamException("手机号不能为空");
         }
         if (dto.getPassword() == null || dto.getPassword().length() < 6 || dto.getPassword().length() > 20) {
             throw new ParamException("密码长度必须在6-20位之间");
@@ -35,21 +37,12 @@ public class MerchantServiceImpl implements MerchantService {
         if (dto.getMerchantName() == null || dto.getMerchantName().trim().isEmpty()) {
             throw new ParamException("商家名称不能为空");
         }
-        if (dto.getPhone() == null || dto.getPhone().trim().isEmpty()) {
-            throw new ParamException("手机号不能为空");
-        }
-
-        // 检查用户名是否已存在
-        Merchant existMerchant = merchantMapper.selectOne(
-                new LambdaQueryWrapper<Merchant>()
-                        .eq(Merchant::getUsername, dto.getUsername().trim())
-        );
-        if (existMerchant != null) {
-            throw new DuplicateException("用户名已被注册");
+        if (dto.getContactName() == null || dto.getContactName().trim().isEmpty()) {
+            throw new ParamException("联系人姓名不能为空");
         }
 
         // 检查手机号是否已存在
-        existMerchant = merchantMapper.selectOne(
+        Merchant existMerchant = merchantMapper.selectOne(
                 new LambdaQueryWrapper<Merchant>()
                         .eq(Merchant::getPhone, dto.getPhone().trim())
         );
@@ -57,14 +50,14 @@ public class MerchantServiceImpl implements MerchantService {
             throw new DuplicateException("手机号已被注册");
         }
 
-        // 创建商家（默认待审核）
+        // 创建商家（待审核 + 账号禁用）
         Merchant merchant = new Merchant();
-        merchant.setUsername(dto.getUsername().trim());
+        merchant.setPhone(dto.getPhone().trim());
         merchant.setPassword(passwordEncoder.encode(dto.getPassword()));
         merchant.setMerchantName(dto.getMerchantName().trim());
-        merchant.setPhone(dto.getPhone().trim());
-        merchant.setAddress(dto.getAddress() != null ? dto.getAddress().trim() : null);
-        merchant.setStatus(0); // 待审核
+        merchant.setContactName(dto.getContactName().trim());
+        merchant.setAuditStatus(0);    // 待审核
+        merchant.setAccountStatus(0);  // 禁用（审核通过后启用）
 
         merchantMapper.insert(merchant);
 
@@ -80,12 +73,45 @@ public class MerchantServiceImpl implements MerchantService {
 
         MerchantResponseDTO dto = new MerchantResponseDTO();
         dto.setId(merchant.getId());
-        dto.setUsername(merchant.getUsername());
-        dto.setMerchantName(merchant.getMerchantName());
         dto.setPhone(merchant.getPhone());
-        dto.setAddress(merchant.getAddress());
-        dto.setStatus(merchant.getStatus());
+        dto.setMerchantName(merchant.getMerchantName());
+        dto.setContactName(merchant.getContactName());
+        dto.setAuditStatus(merchant.getAuditStatus());
+        dto.setAccountStatus(merchant.getAccountStatus());
+        dto.setRejectReason(merchant.getRejectReason());
 
         return dto;
+    }
+
+    @Override
+    public void auditMerchant(Long merchantId, Integer status, String reason) {
+        if (merchantId == null) {
+            throw new ParamException("商家ID不能为空");
+        }
+        if (status == null || (status != 1 && status != 2)) {
+            throw new ParamException("审核状态必须为1(通过)或2(拒绝)");
+        }
+
+        Merchant merchant = merchantMapper.selectById(merchantId);
+        if (merchant == null) {
+            throw new NotFoundException("商家不存在");
+        }
+
+        if (merchant.getAuditStatus() != 0) {
+            throw new ParamException("该商家已审核，不可重复操作");
+        }
+
+        merchant.setAuditStatus(status);
+        merchant.setReviewedAt(LocalDateTime.now());
+
+        if (status == 1) {
+            merchant.setAccountStatus(1);
+            merchant.setRejectReason(null);
+        } else {
+            merchant.setAccountStatus(0);
+            merchant.setRejectReason(reason);
+        }
+
+        merchantMapper.updateById(merchant);
     }
 }

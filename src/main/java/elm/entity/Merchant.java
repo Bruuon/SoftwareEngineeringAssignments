@@ -19,17 +19,30 @@ public class Merchant implements Serializable {
     @TableId(type = IdType.AUTO)
     private Long id;
 
-    private String username;       // 登录账号
-
-    private String password;       // BCrypt 加密
-
-    private String merchantName;   // 商家名称
-
     private String phone;
 
-    private String address;
+    private String password;
 
-    private Integer status;        // 0-待审核 1-已通过 2-已拒绝
+    @TableField("merchant_name")
+    private String merchantName;
+
+    @TableField("contact_name")
+    private String contactName;
+
+    @TableField("audit_status")
+    private Integer auditStatus;    // 0待审核 1审核通过 2审核拒绝
+
+    @TableField("account_status")
+    private Integer accountStatus;  // 0禁用 1启用
+
+    @TableField("reject_reason")
+    private String rejectReason;
+
+    @TableField("reviewed_by")
+    private Long reviewedBy;
+
+    @TableField("reviewed_at")
+    private LocalDateTime reviewedAt;
 
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;

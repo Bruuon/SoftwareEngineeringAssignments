@@ -35,7 +35,7 @@ public class AdminController {
             throw new ForbiddenException("仅管理员可操作");
         }
 
-        // TODO: 审核商家逻辑
+        merchantService.auditMerchant(merchantId, dto.getStatus(), dto.getReason());
         return ResponseEntity.ok(Result.success(null, "审核成功"));
     }
 
