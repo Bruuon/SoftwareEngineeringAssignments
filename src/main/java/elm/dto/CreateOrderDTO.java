@@ -14,7 +14,8 @@ public class CreateOrderDTO {
 
     private Long shopId;
 
-    private Long addressBookId;
+    /** 收货地址 id。SRS 接口表命名为 addressId */
+    private Long addressId;
 
     private String remark;
 }

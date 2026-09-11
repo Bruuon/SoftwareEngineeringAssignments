@@ -87,14 +87,14 @@ public class OrderServiceImpl implements OrderService {
         if (dto.getShopId() == null) {
             throw new ParamException("shopId 不能为空，一个订单只能属于一家店铺");
         }
-        if (dto.getAddressBookId() == null) {
-            throw new ParamException("addressBookId 不能为空");
+        if (dto.getAddressId() == null) {
+            throw new ParamException("addressId 不能为空");
         }
 
         // 店铺能否下单由 ShopService 统一判定，本模块不重写规则
         shopService.assertShopAvailable(dto.getShopId());
         // 地址的存在性与属主校验在 AddressBookService 内部完成，不存在 404、非本人 403
-        AddressBook address = addressBookService.getById(dto.getAddressBookId());
+        AddressBook address = addressBookService.getById(dto.getAddressId());
 
         List<ShoppingCartItem> rows = cartService.listByShop(dto.getShopId());
         if (rows == null || rows.isEmpty()) {
@@ -214,7 +214,7 @@ public class OrderServiceImpl implements OrderService {
         order.setOrderNo(IdWorker.getIdStr());
         order.setUserId(BaseContext.getCurrentId());
         order.setShopId(dto.getShopId());
-        order.setAddressBookId(dto.getAddressBookId());
+        order.setAddressBookId(dto.getAddressId());
         // 阶段一不接支付，下单直接进入待派送
         order.setStatus(OrderStatus.PENDING_DISPATCH);
         order.setAmount(amount);

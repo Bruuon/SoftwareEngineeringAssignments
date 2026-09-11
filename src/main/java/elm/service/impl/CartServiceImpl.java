@@ -195,14 +195,14 @@ public class CartServiceImpl implements CartService {
      * 商品不存在（含已逻辑删除）按 404 处理。
      */
     private Product resolveProduct(AddCartItemDTO dto) {
-        if (dto.getDishId() == null && dto.getSetmealId() == null) {
-            throw new ParamException("dishId 与 setmealId 必须提供其一");
+        if (dto.getProductId() == null && dto.getSetmealId() == null) {
+            throw new ParamException("productId 与 setmealId 必须提供其一");
         }
-        if (dto.getDishId() != null && dto.getSetmealId() != null) {
-            throw new ParamException("dishId 与 setmealId 不能同时提供");
+        if (dto.getProductId() != null && dto.getSetmealId() != null) {
+            throw new ParamException("productId 与 setmealId 不能同时提供");
         }
-        if (dto.getDishId() != null) {
-            return ofDish(dishService.getById(dto.getDishId()));
+        if (dto.getProductId() != null) {
+            return ofDish(dishService.getById(dto.getProductId()));
         }
         return ofSetmeal(setmealService.getById(dto.getSetmealId()));
     }
@@ -266,7 +266,7 @@ public class CartServiceImpl implements CartService {
         CartItemVO vo = new CartItemVO();
         vo.setId(row.getId());
         vo.setItemType(row.getItemType());
-        vo.setDishId(row.getDishId());
+        vo.setProductId(row.getDishId());
         vo.setSetmealId(row.getSetmealId());
         vo.setDishFlavor(row.getDishFlavor());
         vo.setQuantity(row.getQuantity());

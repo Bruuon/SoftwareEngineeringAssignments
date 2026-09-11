@@ -70,7 +70,7 @@ class CartControllerSliceTest {
     void addItem_returns201WithItem() throws Exception {
         when(cartService.addItem(any(AddCartItemDTO.class))).thenReturn(itemVO());
 
-        mockMvc.perform(post("/api/v1/cart/items")
+        mockMvc.perform(post("/api/v1/cart-items")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dishDTO())))
                 .andExpect(status().isCreated())
@@ -84,7 +84,7 @@ class CartControllerSliceTest {
     void addItem_returnsThreeFieldBody() throws Exception {
         when(cartService.addItem(any(AddCartItemDTO.class))).thenReturn(itemVO());
 
-        mockMvc.perform(post("/api/v1/cart/items")
+        mockMvc.perform(post("/api/v1/cart-items")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dishDTO())))
                 .andExpect(jsonPath("$.code").exists())
@@ -98,7 +98,7 @@ class CartControllerSliceTest {
         when(cartService.addItem(any(AddCartItemDTO.class)))
                 .thenThrow(new ParamException("dishId 与 setmealId 必须提供其一"));
 
-        mockMvc.perform(post("/api/v1/cart/items")
+        mockMvc.perform(post("/api/v1/cart-items")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"itemType\":1}"))
                 .andExpect(status().isBadRequest())
@@ -111,7 +111,7 @@ class CartControllerSliceTest {
         when(cartService.addItem(any(AddCartItemDTO.class)))
                 .thenThrow(new NotFoundException("菜品不存在或已下架"));
 
-        mockMvc.perform(post("/api/v1/cart/items")
+        mockMvc.perform(post("/api/v1/cart-items")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dishDTO())))
                 .andExpect(status().isNotFound());
@@ -123,7 +123,7 @@ class CartControllerSliceTest {
         when(cartService.addItem(any(AddCartItemDTO.class)))
                 .thenThrow(new BusinessException("库存不足"));
 
-        mockMvc.perform(post("/api/v1/cart/items")
+        mockMvc.perform(post("/api/v1/cart-items")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dishDTO())))
                 .andExpect(status().isConflict());
@@ -135,7 +135,7 @@ class CartControllerSliceTest {
         when(cartService.addItem(any(AddCartItemDTO.class)))
                 .thenThrow(new BusinessException("店铺当前不营业"));
 
-        mockMvc.perform(post("/api/v1/cart/items")
+        mockMvc.perform(post("/api/v1/cart-items")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dishDTO())))
                 .andExpect(status().isConflict());
@@ -146,13 +146,13 @@ class CartControllerSliceTest {
     void addItem_passesDtoThrough() throws Exception {
         when(cartService.addItem(any(AddCartItemDTO.class))).thenReturn(itemVO());
 
-        mockMvc.perform(post("/api/v1/cart/items")
+        mockMvc.perform(post("/api/v1/cart-items")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dishDTO())));
 
         ArgumentCaptor<AddCartItemDTO> captor = ArgumentCaptor.forClass(AddCartItemDTO.class);
         verify(cartService).addItem(captor.capture());
-        org.junit.jupiter.api.Assertions.assertEquals(100L, captor.getValue().getDishId());
+        org.junit.jupiter.api.Assertions.assertEquals(100L, captor.getValue().getProductId());
     }
 
     // ---------------- 查看购物车 ----------------
@@ -162,7 +162,7 @@ class CartControllerSliceTest {
     void list_returns200WithGroups() throws Exception {
         when(cartService.listGrouped()).thenReturn(Arrays.asList(shopGroup(7L), shopGroup(8L)));
 
-        mockMvc.perform(get("/api/v1/cart/items"))
+        mockMvc.perform(get("/api/v1/cart-items"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(2))
                 .andExpect(jsonPath("$.data[0].shopId").value(7))
@@ -174,7 +174,7 @@ class CartControllerSliceTest {
     void list_returnsEmptyArrayNotNull() throws Exception {
         when(cartService.listGrouped()).thenReturn(Collections.emptyList());
 
-        mockMvc.perform(get("/api/v1/cart/items"))
+        mockMvc.perform(get("/api/v1/cart-items"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray())
                 .andExpect(jsonPath("$.data.length()").value(0));
@@ -183,7 +183,7 @@ class CartControllerSliceTest {
     @Test
     @DisplayName("用 PUT 调用集合 URI 返回 405")
     void list_returns405OnPut() throws Exception {
-        mockMvc.perform(put("/api/v1/cart/items"))
+        mockMvc.perform(put("/api/v1/cart-items"))
                 .andExpect(status().isMethodNotAllowed());
     }
 
@@ -194,7 +194,7 @@ class CartControllerSliceTest {
     void updateQuantity_returns200() throws Exception {
         doNothing().when(cartService).updateQuantity(anyLong(), any());
 
-        mockMvc.perform(patch("/api/v1/cart/items/50")
+        mockMvc.perform(patch("/api/v1/cart-items/50")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(quantityDTO(3))))
                 .andExpect(status().isOk())
@@ -209,7 +209,7 @@ class CartControllerSliceTest {
         doThrow(new ParamException("数量不能为负"))
                 .when(cartService).updateQuantity(anyLong(), any());
 
-        mockMvc.perform(patch("/api/v1/cart/items/50")
+        mockMvc.perform(patch("/api/v1/cart-items/50")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(quantityDTO(-1))))
                 .andExpect(status().isBadRequest());
@@ -221,7 +221,7 @@ class CartControllerSliceTest {
         doThrow(new ForbiddenException("无权操作他人的购物车"))
                 .when(cartService).updateQuantity(anyLong(), any());
 
-        mockMvc.perform(patch("/api/v1/cart/items/50")
+        mockMvc.perform(patch("/api/v1/cart-items/50")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(quantityDTO(2))))
                 .andExpect(status().isForbidden());
@@ -233,7 +233,7 @@ class CartControllerSliceTest {
         doThrow(new NotFoundException("购物车条目不存在"))
                 .when(cartService).updateQuantity(anyLong(), any());
 
-        mockMvc.perform(patch("/api/v1/cart/items/50")
+        mockMvc.perform(patch("/api/v1/cart-items/50")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(quantityDTO(2))))
                 .andExpect(status().isNotFound());
@@ -246,7 +246,7 @@ class CartControllerSliceTest {
     void removeItem_returns204() throws Exception {
         doNothing().when(cartService).removeItem(anyLong());
 
-        mockMvc.perform(delete("/api/v1/cart/items/50"))
+        mockMvc.perform(delete("/api/v1/cart-items/50"))
                 .andExpect(status().isNoContent())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
                         .content().string(""));
@@ -260,7 +260,7 @@ class CartControllerSliceTest {
         doThrow(new NotFoundException("购物车条目不存在"))
                 .when(cartService).removeItem(anyLong());
 
-        mockMvc.perform(delete("/api/v1/cart/items/50"))
+        mockMvc.perform(delete("/api/v1/cart-items/50"))
                 .andExpect(status().isNotFound());
     }
 
@@ -269,7 +269,7 @@ class CartControllerSliceTest {
     void clear_returns204() throws Exception {
         doNothing().when(cartService).clear(any());
 
-        mockMvc.perform(delete("/api/v1/cart/items"))
+        mockMvc.perform(delete("/api/v1/cart-items"))
                 .andExpect(status().isNoContent());
     }
 
@@ -278,7 +278,7 @@ class CartControllerSliceTest {
     void clear_passesNullWhenNoShopId() throws Exception {
         doNothing().when(cartService).clear(any());
 
-        mockMvc.perform(delete("/api/v1/cart/items"));
+        mockMvc.perform(delete("/api/v1/cart-items"));
 
         verify(cartService).clear(null);
     }
@@ -288,17 +288,18 @@ class CartControllerSliceTest {
     void clear_passesShopId() throws Exception {
         doNothing().when(cartService).clear(any());
 
-        mockMvc.perform(delete("/api/v1/cart/items").param("shopId", "7"))
+        mockMvc.perform(delete("/api/v1/cart-items").param("shopId", "7"))
                 .andExpect(status().isNoContent());
 
         verify(cartService).clear(7L);
     }
 
     @Test
-    @DisplayName("拒绝动词式 URI，/cart/clean 应当不存在")
-    void clear_returns404OnVerbUri() throws Exception {
-        mockMvc.perform(delete("/api/v1/cart/clean"))
-                .andExpect(status().isNotFound());
+    @DisplayName("拒绝动词式 URI，/cart-items/clean 不会触发清空")
+    void clear_rejectsVerbUri() throws Exception {
+        // /cart-items/{id} 映射存在，clean 被当成 id 转 Long 失败 → 400；关键是清空逻辑不能被触发
+        mockMvc.perform(delete("/api/v1/cart-items/clean"))
+                .andExpect(status().isBadRequest());
 
         verify(cartService, never()).clear(any());
     }
@@ -308,7 +309,8 @@ class CartControllerSliceTest {
     private AddCartItemDTO dishDTO() {
         AddCartItemDTO dto = new AddCartItemDTO();
         dto.setItemType(ItemType.DISH);
-        dto.setDishId(100L);
+        dto.setProductId(100L);
+        dto.setQuantity(1);
         return dto;
     }
 
@@ -322,7 +324,7 @@ class CartControllerSliceTest {
         CartItemVO vo = new CartItemVO();
         vo.setId(50L);
         vo.setItemType(ItemType.DISH);
-        vo.setDishId(100L);
+        vo.setProductId(100L);
         vo.setItemName("宫保鸡丁");
         vo.setUnitPrice(new BigDecimal("9.90"));
         vo.setQuantity(1);

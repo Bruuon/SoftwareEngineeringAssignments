@@ -17,7 +17,8 @@ public class CartItemVO {
     /** 见 ItemType */
     private Integer itemType;
 
-    private Long dishId;
+    /** 菜品 id，对外与请求体一致用 productId */
+    private Long productId;
 
     private Long setmealId;
 

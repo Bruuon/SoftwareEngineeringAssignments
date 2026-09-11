@@ -97,7 +97,7 @@ class OrderControllerSliceTest {
 
         mockMvc.perform(post("/api/v1/orders")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"addressBookId\":30}"))
+                        .content("{\"addressId\":30}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(0));
     }
@@ -278,7 +278,7 @@ class OrderControllerSliceTest {
     private CreateOrderDTO orderDTO() {
         CreateOrderDTO dto = new CreateOrderDTO();
         dto.setShopId(7L);
-        dto.setAddressBookId(30L);
+        dto.setAddressId(30L);
         dto.setRemark("不要辣");
         return dto;
     }

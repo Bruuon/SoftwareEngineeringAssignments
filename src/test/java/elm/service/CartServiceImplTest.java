@@ -111,8 +111,23 @@ class CartServiceImplTest {
     // ---------------- 加入购物车 ----------------
 
     @Test
-    @DisplayName("首次加入某商品时新建一行，数量为 1")
-    void addItem_createsRowWithQuantityOne() {
+    @DisplayName("首次加入某商品时新建一行，数量为请求的份数")
+    void addItem_createsRowWithQuantity() {
+        givenOpenShop(SHOP_A);
+        givenOnSaleDish(DISH_ID, SHOP_A, 10);
+        when(cartItemMapper.selectOne(any())).thenReturn(null);
+
+        cartService.addItem(dishDTO(2));
+
+        ArgumentCaptor<ShoppingCartItem> captor = ArgumentCaptor.forClass(ShoppingCartItem.class);
+        verify(cartItemMapper, times(1)).insert(captor.capture());
+        verify(cartItemMapper, never()).updateById(any());
+        assertEquals(2, captor.getValue().getQuantity());
+    }
+
+    @Test
+    @DisplayName("未指定份数时默认加一件")
+    void addItem_defaultsQuantityToOne() {
         givenOpenShop(SHOP_A);
         givenOnSaleDish(DISH_ID, SHOP_A, 10);
         when(cartItemMapper.selectOne(any())).thenReturn(null);
@@ -120,24 +135,35 @@ class CartServiceImplTest {
         cartService.addItem(dishDTO());
 
         ArgumentCaptor<ShoppingCartItem> captor = ArgumentCaptor.forClass(ShoppingCartItem.class);
-        verify(cartItemMapper, times(1)).insert(captor.capture());
-        verify(cartItemMapper, never()).updateById(any());
+        verify(cartItemMapper).insert(captor.capture());
         assertEquals(1, captor.getValue().getQuantity());
     }
 
     @Test
-    @DisplayName("重复加入同店同商品时数量累加，不新建行")
-    void addItem_incrementsExistingRow() {
+    @DisplayName("重复加入同店同商品时份数累加，不新建行")
+    void addItem_addsToExistingRow() {
         givenOpenShop(SHOP_A);
         givenOnSaleDish(DISH_ID, SHOP_A, 10);
         when(cartItemMapper.selectOne(any())).thenReturn(cartRow(50L, CURRENT_USER, SHOP_A, 2));
 
-        cartService.addItem(dishDTO());
+        cartService.addItem(dishDTO(3));
 
         ArgumentCaptor<ShoppingCartItem> captor = ArgumentCaptor.forClass(ShoppingCartItem.class);
         verify(cartItemMapper, times(1)).updateById(captor.capture());
         verify(cartItemMapper, never()).insert(any());
-        assertEquals(3, captor.getValue().getQuantity());
+        assertEquals(5, captor.getValue().getQuantity());
+    }
+
+    @Test
+    @DisplayName("份数为 0 或负数时拒绝")
+    void addItem_rejectsNonPositiveQuantity() {
+        givenOpenShop(SHOP_A);
+        givenOnSaleDish(DISH_ID, SHOP_A, 10);
+
+        assertThrows(ParamException.class, () -> cartService.addItem(dishDTO(0)));
+        assertThrows(ParamException.class, () -> cartService.addItem(dishDTO(-1)));
+        verify(cartItemMapper, never()).insert(any());
+        verify(cartItemMapper, never()).updateById(any());
     }
 
     @Test
@@ -222,7 +248,7 @@ class CartServiceImplTest {
     }
 
     @Test
-    @DisplayName("dishId 与 setmealId 同时为空时拒绝，且不发起查询")
+    @DisplayName("productId 与 setmealId 同时为空时拒绝，且不发起查询")
     void addItem_rejectsMissingItemId() {
         AddCartItemDTO dto = new AddCartItemDTO();
         dto.setItemType(ItemType.DISH);
@@ -557,7 +583,13 @@ class CartServiceImplTest {
     private AddCartItemDTO dishDTO() {
         AddCartItemDTO dto = new AddCartItemDTO();
         dto.setItemType(ItemType.DISH);
-        dto.setDishId(DISH_ID);
+        dto.setProductId(DISH_ID);
+        return dto;
+    }
+
+    private AddCartItemDTO dishDTO(int quantity) {
+        AddCartItemDTO dto = dishDTO();
+        dto.setQuantity(quantity);
         return dto;
     }
 

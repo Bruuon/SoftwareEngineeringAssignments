@@ -292,9 +292,9 @@ class OrderServiceImplTest {
 
     @Test
     @DisplayName("未指定收货地址时拒绝下单")
-    void create_rejectsNullAddressBookId() {
+    void create_rejectsNullAddressId() {
         CreateOrderDTO dto = orderDTO(SHOP_A);
-        dto.setAddressBookId(null);
+        dto.setAddressId(null);
 
         assertThrows(ParamException.class, () -> orderService.create(dto));
         verify(orderMapper, never()).insert(any());
@@ -503,7 +503,7 @@ class OrderServiceImplTest {
     private CreateOrderDTO orderDTO(Long shopId) {
         CreateOrderDTO dto = new CreateOrderDTO();
         dto.setShopId(shopId);
-        dto.setAddressBookId(ADDRESS_ID);
+        dto.setAddressId(ADDRESS_ID);
         dto.setRemark("不要辣");
         return dto;
     }
