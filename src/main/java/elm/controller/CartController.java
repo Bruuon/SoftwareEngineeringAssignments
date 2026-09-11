@@ -25,11 +25,11 @@ import java.util.List;
  * 购物车接口。
  *
  * 资源是「购物车条目」，URI 一律用名词复数：
- *   POST   /api/v1/cart/items            加入购物车
- *   GET    /api/v1/cart/items            查看购物车（按店铺分组）
- *   PATCH  /api/v1/cart/items/{id}       修改数量
- *   DELETE /api/v1/cart/items/{id}       删除单个条目
- *   DELETE /api/v1/cart/items?shopId=    清空（不传 shopId 清全车）
+ *   POST   /api/v1/cart-items            加入购物车
+ *   GET    /api/v1/cart-items            查看购物车（按店铺分组）
+ *   PATCH  /api/v1/cart-items/{id}       修改数量
+ *   DELETE /api/v1/cart-items/{id}       删除单个条目
+ *   DELETE /api/v1/cart-items?shopId=    清空（不传 shopId 清全车）
  *
  * 删除单项与清空集合共用前缀、靠有无路径参数区分，是标准 REST 用法；
  * 清空接口的 shopId 是过滤条件而非资源标识，走 Query 参数。
@@ -38,7 +38,7 @@ import java.util.List;
  * 身份已在 BaseContext 中，Service 直接读取即可。
  */
 @RestController
-@RequestMapping("/api/v1/cart/items")
+@RequestMapping("/api/v1/cart-items")
 public class CartController {
 
     @Autowired
