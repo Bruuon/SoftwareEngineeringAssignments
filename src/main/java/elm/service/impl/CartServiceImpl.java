@@ -63,8 +63,13 @@ public class CartServiceImpl implements CartService {
         shopService.assertShopAvailable(product.shopId);
         requireOnSale(product);
 
+        int added = dto.getQuantity() == null ? 1 : dto.getQuantity();
+        if (added <= 0) {
+            throw new ParamException("加入份数必须大于 0，实际为 " + added);
+        }
+
         ShoppingCartItem existing = cartItemMapper.selectOne(dedupWrapper(userId, product));
-        int quantity = existing == null ? 1 : existing.getQuantity() + 1;
+        int quantity = existing == null ? added : existing.getQuantity() + added;
         requireQuantityAllowed(quantity, product);
 
         if (existing == null) {
