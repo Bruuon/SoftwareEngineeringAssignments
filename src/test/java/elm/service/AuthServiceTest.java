@@ -8,7 +8,9 @@ import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.dto.AuthLoginDTO;
+import elm.entity.Merchant;
 import elm.entity.User;
+import elm.mapper.MerchantMapper;
 import elm.mapper.UserMapper;
 import elm.service.impl.AuthServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +37,9 @@ class AuthServiceTest {
     private UserMapper userMapper;
 
     @Mock
+    private MerchantMapper merchantMapper;
+
+    @Mock
     private PasswordEncoder passwordEncoder;
 
     @InjectMocks
@@ -50,6 +55,8 @@ class AuthServiceTest {
             return realEncoder.matches(raw, encoded);
         });
     }
+
+    // ==================== 顾客登录 ====================
 
     @Test
     @DisplayName("顾客登录成功")
@@ -79,6 +86,182 @@ class AuthServiceTest {
     }
 
     @Test
+    @DisplayName("用户不存在抛出 NotFoundException")
+    void login_userNotFound() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("CUSTOMER");
+        dto.setAccount("13900139000");
+        dto.setPassword("123456");
+
+        when(userMapper.selectOne(any())).thenReturn(null);
+
+        assertThrows(NotFoundException.class, () -> authService.login(dto));
+    }
+
+    @Test
+    @DisplayName("顾客密码错误抛出 ParamException")
+    void login_customerWrongPassword() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("CUSTOMER");
+        dto.setAccount("13800138000");
+        dto.setPassword("wrong");
+
+        User mockUser = new User();
+        mockUser.setId(1L);
+        mockUser.setPhone("13800138000");
+        mockUser.setPassword(realEncoder.encode("123456"));
+        mockUser.setStatus(1);
+
+        when(userMapper.selectOne(any())).thenReturn(mockUser);
+
+        assertThrows(ParamException.class, () -> authService.login(dto));
+    }
+
+    @Test
+    @DisplayName("顾客账号被禁用抛出 ForbiddenException")
+    void login_customerDisabled() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("CUSTOMER");
+        dto.setAccount("13800138000");
+        dto.setPassword("123456");
+
+        User mockUser = new User();
+        mockUser.setId(1L);
+        mockUser.setPhone("13800138000");
+        mockUser.setPassword(realEncoder.encode("123456"));
+        mockUser.setStatus(0);
+
+        when(userMapper.selectOne(any())).thenReturn(mockUser);
+
+        assertThrows(ForbiddenException.class, () -> authService.login(dto));
+    }
+
+    // ==================== 商家登录 ====================
+
+    @Test
+    @DisplayName("商家登录成功")
+    void login_merchantSuccess() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("MERCHANT");
+        dto.setAccount("13900139000");
+        dto.setPassword("123456");
+
+        Merchant mockMerchant = new Merchant();
+        mockMerchant.setId(1L);
+        mockMerchant.setPhone("13900139000");
+        mockMerchant.setPassword(realEncoder.encode("123456"));
+        mockMerchant.setAuditStatus(1);
+        mockMerchant.setAccountStatus(1);
+
+        when(merchantMapper.selectOne(any())).thenReturn(mockMerchant);
+
+        Result<Object> result = authService.login(dto);
+
+        assertEquals(ResultCode.SUCCESS, result.getCode());
+        assertEquals("登录成功", result.getMsg());
+        assertNotNull(result.getData());
+        assertTrue(result.getData() instanceof LoginUser);
+        LoginUser loginUser = (LoginUser) result.getData();
+        assertEquals(1L, loginUser.getId());
+        assertEquals(UserRole.MERCHANT, loginUser.getRole());
+    }
+
+    @Test
+    @DisplayName("商家不存在抛出 NotFoundException")
+    void login_merchantNotFound() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("MERCHANT");
+        dto.setAccount("13900139000");
+        dto.setPassword("123456");
+
+        when(merchantMapper.selectOne(any())).thenReturn(null);
+
+        assertThrows(NotFoundException.class, () -> authService.login(dto));
+    }
+
+    @Test
+    @DisplayName("商家密码错误抛出 ParamException")
+    void login_merchantWrongPassword() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("MERCHANT");
+        dto.setAccount("13900139000");
+        dto.setPassword("wrong");
+
+        Merchant mockMerchant = new Merchant();
+        mockMerchant.setId(1L);
+        mockMerchant.setPhone("13900139000");
+        mockMerchant.setPassword(realEncoder.encode("123456"));
+        mockMerchant.setAuditStatus(1);
+        mockMerchant.setAccountStatus(1);
+
+        when(merchantMapper.selectOne(any())).thenReturn(mockMerchant);
+
+        assertThrows(ParamException.class, () -> authService.login(dto));
+    }
+
+    @Test
+    @DisplayName("商家账号待审核抛出 ForbiddenException")
+    void login_merchantPending() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("MERCHANT");
+        dto.setAccount("13900139000");
+        dto.setPassword("123456");
+
+        Merchant mockMerchant = new Merchant();
+        mockMerchant.setId(1L);
+        mockMerchant.setPhone("13900139000");
+        mockMerchant.setPassword(realEncoder.encode("123456"));
+        mockMerchant.setAuditStatus(0);
+        mockMerchant.setAccountStatus(0);
+
+        when(merchantMapper.selectOne(any())).thenReturn(mockMerchant);
+
+        assertThrows(ForbiddenException.class, () -> authService.login(dto));
+    }
+
+    @Test
+    @DisplayName("商家申请被拒绝抛出 ForbiddenException")
+    void login_merchantRejected() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("MERCHANT");
+        dto.setAccount("13900139000");
+        dto.setPassword("123456");
+
+        Merchant mockMerchant = new Merchant();
+        mockMerchant.setId(1L);
+        mockMerchant.setPhone("13900139000");
+        mockMerchant.setPassword(realEncoder.encode("123456"));
+        mockMerchant.setAuditStatus(2);
+        mockMerchant.setAccountStatus(0);
+
+        when(merchantMapper.selectOne(any())).thenReturn(mockMerchant);
+
+        assertThrows(ForbiddenException.class, () -> authService.login(dto));
+    }
+
+    @Test
+    @DisplayName("商家账号被禁用抛出 ForbiddenException")
+    void login_merchantDisabled() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("MERCHANT");
+        dto.setAccount("13900139000");
+        dto.setPassword("123456");
+
+        Merchant mockMerchant = new Merchant();
+        mockMerchant.setId(1L);
+        mockMerchant.setPhone("13900139000");
+        mockMerchant.setPassword(realEncoder.encode("123456"));
+        mockMerchant.setAuditStatus(1);
+        mockMerchant.setAccountStatus(0);
+
+        when(merchantMapper.selectOne(any())).thenReturn(mockMerchant);
+
+        assertThrows(ForbiddenException.class, () -> authService.login(dto));
+    }
+
+    // ==================== 通用参数校验 ====================
+
+    @Test
     @DisplayName("登录角色为空抛出 ParamException")
     void login_roleEmpty() {
         AuthLoginDTO dto = new AuthLoginDTO();
@@ -93,8 +276,19 @@ class AuthServiceTest {
     @DisplayName("登录角色不支持抛出 ParamException")
     void login_roleUnsupported() {
         AuthLoginDTO dto = new AuthLoginDTO();
-        dto.setRole("ADMIN");
+        dto.setRole("UNKNOWN");
         dto.setAccount("13800138000");
+        dto.setPassword("123456");
+
+        assertThrows(ParamException.class, () -> authService.login(dto));
+    }
+
+    @Test
+    @DisplayName("管理员登录暂未实现抛出 ParamException")
+    void login_adminNotImplemented() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("ADMIN");
+        dto.setAccount("admin");
         dto.setPassword("123456");
 
         assertThrows(ParamException.class, () -> authService.login(dto));
@@ -120,56 +314,5 @@ class AuthServiceTest {
         dto.setPassword("");
 
         assertThrows(ParamException.class, () -> authService.login(dto));
-    }
-
-    @Test
-    @DisplayName("用户不存在抛出 NotFoundException")
-    void login_userNotFound() {
-        AuthLoginDTO dto = new AuthLoginDTO();
-        dto.setRole("CUSTOMER");
-        dto.setAccount("13900139000");
-        dto.setPassword("123456");
-
-        when(userMapper.selectOne(any())).thenReturn(null);
-
-        assertThrows(NotFoundException.class, () -> authService.login(dto));
-    }
-
-    @Test
-    @DisplayName("密码错误抛出 ParamException")
-    void login_wrongPassword() {
-        AuthLoginDTO dto = new AuthLoginDTO();
-        dto.setRole("CUSTOMER");
-        dto.setAccount("13800138000");
-        dto.setPassword("wrong");
-
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setPhone("13800138000");
-        mockUser.setPassword(realEncoder.encode("123456"));
-        mockUser.setStatus(1);
-
-        when(userMapper.selectOne(any())).thenReturn(mockUser);
-
-        assertThrows(ParamException.class, () -> authService.login(dto));
-    }
-
-    @Test
-    @DisplayName("账号被禁用抛出 ForbiddenException")
-    void login_accountDisabled() {
-        AuthLoginDTO dto = new AuthLoginDTO();
-        dto.setRole("CUSTOMER");
-        dto.setAccount("13800138000");
-        dto.setPassword("123456");
-
-        User mockUser = new User();
-        mockUser.setId(1L);
-        mockUser.setPhone("13800138000");
-        mockUser.setPassword(realEncoder.encode("123456"));
-        mockUser.setStatus(0);
-
-        when(userMapper.selectOne(any())).thenReturn(mockUser);
-
-        assertThrows(ForbiddenException.class, () -> authService.login(dto));
     }
 }
