@@ -1,7 +1,7 @@
 package elm.controller;
 
 import elm.common.PageResult;
-import elm.coupon.model.CouponOption;
+import elm.coupon.vo.CouponOptionVO;
 import elm.common.Result;
 import elm.dto.CreateOrderDTO;
 import elm.dto.OrderQuery;
@@ -57,7 +57,7 @@ public class OrderController {
 
     /** 下单前红包评估。放在 orders 下而不是 coupons 下：评估依据是"即将下的这一单" */
     @GetMapping("/coupon-options")
-    public ResponseEntity<Result<List<CouponOption>>> couponOptions(@RequestParam Long shopId) {
+    public ResponseEntity<Result<List<CouponOptionVO>>> couponOptions(@RequestParam Long shopId) {
         return ResponseEntity.ok(Result.success(orderService.couponOptions(shopId)));
     }
 

@@ -8,6 +8,7 @@ import elm.common.ItemType;
 import elm.common.OrderStatus;
 import elm.common.PageResult;
 import elm.coupon.model.CouponOption;
+import elm.coupon.vo.CouponOptionVO;
 import elm.coupon.model.OrderSnapshot;
 import elm.coupon.service.CouponUsageService;
 import elm.common.exception.BusinessException;
@@ -196,7 +197,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public List<CouponOption> couponOptions(Long shopId) {
+    public List<CouponOptionVO> couponOptions(Long shopId) {
         List<ShoppingCartItem> rows = cartService.listByShop(shopId);
         if (rows == null || rows.isEmpty()) {
             return new ArrayList<>();
@@ -205,7 +206,9 @@ public class OrderServiceImpl implements OrderService {
         BigDecimal amount = resolved.stream()
                 .map(r -> r.detail.getAmount())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        return couponUsageService.listOptions(snapshotOf(shopId, amount, resolved));
+        return couponUsageService.listOptions(snapshotOf(shopId, amount, resolved)).stream()
+                .map(CouponOptionVO::from)
+                .collect(Collectors.toList());
     }
 
     // ---------------- 组装 ----------------

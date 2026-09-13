@@ -1,0 +1,203 @@
+package elm.controller;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import elm.common.BaseContext;
+import elm.common.LoginUser;
+import elm.common.UserRole;
+import elm.common.exception.BusinessException;
+import elm.common.exception.NotFoundException;
+import elm.common.exception.ParamException;
+import elm.coupon.constant.CouponType;
+import elm.coupon.constant.TemplateStatus;
+import elm.coupon.constant.ValidMode;
+import elm.coupon.controller.CouponTemplateController;
+import elm.coupon.dto.CreateTemplateDTO;
+import elm.coupon.entity.CouponTemplate;
+import elm.coupon.service.CouponTemplateService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.math.BigDecimal;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * 红包模板接口切片测试。过滤器关闭，登录身份直接写 BaseContext——
+ * 这里要测的是"管理员才能操作"的角色判断，不是登录本身。
+ */
+@WebMvcTest(CouponTemplateController.class)
+@AutoConfigureMockMvc(addFilters = false)
+@DisplayName("红包模板接口 CouponTemplateController")
+class CouponTemplateControllerSliceTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockBean
+    private CouponTemplateService templateService;
+
+    @BeforeEach
+    void loginAsAdmin() {
+        BaseContext.setCurrentUser(new LoginUser(1L, UserRole.ADMIN));
+    }
+
+    @AfterEach
+    void logout() {
+        BaseContext.remove();
+    }
+
+    @Test
+    @DisplayName("管理员新建模板返回 201，响应含模板 id 与草稿状态")
+    void create_returns201() throws Exception {
+        CouponTemplate saved = new CouponTemplate();
+        saved.setId(11L);
+        saved.setName("满 30 减 12");
+        saved.setStatus(TemplateStatus.DRAFT);
+        when(templateService.create(any(CreateTemplateDTO.class))).thenReturn(saved);
+
+        mockMvc.perform(post("/api/v1/coupon-templates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.code").value(1))
+                .andExpect(jsonPath("$.data.id").value(11))
+                .andExpect(jsonPath("$.data.status").value(TemplateStatus.DRAFT));
+    }
+
+    @Test
+    @DisplayName("顾客调用模板接口返回 403，Service 零调用")
+    void create_returns403ForCustomer() throws Exception {
+        BaseContext.setCurrentUser(new LoginUser(2L, UserRole.CUSTOMER));
+
+        mockMvc.perform(post("/api/v1/coupon-templates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto())))
+                .andExpect(status().isForbidden());
+
+        verify(templateService, never()).create(any());
+    }
+
+    @Test
+    @DisplayName("商家也不能配置平台红包")
+    void create_returns403ForMerchant() throws Exception {
+        BaseContext.setCurrentUser(new LoginUser(3L, UserRole.MERCHANT));
+
+        mockMvc.perform(post("/api/v1/coupon-templates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto())))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("配置不合法返回 400")
+    void create_returns400WhenInvalid() throws Exception {
+        when(templateService.create(any(CreateTemplateDTO.class)))
+                .thenThrow(new ParamException("折扣券必须设置封顶金额"));
+
+        mockMvc.perform(post("/api/v1/coupon-templates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.msg").value("折扣券必须设置封顶金额"));
+    }
+
+    @Test
+    @DisplayName("查询模板返回 200")
+    void get_returns200() throws Exception {
+        CouponTemplate t = new CouponTemplate();
+        t.setId(11L);
+        t.setName("满 30 减 12");
+        when(templateService.getById(11L)).thenReturn(t);
+
+        mockMvc.perform(get("/api/v1/coupon-templates/11"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.name").value("满 30 减 12"));
+    }
+
+    @Test
+    @DisplayName("模板不存在返回 404")
+    void get_returns404WhenMissing() throws Exception {
+        when(templateService.getById(anyLong())).thenThrow(new NotFoundException("红包模板不存在"));
+
+        mockMvc.perform(get("/api/v1/coupon-templates/99"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("状态置为 1 即上线，置为 2 即暂停，置为 3 即结束")
+    void changeStatus_dispatchesByValue() throws Exception {
+        doNothing().when(templateService).activate(anyLong());
+        doNothing().when(templateService).pause(anyLong());
+        doNothing().when(templateService).end(anyLong());
+
+        mockMvc.perform(put("/api/v1/coupon-templates/11/status")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":1}"))
+                .andExpect(status().isOk());
+        verify(templateService).activate(11L);
+
+        mockMvc.perform(put("/api/v1/coupon-templates/11/status")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":2}"))
+                .andExpect(status().isOk());
+        verify(templateService).pause(11L);
+
+        mockMvc.perform(put("/api/v1/coupon-templates/11/status")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":3}"))
+                .andExpect(status().isOk());
+        verify(templateService).end(11L);
+    }
+
+    @Test
+    @DisplayName("非法的状态流转返回 409")
+    void changeStatus_returns409OnIllegalTransition() throws Exception {
+        doThrow(new BusinessException("只有生效中的模板可以暂停")).when(templateService).pause(anyLong());
+
+        mockMvc.perform(put("/api/v1/coupon-templates/11/status")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":2}"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("状态值不认识返回 400")
+    void changeStatus_returns400OnUnknownStatus() throws Exception {
+        mockMvc.perform(put("/api/v1/coupon-templates/11/status")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":9}"))
+                .andExpect(status().isBadRequest());
+
+        verify(templateService, never()).activate(anyLong());
+    }
+
+    private CreateTemplateDTO dto() {
+        CreateTemplateDTO dto = new CreateTemplateDTO();
+        dto.setName("满 30 减 12");
+        dto.setType(CouponType.FULL_REDUCTION);
+        dto.setFaceValue(new BigDecimal("12.00"));
+        dto.setThreshold(new BigDecimal("30.00"));
+        dto.setValidMode(ValidMode.RELATIVE);
+        dto.setValidHours(72);
+        dto.setTotalStock(100);
+        dto.setPerUserLimit(1);
+        return dto;
+    }
+}

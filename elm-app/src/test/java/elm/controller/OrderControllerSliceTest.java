@@ -4,10 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import elm.common.ItemType;
 import elm.common.OrderStatus;
 import elm.common.PageResult;
-import elm.coupon.entity.Coupon;
-import elm.coupon.entity.CouponTemplate;
-import elm.coupon.model.CouponOption;
-import elm.coupon.model.Evaluation;
+import elm.coupon.vo.CouponOptionVO;
 import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
@@ -214,25 +211,29 @@ class OrderControllerSliceTest {
     }
 
     @Test
-    @DisplayName("下单前红包评估返回 200，可用与不可用的都在列表里")
+    @DisplayName("下单前红包评估返回 200，可用与不可用的都在列表里，金额为元")
     void couponOptions_returns200WithList() throws Exception {
-        CouponTemplate t = new CouponTemplate();
-        t.setId(11L);
-        t.setName("满 30 减 12");
-        Coupon c = new Coupon();
-        c.setCode("CODE1");
-        c.setFaceValue(1200L);
-        when(orderService.couponOptions(7L)).thenReturn(Arrays.asList(
-                new CouponOption(c, t, Evaluation.usable(1200)),
-                new CouponOption(c, t, Evaluation.unusable("还差 8 元可用"))));
+        CouponOptionVO usable = new CouponOptionVO();
+        usable.setCode("CODE1");
+        usable.setTemplateName("满 30 减 12");
+        usable.setUsable(true);
+        usable.setDiscount(new BigDecimal("12.00"));
+        CouponOptionVO blocked = new CouponOptionVO();
+        blocked.setCode("CODE2");
+        blocked.setUsable(false);
+        blocked.setDiscount(BigDecimal.ZERO);
+        blocked.setReason("还差 8.00 元可用");
+        when(orderService.couponOptions(7L)).thenReturn(Arrays.asList(usable, blocked));
 
         mockMvc.perform(get("/api/v1/orders/coupon-options").param("shopId", "7"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.length()").value(2))
                 .andExpect(jsonPath("$.data[0].usable").value(true))
-                .andExpect(jsonPath("$.data[0].discount").value(1200))
+                .andExpect(jsonPath("$.data[0].discount").value(12.00))
+                .andExpect(jsonPath("$.data[0].templateName").value("满 30 减 12"))
                 .andExpect(jsonPath("$.data[1].usable").value(false))
-                .andExpect(jsonPath("$.data[1].reason").value("还差 8 元可用"));
+                .andExpect(jsonPath("$.data[1].reason").value("还差 8.00 元可用"))
+                .andExpect(jsonPath("$.data[0].coupon").doesNotExist());
     }
 
     @Test

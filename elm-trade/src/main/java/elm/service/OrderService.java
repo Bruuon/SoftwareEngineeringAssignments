@@ -1,7 +1,7 @@
 package elm.service;
 
 import elm.common.PageResult;
-import elm.coupon.model.CouponOption;
+import elm.coupon.vo.CouponOptionVO;
 import elm.dto.CreateOrderDTO;
 import elm.dto.OrderQuery;
 import elm.vo.OrderDetailVO;
@@ -43,5 +43,5 @@ public interface OrderService {
      * 下单前：当前用户购物车中该店铺的商品，配合名下红包，给出每张券可否使用、优惠多少。
      * 可用的按优惠额降序排在前，不可用的带原因排在后。
      */
-    List<CouponOption> couponOptions(Long shopId);
+    List<CouponOptionVO> couponOptions(Long shopId);
 }
