@@ -17,6 +17,10 @@ public class FullReductionRule implements CouponRule {
 
     @Override
     public Evaluation evaluate(CouponTemplate template, long faceValue, OrderSnapshot order) {
-        throw new UnsupportedOperationException("待实现");
+        long base = order.getItemsTotal();
+        if (base < template.getThreshold()) {
+            return RuleSupport.shortBy(template.getThreshold(), base, "");
+        }
+        return Evaluation.usable(RuleSupport.cap(faceValue, base));
     }
 }

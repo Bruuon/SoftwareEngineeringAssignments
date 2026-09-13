@@ -17,6 +17,6 @@ public class NoThresholdRule implements CouponRule {
 
     @Override
     public Evaluation evaluate(CouponTemplate template, long faceValue, OrderSnapshot order) {
-        throw new UnsupportedOperationException("待实现");
+        return Evaluation.usable(RuleSupport.cap(faceValue, order.getItemsTotal()));
     }
 }

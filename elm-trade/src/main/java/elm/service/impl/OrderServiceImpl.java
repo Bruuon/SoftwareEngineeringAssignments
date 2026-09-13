@@ -8,6 +8,7 @@ import elm.common.ItemType;
 import elm.common.OrderStatus;
 import elm.common.PageResult;
 import elm.coupon.model.CouponOption;
+import elm.coupon.model.OrderSnapshot;
 import elm.coupon.service.CouponUsageService;
 import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
@@ -83,7 +84,7 @@ public class OrderServiceImpl implements OrderService {
 
     /** 红包模块降级开关。关闭后下单完全不碰红包，传了券码也忽略 */
     @Value("${elm.coupon.enabled:true}")
-    private boolean couponEnabled;
+    private boolean couponEnabled = true;
 
     public void setCouponEnabled(boolean couponEnabled) {
         this.couponEnabled = couponEnabled;
@@ -115,22 +116,39 @@ public class OrderServiceImpl implements OrderService {
             throw new BusinessException("该店铺的购物车为空，不能下单");
         }
 
-        List<OrderDetail> details = rows.stream().map(this::toDetail).collect(Collectors.toList());
+        List<ResolvedLine> resolved = rows.stream().map(this::resolve).collect(Collectors.toList());
+        List<OrderDetail> details = resolved.stream().map(r -> r.detail).collect(Collectors.toList());
         BigDecimal amount = details.stream()
                 .map(OrderDetail::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
 
+        // 红包：先评估，不可用就在写入任何数据之前拒绝。关闭开关时整段跳过（降级）
+        OrderSnapshot snapshot = snapshotOf(dto.getShopId(), amount, resolved);
+        CouponOption coupon = null;
+        if (couponEnabled && dto.getCouponCode() != null && !dto.getCouponCode().trim().isEmpty()) {
+            coupon = couponUsageService.evaluate(dto.getCouponCode().trim(), snapshot);
+        }
+        BigDecimal discount = coupon == null ? BigDecimal.ZERO : toYuan(coupon.getDiscount());
+
         // 先扣库存：不足时在写入任何数据之前抛出
         rows.forEach(this::deductStockIfDish);
 
         Order order = buildOrder(dto, address, amount);
+        order.setCouponCode(coupon == null ? null : coupon.getCoupon().getCode());
+        order.setDiscountAmount(discount);
+        order.setPayableAmount(amount.subtract(discount).setScale(2, RoundingMode.HALF_UP));
         orderMapper.insert(order);
 
         details.forEach(detail -> {
             detail.setOrderId(order.getId());
             orderDetailMapper.insert(detail);
         });
+
+        // 订单有了 id 才核销，流水里要记它。核销内部再评估一次并走乐观锁，并发抢券只成功一次
+        if (coupon != null) {
+            couponUsageService.use(coupon.getCoupon().getCode(), snapshot, order.getId());
+        }
 
         // 只清空本店的购物车，别家店的商品留在车里
         cartService.clear(dto.getShopId());
@@ -179,17 +197,37 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public List<CouponOption> couponOptions(Long shopId) {
-        throw new UnsupportedOperationException("待实现");
+        List<ShoppingCartItem> rows = cartService.listByShop(shopId);
+        if (rows == null || rows.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<ResolvedLine> resolved = rows.stream().map(this::resolve).collect(Collectors.toList());
+        BigDecimal amount = resolved.stream()
+                .map(r -> r.detail.getAmount())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return couponUsageService.listOptions(snapshotOf(shopId, amount, resolved));
     }
 
     // ---------------- 组装 ----------------
+
+    /** 一行购物车解析出的明细 + 它的商品分类（红包品类规则要用） */
+    private static final class ResolvedLine {
+        private final OrderDetail detail;
+        private final Long categoryId;
+
+        private ResolvedLine(OrderDetail detail, Long categoryId) {
+            this.detail = detail;
+            this.categoryId = categoryId;
+        }
+    }
 
     /**
      * 购物车行转订单明细。名称、图片、单价全部在此刻定格成快照，
      * 商家事后改价、改名、下架都不影响已生成的订单。
      */
-    private OrderDetail toDetail(ShoppingCartItem row) {
+    private ResolvedLine resolve(ShoppingCartItem row) {
         OrderDetail detail = new OrderDetail();
+        Long categoryId;
         detail.setItemType(row.getItemType());
         detail.setDishId(row.getDishId());
         detail.setSetmealId(row.getSetmealId());
@@ -204,6 +242,7 @@ public class OrderServiceImpl implements OrderService {
             detail.setItemName(dish.getName());
             detail.setItemImage(dish.getImage());
             detail.setUnitPrice(dish.getPrice());
+            categoryId = dish.getCategoryId();
         } else {
             Setmeal setmeal = setmealService.getById(row.getSetmealId());
             if (setmeal == null) {
@@ -212,12 +251,29 @@ public class OrderServiceImpl implements OrderService {
             detail.setItemName(setmeal.getName());
             detail.setItemImage(setmeal.getImage());
             detail.setUnitPrice(setmeal.getPrice());
+            categoryId = setmeal.getCategoryId();
         }
 
         detail.setAmount(detail.getUnitPrice()
                 .multiply(BigDecimal.valueOf(row.getQuantity()))
                 .setScale(2, RoundingMode.HALF_UP));
-        return detail;
+        return new ResolvedLine(detail, categoryId);
+    }
+
+    /** 交给红包模块的值对象：金额一律转成分 */
+    private OrderSnapshot snapshotOf(Long shopId, BigDecimal amount, List<ResolvedLine> resolved) {
+        List<OrderSnapshot.Line> lines = resolved.stream()
+                .map(r -> new OrderSnapshot.Line(r.categoryId, toCents(r.detail.getAmount())))
+                .collect(Collectors.toList());
+        return new OrderSnapshot(shopId, toCents(amount), lines);
+    }
+
+    private static long toCents(BigDecimal yuan) {
+        return yuan.setScale(2, RoundingMode.HALF_UP).movePointRight(2).longValueExact();
+    }
+
+    private static BigDecimal toYuan(long cents) {
+        return BigDecimal.valueOf(cents, 2);
     }
 
     /** 套餐表没有库存字段，阶段一套餐不扣库存 */
@@ -259,6 +315,9 @@ public class OrderServiceImpl implements OrderService {
         vo.setShopName(shopService.getShopName(order.getShopId()));
         vo.setStatus(order.getStatus());
         vo.setAmount(order.getAmount());
+        vo.setCouponCode(order.getCouponCode());
+        vo.setDiscountAmount(order.getDiscountAmount());
+        vo.setPayableAmount(order.getPayableAmount());
         vo.setRemark(order.getRemark());
         vo.setConsignee(order.getConsignee());
         vo.setPhone(order.getPhone());

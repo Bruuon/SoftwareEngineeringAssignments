@@ -58,7 +58,7 @@ public class OrderController {
     /** 下单前红包评估。放在 orders 下而不是 coupons 下：评估依据是"即将下的这一单" */
     @GetMapping("/coupon-options")
     public ResponseEntity<Result<List<CouponOption>>> couponOptions(@RequestParam Long shopId) {
-        throw new UnsupportedOperationException("待实现");
+        return ResponseEntity.ok(Result.success(orderService.couponOptions(shopId)));
     }
 
     /** 订单详情，含明细。只能查自己的订单，越权由 Service 抛 403 */
