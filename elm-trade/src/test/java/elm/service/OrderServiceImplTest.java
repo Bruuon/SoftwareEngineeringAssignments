@@ -14,6 +14,12 @@ import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
+import elm.coupon.entity.Coupon;
+import elm.coupon.entity.CouponTemplate;
+import elm.coupon.model.CouponOption;
+import elm.coupon.model.Evaluation;
+import elm.coupon.model.OrderSnapshot;
+import elm.coupon.service.CouponUsageService;
 import elm.dto.CreateOrderDTO;
 import elm.dto.OrderQuery;
 import elm.entity.AddressBook;
@@ -107,6 +113,9 @@ class OrderServiceImplTest {
 
     @Mock
     private AddressBookService addressBookService;
+
+    @Mock
+    private CouponUsageService couponUsageService;
 
     @InjectMocks
     private OrderServiceImpl orderService;
@@ -398,6 +407,122 @@ class OrderServiceImplTest {
         verify(orderMapper, never()).insert(any());
     }
 
+    // ---------------- 红包 ----------------
+
+    @Test
+    @DisplayName("带券下单：优惠额与应付金额落库，商品总额不变")
+    void create_appliesCouponDiscount() {
+        givenCart(dishRow(1L, DISH_ID, 3));                     // 9.90 × 3 = 29.70
+        givenCouponEvaluates("CODE1", 1200);
+
+        orderService.create(orderDTOWithCoupon("CODE1"));
+
+        Order order = capturedOrder();
+        assertEquals(0, new BigDecimal("29.70").compareTo(order.getAmount()), "商品总额不受券影响");
+        assertEquals(0, new BigDecimal("12.00").compareTo(order.getDiscountAmount()));
+        assertEquals(0, new BigDecimal("17.70").compareTo(order.getPayableAmount()));
+        assertEquals("CODE1", order.getCouponCode());
+    }
+
+    @Test
+    @DisplayName("订单落库后才核销红包，并把订单 id 传给红包模块")
+    void create_usesCouponAfterOrderInsert() {
+        givenCart(dishRow(1L, DISH_ID, 1));
+        givenCouponEvaluates("CODE1", 500);
+
+        OrderVO vo = orderService.create(orderDTOWithCoupon("CODE1"));
+
+        org.mockito.InOrder inOrder = org.mockito.Mockito.inOrder(orderMapper, couponUsageService);
+        inOrder.verify(orderMapper).insert(any(Order.class));
+        inOrder.verify(couponUsageService).use(eq("CODE1"), any(OrderSnapshot.class), eq(vo.getId()));
+    }
+
+    @Test
+    @DisplayName("券不可用时拒绝下单，不落库不扣库存")
+    void create_rejectsUnusableCoupon() {
+        givenCart(dishRow(1L, DISH_ID, 1));
+        when(couponUsageService.evaluate(eq("CODE1"), any(OrderSnapshot.class)))
+                .thenThrow(new BusinessException("还差 20.10 元可用"));
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> orderService.create(orderDTOWithCoupon("CODE1")));
+
+        assertTrue(ex.getMessage().contains("还差"));
+        verify(orderMapper, never()).insert(any());
+        verify(dishService, never()).deductStock(anyLong(), anyInt());
+    }
+
+    @Test
+    @DisplayName("不带券下单：优惠为 0，应付等于商品总额，不触碰红包模块")
+    void create_withoutCoupon_zeroDiscount() {
+        givenCart(dishRow(1L, DISH_ID, 3));
+
+        orderService.create(orderDTO(SHOP_A));
+
+        Order order = capturedOrder();
+        assertEquals(0, BigDecimal.ZERO.compareTo(order.getDiscountAmount()));
+        assertEquals(0, new BigDecimal("29.70").compareTo(order.getPayableAmount()));
+        verify(couponUsageService, never()).evaluate(any(), any());
+        verify(couponUsageService, never()).use(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("红包模块关闭时忽略券码，下单流程照常（降级）")
+    void create_skipsCouponWhenDisabled() {
+        orderService.setCouponEnabled(false);
+        givenCart(dishRow(1L, DISH_ID, 1));
+
+        orderService.create(orderDTOWithCoupon("CODE1"));
+
+        verify(couponUsageService, never()).evaluate(any(), any());
+        verify(couponUsageService, never()).use(any(), any(), any());
+        assertEquals(0, BigDecimal.ZERO.compareTo(capturedOrder().getDiscountAmount()));
+    }
+
+    @Test
+    @DisplayName("传给红包模块的快照：店铺、商品总额、每行分类与金额")
+    void create_buildsSnapshotWithCategories() {
+        Dish dish = dish(DISH_ID, "宫保鸡丁", "9.90");
+        dish.setCategoryId(3L);
+        when(dishService.getById(DISH_ID)).thenReturn(dish);
+        givenCart(dishRow(1L, DISH_ID, 2), setmealRow(2L, 1));     // 19.80 + 39.00
+        givenCouponEvaluates("CODE1", 100);
+
+        orderService.create(orderDTOWithCoupon("CODE1"));
+
+        ArgumentCaptor<OrderSnapshot> captor = ArgumentCaptor.forClass(OrderSnapshot.class);
+        verify(couponUsageService).evaluate(eq("CODE1"), captor.capture());
+        OrderSnapshot snapshot = captor.getValue();
+        assertEquals(SHOP_A, snapshot.getShopId());
+        assertEquals(5880, snapshot.getItemsTotal(), "19.80 + 39.00 = 58.80 元 = 5880 分");
+        assertEquals(2, snapshot.getLines().size());
+        assertEquals(3L, snapshot.getLines().get(0).getCategoryId());
+        assertEquals(1980, snapshot.getLines().get(0).getAmount());
+    }
+
+    @Test
+    @DisplayName("下单前红包评估：用该店铺的购物车构造快照交给红包模块")
+    void couponOptions_buildsSnapshotFromCart() {
+        givenCart(dishRow(1L, DISH_ID, 2));
+        when(couponUsageService.listOptions(any(OrderSnapshot.class))).thenReturn(java.util.Collections.emptyList());
+
+        orderService.couponOptions(SHOP_A);
+
+        ArgumentCaptor<OrderSnapshot> captor = ArgumentCaptor.forClass(OrderSnapshot.class);
+        verify(couponUsageService).listOptions(captor.capture());
+        assertEquals(SHOP_A, captor.getValue().getShopId());
+        assertEquals(1980, captor.getValue().getItemsTotal());
+    }
+
+    @Test
+    @DisplayName("购物车为空时红包评估返回空列表，不问红包模块")
+    void couponOptions_emptyWhenCartEmpty() {
+        givenCart();
+
+        assertTrue(orderService.couponOptions(SHOP_A).isEmpty());
+        verify(couponUsageService, never()).listOptions(any());
+    }
+
     // ---------------- 订单列表 ----------------
 
     @Test
@@ -506,6 +631,23 @@ class OrderServiceImplTest {
         dto.setAddressId(ADDRESS_ID);
         dto.setRemark("不要辣");
         return dto;
+    }
+
+    private CreateOrderDTO orderDTOWithCoupon(String code) {
+        CreateOrderDTO dto = orderDTO(SHOP_A);
+        dto.setCouponCode(code);
+        return dto;
+    }
+
+    /** 红包模块对该券的评估与核销都返回给定优惠额（分） */
+    private void givenCouponEvaluates(String code, long discountCents) {
+        CouponTemplate t = new CouponTemplate();
+        t.setId(11L);
+        Coupon c = new Coupon();
+        c.setCode(code);
+        CouponOption option = new CouponOption(c, t, Evaluation.usable(discountCents));
+        when(couponUsageService.evaluate(eq(code), any(OrderSnapshot.class))).thenReturn(option);
+        when(couponUsageService.use(eq(code), any(OrderSnapshot.class), any())).thenReturn(discountCents);
     }
 
     private void givenCart(ShoppingCartItem... rows) {

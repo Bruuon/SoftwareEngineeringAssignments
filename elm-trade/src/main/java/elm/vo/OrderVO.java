@@ -22,7 +22,16 @@ public class OrderVO {
     /** 见 OrderStatus */
     private Integer status;
 
+    /** 商品总额 */
     private BigDecimal amount;
+
+    private String couponCode;
+
+    /** 红包优惠额 */
+    private BigDecimal discountAmount;
+
+    /** 应付金额 */
+    private BigDecimal payableAmount;
 
     private String remark;
 

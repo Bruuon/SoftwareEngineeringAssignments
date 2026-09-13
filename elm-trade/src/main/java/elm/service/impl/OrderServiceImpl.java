@@ -7,6 +7,8 @@ import elm.common.BaseContext;
 import elm.common.ItemType;
 import elm.common.OrderStatus;
 import elm.common.PageResult;
+import elm.coupon.model.CouponOption;
+import elm.coupon.service.CouponUsageService;
 import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
@@ -31,6 +33,7 @@ import elm.vo.OrderDetailVO;
 import elm.vo.OrderItemVO;
 import elm.vo.OrderVO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -74,6 +77,17 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired
     private AddressBookService addressBookService;
+
+    @Autowired
+    private CouponUsageService couponUsageService;
+
+    /** 红包模块降级开关。关闭后下单完全不碰红包，传了券码也忽略 */
+    @Value("${elm.coupon.enabled:true}")
+    private boolean couponEnabled;
+
+    public void setCouponEnabled(boolean couponEnabled) {
+        this.couponEnabled = couponEnabled;
+    }
 
     /**
      * 下单。订单与明细在同一事务中落库，扣库存失败则整体回滚。
@@ -161,6 +175,11 @@ public class OrderServiceImpl implements OrderService {
         copyOrderFields(order, vo);
         vo.setDetails(details.stream().map(this::toItemVO).collect(Collectors.toList()));
         return vo;
+    }
+
+    @Override
+    public List<CouponOption> couponOptions(Long shopId) {
+        throw new UnsupportedOperationException("待实现");
     }
 
     // ---------------- 组装 ----------------

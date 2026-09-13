@@ -1,6 +1,7 @@
 package elm.controller;
 
 import elm.common.PageResult;
+import elm.coupon.model.CouponOption;
 import elm.common.Result;
 import elm.dto.CreateOrderDTO;
 import elm.dto.OrderQuery;
@@ -15,7 +16,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * 订单接口。
@@ -23,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
  *   POST /api/v1/orders                                       下单
  *   GET  /api/v1/orders?status=&shopId=&page=&pageSize=       我的订单列表
  *   GET  /api/v1/orders/{id}                                  订单详情
+ *   GET  /api/v1/orders/coupon-options?shopId=                下单前的可用红包评估
  *
  * 阶段一只做「创建、状态查询、列表」三项，不做取消订单——
  * 作业 §四 阶段一订单模块未列取消，留到第二周需求变更时再加。
@@ -48,6 +53,12 @@ public class OrderController {
     @GetMapping
     public ResponseEntity<Result<PageResult<OrderVO>>> list(OrderQuery query) {
         return ResponseEntity.ok(Result.success(orderService.pageByUser(query)));
+    }
+
+    /** 下单前红包评估。放在 orders 下而不是 coupons 下：评估依据是"即将下的这一单" */
+    @GetMapping("/coupon-options")
+    public ResponseEntity<Result<List<CouponOption>>> couponOptions(@RequestParam Long shopId) {
+        throw new UnsupportedOperationException("待实现");
     }
 
     /** 订单详情，含明细。只能查自己的订单，越权由 Service 抛 403 */

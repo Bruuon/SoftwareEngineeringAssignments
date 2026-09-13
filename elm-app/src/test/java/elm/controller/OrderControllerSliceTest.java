@@ -4,6 +4,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import elm.common.ItemType;
 import elm.common.OrderStatus;
 import elm.common.PageResult;
+import elm.coupon.entity.Coupon;
+import elm.coupon.entity.CouponTemplate;
+import elm.coupon.model.CouponOption;
+import elm.coupon.model.Evaluation;
 import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
@@ -26,6 +30,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.Collections;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -173,6 +178,68 @@ class OrderControllerSliceTest {
                 .andExpect(status().isMethodNotAllowed());
 
         verify(orderService, never()).create(any());
+    }
+
+    // ---------------- 红包 ----------------
+
+    @Test
+    @DisplayName("带券下单成功，响应体含优惠额与应付金额")
+    void create_returnsDiscountFields() throws Exception {
+        OrderVO vo = orderVO();
+        vo.setCouponCode("CODE1");
+        vo.setDiscountAmount(new BigDecimal("12.00"));
+        vo.setPayableAmount(new BigDecimal("17.70"));
+        when(orderService.create(any(CreateOrderDTO.class))).thenReturn(vo);
+
+        mockMvc.perform(post("/api/v1/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"shopId\":7,\"addressId\":30,\"couponCode\":\"CODE1\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.couponCode").value("CODE1"))
+                .andExpect(jsonPath("$.data.discountAmount").value(12.00))
+                .andExpect(jsonPath("$.data.payableAmount").value(17.70));
+    }
+
+    @Test
+    @DisplayName("券不可用返回 409，原因透传给前端")
+    void create_returns409WhenCouponUnusable() throws Exception {
+        when(orderService.create(any(CreateOrderDTO.class)))
+                .thenThrow(new BusinessException("还差 20.10 元可用"));
+
+        mockMvc.perform(post("/api/v1/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"shopId\":7,\"addressId\":30,\"couponCode\":\"CODE1\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.msg").value("还差 20.10 元可用"));
+    }
+
+    @Test
+    @DisplayName("下单前红包评估返回 200，可用与不可用的都在列表里")
+    void couponOptions_returns200WithList() throws Exception {
+        CouponTemplate t = new CouponTemplate();
+        t.setId(11L);
+        t.setName("满 30 减 12");
+        Coupon c = new Coupon();
+        c.setCode("CODE1");
+        c.setFaceValue(1200L);
+        when(orderService.couponOptions(7L)).thenReturn(Arrays.asList(
+                new CouponOption(c, t, Evaluation.usable(1200)),
+                new CouponOption(c, t, Evaluation.unusable("还差 8 元可用"))));
+
+        mockMvc.perform(get("/api/v1/orders/coupon-options").param("shopId", "7"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(2))
+                .andExpect(jsonPath("$.data[0].usable").value(true))
+                .andExpect(jsonPath("$.data[0].discount").value(1200))
+                .andExpect(jsonPath("$.data[1].usable").value(false))
+                .andExpect(jsonPath("$.data[1].reason").value("还差 8 元可用"));
+    }
+
+    @Test
+    @DisplayName("红包评估缺少 shopId 返回 400")
+    void couponOptions_returns400WhenNoShopId() throws Exception {
+        mockMvc.perform(get("/api/v1/orders/coupon-options"))
+                .andExpect(status().isBadRequest());
     }
 
     // ---------------- 订单列表 ----------------

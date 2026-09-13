@@ -37,7 +37,17 @@ public class Order implements Serializable {
     /** 见 OrderStatus */
     private Integer status;
 
+    /** 商品总额 */
     private BigDecimal amount;
+
+    /** 使用的红包券码，未用券为 null */
+    private String couponCode;
+
+    /** 红包优惠额，未用券为 0 */
+    private BigDecimal discountAmount;
+
+    /** 应付 = amount - discountAmount */
+    private BigDecimal payableAmount;
     private Integer paymentMethod;
     private LocalDateTime paidAt;
     private LocalDateTime dispatchedAt;

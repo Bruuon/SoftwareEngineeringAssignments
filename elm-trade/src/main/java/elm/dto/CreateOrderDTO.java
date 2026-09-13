@@ -18,4 +18,7 @@ public class CreateOrderDTO {
     private Long addressId;
 
     private String remark;
+
+    /** 要使用的红包券码，可为空。一单只能用一张 */
+    private String couponCode;
 }
