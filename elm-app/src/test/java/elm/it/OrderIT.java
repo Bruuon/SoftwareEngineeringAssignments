@@ -17,23 +17,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doAnswer;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * 订单集成测试。覆盖事务原子性、库存真实扣减、跨店结算、登录态贯穿、数据隔离——
- * 全是 mock 环境下无法证明的性质。
+ * 订单集成测试。覆盖库存真实扣减、跨店结算、登录态贯穿、数据隔离——
+ * 全是 mock 环境下无法证明的性质。事务回滚见 OrderRollbackIT（需要定制容器）。
  */
 @DisplayName("订单集成测试")
 class OrderIT extends IntegrationTestBase {
@@ -44,8 +40,7 @@ class OrderIT extends IntegrationTestBase {
     @Autowired
     private ShoppingCartItemMapper cartItemMapper;
 
-    /** 用 spy 而不是 mock：默认走真实落库，只在需要制造失败的用例里改行为 */
-    @SpyBean
+    @Autowired
     private OrderDetailMapper orderDetailMapper;
 
     private User alice;
@@ -100,29 +95,6 @@ class OrderIT extends IntegrationTestBase {
     }
 
     @Test
-    @DisplayName("明细插入失败时订单主表回滚且购物车未被清空")
-    void create_rollsBackWhenDetailInsertFails() throws Exception {
-        addToCart(alice, dishA1, 1);
-        addToCart(alice, dishA2, 1);
-        long ordersBefore = orderCount();
-
-        // 第一条明细正常写入，第二条炸掉——制造「写了一半」的现场
-        AtomicInteger calls = new AtomicInteger();
-        doAnswer(invocation -> {
-            if (calls.incrementAndGet() == 2) {
-                throw new RuntimeException("模拟明细写入失败");
-            }
-            return invocation.callRealMethod();
-        }).when(orderDetailMapper).insert(any(OrderDetail.class));
-
-        placeOrder(alice, shopA).andExpect(status().is5xxServerError());
-
-        assertEquals(ordersBefore, orderCount(), "订单主表必须回滚");
-        assertEquals(0, detailCount(alice), "已写入的第一条明细必须回滚");
-        assertEquals(2, cartOf(alice).size(), "购物车不能被清空");
-    }
-
-    @Test
     @DisplayName("下单真实扣减菜品库存")
     void create_deductsStock() throws Exception {
         addToCart(alice, dishA1, 3);
@@ -135,9 +107,11 @@ class OrderIT extends IntegrationTestBase {
     @Test
     @DisplayName("库存不足时订单、明细均不落库且库存不变")
     void create_outOfStock_leavesAllTablesUnchanged() throws Exception {
+        // 加购时库存充足，下单前被别人买走——这才是真实的库存不足场景。
+        // 反过来先改库存再加购会在加购那步就被拦下，测不到下单。
+        addToCart(alice, dishA1, 3);
         dishA1.setStock(2);
         dishMapper.updateById(dishA1);
-        addToCart(alice, dishA1, 3);
         long ordersBefore = orderCount();
 
         placeOrder(alice, shopA).andExpect(status().isConflict());
