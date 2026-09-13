@@ -1,6 +1,7 @@
 package elm.service.impl;
 
 import elm.common.Result;
+import elm.common.event.UserRegisteredEvent;
 import elm.common.exception.DuplicateException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
@@ -65,6 +66,9 @@ public class UserServiceImpl implements UserService {
         user.setStatus(1);
 
         userMapper.insert(user);
+
+        // 注册成功后广播，红包模块据此发新人红包；本模块不知道也不关心谁在听
+        eventPublisher.publishEvent(new UserRegisteredEvent(user.getId()));
 
         return Result.success(null, "注册成功");
     }

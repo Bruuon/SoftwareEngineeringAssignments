@@ -1,18 +1,41 @@
 package elm.coupon.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import elm.common.BaseContext;
+import elm.common.exception.BusinessException;
+import elm.common.exception.NotFoundException;
+import elm.coupon.constant.CouponAction;
+import elm.coupon.constant.CouponStatus;
+import elm.coupon.constant.TemplateStatus;
+import elm.coupon.constant.ValidMode;
 import elm.coupon.entity.Coupon;
+import elm.coupon.entity.CouponLog;
+import elm.coupon.entity.CouponTemplate;
 import elm.coupon.mapper.CouponLogMapper;
 import elm.coupon.mapper.CouponMapper;
 import elm.coupon.mapper.CouponTemplateMapper;
 import elm.coupon.service.CouponGrantService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.LocalDateTime;
 
-/** 红灯阶段，方法体待实现 */
+/**
+ * 发放实现。
+ *
+ * 顺序固定为：幂等检查 → 模板可发校验 → 限领校验 → 原子扣库存 → 建券 → 写流水。
+ * 「绝不超发」靠 decrementStock 的 WHERE remaining_stock > 0，数据库层面保证；
+ * 扣减与建券在同一事务里，建券失败库存自动回滚。
+ */
 @Service
 public class CouponGrantServiceImpl implements CouponGrantService {
+
+    private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+    private static final int CODE_LENGTH = 20;
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     @Autowired
     private CouponTemplateMapper templateMapper;
@@ -32,11 +55,96 @@ public class CouponGrantServiceImpl implements CouponGrantService {
 
     @Override
     public Coupon claim(Long templateId, String requestId) {
-        throw new UnsupportedOperationException("待实现");
+        return grantTo(BaseContext.getCurrentId(), templateId, requestId, "CLAIM");
     }
 
     @Override
+    @Transactional
     public Coupon grantTo(Long userId, Long templateId, String requestId, String source) {
-        throw new UnsupportedOperationException("待实现");
+        // 幂等：同一 requestId 重放直接返回上次的结果，不产生任何副作用
+        Coupon existing = couponMapper.selectOne(
+                new LambdaQueryWrapper<Coupon>().eq(Coupon::getRequestId, requestId));
+        if (existing != null) {
+            return existing;
+        }
+
+        CouponTemplate template = templateMapper.selectById(templateId);
+        if (template == null) {
+            throw new NotFoundException("红包模板不存在");
+        }
+        LocalDateTime now = LocalDateTime.now(clock);
+        requireGrantable(template, now);
+        requireUnderLimit(userId, template);
+
+        // 原子扣库存：WHERE remaining_stock > 0，并发下不会扣成负数
+        if (templateMapper.decrementStock(templateId) == 0) {
+            throw new BusinessException("已抢完");
+        }
+
+        Coupon coupon = new Coupon();
+        coupon.setCode(randomCode());
+        coupon.setTemplateId(templateId);
+        coupon.setUserId(userId);
+        coupon.setRequestId(requestId);
+        coupon.setFaceValue(template.getFaceValue());
+        coupon.setStatus(CouponStatus.UNUSED);
+        coupon.setInflateCount(0);
+        if (template.getValidMode() == ValidMode.FIXED) {
+            coupon.setValidFrom(template.getValidFrom());
+            coupon.setValidTo(template.getValidTo());
+        } else {
+            coupon.setValidFrom(now);
+            coupon.setValidTo(now.plusHours(template.getValidHours()));
+        }
+        couponMapper.insert(coupon);
+
+        writeLog(coupon, CouponAction.GRANT, 0L, coupon.getFaceValue(), source);
+        return coupon;
+    }
+
+    // ---------------- 校验 ----------------
+
+    private void requireGrantable(CouponTemplate template, LocalDateTime now) {
+        if (template.getStatus() != TemplateStatus.ACTIVE) {
+            throw new BusinessException("红包活动未开始或已暂停");
+        }
+        if (template.getValidMode() == ValidMode.FIXED && now.isAfter(template.getValidTo())) {
+            throw new BusinessException("红包活动已结束");
+        }
+    }
+
+    private void requireUnderLimit(Long userId, CouponTemplate template) {
+        int owned = couponMapper.selectCount(
+                new LambdaQueryWrapper<Coupon>()
+                        .eq(Coupon::getUserId, userId)
+                        .eq(Coupon::getTemplateId, template.getId()));
+        if (owned >= template.getPerUserLimit()) {
+            throw new BusinessException("已达领取上限");
+        }
+    }
+
+    // ---------------- 内部 ----------------
+
+    private void writeLog(Coupon coupon, String action, long before, long after, String source) {
+        CouponLog log = new CouponLog();
+        log.setCouponId(coupon.getId());
+        log.setCouponCode(coupon.getCode());
+        log.setUserId(coupon.getUserId());
+        log.setAction(action);
+        log.setAmountBefore(before);
+        log.setAmountAfter(after);
+        log.setPlatformShare(0L);
+        log.setMerchantShare(0L);
+        log.setSource(source);
+        logMapper.insert(log);
+    }
+
+    /** 20 位随机券码，去掉 0/O/1/l/I 这类易混字符 */
+    private static String randomCode() {
+        StringBuilder sb = new StringBuilder(CODE_LENGTH);
+        for (int i = 0; i < CODE_LENGTH; i++) {
+            sb.append(CODE_ALPHABET.charAt(RANDOM.nextInt(CODE_ALPHABET.length())));
+        }
+        return sb.toString();
     }
 }

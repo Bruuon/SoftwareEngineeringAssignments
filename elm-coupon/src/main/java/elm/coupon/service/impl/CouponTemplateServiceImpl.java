@@ -1,13 +1,25 @@
 package elm.coupon.service.impl;
 
+import elm.common.exception.BusinessException;
+import elm.common.exception.NotFoundException;
+import elm.common.exception.ParamException;
+import elm.coupon.constant.CouponType;
+import elm.coupon.constant.TemplateStatus;
+import elm.coupon.constant.ValidMode;
 import elm.coupon.dto.CreateTemplateDTO;
 import elm.coupon.entity.CouponTemplate;
 import elm.coupon.mapper.CouponTemplateMapper;
 import elm.coupon.service.CouponTemplateService;
+import elm.coupon.support.Money;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-/** 红灯阶段，方法体待实现 */
+/**
+ * 模板管理实现。
+ *
+ * 入参校验是本类的重心：运营在后台自助配置，一条错误配置上线就是资损，
+ * 所以每种类型必需的字段、金额精度、有效期模式、膨胀区间全部在这里拦。
+ */
 @Service
 public class CouponTemplateServiceImpl implements CouponTemplateService {
 
@@ -16,26 +28,160 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
 
     @Override
     public CouponTemplate create(CreateTemplateDTO dto) {
-        throw new UnsupportedOperationException("待实现");
+        validate(dto);
+
+        CouponTemplate t = new CouponTemplate();
+        t.setName(dto.getName().trim());
+        t.setType(dto.getType());
+        // 折扣券没有"面额"概念，统一置 0，避免 null 落库
+        t.setFaceValue(dto.getType() == CouponType.DISCOUNT ? 0L : Money.toCents(dto.getFaceValue()));
+        t.setThreshold(Money.toCents(dto.getThreshold()));
+        t.setDiscountRate(dto.getDiscountRate());
+        t.setMaxDiscount(dto.getMaxDiscount() == null ? null : Money.toCents(dto.getMaxDiscount()));
+        t.setCategoryId(dto.getCategoryId());
+        t.setShopId(dto.getShopId());
+        t.setValidMode(dto.getValidMode());
+        t.setValidFrom(dto.getValidFrom());
+        t.setValidTo(dto.getValidTo());
+        t.setValidHours(dto.getValidHours());
+        t.setTotalStock(dto.getTotalStock());
+        t.setRemainingStock(dto.getTotalStock());
+        t.setPerUserLimit(dto.getPerUserLimit());
+        t.setStatus(TemplateStatus.DRAFT);
+
+        boolean inflatable = Boolean.TRUE.equals(dto.getInflatable());
+        t.setInflatable(inflatable);
+        if (inflatable) {
+            t.setInflateMax(Money.toCents(dto.getInflateMax()));
+            t.setInflateMinStep(Money.toCents(dto.getInflateMinStep()));
+            t.setInflateMaxStep(Money.toCents(dto.getInflateMaxStep()));
+            t.setInflateTimes(dto.getInflateTimes());
+            t.setInflateValidHours(dto.getInflateValidHours());
+        }
+
+        templateMapper.insert(t);
+        return t;
     }
 
     @Override
     public CouponTemplate getById(Long id) {
-        throw new UnsupportedOperationException("待实现");
+        CouponTemplate t = templateMapper.selectById(id);
+        if (t == null) {
+            throw new NotFoundException("红包模板不存在");
+        }
+        return t;
     }
 
     @Override
     public void activate(Long id) {
-        throw new UnsupportedOperationException("待实现");
+        CouponTemplate t = getById(id);
+        if (t.getStatus() != TemplateStatus.DRAFT && t.getStatus() != TemplateStatus.PAUSED) {
+            throw new BusinessException("只有草稿或已暂停的模板可以上线");
+        }
+        t.setStatus(TemplateStatus.ACTIVE);
+        templateMapper.updateById(t);
     }
 
     @Override
     public void pause(Long id) {
-        throw new UnsupportedOperationException("待实现");
+        CouponTemplate t = getById(id);
+        if (t.getStatus() != TemplateStatus.ACTIVE) {
+            throw new BusinessException("只有生效中的模板可以暂停");
+        }
+        t.setStatus(TemplateStatus.PAUSED);
+        templateMapper.updateById(t);
     }
 
     @Override
     public void end(Long id) {
-        throw new UnsupportedOperationException("待实现");
+        CouponTemplate t = getById(id);
+        if (t.getStatus() == TemplateStatus.ENDED) {
+            throw new BusinessException("模板已结束");
+        }
+        t.setStatus(TemplateStatus.ENDED);
+        templateMapper.updateById(t);
+    }
+
+    // ---------------- 校验 ----------------
+
+    private void validate(CreateTemplateDTO dto) {
+        if (dto.getName() == null || dto.getName().trim().isEmpty()) {
+            throw new ParamException("模板名称不能为空");
+        }
+        if (!CouponType.isValid(dto.getType())) {
+            throw new ParamException("未知的红包类型：" + dto.getType());
+        }
+        validateAmounts(dto);
+        validateValidity(dto);
+        if (dto.getTotalStock() == null || dto.getTotalStock() <= 0) {
+            throw new ParamException("发放总量必须大于 0");
+        }
+        if (dto.getPerUserLimit() == null || dto.getPerUserLimit() <= 0) {
+            throw new ParamException("每人限领必须大于 0");
+        }
+        if (Boolean.TRUE.equals(dto.getInflatable())) {
+            validateInflation(dto);
+        }
+    }
+
+    private void validateAmounts(CreateTemplateDTO dto) {
+        long threshold = Money.toCents(dto.getThreshold());
+        if (threshold < 0) {
+            throw new ParamException("门槛不能为负");
+        }
+        if (dto.getType() == CouponType.DISCOUNT) {
+            if (dto.getDiscountRate() == null || dto.getDiscountRate() < 1 || dto.getDiscountRate() > 99) {
+                throw new ParamException("折扣率必须在 1~99 之间（百分制）");
+            }
+            if (dto.getMaxDiscount() == null || Money.toCents(dto.getMaxDiscount()) <= 0) {
+                throw new ParamException("折扣券必须设置封顶金额");
+            }
+            return;
+        }
+        if (dto.getFaceValue() == null || Money.toCents(dto.getFaceValue()) <= 0) {
+            throw new ParamException("面额必须大于 0");
+        }
+        if (dto.getType() == CouponType.CATEGORY && dto.getCategoryId() == null) {
+            throw new ParamException("品类券必须指定适用分类");
+        }
+    }
+
+    private void validateValidity(CreateTemplateDTO dto) {
+        if (dto.getValidMode() == null) {
+            throw new ParamException("必须指定有效期模式");
+        }
+        if (dto.getValidMode() == ValidMode.FIXED) {
+            if (dto.getValidFrom() == null || dto.getValidTo() == null) {
+                throw new ParamException("固定有效期必须指定起止时间");
+            }
+            if (!dto.getValidFrom().isBefore(dto.getValidTo())) {
+                throw new ParamException("有效期开始时间必须早于结束时间");
+            }
+        } else if (dto.getValidMode() == ValidMode.RELATIVE) {
+            if (dto.getValidHours() == null || dto.getValidHours() <= 0) {
+                throw new ParamException("领取后有效小时数必须大于 0");
+            }
+        } else {
+            throw new ParamException("未知的有效期模式：" + dto.getValidMode());
+        }
+    }
+
+    private void validateInflation(CreateTemplateDTO dto) {
+        long face = Money.toCents(dto.getFaceValue());
+        long max = Money.toCents(dto.getInflateMax());
+        long minStep = Money.toCents(dto.getInflateMinStep());
+        long maxStep = Money.toCents(dto.getInflateMaxStep());
+        if (max <= face) {
+            throw new ParamException("膨胀上限必须高于基础面额");
+        }
+        if (minStep <= 0 || maxStep < minStep) {
+            throw new ParamException("膨胀区间必须满足 0 < 下限 ≤ 上限");
+        }
+        if (dto.getInflateTimes() == null || dto.getInflateTimes() <= 0) {
+            throw new ParamException("单券膨胀次数必须大于 0");
+        }
+        if (dto.getInflateValidHours() == null || dto.getInflateValidHours() <= 0) {
+            throw new ParamException("膨胀后有效小时数必须大于 0");
+        }
     }
 }

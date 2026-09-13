@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
@@ -18,6 +20,8 @@ import java.util.List;
 @Component
 public class NewUserPackListener {
 
+    private static final Logger log = LoggerFactory.getLogger(NewUserPackListener.class);
+
     /** 新人红包包含的模板 id，逗号分隔。为空则不发 */
     @Value("${elm.coupon.new-user-pack.template-ids:}")
     private List<Long> templateIds;
@@ -27,7 +31,20 @@ public class NewUserPackListener {
 
     @EventListener
     public void onUserRegistered(UserRegisteredEvent event) {
-        throw new UnsupportedOperationException("待实现");
+        if (templateIds == null || templateIds.isEmpty()) {
+            return;
+        }
+        Long userId = event.getUserId();
+        for (Long templateId : templateIds) {
+            // 幂等键由用户与模板唯一确定，事件重复投递也只会发一次
+            String requestId = "REGISTER:" + userId + ":" + templateId;
+            try {
+                grantService.grantTo(userId, templateId, requestId, "REGISTER");
+            } catch (RuntimeException e) {
+                // 某张抢完或配置有误不该拖累其余几张，更不该让注册失败
+                log.warn("新人红包发放失败 userId={} templateId={} reason={}", userId, templateId, e.getMessage());
+            }
+        }
     }
 
     /** 供测试注入配置 */
