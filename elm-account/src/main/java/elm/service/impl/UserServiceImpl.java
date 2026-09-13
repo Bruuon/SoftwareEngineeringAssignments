@@ -11,6 +11,7 @@ import elm.entity.User;
 import elm.mapper.UserMapper;
 import elm.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +20,10 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private UserMapper userMapper;
+
+    /** 注册成功后广播事件，红包等下游模块自行订阅，本模块不依赖它们 */
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     @Autowired
     private PasswordEncoder passwordEncoder;

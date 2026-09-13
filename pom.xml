@@ -26,6 +26,7 @@
         <module>elm-account</module>
         <module>elm-shop</module>
         <module>elm-trade</module>
+        <module>elm-coupon</module>
         <module>elm-app</module>
     </modules>
 
@@ -59,6 +60,11 @@
         <dependency>
             <groupId>elm</groupId>
             <artifactId>elm-trade</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>elm</groupId>
+            <artifactId>elm-coupon</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>

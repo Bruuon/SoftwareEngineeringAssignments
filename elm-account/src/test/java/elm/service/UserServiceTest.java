@@ -37,6 +37,9 @@ public class UserServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private org.springframework.context.ApplicationEventPublisher eventPublisher;
+
     @InjectMocks
     private UserServiceImpl userService;
 
@@ -59,6 +62,22 @@ public class UserServiceTest {
         assertEquals(ResultCode.SUCCESS, result.getCode());
         assertEquals("注册成功", result.getMsg());
         verify(userMapper, times(1)).insert(any());
+    }
+
+    @Test
+    @DisplayName("注册成功后发布 UserRegisteredEvent，供红包等模块订阅")
+    void register_publishesUserRegisteredEvent() {
+        RegisterDTO dto = new RegisterDTO();
+        dto.setPhone("13800138000");
+        dto.setPassword("123456");
+        dto.setNickname("测试用户");
+        when(userMapper.selectOne(any())).thenReturn(null);
+        when(userMapper.insert(any())).thenReturn(1);
+        when(passwordEncoder.encode(anyString())).thenReturn("encrypted");
+
+        userService.register(dto);
+
+        verify(eventPublisher, times(1)).publishEvent(any(elm.common.event.UserRegisteredEvent.class));
     }
 
     @Test

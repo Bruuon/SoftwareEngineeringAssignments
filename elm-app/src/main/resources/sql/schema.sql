@@ -284,3 +284,84 @@ CREATE TABLE IF NOT EXISTS `order_details` (
   CONSTRAINT `chk_order_details_unit_price` CHECK (`unit_price` > 0),
   CONSTRAINT `chk_order_details_amount` CHECK (`amount` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订单明细表';
+
+-- ============ 红包营销模块（阶段二需求变更）============
+-- 金额字段一律以「分」存整数，避免浮点与舍入争议。
+
+CREATE TABLE IF NOT EXISTS `coupon_templates` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '模板ID',
+  `name` VARCHAR(100) NOT NULL COMMENT '模板名称',
+  `type` TINYINT NOT NULL COMMENT '类型：1无门槛，2满减，3折扣，4品类',
+  `face_value` BIGINT NOT NULL DEFAULT 0 COMMENT '面额（分），折扣券为0',
+  `threshold` BIGINT NOT NULL DEFAULT 0 COMMENT '门槛（分），0为无门槛',
+  `discount_rate` INT NULL COMMENT '折扣率百分制，80=8折，仅折扣券',
+  `max_discount` BIGINT NULL COMMENT '折扣封顶（分），折扣券必填',
+  `category_id` BIGINT NULL COMMENT '适用分类，仅品类券',
+  `shop_id` BIGINT NULL COMMENT '适用店铺，NULL为全平台',
+  `valid_mode` TINYINT NOT NULL COMMENT '有效期模式：1固定起止，2领取后N小时',
+  `valid_from` DATETIME NULL COMMENT '固定模式起',
+  `valid_to` DATETIME NULL COMMENT '固定模式止',
+  `valid_hours` INT NULL COMMENT '相对模式：领取后有效小时数',
+  `total_stock` INT NOT NULL COMMENT '发放总量',
+  `remaining_stock` INT NOT NULL COMMENT '剩余库存',
+  `per_user_limit` INT NOT NULL DEFAULT 1 COMMENT '每人限领',
+  `status` TINYINT NOT NULL DEFAULT 0 COMMENT '状态：0草稿，1生效中，2已暂停，3已结束',
+  `inflatable` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '是否可膨胀',
+  `inflate_max` BIGINT NULL COMMENT '膨胀上限（分）',
+  `inflate_min_step` BIGINT NULL COMMENT '单次膨胀随机下限/保底增幅（分）',
+  `inflate_max_step` BIGINT NULL COMMENT '单次膨胀随机上限（分）',
+  `inflate_times` INT NULL COMMENT '单券可膨胀次数',
+  `inflate_valid_hours` INT NULL COMMENT '膨胀后剩余有效小时数',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_coupon_templates_status` (`status`),
+  CONSTRAINT `chk_coupon_templates_type` CHECK (`type` IN (1, 2, 3, 4)),
+  CONSTRAINT `chk_coupon_templates_status` CHECK (`status` IN (0, 1, 2, 3)),
+  CONSTRAINT `chk_coupon_templates_stock` CHECK (`remaining_stock` >= 0 AND `remaining_stock` <= `total_stock`),
+  CONSTRAINT `chk_coupon_templates_valid_mode` CHECK (`valid_mode` IN (1, 2))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='红包模板表';
+
+CREATE TABLE IF NOT EXISTS `coupons` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '券实例ID',
+  `code` VARCHAR(32) NOT NULL COMMENT '对外券码，随机不可猜',
+  `template_id` BIGINT NOT NULL COMMENT '模板ID',
+  `user_id` BIGINT NOT NULL COMMENT '归属用户',
+  `request_id` VARCHAR(64) NULL COMMENT '领取幂等键',
+  `face_value` BIGINT NOT NULL COMMENT '当前面额（分）',
+  `status` TINYINT NOT NULL DEFAULT 1 COMMENT '状态：1待使用，2已锁定，3已使用，4已过期',
+  `valid_from` DATETIME NOT NULL,
+  `valid_to` DATETIME NOT NULL,
+  `inflate_count` INT NOT NULL DEFAULT 0 COMMENT '已膨胀次数',
+  `order_id` BIGINT NULL COMMENT '核销订单',
+  `version` INT NOT NULL DEFAULT 0 COMMENT '乐观锁',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `uk_coupons_code` UNIQUE (`code`),
+  CONSTRAINT `uk_coupons_request_id` UNIQUE (`request_id`),
+  KEY `idx_coupons_user_status_valid_to` (`user_id`, `status`, `valid_to`),
+  KEY `idx_coupons_template_user` (`template_id`, `user_id`),
+  CONSTRAINT `fk_coupons_template` FOREIGN KEY (`template_id`) REFERENCES `coupon_templates` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_coupons_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `chk_coupons_status` CHECK (`status` IN (1, 2, 3, 4)),
+  CONSTRAINT `chk_coupons_face_value` CHECK (`face_value` >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='红包实例表';
+
+CREATE TABLE IF NOT EXISTS `coupon_logs` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '流水ID',
+  `coupon_id` BIGINT NOT NULL,
+  `coupon_code` VARCHAR(32) NOT NULL,
+  `user_id` BIGINT NOT NULL,
+  `action` VARCHAR(16) NOT NULL COMMENT 'GRANT/INFLATE/USE/EXPIRE',
+  `amount_before` BIGINT NOT NULL COMMENT '变更前面额（分）',
+  `amount_after` BIGINT NOT NULL COMMENT '变更后面额（分）',
+  `platform_share` BIGINT NOT NULL DEFAULT 0 COMMENT '平台承担（分），仅USE',
+  `merchant_share` BIGINT NOT NULL DEFAULT 0 COMMENT '商家承担（分），仅USE',
+  `source` VARCHAR(64) NULL COMMENT '触发来源',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_coupon_logs_coupon` (`coupon_id`, `created_at`),
+  KEY `idx_coupon_logs_user` (`user_id`, `created_at`),
+  CONSTRAINT `fk_coupon_logs_coupon` FOREIGN KEY (`coupon_id`) REFERENCES `coupons` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='红包流水表';
