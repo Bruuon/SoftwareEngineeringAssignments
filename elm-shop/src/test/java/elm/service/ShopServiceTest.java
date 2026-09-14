@@ -1,10 +1,14 @@
 package elm.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import elm.common.PageResult;
 import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.dto.ShopCreateDTO;
+import elm.dto.ShopListItemDTO;
 import elm.dto.ShopUpdateDTO;
 import elm.entity.Shop;
 import elm.mapper.ShopMapper;
@@ -16,11 +20,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
@@ -360,8 +365,6 @@ public class ShopServiceTest {
 
         when(shopMapper.selectById(shopId)).thenReturn(shop);
 
-        // 购物车列表要给每个店铺分组打「能否下单」的标，
-        // 一家店打烊不该让整个购物车接口失败，所以这里要布尔值而不是异常
         assertFalse(shopService.isAvailable(shopId));
     }
 
@@ -428,5 +431,93 @@ public class ShopServiceTest {
 
         assertThrows(ParamException.class, () -> shopService.auditShop(shopId, 1, "重复审核"));
         verify(shopMapper, never()).updateById(any());
+    }
+
+    // ==================== 顾客侧店铺列表 ====================
+
+    @Test
+    @DisplayName("listAvailableShops 返回分页结果")
+    void listAvailableShops_返回分页结果() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setMerchantId(100L);
+        shop.setShopName("美味餐厅");
+        shop.setAddress("北京朝阳");
+        shop.setPhone("010-8888");
+        shop.setDescription("好吃");
+        shop.setLogo("/logo.png");
+        shop.setAuditStatus(1);
+        shop.setBusinessStatus(1);
+        shop.setPlatformStatus(1);
+
+        Page<Shop> pageObj = new Page<>(1, 10);
+        pageObj.setRecords(Collections.singletonList(shop));
+        pageObj.setTotal(1);
+
+        when(shopMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
+                .thenReturn(pageObj);
+
+        PageResult<ShopListItemDTO> result = shopService.listAvailableShops(null, 1, 10);
+
+        assertNotNull(result);
+        assertEquals(1, result.getRecords().size());
+        assertEquals(1L, result.getTotal());
+        assertEquals(1, result.getPage());
+        assertEquals(10, result.getPageSize());
+
+        ShopListItemDTO dto = result.getRecords().get(0);
+        assertEquals(1L, dto.getId());
+        assertEquals("美味餐厅", dto.getShopName());
+        assertEquals("北京朝阳", dto.getAddress());
+        assertEquals(1, dto.getBusinessStatus());
+    }
+
+    @Test
+    @DisplayName("listAvailableShops 分页参数为 null 时用默认值 1 和 10")
+    void listAvailableShops_分页默认值() {
+        Page<Shop> emptyPage = new Page<>(1, 10);
+        emptyPage.setRecords(Collections.emptyList());
+        emptyPage.setTotal(0);
+
+        when(shopMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
+                .thenReturn(emptyPage);
+
+        PageResult<ShopListItemDTO> result = shopService.listAvailableShops(null, null, null);
+
+        assertEquals(1, result.getPage());
+        assertEquals(10, result.getPageSize());
+    }
+
+    @Test
+    @DisplayName("listAvailableShops 分页参数非法时用默认值")
+    void listAvailableShops_分页越界用默认值() {
+        Page<Shop> emptyPage = new Page<>(1, 10);
+        emptyPage.setRecords(Collections.emptyList());
+        emptyPage.setTotal(0);
+
+        when(shopMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
+                .thenReturn(emptyPage);
+
+        PageResult<ShopListItemDTO> result = shopService.listAvailableShops(null, 0, -1);
+
+        assertEquals(1, result.getPage());
+        assertEquals(10, result.getPageSize());
+    }
+
+    @Test
+    @DisplayName("listAvailableShops 空结果返回空列表")
+    void listAvailableShops_空结果() {
+        Page<Shop> emptyPage = new Page<>(1, 10);
+        emptyPage.setRecords(Collections.emptyList());
+        emptyPage.setTotal(0);
+
+        when(shopMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
+                .thenReturn(emptyPage);
+
+        PageResult<ShopListItemDTO> result = shopService.listAvailableShops(null, 1, 10);
+
+        assertNotNull(result.getRecords());
+        assertEquals(0, result.getRecords().size());
+        assertEquals(0L, result.getTotal());
     }
 }
