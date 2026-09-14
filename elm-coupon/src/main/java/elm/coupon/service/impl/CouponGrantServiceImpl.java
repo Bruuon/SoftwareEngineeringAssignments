@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 /**
  * 发放实现。
@@ -72,7 +73,9 @@ public class CouponGrantServiceImpl implements CouponGrantService {
         if (template == null) {
             throw new NotFoundException("红包模板不存在");
         }
-        LocalDateTime now = LocalDateTime.now(clock);
+        // 截断到秒：MySQL DATETIME 对小数秒是四舍五入，10:00:00.7 存进去会变成 10:00:01，
+        // 紧接着评估时 now 还是 10:00:00.9，券就"未到可用时间"了
+        LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
         requireGrantable(template, now);
         requireUnderLimit(userId, template);
 
