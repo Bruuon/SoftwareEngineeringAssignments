@@ -38,6 +38,7 @@ const routes = [
       { path: 'shops', component: () => import('../views/merchant/ShopManageView.vue') },
       { path: 'categories', component: () => import('../views/merchant/CategoryManageView.vue') },
       { path: 'dishes', component: () => import('../views/merchant/DishManageView.vue') },
+      { path: 'setmeals', component: () => import('../views/merchant/SetmealManageView.vue') },
       { path: 'orders', component: () => import('../views/merchant/OrderManageView.vue') }
     ]
   },

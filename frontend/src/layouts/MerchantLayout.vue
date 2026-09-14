@@ -19,6 +19,10 @@
           <span class="icon">🍽️</span>
           <span>菜品管理</span>
         </router-link>
+        <router-link to="/merchant/setmeals" class="menu-item" active-class="active">
+          <span class="icon">🍱</span>
+          <span>套餐管理</span>
+        </router-link>
         <router-link to="/merchant/orders" class="menu-item" active-class="active">
           <span class="icon">📋</span>
           <span>订单明细</span>
@@ -55,6 +59,7 @@ const pageTitle = computed(() => {
     '/merchant/shops': '店铺管理',
     '/merchant/categories': '分类管理',
     '/merchant/dishes': '菜品管理',
+    '/merchant/setmeals': '套餐管理',
     '/merchant/orders': '订单明细'
   }
   return map[route.path] || '商家端'
