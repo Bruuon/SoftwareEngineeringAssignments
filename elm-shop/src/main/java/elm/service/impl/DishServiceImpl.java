@@ -498,4 +498,25 @@ public class DishServiceImpl implements DishService {
 
         return flavorResponses;
     }
+
+        
+    @Override
+public void deleteProduct(Long merchantId, Long productId) {
+    if (merchantId == null) {
+        throw new ParamException("商家ID不能为空");
+    }
+    if (productId == null) {
+        throw new ParamException("商品ID不能为空");
+    }
+
+    Dish dish = getById(productId);
+    if (dish == null) {
+        throw new NotFoundException("商品不存在");
+    }
+
+    validateShopOwnership(merchantId, dish.getShopId());
+
+    // 用 deleteById，MyBatis-Plus 的 @TableLogic 会自动转成 UPDATE ... SET is_deleted=1
+    dishMapper.deleteById(productId);
+}
 }

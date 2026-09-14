@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 @RestController
 public class ProductController {
@@ -105,5 +106,16 @@ public class ProductController {
             throw new ForbiddenException("仅商家可操作");
         }
         return loginUser;
+    }
+
+        /**
+     * 商家删除菜品（逻辑删除）
+     * DELETE /api/v1/merchant/products/{productId}
+     */
+    @DeleteMapping("/api/v1/merchant/products/{productId}")
+    public ResponseEntity<Result<Object>> deleteProduct(@PathVariable Long productId) {
+        LoginUser loginUser = requireMerchant();
+        dishService.deleteProduct(loginUser.getId(), productId);
+        return ResponseEntity.ok(Result.success(null, "删除成功"));
     }
 }

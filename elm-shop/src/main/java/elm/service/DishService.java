@@ -32,4 +32,10 @@ public interface DishService {
     Dish getById(Long dishId);
 
     void deductStock(Long dishId, int qty);
+
+        /**
+     * 商家删除菜品（逻辑删除）。
+     * 只有菜品归属的商家能删。
+     */
+    void deleteProduct(Long merchantId, Long productId);
 }

@@ -284,4 +284,28 @@ class ProductControllerTest {
         );
         return session;
     }
+
+        @Test
+    @DisplayName("商家删除菜品成功返回 200")
+    void deleteProduct_success_returns200() throws Exception {
+        doNothing().when(dishService).deleteProduct(88L, 100L);
+
+        mockMvc.perform(delete("/api/v1/merchant/products/100")
+                        .session(session(88L, UserRole.MERCHANT)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1))
+                .andExpect(jsonPath("$.msg").value("删除成功"));
+
+        verify(dishService).deleteProduct(88L, 100L);
+    }
+
+    @Test
+    @DisplayName("非商家删除菜品返回 403")
+    void deleteProduct_withCustomerRole_returns403() throws Exception {
+        mockMvc.perform(delete("/api/v1/merchant/products/100")
+                        .session(session(1L, UserRole.CUSTOMER)))
+                .andExpect(status().isForbidden());
+
+        verify(dishService, never()).deleteProduct(any(), any());
+    }
 }
