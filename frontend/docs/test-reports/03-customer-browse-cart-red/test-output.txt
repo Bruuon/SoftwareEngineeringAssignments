@@ -1,0 +1,293 @@
+
+> eleme-lite-frontend@0.1.0 test
+> vitest run --reporter=default --reporter=junit --outputFile=docs/test-reports/03-customer-browse-cart-red/TEST-vitest.xml
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 D:/eleme-lite/frontend
+
+ ✓ src/api/address.test.js (6 tests) 13ms
+ ✓ src/api/order.test.js (3 tests) 14ms
+ ✓ tests/environment.test.js (1 test) 10ms
+ ✓ src/api/cart.test.js (5 tests) 15ms
+ ✓ src/api/customerShop.test.js (4 tests) 12ms
+ ❯ src/views/customer/ShopDetailView.test.js (0 test)
+ ✓ src/utils/request.test.js (3 tests) 24ms
+ ❯ src/views/customer/ShopListView.test.js (5 tests | 5 failed) 121ms
+   ❯ ShopListView (5)
+     × loads open shops on mount 60ms
+     × shows shop information and enter action 11ms
+     × navigates to shop detail when entering a shop 24ms
+     × shows an empty message when there are no shops 8ms
+     × shows an error message and stops loading when loading shops fails 15ms
+ ❯ src/views/customer/CartView.test.js (9 tests | 9 failed) 152ms
+   ❯ CartView (9)
+     × loads cart items on mount 62ms
+     × shows cart shop, product, quantity and total amount 10ms
+     × updates item quantity 24ms
+     × deletes one item 19ms
+     × clears a shop cart 5ms
+     × reloads cart after update, delete or clear succeeds 7ms
+     × shows empty cart message 6ms
+     × shows an error message when loading cart fails 5ms
+     × shows unorderable reason when shop cannot receive orders 12ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/customer/ShopDetailView.test.js [ src/views/customer/ShopDetailView.test.js ]
+SyntaxError: At least one <template> or <script> is required in a single file component. D:/eleme-lite/frontend/src/views/customer/ShopDetailView.vue
+ ❯ Object.parse$1 [as parse] node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js:1919:7
+ ❯ createDescriptor node_modules/@vitejs/plugin-vue/dist/index.mjs:50:42
+ ❯ transformMain node_modules/@vitejs/plugin-vue/dist/index.mjs:1352:33
+ ❯ TransformPluginContext.handler node_modules/@vitejs/plugin-vue/dist/index.mjs:1763:27
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8172:51
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19634:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/customer/CartView.test.js > CartView > loads cart items on mount
+AssertionError: expected "vi.fn()" to be called at least once
+ ❯ src/views/customer/CartView.test.js:78:26
+     76|     await flushPromises()
+     77|
+     78|     expect(getCartItems).toHaveBeenCalled()
+       |                          ^
+     79|   })
+     80|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  src/views/customer/CartView.test.js > CartView > shows cart shop, product, quantity and total amount
+AssertionError: expected '我的购物车返回购物车待实现' to contain '演示轻食店'
+
+Expected: "演示轻食店"
+Received: "我的购物车返回购物车待实现"
+
+ ❯ src/views/customer/CartView.test.js:87:28
+     85|     await flushPromises()
+     86|
+     87|     expect(wrapper.text()).toContain('演示轻食店')
+       |                            ^
+     88|     expect(wrapper.text()).toContain('招牌牛肉饭')
+     89|     expect(wrapper.text()).toContain('2')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  src/views/customer/CartView.test.js > CartView > updates item quantity
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/views/customer/CartView.test.js:100:36
+     98|     await flushPromises()
+     99|     const quantityInput = wrapper.find('input[type="number"]')
+    100|     expect(quantityInput.exists()).toBe(true)
+       |                                    ^
+    101|     if (!quantityInput.exists()) return
+    102|     await quantityInput.setValue('3')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  src/views/customer/CartView.test.js > CartView > deletes one item
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/views/customer/CartView.test.js:116:26
+    114|     await flushPromises()
+    115|     const deleteButton = wrapper.findAll('button').find((button) => bu…
+    116|     expect(deleteButton).toBeTruthy()
+       |                          ^
+    117|     if (!deleteButton) return
+    118|     await deleteButton.trigger('click')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  src/views/customer/CartView.test.js > CartView > clears a shop cart
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/views/customer/CartView.test.js:130:25
+    128|     await flushPromises()
+    129|     const clearButton = wrapper.findAll('button').find((button) => but…
+    130|     expect(clearButton).toBeTruthy()
+       |                         ^
+    131|     if (!clearButton) return
+    132|     await clearButton.trigger('click')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  src/views/customer/CartView.test.js > CartView > reloads cart after update, delete or clear succeeds
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/views/customer/CartView.test.js:150:36
+    148|     const deleteButton = wrapper.findAll('button').find((button) => bu…
+    149|     const clearButton = wrapper.findAll('button').find((button) => but…
+    150|     expect(quantityInput.exists()).toBe(true)
+       |                                    ^
+    151|     expect(deleteButton).toBeTruthy()
+    152|     expect(clearButton).toBeTruthy()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  src/views/customer/CartView.test.js > CartView > shows empty cart message
+AssertionError: expected '我的购物车返回购物车待实现' to contain '购物车为空'
+
+Expected: "购物车为空"
+Received: "我的购物车返回购物车待实现"
+
+ ❯ src/views/customer/CartView.test.js:170:28
+    168|     await flushPromises()
+    169|
+    170|     expect(wrapper.text()).toContain('购物车为空')
+       |                            ^
+    171|   })
+    172|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  src/views/customer/CartView.test.js > CartView > shows an error message when loading cart fails
+AssertionError: expected '我的购物车返回购物车待实现' to contain '购物车加载失败'
+
+Expected: "购物车加载失败"
+Received: "我的购物车返回购物车待实现"
+
+ ❯ src/views/customer/CartView.test.js:179:28
+    177|     await flushPromises()
+    178|
+    179|     expect(wrapper.text()).toContain('购物车加载失败')
+       |                            ^
+    180|   })
+    181|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+ FAIL  src/views/customer/CartView.test.js > CartView > shows unorderable reason when shop cannot receive orders
+AssertionError: expected '我的购物车返回购物车待实现' to contain '店铺休息中'
+
+Expected: "店铺休息中"
+Received: "我的购物车返回购物车待实现"
+
+ ❯ src/views/customer/CartView.test.js:194:28
+    192|     await flushPromises()
+    193|
+    194|     expect(wrapper.text()).toContain('店铺休息中')
+       |                            ^
+    195|   })
+    196| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯
+
+ FAIL  src/views/customer/ShopListView.test.js > ShopListView > loads open shops on mount
+AssertionError: expected "vi.fn()" to be called with arguments: [ Array(1) ]
+
+Number of calls: 0
+
+ ❯ src/views/customer/ShopListView.test.js:57:22
+     55|     await flushPromises()
+     56|
+     57|     expect(getShops).toHaveBeenCalledWith({
+       |                      ^
+     58|       status: 1,
+     59|       page: 1,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯
+
+ FAIL  src/views/customer/ShopListView.test.js > ShopListView > shows shop information and enter action
+AssertionError: expected '浏览店铺返回店铺列表待实现' to contain '演示轻食店'
+
+Expected: "演示轻食店"
+Received: "浏览店铺返回店铺列表待实现"
+
+ ❯ src/views/customer/ShopListView.test.js:70:28
+     68|     await flushPromises()
+     69|
+     70|     expect(wrapper.text()).toContain('演示轻食店')
+       |                            ^
+     71|     expect(wrapper.text()).toContain('用于交付演示的营业店铺')
+     72|     expect(wrapper.text()).toContain('进入店铺')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯
+
+ FAIL  src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/views/customer/ShopListView.test.js:93:25
+     91|
+     92|     const enterButton = wrapper.findAll('button').find((button) => but…
+     93|     expect(enterButton).toBeTruthy()
+       |                         ^
+     94|     if (!enterButton) return
+     95|     await enterButton.trigger('click')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯
+
+ FAIL  src/views/customer/ShopListView.test.js > ShopListView > shows an empty message when there are no shops
+AssertionError: expected '浏览店铺返回店铺列表待实现' to contain '暂无店铺'
+
+Expected: "暂无店铺"
+Received: "浏览店铺返回店铺列表待实现"
+
+ ❯ src/views/customer/ShopListView.test.js:111:28
+    109|     await flushPromises()
+    110|
+    111|     expect(wrapper.text()).toContain('暂无店铺')
+       |                            ^
+    112|   })
+    113|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  src/views/customer/ShopListView.test.js > ShopListView > shows an error message and stops loading when loading shops fails
+AssertionError: expected '浏览店铺返回店铺列表待实现' to contain '店铺加载失败'
+
+Expected: "店铺加载失败"
+Received: "浏览店铺返回店铺列表待实现"
+
+ ❯ src/views/customer/ShopListView.test.js:120:28
+    118|     await flushPromises()
+    119|
+    120|     expect(wrapper.text()).toContain('店铺加载失败')
+       |                            ^
+    121|     expect(wrapper.text()).not.toContain('加载中')
+    122|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+
+ Test Files  3 failed | 6 passed (9)
+      Tests  14 failed | 22 passed (36)
+   Start at  17:15:53
+   Duration  3.63s (environment 91%, transform 4%, import 3%, tests 1%, worker 1%)
+
+JUNIT report written to D:/eleme-lite/frontend/docs/test-reports/03-customer-browse-cart-red/TEST-vitest.xml

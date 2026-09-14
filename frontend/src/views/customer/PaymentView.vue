@@ -1,0 +1,292 @@
+<template>
+  <div class="page">
+    <div class="header">
+      <div>
+        <h1>确认订单</h1>
+        <p>确认收货地址和本店铺购物车商品</p>
+      </div>
+      <el-button @click="router.push('/customer/cart')">返回购物车</el-button>
+    </div>
+
+    <div v-if="loading" class="state">加载中</div>
+    <div v-else-if="loadError" class="state error">{{ loadError }}</div>
+
+    <div v-else class="content">
+      <section class="main-column">
+        <el-card>
+          <div class="section-head">
+            <h2>收货地址</h2>
+            <el-button @click="router.push('/customer/address')">地址管理</el-button>
+          </div>
+          <div v-if="addresses.length === 0" class="state error">请选择收货地址</div>
+          <el-radio-group v-else v-model="selectedAddressId" class="address-list">
+            <el-radio
+              v-for="address in addresses"
+              :key="address.id"
+              :label="address.id"
+              class="address-option"
+            >
+              <strong>{{ address.consignee }}</strong>
+              <span>{{ address.phone }}</span>
+              <span>{{ address.region }} {{ address.addressDetail }}</span>
+              <span v-if="isDefault(address)" class="default-tag">默认</span>
+            </el-radio>
+          </el-radio-group>
+        </el-card>
+
+        <el-card>
+          <h2>商品明细</h2>
+          <div v-if="!currentCart" class="state error">购物车不可提交</div>
+          <div v-else>
+            <div class="shop-name">{{ currentCart.shopName }}</div>
+            <p v-if="!currentCart.orderable" class="error">
+              {{ currentCart.unorderableReason || '购物车不可提交' }}
+            </p>
+            <div v-for="item in currentCart.items" :key="item.id" class="item-row">
+              <div>
+                <strong>{{ item.itemName }}</strong>
+                <p v-if="item.dishFlavor" class="meta">{{ item.dishFlavor }}</p>
+              </div>
+              <span>￥{{ formatMoney(item.unitPrice) }}</span>
+              <span>×{{ item.quantity }}</span>
+              <span>￥{{ formatMoney(item.amount) }}</span>
+            </div>
+          </div>
+        </el-card>
+      </section>
+
+      <el-card class="summary-card">
+        <h2>订单信息</h2>
+        <el-form @submit.prevent>
+          <el-form-item>
+            <el-input v-model="remark" placeholder="订单备注" />
+          </el-form-item>
+          <el-form-item>
+            <el-input v-model="couponCode" placeholder="优惠券码" />
+          </el-form-item>
+        </el-form>
+        <div class="total">
+          <span>应付金额</span>
+          <strong>￥{{ formatMoney(currentCart?.totalAmount) }}</strong>
+        </div>
+        <div v-if="submitError" class="state error">{{ submitError }}</div>
+        <el-button
+          type="primary"
+          :disabled="submitting || !canSubmit"
+          @click="handleSubmit"
+        >
+          提交订单
+        </el-button>
+      </el-card>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { getAddresses } from '../../api/address'
+import { getCartItems } from '../../api/cart'
+import { createOrder } from '../../api/order'
+
+const route = useRoute()
+const router = useRouter()
+const shopId = computed(() => Number(route.params.shopId))
+
+const loading = ref(false)
+const loadError = ref('')
+const submitError = ref('')
+const submitting = ref(false)
+const addresses = ref([])
+const cartGroups = ref([])
+const selectedAddressId = ref(null)
+const remark = ref('')
+const couponCode = ref('')
+
+const currentCart = computed(() =>
+  cartGroups.value.find((group) => Number(group.shopId) === shopId.value),
+)
+
+const canSubmit = computed(() =>
+  Boolean(selectedAddressId.value && currentCart.value && currentCart.value.orderable),
+)
+
+const isDefault = (address) => address.isDefault === 1 || address.isDefault === true
+
+const selectInitialAddress = () => {
+  const defaultAddress = addresses.value.find(isDefault)
+  selectedAddressId.value = defaultAddress?.id || addresses.value[0]?.id || null
+}
+
+const loadPage = async () => {
+  loading.value = true
+  loadError.value = ''
+  submitError.value = ''
+  try {
+    const [addressList, groups] = await Promise.all([getAddresses(), getCartItems()])
+    addresses.value = addressList || []
+    cartGroups.value = groups || []
+    selectInitialAddress()
+  } catch (error) {
+    loadError.value = error?.message || '确认订单加载失败'
+    addresses.value = []
+    cartGroups.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+const normalizeText = (value) => {
+  const text = String(value || '').trim()
+  return text || null
+}
+
+const handleSubmit = async () => {
+  submitError.value = ''
+  if (submitting.value) return
+  if (!selectedAddressId.value) {
+    submitError.value = '请选择收货地址'
+    return
+  }
+  if (!currentCart.value || !currentCart.value.orderable) {
+    submitError.value = currentCart.value?.unorderableReason || '购物车不可提交'
+    return
+  }
+
+  submitting.value = true
+  try {
+    const order = await createOrder({
+      shopId: shopId.value,
+      addressId: selectedAddressId.value,
+      remark: normalizeText(remark.value),
+      couponCode: normalizeText(couponCode.value),
+    })
+    router.push(`/customer/orders/${order.id}`)
+  } catch (error) {
+    submitError.value = error?.message || '下单失败'
+  } finally {
+    submitting.value = false
+  }
+}
+
+const formatMoney = (value) => Number(value || 0).toFixed(2)
+
+onMounted(loadPage)
+</script>
+
+<style scoped>
+.page {
+  min-height: 100vh;
+  background: #f6f7f9;
+  padding: 24px;
+}
+.header {
+  max-width: 1200px;
+  margin: 0 auto 24px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.header h1 {
+  margin: 0;
+  font-size: 22px;
+}
+.header p {
+  margin: 8px 0 0;
+  color: #606266;
+}
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 16px;
+  align-items: flex-start;
+}
+.main-column,
+.address-list {
+  display: grid;
+  gap: 16px;
+}
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+.section-head h2 {
+  margin: 0;
+}
+.address-option {
+  display: block;
+  line-height: 1.8;
+  white-space: normal;
+}
+.address-option span {
+  margin-left: 10px;
+}
+.shop-name {
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.item-row {
+  display: grid;
+  grid-template-columns: 1fr 90px 60px 90px;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid #ebeef5;
+  align-items: center;
+}
+.meta {
+  margin: 6px 0 0;
+  color: #606266;
+  font-size: 13px;
+}
+.state {
+  padding: 24px;
+  text-align: center;
+  color: #606266;
+}
+.error {
+  color: #f56c6c;
+}
+.default-tag {
+  display: inline-block;
+  background: #e7f8ef;
+  color: #00a870;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.summary-card {
+  position: sticky;
+  top: 16px;
+}
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 16px 0;
+}
+.total strong {
+  color: #f56c6c;
+  font-size: 20px;
+}
+@media (max-width: 860px) {
+  .header,
+  .content {
+    display: block;
+  }
+  .summary-card {
+    position: static;
+    margin-top: 16px;
+  }
+  .item-row {
+    grid-template-columns: 1fr 70px;
+  }
+}
+</style>

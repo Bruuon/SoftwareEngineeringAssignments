@@ -1,0 +1,598 @@
+
+> eleme-lite-frontend@0.1.0 test
+> vitest run --reporter=default --reporter=junit --outputFile=docs/test-reports/04-customer-checkout-order-red/TEST-vitest.xml
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 D:/eleme-lite/frontend
+
+ ✓ tests/environment.test.js (1 test) 13ms
+ ✓ src/api/customerShop.test.js (4 tests) 13ms
+ ✓ src/api/order.test.js (3 tests) 14ms
+ ✓ src/api/cart.test.js (5 tests) 15ms
+ ✓ src/api/address.test.js (6 tests) 15ms
+ ✓ src/utils/request.test.js (3 tests) 26ms
+ ❯ src/views/customer/OrderDetailView.test.js (4 tests | 4 failed) 252ms
+   ❯ OrderDetailView (4)
+     × loads order detail by route id on mount 210ms
+     × shows order, address, amount and detail items 8ms
+     × shows failure message when order detail cannot load 5ms
+     × returns to order list 24ms
+ ❯ src/views/customer/PaymentView.test.js (9 tests | 9 failed) 300ms
+   ❯ PaymentView (9)
+     × loads addresses and cart items on mount 209ms
+     × selects the default address when submitting 25ms
+     × shows current shop cart items and amount only 8ms
+     × does not submit without an address 6ms
+     × does not submit without a matching cart group 7ms
+     × does not submit an unorderable cart group 5ms
+     × creates an order with shopId, addressId, remark and couponCode, then navigates to detail 9ms
+     × prevents duplicate submit while order creation is pending 20ms
+     × shows an error message when order creation fails 7ms
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ❯ src/views/customer/OrderListView.test.js (5 tests | 5 failed) 179ms
+   ❯ OrderListView (5)
+     × loads orders with the first page params on mount 107ms
+     × shows order number, shop, status, amount, consignee and created time 19ms
+     × navigates to order detail when an order is clicked 33ms
+     × shows empty order state 10ms
+     × shows failure message when orders cannot load 6ms
+ ✓ src/views/customer/ShopListView.test.js (5 tests) 222ms
+ ❯ src/views/customer/AddressView.test.js (7 tests | 7 failed) 224ms
+   ❯ AddressView (7)
+     × loads addresses on mount 117ms
+     × shows address list 19ms
+     × shows empty and failure states 9ms
+     × creates an address and reloads addresses after success 36ms
+     × sets default address and reloads addresses after success 22ms
+     × deletes an address and reloads addresses after success 9ms
+     × validates required fields before creating an address 8ms
+ ❯ src/router/customerOrderRoutes.test.js (5 tests | 2 failed) 417ms
+   ❯ customer order routes (5)
+     ✓ resolves /customer/address 62ms
+     ✓ resolves /customer/cart 315ms
+     × resolves /customer/checkout/:shopId 20ms
+     ✓ resolves /customer/orders 13ms
+     × resolves /customer/orders/:id 3ms
+ ❯ src/views/customer/CartView.test.js (13 tests | 1 failed) 361ms
+   ❯ CartView (13)
+     ✓ loads cart items on mount 132ms
+     ✓ shows cart shop, product, quantity and total amount 22ms
+     ✓ updates item quantity 62ms
+     ✓ deletes one item 31ms
+     ✓ clears a shop cart 19ms
+     ✓ reloads cart after update, delete or clear succeeds 29ms
+     ✓ shows empty cart message 5ms
+     ✓ shows an error message when loading cart fails 6ms
+     ✓ shows unorderable reason when shop cannot receive orders 7ms
+     ✓ shows checkout action for an orderable shop cart 9ms
+     × navigates to checkout for the selected shop 18ms
+     ✓ does not allow checkout for an unorderable shop cart 12ms
+     ✓ does not show checkout action for an empty cart 5ms
+ ✓ src/views/customer/ShopDetailView.test.js (8 tests) 220ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 28 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/router/customerOrderRoutes.test.js > customer order routes > resolves /customer/checkout/:shopId
+AssertionError: expected '/login' to be '/customer/checkout/900001' // Object.is equality
+
+Expected: "/customer/checkout/900001"
+Received: "/login"
+
+ ❯ expectCustomerRoute src/router/customerOrderRoutes.test.js:17:24
+     15|
+     16|   const current = router.currentRoute.value
+     17|   expect(current.path).toBe(path)
+       |                        ^
+     18|   expect(current.matched.at(0)?.path).toBe('/customer')
+     19|   expect(current.matched.at(-1)?.path).toBe(leafPath)
+ ❯ src/router/customerOrderRoutes.test.js:37:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/28]⎯
+
+ FAIL  src/router/customerOrderRoutes.test.js > customer order routes > resolves /customer/orders/:id
+AssertionError: expected '/login' to be '/customer/orders/990001' // Object.is equality
+
+Expected: "/customer/orders/990001"
+Received: "/login"
+
+ ❯ expectCustomerRoute src/router/customerOrderRoutes.test.js:17:24
+     15|
+     16|   const current = router.currentRoute.value
+     17|   expect(current.path).toBe(path)
+       |                        ^
+     18|   expect(current.matched.at(0)?.path).toBe('/customer')
+     19|   expect(current.matched.at(-1)?.path).toBe(leafPath)
+ ❯ src/router/customerOrderRoutes.test.js:46:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/28]⎯
+
+ FAIL  src/views/customer/AddressView.test.js > AddressView > loads addresses on mount
+AssertionError: expected "vi.fn()" to be called at least once
+ ❯ src/views/customer/AddressView.test.js:95:26
+     93|     await flushPromises()
+     94|
+     95|     expect(getAddresses).toHaveBeenCalled()
+       |                          ^
+     96|   })
+     97|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/28]⎯
+
+ FAIL  src/views/customer/AddressView.test.js > AddressView > shows address list
+AssertionError: expected '收货地址返回地址管理待实现' to contain '张三'
+
+Expected: "张三"
+Received: "收货地址返回地址管理待实现"
+
+ ❯ src/views/customer/AddressView.test.js:104:28
+    102|     await flushPromises()
+    103|
+    104|     expect(wrapper.text()).toContain('张三')
+       |                            ^
+    105|     expect(wrapper.text()).toContain('13900000001')
+    106|     expect(wrapper.text()).toContain('上海市浦东新区')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/28]⎯
+
+ FAIL  src/views/customer/AddressView.test.js > AddressView > shows empty and failure states
+AssertionError: expected '收货地址返回地址管理待实现' to contain '暂无地址'
+
+Expected: "暂无地址"
+Received: "收货地址返回地址管理待实现"
+
+ ❯ src/views/customer/AddressView.test.js:117:33
+    115|     await flushPromises()
+    116|
+    117|     expect(emptyWrapper.text()).toContain('暂无地址')
+       |                                 ^
+    118|
+    119|     getAddresses.mockRejectedValueOnce(new Error('地址加载失败'))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/28]⎯
+
+ FAIL  src/views/customer/AddressView.test.js > AddressView > creates an address and reloads addresses after success
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ setInput src/views/customer/AddressView.test.js:74:26
+     72| async function setInput(wrapper, placeholder, value) {
+     73|   const input = wrapper.find(`input[placeholder="${placeholder}"]`)
+     74|   expect(input.exists()).toBe(true)
+       |                          ^
+     75|   await input.setValue(value)
+     76| }
+ ❯ src/views/customer/AddressView.test.js:135:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/28]⎯
+
+ FAIL  src/views/customer/AddressView.test.js > AddressView > sets default address and reloads addresses after success
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ buttonByText src/views/customer/AddressView.test.js:80:18
+     78| function buttonByText(wrapper, text) {
+     79|   const button = wrapper.findAll('button').find((item) => item.text().…
+     80|   expect(button).toBeTruthy()
+       |                  ^
+     81|   return button
+     82| }
+ ❯ src/views/customer/AddressView.test.js:162:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/28]⎯
+
+ FAIL  src/views/customer/AddressView.test.js > AddressView > deletes an address and reloads addresses after success
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ buttonByText src/views/customer/AddressView.test.js:80:18
+     78| function buttonByText(wrapper, text) {
+     79|   const button = wrapper.findAll('button').find((item) => item.text().…
+     80|   expect(button).toBeTruthy()
+       |                  ^
+     81|   return button
+     82| }
+ ❯ src/views/customer/AddressView.test.js:177:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/28]⎯
+
+ FAIL  src/views/customer/AddressView.test.js > AddressView > validates required fields before creating an address
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ buttonByText src/views/customer/AddressView.test.js:80:18
+     78| function buttonByText(wrapper, text) {
+     79|   const button = wrapper.findAll('button').find((item) => item.text().…
+     80|   expect(button).toBeTruthy()
+       |                  ^
+     81|   return button
+     82| }
+ ❯ src/views/customer/AddressView.test.js:189:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/28]⎯
+
+ FAIL  src/views/customer/CartView.test.js > CartView > navigates to checkout for the selected shop
+AssertionError: expected "vi.fn()" to be called with arguments: [ '/customer/checkout/900001' ]
+
+Number of calls: 0
+
+ ❯ src/views/customer/CartView.test.js:221:24
+    219|     await checkoutButton.trigger('click')
+    220|
+    221|     expect(routerPush).toHaveBeenCalledWith('/customer/checkout/900001…
+       |                        ^
+    222|   })
+    223|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/28]⎯
+
+ FAIL  src/views/customer/OrderDetailView.test.js > OrderDetailView > loads order detail by route id on mount
+AssertionError: expected "vi.fn()" to be called with arguments: [ 990001 ]
+
+Number of calls: 0
+
+ ❯ src/views/customer/OrderDetailView.test.js:94:28
+     92|     await flushPromises()
+     93|
+     94|     expect(getOrderDetail).toHaveBeenCalledWith(990001)
+       |                            ^
+     95|   })
+     96|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/28]⎯
+
+ FAIL  src/views/customer/OrderDetailView.test.js > OrderDetailView > shows order, address, amount and detail items
+AssertionError: expected '' to contain 'ORD202609140001'
+
+- Expected
++ Received
+
+- ORD202609140001
+
+ ❯ src/views/customer/OrderDetailView.test.js:103:28
+    101|     await flushPromises()
+    102|
+    103|     expect(wrapper.text()).toContain('ORD202609140001')
+       |                            ^
+    104|     expect(wrapper.text()).toContain('演示轻食店')
+    105|     expect(wrapper.text()).toContain('已完成')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/28]⎯
+
+ FAIL  src/views/customer/OrderDetailView.test.js > OrderDetailView > shows failure message when order detail cannot load
+AssertionError: expected '' to contain '订单详情加载失败'
+
+- Expected
++ Received
+
+- 订单详情加载失败
+
+ ❯ src/views/customer/OrderDetailView.test.js:121:28
+    119|     await flushPromises()
+    120|
+    121|     expect(wrapper.text()).toContain('订单详情加载失败')
+       |                            ^
+    122|   })
+    123|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/28]⎯
+
+ FAIL  src/views/customer/OrderDetailView.test.js > OrderDetailView > returns to order list
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ listButton src/views/customer/OrderDetailView.test.js:78:18
+     76| function listButton(wrapper) {
+     77|   const button = wrapper.findAll('button').find((item) => item.text().…
+     78|   expect(button).toBeTruthy()
+       |                  ^
+     79|   return button
+     80| }
+ ❯ src/views/customer/OrderDetailView.test.js:129:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/28]⎯
+
+ FAIL  src/views/customer/OrderListView.test.js > OrderListView > loads orders with the first page params on mount
+AssertionError: expected "vi.fn()" to be called with arguments: [ { page: 1, pageSize: 10 } ]
+
+Number of calls: 0
+
+ ❯ src/views/customer/OrderListView.test.js:74:23
+     72|     await flushPromises()
+     73|
+     74|     expect(getOrders).toHaveBeenCalledWith({ page: 1, pageSize: 10 })
+       |                       ^
+     75|   })
+     76|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/28]⎯
+
+ FAIL  src/views/customer/OrderListView.test.js > OrderListView > shows order number, shop, status, amount, consignee and created time
+AssertionError: expected '我的订单返回订单列表待实现' to contain 'ORD202609140001'
+
+Expected: "ORD202609140001"
+Received: "我的订单返回订单列表待实现"
+
+ ❯ src/views/customer/OrderListView.test.js:83:28
+     81|     await flushPromises()
+     82|
+     83|     expect(wrapper.text()).toContain('ORD202609140001')
+       |                            ^
+     84|     expect(wrapper.text()).toContain('演示轻食店')
+     85|     expect(wrapper.text()).toContain('已完成')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/28]⎯
+
+ FAIL  src/views/customer/OrderListView.test.js > OrderListView > navigates to order detail when an order is clicked
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ detailButton src/views/customer/OrderListView.test.js:59:18
+     57| function detailButton(wrapper) {
+     58|   const button = wrapper.findAll('button').find((item) => item.text().…
+     59|   expect(button).toBeTruthy()
+       |                  ^
+     60|   return button
+     61| }
+ ❯ src/views/customer/OrderListView.test.js:96:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/28]⎯
+
+ FAIL  src/views/customer/OrderListView.test.js > OrderListView > shows empty order state
+AssertionError: expected '我的订单返回订单列表待实现' to contain '暂无订单'
+
+Expected: "暂无订单"
+Received: "我的订单返回订单列表待实现"
+
+ ❯ src/views/customer/OrderListView.test.js:107:28
+    105|     await flushPromises()
+    106|
+    107|     expect(wrapper.text()).toContain('暂无订单')
+       |                            ^
+    108|   })
+    109|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/28]⎯
+
+ FAIL  src/views/customer/OrderListView.test.js > OrderListView > shows failure message when orders cannot load
+AssertionError: expected '我的订单返回订单列表待实现' to contain '订单加载失败'
+
+Expected: "订单加载失败"
+Received: "我的订单返回订单列表待实现"
+
+ ❯ src/views/customer/OrderListView.test.js:116:28
+    114|     await flushPromises()
+    115|
+    116|     expect(wrapper.text()).toContain('订单加载失败')
+       |                            ^
+    117|   })
+    118| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/28]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > loads addresses and cart items on mount
+AssertionError: expected "vi.fn()" to be called at least once
+ ❯ src/views/customer/PaymentView.test.js:154:26
+    152|     await flushPromises()
+    153|
+    154|     expect(getAddresses).toHaveBeenCalled()
+       |                          ^
+    155|     expect(getCartItems).toHaveBeenCalled()
+    156|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/28]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > selects the default address when submitting
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ submitButton src/views/customer/PaymentView.test.js:131:18
+    129| function submitButton(wrapper) {
+    130|   const button = wrapper.findAll('button').find((item) => item.text().…
+    131|   expect(button).toBeTruthy()
+       |                  ^
+    132|   return button
+    133| }
+ ❯ src/views/customer/PaymentView.test.js:165:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/28]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > shows current shop cart items and amount only
+AssertionError: expected '' to contain '演示轻食店'
+
+- Expected
++ Received
+
+- 演示轻食店
+
+ ❯ src/views/customer/PaymentView.test.js:180:28
+    178|     await flushPromises()
+    179|
+    180|     expect(wrapper.text()).toContain('演示轻食店')
+       |                            ^
+    181|     expect(wrapper.text()).toContain('招牌牛肉饭')
+    182|     expect(wrapper.text()).toContain('36')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/28]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > does not submit without an address
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ submitButton src/views/customer/PaymentView.test.js:131:18
+    129| function submitButton(wrapper) {
+    130|   const button = wrapper.findAll('button').find((item) => item.text().…
+    131|   expect(button).toBeTruthy()
+       |                  ^
+    132|   return button
+    133| }
+ ❯ src/views/customer/PaymentView.test.js:192:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/28]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > does not submit without a matching cart group
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ submitButton src/views/customer/PaymentView.test.js:131:18
+    129| function submitButton(wrapper) {
+    130|   const button = wrapper.findAll('button').find((item) => item.text().…
+    131|   expect(button).toBeTruthy()
+       |                  ^
+    132|   return button
+    133| }
+ ❯ src/views/customer/PaymentView.test.js:205:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/28]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > does not submit an unorderable cart group
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ submitButton src/views/customer/PaymentView.test.js:131:18
+    129| function submitButton(wrapper) {
+    130|   const button = wrapper.findAll('button').find((item) => item.text().…
+    131|   expect(button).toBeTruthy()
+       |                  ^
+    132|   return button
+    133| }
+ ❯ src/views/customer/PaymentView.test.js:224:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/28]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > creates an order with shopId, addressId, remark and couponCode, then navigates to detail
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ setInput src/views/customer/PaymentView.test.js:137:26
+    135| async function setInput(wrapper, placeholder, value) {
+    136|   const input = wrapper.find(`input[placeholder="${placeholder}"]`)
+    137|   expect(input.exists()).toBe(true)
+       |                          ^
+    138|   await input.setValue(value)
+    139| }
+ ❯ src/views/customer/PaymentView.test.js:238:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/28]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > prevents duplicate submit while order creation is pending
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ submitButton src/views/customer/PaymentView.test.js:131:18
+    129| function submitButton(wrapper) {
+    130|   const button = wrapper.findAll('button').find((item) => item.text().…
+    131|   expect(button).toBeTruthy()
+       |                  ^
+    132|   return button
+    133| }
+ ❯ src/views/customer/PaymentView.test.js:261:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/28]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > shows an error message when order creation fails
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ submitButton src/views/customer/PaymentView.test.js:131:18
+    129| function submitButton(wrapper) {
+    130|   const button = wrapper.findAll('button').find((item) => item.text().…
+    131|   expect(button).toBeTruthy()
+       |                  ^
+    132|   return button
+    133| }
+ ❯ src/views/customer/PaymentView.test.js:274:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/28]⎯
+
+
+ Test Files  6 failed | 8 passed (14)
+      Tests  28 failed | 50 passed (78)
+   Start at  19:15:02
+   Duration  8.53s (environment 80%, import 8%, transform 7%, tests 3%, worker 1%)
+
+JUNIT report written to D:/eleme-lite/frontend/docs/test-reports/04-customer-checkout-order-red/TEST-vitest.xml
