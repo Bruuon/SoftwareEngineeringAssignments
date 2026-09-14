@@ -1,6 +1,6 @@
 package elm.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import elm.common.PageResult;
 import elm.common.exception.BusinessException;
@@ -13,6 +13,9 @@ import elm.dto.ShopUpdateDTO;
 import elm.entity.Shop;
 import elm.mapper.ShopMapper;
 import elm.service.impl.ShopServiceImpl;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.apache.ibatis.session.Configuration;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,16 +24,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Collections;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("店铺 Service 测试")
+@DisplayName("Shop Service Test")
 public class ShopServiceTest {
 
     @Mock
@@ -39,15 +40,29 @@ public class ShopServiceTest {
     @InjectMocks
     private ShopServiceImpl shopService;
 
-    // ==================== 创建店铺 ====================
+    /**
+     * MyBatis-Plus 的 LambdaQueryWrapper 依赖实体的元数据缓存。
+     * 纯 Mockito 单测不会启动 Spring 上下文，需要手动初始化一次。
+     * 否则调用 Shop::getAuditStatus 这类 lambda 会抛
+     * "can not find lambda cache for this entity"。
+     */
+    @BeforeAll
+    static void initMybatisPlusMeta() {
+        TableInfoHelper.initTableInfo(
+                new MapperBuilderAssistant(new Configuration(), ""),
+                Shop.class
+        );
+    }
+
+    // ==================== Create Shop ====================
 
     @Test
-    @DisplayName("创建店铺成功")
-    void createShop_成功() {
+    @DisplayName("create shop success")
+    void createShop_success() {
         Long merchantId = 1L;
         ShopCreateDTO dto = new ShopCreateDTO();
-        dto.setShopName("测试店铺");
-        dto.setAddress("北京市朝阳区");
+        dto.setShopName("TestShop");
+        dto.setAddress("Beijing Chaoyang");
         dto.setPhone("010-88888888");
 
         when(shopMapper.insert(any())).thenAnswer(invocation -> {
@@ -62,7 +77,7 @@ public class ShopServiceTest {
         assertEquals(1L, shopId);
         verify(shopMapper, times(1)).insert(argThat(shop ->
                 shop.getMerchantId().equals(merchantId) &&
-                shop.getShopName().equals("测试店铺") &&
+                shop.getShopName().equals("TestShop") &&
                 shop.getAuditStatus() == 0 &&
                 shop.getBusinessStatus() == 0 &&
                 shop.getPlatformStatus() == 1
@@ -70,8 +85,8 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("创建店铺店铺名称为空抛出 ParamException")
-    void createShop_店铺名称为空_抛出ParamException() {
+    @DisplayName("create shop blank name throws ParamException")
+    void createShop_blankName_throwsParamException() {
         ShopCreateDTO dto = new ShopCreateDTO();
         dto.setShopName("");
 
@@ -80,20 +95,20 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("创建店铺 merchantId 为空抛出 ParamException")
-    void createShop_merchantId为空_抛出ParamException() {
+    @DisplayName("create shop null merchantId throws ParamException")
+    void createShop_nullMerchantId_throwsParamException() {
         ShopCreateDTO dto = new ShopCreateDTO();
-        dto.setShopName("测试店铺");
+        dto.setShopName("TestShop");
 
         assertThrows(ParamException.class, () -> shopService.createShop(dto, null));
         verify(shopMapper, never()).insert(any());
     }
 
-    // ==================== 归属校验 ====================
+    // ==================== Ownership Check ====================
 
     @Test
-    @DisplayName("assertOwnedBy 校验通过")
-    void assertOwnedBy_校验通过() {
+    @DisplayName("assertOwnedBy passes")
+    void assertOwnedBy_pass() {
         Long shopId = 1L;
         Long merchantId = 1L;
 
@@ -108,22 +123,22 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("assertOwnedBy shopId 为空抛出 ParamException")
-    void assertOwnedBy_shopId为空_抛出ParamException() {
+    @DisplayName("assertOwnedBy null shopId throws ParamException")
+    void assertOwnedBy_nullShopId_throwsParamException() {
         assertThrows(ParamException.class, () -> shopService.assertOwnedBy(null, 1L));
         verify(shopMapper, never()).selectById(any());
     }
 
     @Test
-    @DisplayName("assertOwnedBy merchantId 为空抛出 ParamException")
-    void assertOwnedBy_merchantId为空_抛出ParamException() {
+    @DisplayName("assertOwnedBy null merchantId throws ParamException")
+    void assertOwnedBy_nullMerchantId_throwsParamException() {
         assertThrows(ParamException.class, () -> shopService.assertOwnedBy(1L, null));
         verify(shopMapper, never()).selectById(any());
     }
 
     @Test
-    @DisplayName("assertOwnedBy 店铺不存在抛出 NotFoundException")
-    void assertOwnedBy_店铺不存在_抛出NotFoundException() {
+    @DisplayName("assertOwnedBy shop not found throws NotFoundException")
+    void assertOwnedBy_shopNotFound_throwsNotFoundException() {
         Long shopId = 999L;
         Long merchantId = 1L;
 
@@ -134,8 +149,8 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("assertOwnedBy 店铺不属于该商家抛出 ForbiddenException")
-    void assertOwnedBy_店铺不属于该商家_抛出ForbiddenException() {
+    @DisplayName("assertOwnedBy shop not owned throws ForbiddenException")
+    void assertOwnedBy_shopNotOwned_throwsForbiddenException() {
         Long shopId = 1L;
         Long merchantId = 1L;
 
@@ -150,15 +165,15 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("getOwnedShop 校验通过返回店铺")
-    void getOwnedShop_校验通过_返回店铺() {
+    @DisplayName("getOwnedShop passes and returns shop")
+    void getOwnedShop_pass_returnsShop() {
         Long shopId = 1L;
         Long merchantId = 1L;
 
         Shop shop = new Shop();
         shop.setId(shopId);
         shop.setMerchantId(merchantId);
-        shop.setShopName("测试店铺");
+        shop.setShopName("TestShop");
         shop.setBusinessStatus(3);
 
         when(shopMapper.selectById(shopId)).thenReturn(shop);
@@ -167,18 +182,18 @@ public class ShopServiceTest {
 
         assertNotNull(result);
         assertEquals(shopId, result.getId());
-        assertEquals("测试店铺", result.getShopName());
+        assertEquals("TestShop", result.getShopName());
         assertEquals(3, result.getBusinessStatus());
         verify(shopMapper, times(2)).selectById(shopId);
     }
 
     @Test
-    @DisplayName("getById 店铺存在返回店铺")
-    void getById_店铺存在_返回店铺() {
+    @DisplayName("getById shop exists returns shop")
+    void getById_shopExists_returnsShop() {
         Long shopId = 1L;
         Shop shop = new Shop();
         shop.setId(shopId);
-        shop.setShopName("测试店铺");
+        shop.setShopName("TestShop");
 
         when(shopMapper.selectById(shopId)).thenReturn(shop);
 
@@ -190,8 +205,8 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("getById 店铺不存在抛出 NotFoundException")
-    void getById_店铺不存在_抛出NotFoundException() {
+    @DisplayName("getById shop not found throws NotFoundException")
+    void getById_shopNotFound_throwsNotFoundException() {
         Long shopId = 999L;
 
         when(shopMapper.selectById(shopId)).thenReturn(null);
@@ -201,17 +216,17 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("getById shopId 为空抛出 ParamException")
-    void getById_shopId为空_抛出ParamException() {
+    @DisplayName("getById null shopId throws ParamException")
+    void getById_nullShopId_throwsParamException() {
         assertThrows(ParamException.class, () -> shopService.getById(null));
         verify(shopMapper, never()).selectById(any());
     }
 
-    // ==================== 店铺状态 ====================
+    // ==================== Shop Status ====================
 
     @Test
-    @DisplayName("临时闭店成功")
-    void closeShop_成功() {
+    @DisplayName("close shop success")
+    void closeShop_success() {
         Long shopId = 1L;
         Long merchantId = 1L;
 
@@ -232,8 +247,8 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("已关店不能临时闭店")
-    void closeShop_已关店_抛出ParamException() {
+    @DisplayName("closed shop cannot be temporarily closed")
+    void closeShop_alreadyClosed_throwsParamException() {
         Long shopId = 1L;
         Long merchantId = 1L;
 
@@ -249,8 +264,8 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("恢复营业成功")
-    void openShop_成功() {
+    @DisplayName("open shop success")
+    void openShop_success() {
         Long shopId = 1L;
         Long merchantId = 1L;
 
@@ -270,8 +285,8 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("已关店不能恢复营业")
-    void openShop_已关店_抛出ParamException() {
+    @DisplayName("closed shop cannot be reopened")
+    void openShop_alreadyClosed_throwsParamException() {
         Long shopId = 1L;
         Long merchantId = 1L;
 
@@ -286,11 +301,11 @@ public class ShopServiceTest {
         verify(shopMapper, never()).updateById(any());
     }
 
-    // ==================== 店铺可下单校验 ====================
+    // ==================== Shop Available Check ====================
 
     @Test
-    @DisplayName("assertShopAvailable 营业中通过")
-    void assertShopAvailable_营业中_通过() {
+    @DisplayName("assertShopAvailable open passes")
+    void assertShopAvailable_open_pass() {
         Long shopId = 1L;
 
         Shop shop = new Shop();
@@ -305,8 +320,8 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("assertShopAvailable 休息中抛出 BusinessException")
-    void assertShopAvailable_休息中_抛出BusinessException() {
+    @DisplayName("assertShopAvailable resting throws BusinessException")
+    void assertShopAvailable_resting_throwsBusinessException() {
         Long shopId = 1L;
 
         Shop shop = new Shop();
@@ -321,8 +336,8 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("assertShopAvailable 已关店抛出 BusinessException")
-    void assertShopAvailable_已关店_抛出BusinessException() {
+    @DisplayName("assertShopAvailable closed throws BusinessException")
+    void assertShopAvailable_closed_throwsBusinessException() {
         Long shopId = 1L;
 
         Shop shop = new Shop();
@@ -337,8 +352,8 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("isAvailable 营业中返回 true")
-    void isAvailable_营业中_返回true() {
+    @DisplayName("isAvailable open returns true")
+    void isAvailable_open_returnsTrue() {
         Long shopId = 1L;
 
         Shop shop = new Shop();
@@ -353,8 +368,8 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("isAvailable 临时闭店返回 false 而不是抛异常")
-    void isAvailable_临时闭店_返回false() {
+    @DisplayName("isAvailable temporarily closed returns false without throwing")
+    void isAvailable_tempClosed_returnsFalse() {
         Long shopId = 1L;
 
         Shop shop = new Shop();
@@ -369,18 +384,18 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("isAvailable 店铺不存在返回 false")
-    void isAvailable_店铺不存在_返回false() {
+    @DisplayName("isAvailable shop not found returns false")
+    void isAvailable_shopNotFound_returnsFalse() {
         when(shopMapper.selectById(1L)).thenReturn(null);
 
         assertFalse(shopService.isAvailable(1L));
     }
 
-    // ==================== 审核店铺 ====================
+    // ==================== Audit Shop ====================
 
     @Test
-    @DisplayName("审核店铺通过")
-    void auditShop_通过() {
+    @DisplayName("audit shop approve")
+    void auditShop_approve() {
         Long shopId = 1L;
 
         Shop shop = new Shop();
@@ -391,7 +406,7 @@ public class ShopServiceTest {
         when(shopMapper.selectById(shopId)).thenReturn(shop);
         when(shopMapper.updateById(any())).thenReturn(1);
 
-        shopService.auditShop(shopId, 1, "通过");
+        shopService.auditShop(shopId, 1, "pass");
 
         verify(shopMapper).updateById(argThat(s ->
                 s.getAuditStatus() == 1 &&
@@ -400,8 +415,8 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("审核店铺拒绝")
-    void auditShop_拒绝() {
+    @DisplayName("audit shop reject")
+    void auditShop_reject() {
         Long shopId = 1L;
 
         Shop shop = new Shop();
@@ -411,7 +426,7 @@ public class ShopServiceTest {
         when(shopMapper.selectById(shopId)).thenReturn(shop);
         when(shopMapper.updateById(any())).thenReturn(1);
 
-        shopService.auditShop(shopId, 2, "不符合要求");
+        shopService.auditShop(shopId, 2, "reject");
 
         verify(shopMapper).updateById(argThat(s ->
                 s.getAuditStatus() == 2
@@ -419,8 +434,8 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("已审核店铺不能重复审核")
-    void auditShop_已审核_抛出ParamException() {
+    @DisplayName("audited shop cannot be audited again")
+    void auditShop_alreadyAudited_throwsParamException() {
         Long shopId = 1L;
 
         Shop shop = new Shop();
@@ -429,33 +444,33 @@ public class ShopServiceTest {
 
         when(shopMapper.selectById(shopId)).thenReturn(shop);
 
-        assertThrows(ParamException.class, () -> shopService.auditShop(shopId, 1, "重复审核"));
+        assertThrows(ParamException.class, () -> shopService.auditShop(shopId, 1, "again"));
         verify(shopMapper, never()).updateById(any());
     }
 
-    // ==================== 顾客侧店铺列表 ====================
+    // ==================== Customer Shop List ====================
 
     @Test
-    @DisplayName("listAvailableShops 返回分页结果")
-    void listAvailableShops_返回分页结果() {
+    @DisplayName("listAvailableShops returns page result")
+    void listAvailableShops_returnsPageResult() {
         Shop shop = new Shop();
         shop.setId(1L);
         shop.setMerchantId(100L);
-        shop.setShopName("美味餐厅");
-        shop.setAddress("北京朝阳");
+        shop.setShopName("DeliciousRestaurant");
+        shop.setAddress("Beijing Chaoyang");
         shop.setPhone("010-8888");
-        shop.setDescription("好吃");
+        shop.setDescription("tasty");
         shop.setLogo("/logo.png");
         shop.setAuditStatus(1);
         shop.setBusinessStatus(1);
         shop.setPlatformStatus(1);
 
-        Page<Shop> pageObj = new Page<>(1, 10);
-        pageObj.setRecords(Collections.singletonList(shop));
-        pageObj.setTotal(1);
-
-        when(shopMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
-                .thenReturn(pageObj);
+        when(shopMapper.selectPage(any(), any())).thenAnswer(invocation -> {
+            Page<Shop> p = invocation.getArgument(0);
+            p.setRecords(Collections.singletonList(shop));
+            p.setTotal(1);
+            return p;
+        });
 
         PageResult<ShopListItemDTO> result = shopService.listAvailableShops(null, 1, 10);
 
@@ -467,20 +482,15 @@ public class ShopServiceTest {
 
         ShopListItemDTO dto = result.getRecords().get(0);
         assertEquals(1L, dto.getId());
-        assertEquals("美味餐厅", dto.getShopName());
-        assertEquals("北京朝阳", dto.getAddress());
+        assertEquals("DeliciousRestaurant", dto.getShopName());
+        assertEquals("Beijing Chaoyang", dto.getAddress());
         assertEquals(1, dto.getBusinessStatus());
     }
 
     @Test
-    @DisplayName("listAvailableShops 分页参数为 null 时用默认值 1 和 10")
-    void listAvailableShops_分页默认值() {
-        Page<Shop> emptyPage = new Page<>(1, 10);
-        emptyPage.setRecords(Collections.emptyList());
-        emptyPage.setTotal(0);
-
-        when(shopMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
-                .thenReturn(emptyPage);
+    @DisplayName("listAvailableShops null page params use defaults 1 and 10")
+    void listAvailableShops_nullPageParams_useDefaults() {
+        when(shopMapper.selectPage(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         PageResult<ShopListItemDTO> result = shopService.listAvailableShops(null, null, null);
 
@@ -489,14 +499,9 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("listAvailableShops 分页参数非法时用默认值")
-    void listAvailableShops_分页越界用默认值() {
-        Page<Shop> emptyPage = new Page<>(1, 10);
-        emptyPage.setRecords(Collections.emptyList());
-        emptyPage.setTotal(0);
-
-        when(shopMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
-                .thenReturn(emptyPage);
+    @DisplayName("listAvailableShops invalid page params use defaults")
+    void listAvailableShops_invalidPageParams_useDefaults() {
+        when(shopMapper.selectPage(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         PageResult<ShopListItemDTO> result = shopService.listAvailableShops(null, 0, -1);
 
@@ -505,14 +510,20 @@ public class ShopServiceTest {
     }
 
     @Test
-    @DisplayName("listAvailableShops 空结果返回空列表")
-    void listAvailableShops_空结果() {
-        Page<Shop> emptyPage = new Page<>(1, 10);
-        emptyPage.setRecords(Collections.emptyList());
-        emptyPage.setTotal(0);
+    @DisplayName("listAvailableShops filter by status")
+    void listAvailableShops_filterByStatus() {
+        when(shopMapper.selectPage(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        when(shopMapper.selectPage(any(Page.class), any(LambdaQueryWrapper.class)))
-                .thenReturn(emptyPage);
+        PageResult<ShopListItemDTO> result = shopService.listAvailableShops(1, 1, 10);
+
+        assertNotNull(result);
+        assertEquals(0, result.getRecords().size());
+    }
+
+    @Test
+    @DisplayName("listAvailableShops empty result returns empty list")
+    void listAvailableShops_emptyResult_returnsEmptyList() {
+        when(shopMapper.selectPage(any(), any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         PageResult<ShopListItemDTO> result = shopService.listAvailableShops(null, 1, 10);
 
