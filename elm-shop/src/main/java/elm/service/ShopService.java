@@ -108,4 +108,13 @@ public interface ShopService {
      * @param status 按经营状态筛选，可选。传 0/1/2 过滤，不传返回全部可见店铺。
      */
     PageResult<ShopListItemDTO> listAvailableShops(Integer status, Integer page, Integer pageSize);
+
+
+        /**
+     * 顾客查看店铺详情。
+     *
+     * 可见规则与列表一致：审核通过 + 平台启用 + 未关店。
+     * 店铺不符合可见规则时抛 NotFoundException（对顾客来说，看不到的店等于不存在）。
+     */
+    ShopListItemDTO getCustomerShopDetail(Long shopId);
 }

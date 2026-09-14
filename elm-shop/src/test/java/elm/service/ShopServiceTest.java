@@ -577,5 +577,125 @@ public class ShopServiceTest {
         assertNotNull(result);
         assertEquals(0, result.size());
     }
+
+        // ==================== 顾客侧店铺详情 ====================
+
+    @Test
+    @DisplayName("getCustomerShopDetail 返回店铺详情")
+    void getCustomerShopDetail_returnsShop() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setMerchantId(100L);
+        shop.setShopName("美味餐厅");
+        shop.setAddress("北京朝阳");
+        shop.setPhone("010-8888");
+        shop.setDescription("好吃");
+        shop.setAuditStatus(1);
+        shop.setBusinessStatus(1);
+        shop.setPlatformStatus(1);
+
+        when(shopMapper.selectById(1L)).thenReturn(shop);
+
+        ShopListItemDTO dto = shopService.getCustomerShopDetail(1L);
+
+        assertNotNull(dto);
+        assertEquals(1L, dto.getId());
+        assertEquals("美味餐厅", dto.getShopName());
+        assertEquals("北京朝阳", dto.getAddress());
+        assertEquals(1, dto.getBusinessStatus());
+    }
+
+    @Test
+    @DisplayName("getCustomerShopDetail shopId 为空抛 ParamException")
+    void getCustomerShopDetail_nullShopId_throwsParamException() {
+        assertThrows(ParamException.class, () -> shopService.getCustomerShopDetail(null));
+        verify(shopMapper, never()).selectById(any());
+    }
+
+    @Test
+    @DisplayName("getCustomerShopDetail 店铺不存在抛 NotFoundException")
+    void getCustomerShopDetail_shopNotFound_throwsNotFoundException() {
+        when(shopMapper.selectById(999L)).thenReturn(null);
+
+        assertThrows(NotFoundException.class, () -> shopService.getCustomerShopDetail(999L));
+    }
+
+    @Test
+    @DisplayName("getCustomerShopDetail 未审核通过抛 NotFoundException")
+    void getCustomerShopDetail_notApproved_throwsNotFoundException() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setAuditStatus(0);
+        shop.setBusinessStatus(0);
+        shop.setPlatformStatus(1);
+
+        when(shopMapper.selectById(1L)).thenReturn(shop);
+
+        assertThrows(NotFoundException.class, () -> shopService.getCustomerShopDetail(1L));
+    }
+
+    @Test
+    @DisplayName("getCustomerShopDetail 平台停用抛 NotFoundException")
+    void getCustomerShopDetail_platformDisabled_throwsNotFoundException() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setAuditStatus(1);
+        shop.setBusinessStatus(1);
+        shop.setPlatformStatus(0);
+
+        when(shopMapper.selectById(1L)).thenReturn(shop);
+
+        assertThrows(NotFoundException.class, () -> shopService.getCustomerShopDetail(1L));
+    }
+
+    @Test
+    @DisplayName("getCustomerShopDetail 已关店抛 NotFoundException")
+    void getCustomerShopDetail_closed_throwsNotFoundException() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setAuditStatus(1);
+        shop.setBusinessStatus(3);
+        shop.setPlatformStatus(1);
+
+        when(shopMapper.selectById(1L)).thenReturn(shop);
+
+        assertThrows(NotFoundException.class, () -> shopService.getCustomerShopDetail(1L));
+    }
+
+    @Test
+    @DisplayName("getCustomerShopDetail 休息中仍可查看（顾客可浏览但不可下单）")
+    void getCustomerShopDetail_resting_isVisible() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setShopName("休息中的店");
+        shop.setAuditStatus(1);
+        shop.setBusinessStatus(0);
+        shop.setPlatformStatus(1);
+
+        when(shopMapper.selectById(1L)).thenReturn(shop);
+
+        ShopListItemDTO dto = shopService.getCustomerShopDetail(1L);
+
+        assertNotNull(dto);
+        assertEquals(0, dto.getBusinessStatus());
+    }
+
+    @Test
+    @DisplayName("getCustomerShopDetail 临时闭店仍可查看")
+    void getCustomerShopDetail_tempClosed_isVisible() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setShopName("临时闭店的店");
+        shop.setAuditStatus(1);
+        shop.setBusinessStatus(2);
+        shop.setPlatformStatus(1);
+
+        when(shopMapper.selectById(1L)).thenReturn(shop);
+
+        ShopListItemDTO dto = shopService.getCustomerShopDetail(1L);
+
+        assertNotNull(dto);
+        assertEquals(2, dto.getBusinessStatus());
+    }
     
 }

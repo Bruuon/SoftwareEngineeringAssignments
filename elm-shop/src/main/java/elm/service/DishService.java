@@ -1,20 +1,26 @@
 package elm.service;
 
 import elm.common.PageQuery;
+import elm.common.PageResult;
 import elm.common.Result;
 import elm.dto.CreateProductDTO;
 import elm.dto.ProductResponseDTO;
 import elm.dto.UpdateProductDTO;
 import elm.entity.Dish;
 
-import elm.common.PageResult;
-
 public interface DishService {
 
+    /**
+     * 分页查询店铺商品。
+     *
+     * @param includeAllStatus true → 商家侧，返回全部商品（含下架、含逻辑删除过滤后的）；<br>
+     *                         false → 顾客侧，只返回起售（status = 1）的商品
+     */
     Result<PageResult<ProductResponseDTO>> listProducts(
             Long shopId,
             Long categoryId,
-            PageQuery pageQuery
+            PageQuery pageQuery,
+            boolean includeAllStatus
     );
 
     Result<ProductResponseDTO> getProduct(Long productId);

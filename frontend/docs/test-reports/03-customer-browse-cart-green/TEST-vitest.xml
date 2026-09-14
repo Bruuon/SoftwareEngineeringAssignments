@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="44" failures="0" errors="0" time="1.0574557">
+    <testsuite name="src/api/address.test.js" timestamp="2026-09-14T09:38:23.575Z" hostname="上道卷织" tests="6" failures="0" errors="0" skipped="0" time="0.0142164">
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; creates an address" time="0.0058975">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; gets address list" time="0.0006936">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; gets address detail" time="0.0005028">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; updates an address" time="0.0006573">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; deletes an address" time="0.0005218">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; sets default address" time="0.0004265">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/cart.test.js" timestamp="2026-09-14T09:38:23.582Z" hostname="上道卷织" tests="5" failures="0" errors="0" skipped="0" time="0.0149159">
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; adds a cart item to /cart-items" time="0.0064818">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; gets cart items from /cart-items" time="0.0009146">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; updates cart item quantity" time="0.0009749">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; deletes one cart item" time="0.0006551">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; clears cart items by shop id" time="0.0010268">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/customerShop.test.js" timestamp="2026-09-14T09:38:23.587Z" hostname="上道卷织" tests="4" failures="0" errors="0" skipped="0" time="0.0126733">
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets shops with query params" time="0.0072357">
+        </testcase>
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets categories by shop id and type" time="0.0007987">
+        </testcase>
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets products by shop id with query params" time="0.0006473">
+        </testcase>
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets product detail by product id" time="0.0005078">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/order.test.js" timestamp="2026-09-14T09:38:23.590Z" hostname="上道卷织" tests="3" failures="0" errors="0" skipped="0" time="0.0140126">
+        <testcase classname="src/api/order.test.js" name="order api contracts &gt; creates an order with addressId" time="0.008101">
+        </testcase>
+        <testcase classname="src/api/order.test.js" name="order api contracts &gt; gets orders with query params" time="0.0009799">
+        </testcase>
+        <testcase classname="src/api/order.test.js" name="order api contracts &gt; gets order detail" time="0.0004988">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/utils/request.test.js" timestamp="2026-09-14T09:38:23.593Z" hostname="上道卷织" tests="3" failures="0" errors="0" skipped="0" time="0.0370147">
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; returns data when the backend result is successful" time="0.0104808">
+        </testcase>
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; throws the backend message when the business result fails" time="0.0197156">
+        </testcase>
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; returns null for a 204 response" time="0.0013654">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/CartView.test.js" timestamp="2026-09-14T09:38:23.597Z" hostname="上道卷织" tests="9" failures="0" errors="0" skipped="0" time="0.3530194">
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; loads cart items on mount" time="0.1105754">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows cart shop, product, quantity and total amount" time="0.0268277">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; updates item quantity" time="0.0705519">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; deletes one item" time="0.0367028">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; clears a shop cart" time="0.0339388">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; reloads cart after update, delete or clear succeeds" time="0.047907">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows empty cart message" time="0.0067405">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows an error message when loading cart fails" time="0.0059841">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows unorderable reason when shop cannot receive orders" time="0.0099002">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/ShopDetailView.test.js" timestamp="2026-09-14T09:38:23.608Z" hostname="上道卷织" tests="8" failures="0" errors="0" skipped="0" time="0.341589">
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; loads dish categories on mount" time="0.1191782">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; loads products on mount" time="0.0161387">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows category names" time="0.01341">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows product name, price and stock" time="0.0110142">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; reloads products with categoryId when a category is clicked" time="0.0403354">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; adds an available product to cart" time="0.0641949">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; does not allow adding products without stock or not on sale" time="0.0149743">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows add cart success and failure messages" time="0.0577681">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/ShopListView.test.js" timestamp="2026-09-14T09:38:23.615Z" hostname="上道卷织" tests="5" failures="0" errors="0" skipped="0" time="0.2582873">
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; loads open shops on mount" time="0.1103002">
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; shows shop information and enter action" time="0.0160777">
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; navigates to shop detail when entering a shop" time="0.0952415">
+            <system-err>
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ShopListView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ShopListView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ShopListView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; shows an empty message when there are no shops" time="0.0147323">
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; shows an error message and stops loading when loading shops fails" time="0.0176683">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/environment.test.js" timestamp="2026-09-14T09:38:23.622Z" hostname="上道卷织" tests="1" failures="0" errors="0" skipped="0" time="0.0117271">
+        <testcase classname="tests/environment.test.js" name="frontend test environment &gt; provides a browser-like DOM environment" time="0.0079651">
+        </testcase>
+    </testsuite>
+</testsuites>

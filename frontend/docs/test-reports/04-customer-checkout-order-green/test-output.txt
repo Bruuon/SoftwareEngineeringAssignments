@@ -1,0 +1,55 @@
+
+> eleme-lite-frontend@0.1.0 test
+> vitest run --reporter=default --reporter=junit --outputFile=docs/test-reports/04-customer-checkout-order-green/TEST-vitest.xml
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 D:/eleme-lite/frontend
+
+ ✓ src/api/address.test.js (6 tests) 14ms
+ ✓ src/api/order.test.js (3 tests) 14ms
+ ✓ tests/environment.test.js (1 test) 10ms
+ ✓ src/api/cart.test.js (5 tests) 14ms
+ ✓ src/utils/request.test.js (3 tests) 34ms
+ ✓ src/api/customerShop.test.js (4 tests) 30ms
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/views/customer/OrderDetailView.test.js (4 tests) 499ms
+   ✓ OrderDetailView (4)
+     ✓ loads order detail by route id on mount 401ms
+ ✓ src/views/customer/OrderListView.test.js (5 tests) 234ms
+ ✓ src/views/customer/ShopListView.test.js (5 tests) 258ms
+ ✓ src/router/customerOrderRoutes.test.js (5 tests) 372ms
+   ✓ customer order routes (5)
+     ✓ resolves /customer/address 327ms
+ ✓ src/views/customer/CartView.test.js (13 tests) 450ms
+ ✓ src/views/customer/AddressView.test.js (7 tests) 465ms
+ ✓ src/views/customer/PaymentView.test.js (9 tests) 655ms
+   ✓ PaymentView (9)
+     ✓ loads addresses and cart items on mount 320ms
+ ✓ src/views/customer/ShopDetailView.test.js (8 tests) 291ms
+
+ Test Files  14 passed (14)
+      Tests  78 passed (78)
+   Start at  19:46:33
+   Duration  8.46s (environment 77%, import 10%, transform 6%, tests 5%, worker 1%)
+
+JUNIT report written to D:/eleme-lite/frontend/docs/test-reports/04-customer-checkout-order-green/TEST-vitest.xml

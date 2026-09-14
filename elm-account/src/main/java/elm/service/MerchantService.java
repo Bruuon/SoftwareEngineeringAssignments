@@ -31,4 +31,15 @@ public interface MerchantService {
      * 查询全部商家（供管理员审核列表用）
      */
     List<MerchantResponseDTO> listAll();
+
+    /**
+     * 管理员停用商家账号。停用后商家无法登录，但账号与店铺数据保留。
+     * 只有审核已通过的商家能被停用；待审核或被拒绝的商家无需治理。
+     */
+    void disableMerchant(Long merchantId);
+
+    /**
+     * 管理员启用被停用的商家账号。
+     */
+    void enableMerchant(Long merchantId);
 }

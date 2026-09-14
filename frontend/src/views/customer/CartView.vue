@@ -1,16 +1,117 @@
 <template>
   <div class="page">
     <div class="header">
-      <h1>我的购物车</h1>
+      <div>
+        <h1>我的购物车</h1>
+        <p>按店铺管理已选商品</p>
+      </div>
       <el-button @click="$router.back()">返回</el-button>
     </div>
-    <el-card>
-      <p>购物车待实现</p>
-    </el-card>
+
+    <div v-if="loading" class="state">加载中</div>
+    <div v-else-if="errorMessage" class="state error">{{ errorMessage }}</div>
+    <el-empty v-else-if="groups.length === 0" description="购物车为空" />
+
+    <div v-else class="cart-list">
+      <el-card v-for="group in groups" :key="group.shopId" class="shop-cart">
+        <div class="shop-head">
+          <div>
+            <h2>{{ group.shopName }}</h2>
+            <p v-if="!group.orderable" class="warn">{{ group.unorderableReason }}</p>
+            <p v-else class="ok">可下单</p>
+          </div>
+          <el-button @click="handleClear(group.shopId)">清空</el-button>
+        </div>
+
+        <div v-for="item in group.items" :key="item.id" class="cart-item">
+          <div class="item-image">
+            <span v-if="!item.itemImage">商品</span>
+            <img v-else :src="item.itemImage" :alt="item.itemName" />
+          </div>
+          <div class="item-info">
+            <h3>{{ item.itemName }}</h3>
+            <p v-if="item.dishFlavor" class="meta">{{ item.dishFlavor }}</p>
+            <p class="meta">单价：￥{{ formatMoney(item.unitPrice) }}</p>
+            <p class="meta">小计：￥{{ formatMoney(item.amount) }}</p>
+            <p v-if="!item.available" class="warn">{{ item.unavailableReason }}</p>
+          </div>
+          <div class="item-actions">
+            <el-input-number
+              :model-value="item.quantity"
+              :min="1"
+              @change="(value) => handleQuantityChange(item, value)"
+            />
+            <span class="quantity">数量：{{ item.quantity }}</span>
+            <el-button @click="handleDelete(item.id)">删除</el-button>
+          </div>
+        </div>
+
+        <div class="summary">
+          <span>总金额：￥{{ formatMoney(group.totalAmount) }}</span>
+          <el-button
+            type="primary"
+            :disabled="!group.orderable"
+            @click="goCheckout(group)"
+          >
+            去结算
+          </el-button>
+        </div>
+      </el-card>
+    </div>
   </div>
 </template>
 
 <script setup>
+import { getCurrentInstance, onMounted, ref } from 'vue'
+import {
+  clearCart,
+  deleteCartItem,
+  getCartItems,
+  updateCartItem,
+} from '../../api/cart'
+
+const instance = getCurrentInstance()
+const loading = ref(false)
+const errorMessage = ref('')
+const groups = ref([])
+
+const loadCart = async () => {
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    groups.value = await getCartItems() || []
+  } catch (error) {
+    errorMessage.value = error?.message || '购物车加载失败'
+    groups.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleQuantityChange = async (item, value) => {
+  const quantity = Math.max(1, Number(value) || 1)
+  await updateCartItem(item.id, quantity)
+  await loadCart()
+}
+
+const handleDelete = async (id) => {
+  await deleteCartItem(id)
+  await loadCart()
+}
+
+const handleClear = async (shopId) => {
+  await clearCart(shopId)
+  await loadCart()
+}
+
+const goCheckout = (group) => {
+  if (!group.orderable) return
+  instance?.proxy?.$router?.push(`/customer/checkout/${group.shopId}`)
+}
+
+const formatMoney = (value) => Number(value || 0).toFixed(2)
+
+onMounted(loadCart)
 </script>
 
 <style scoped>
@@ -20,14 +121,105 @@
   padding: 24px;
 }
 .header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   max-width: 1200px;
   margin: 0 auto 24px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
 }
 .header h1 {
   margin: 0;
   font-size: 22px;
+}
+.header p {
+  margin: 8px 0 0;
+  color: #606266;
+}
+.state {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  text-align: center;
+  color: #606266;
+}
+.error,
+.warn {
+  color: #f56c6c;
+}
+.ok {
+  color: #00a870;
+}
+.cart-list {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+}
+.shop-head,
+.summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.shop-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.cart-item {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid #ebeef5;
+}
+.item-image {
+  height: 96px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #e8f3ff, #f5f9ff);
+  display: grid;
+  place-items: center;
+  color: #409eff;
+  font-weight: 700;
+  overflow: hidden;
+}
+.item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.item-info h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.meta,
+.quantity {
+  color: #606266;
+  font-size: 14px;
+}
+.item-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.summary {
+  padding-top: 16px;
+  border-top: 1px solid #ebeef5;
+  font-weight: 700;
+}
+@media (max-width: 760px) {
+  .cart-item {
+    grid-template-columns: 1fr;
+  }
+  .shop-head,
+  .summary,
+  .item-actions {
+    align-items: flex-start;
+    justify-content: flex-start;
+    flex-direction: column;
+  }
 }
 </style>

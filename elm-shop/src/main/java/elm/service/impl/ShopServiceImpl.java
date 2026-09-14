@@ -291,4 +291,29 @@ public class ShopServiceImpl implements ShopService {
         dto.setBusinessStatus(shop.getBusinessStatus());
         return dto;
     }
+
+        @Override
+    public ShopListItemDTO getCustomerShopDetail(Long shopId) {
+        if (shopId == null) {
+            throw new ParamException("店铺ID不能为空");
+        }
+
+        Shop shop = shopMapper.selectById(shopId);
+        if (shop == null) {
+            throw new NotFoundException("店铺不存在");
+        }
+
+        // 与列表可见规则一致：审核通过、平台启用、未关店
+        if (shop.getAuditStatus() == null || shop.getAuditStatus() != 1) {
+            throw new NotFoundException("店铺不存在");
+        }
+        if (shop.getPlatformStatus() == null || shop.getPlatformStatus() != 1) {
+            throw new NotFoundException("店铺不存在");
+        }
+        if (shop.getBusinessStatus() != null && shop.getBusinessStatus() == 3) {
+            throw new NotFoundException("店铺不存在");
+        }
+
+        return toListItemDTO(shop);
+    }
 }
