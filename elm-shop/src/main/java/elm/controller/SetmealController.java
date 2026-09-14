@@ -11,6 +11,7 @@ import elm.dto.SetmealResponseDTO;
 import elm.dto.UpdateSetmealDTO;
 import elm.service.SetmealService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,29 +42,36 @@ public class SetmealController {
             @PathVariable Long shopId,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer pageSize) {
-        throw new UnsupportedOperationException("待实现");
+        LoginUser user = BaseContext.getCurrentUser();
+        boolean merchant = user != null && user.getRole() == UserRole.MERCHANT;
+        return ResponseEntity.ok(Result.success(setmealService.listSetmeals(shopId, merchant, page, pageSize)));
     }
 
     @GetMapping("/api/v1/setmeals/{id}")
     public ResponseEntity<Result<SetmealResponseDTO>> get(@PathVariable Long id) {
-        throw new UnsupportedOperationException("待实现");
+        return ResponseEntity.ok(Result.success(setmealService.getSetmeal(id)));
     }
 
     @PostMapping("/api/v1/merchant/shops/{shopId}/setmeals")
     public ResponseEntity<Result<SetmealResponseDTO>> create(@PathVariable Long shopId,
                                                              @RequestBody CreateSetmealDTO dto) {
-        throw new UnsupportedOperationException("待实现");
+        LoginUser merchant = requireMerchant();
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(Result.success(setmealService.createSetmeal(merchant.getId(), shopId, dto)));
     }
 
     @PatchMapping("/api/v1/merchant/setmeals/{id}")
     public ResponseEntity<Result<SetmealResponseDTO>> update(@PathVariable Long id,
                                                              @RequestBody UpdateSetmealDTO dto) {
-        throw new UnsupportedOperationException("待实现");
+        LoginUser merchant = requireMerchant();
+        return ResponseEntity.ok(Result.success(setmealService.updateSetmeal(merchant.getId(), id, dto)));
     }
 
     @DeleteMapping("/api/v1/merchant/setmeals/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        throw new UnsupportedOperationException("待实现");
+        LoginUser merchant = requireMerchant();
+        setmealService.deleteSetmeal(merchant.getId(), id);
+        return ResponseEntity.noContent().build();
     }
 
     private static LoginUser requireMerchant() {
