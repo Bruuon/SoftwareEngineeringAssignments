@@ -8,8 +8,10 @@ import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.dto.AuthLoginDTO;
+import elm.entity.Admin;
 import elm.entity.Merchant;
 import elm.entity.User;
+import elm.mapper.AdminMapper;
 import elm.mapper.MerchantMapper;
 import elm.mapper.UserMapper;
 import elm.service.AuthService;
@@ -25,6 +27,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Autowired
     private MerchantMapper merchantMapper;
+
+    @Autowired
+    private AdminMapper adminMapper;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -64,7 +69,7 @@ public class AuthServiceImpl implements AuthService {
             case MERCHANT:
                 return loginMerchant(account, password);
             case ADMIN:
-                throw new ParamException("管理员登录暂未实现");
+                return loginAdmin(account, password);
             default:
                 throw new ParamException("不支持的登录角色");
         }
@@ -120,6 +125,27 @@ public class AuthServiceImpl implements AuthService {
         }
 
         LoginUser loginUser = new LoginUser(merchant.getId(), UserRole.MERCHANT);
+        return Result.success(loginUser, "登录成功");
+    }
+
+    private Result<Object> loginAdmin(String account, String password) {
+        Admin admin = adminMapper.selectOne(new LambdaQueryWrapper<Admin>()
+                .eq(Admin::getAccount, account));
+
+        if (admin == null) {
+            throw new NotFoundException("管理员不存在");
+        }
+
+        if (!passwordEncoder.matches(password, admin.getPassword())) {
+            throw new ParamException("账号或密码错误");
+        }
+
+        Integer status = admin.getStatus();
+        if (status == null || status == 0) {
+            throw new ForbiddenException("管理员账号已被禁用");
+        }
+
+        LoginUser loginUser = new LoginUser(admin.getId(), UserRole.ADMIN);
         return Result.success(loginUser, "登录成功");
     }
 }

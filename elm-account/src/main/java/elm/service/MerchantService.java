@@ -4,6 +4,8 @@ import elm.common.Result;
 import elm.dto.MerchantRegisterDTO;
 import elm.dto.MerchantResponseDTO;
 
+import java.util.List;
+
 public interface MerchantService {
 
     /**
@@ -24,4 +26,9 @@ public interface MerchantService {
      * @param reason     拒绝原因（可选）
      */
     void auditMerchant(Long merchantId, Integer status, String reason);
+
+    /**
+     * 查询全部商家（供管理员审核列表用）
+     */
+    List<MerchantResponseDTO> listAll();
 }

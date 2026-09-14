@@ -1,11 +1,11 @@
 package elm.service;
 
+import elm.common.PageResult;
 import elm.dto.ShopCreateDTO;
+import elm.dto.ShopListItemDTO;
 import elm.dto.ShopResponseDTO;
 import elm.dto.ShopUpdateDTO;
 import elm.entity.Shop;
-import elm.common.PageResult;
-import elm.dto.ShopListItemDTO;
 
 import java.util.List;
 
@@ -37,6 +37,11 @@ public interface ShopService {
      * 商家店铺列表
      */
     List<ShopResponseDTO> getShopList(Long merchantId);
+
+    /**
+     * 查询全部店铺（供管理员审核列表用）
+     */
+    List<ShopResponseDTO> listAll();
 
     /**
      * 管理员审核店铺
@@ -91,7 +96,6 @@ public interface ShopService {
      * 获取店铺名称（供 M5/M6 展示）
      */
     String getShopName(Long shopId);
-
 
     /**
      * 顾客侧店铺列表。

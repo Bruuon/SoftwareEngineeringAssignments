@@ -115,6 +115,16 @@ public class ShopServiceImpl implements ShopService {
     }
 
     @Override
+    public List<ShopResponseDTO> listAll() {
+        List<Shop> shops = shopMapper.selectList(
+                new LambdaQueryWrapper<Shop>().orderByDesc(Shop::getCreatedAt)
+        );
+        return shops.stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public void auditShop(Long shopId, Integer status, String reason) {
         if (shopId == null) {
             throw new ParamException("店铺ID不能为空");

@@ -15,6 +15,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class MerchantServiceImpl implements MerchantService {
@@ -70,17 +72,7 @@ public class MerchantServiceImpl implements MerchantService {
         if (merchant == null) {
             throw new NotFoundException("商家不存在");
         }
-
-        MerchantResponseDTO dto = new MerchantResponseDTO();
-        dto.setId(merchant.getId());
-        dto.setPhone(merchant.getPhone());
-        dto.setMerchantName(merchant.getMerchantName());
-        dto.setContactName(merchant.getContactName());
-        dto.setAuditStatus(merchant.getAuditStatus());
-        dto.setAccountStatus(merchant.getAccountStatus());
-        dto.setRejectReason(merchant.getRejectReason());
-
-        return dto;
+        return toResponseDTO(merchant);
     }
 
     @Override
@@ -113,5 +105,27 @@ public class MerchantServiceImpl implements MerchantService {
         }
 
         merchantMapper.updateById(merchant);
+    }
+
+    @Override
+    public List<MerchantResponseDTO> listAll() {
+        List<Merchant> merchants = merchantMapper.selectList(
+                new LambdaQueryWrapper<Merchant>().orderByDesc(Merchant::getCreatedAt)
+        );
+        return merchants.stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toList());
+    }
+
+    private MerchantResponseDTO toResponseDTO(Merchant merchant) {
+        MerchantResponseDTO dto = new MerchantResponseDTO();
+        dto.setId(merchant.getId());
+        dto.setPhone(merchant.getPhone());
+        dto.setMerchantName(merchant.getMerchantName());
+        dto.setContactName(merchant.getContactName());
+        dto.setAuditStatus(merchant.getAuditStatus());
+        dto.setAccountStatus(merchant.getAccountStatus());
+        dto.setRejectReason(merchant.getRejectReason());
+        return dto;
     }
 }
