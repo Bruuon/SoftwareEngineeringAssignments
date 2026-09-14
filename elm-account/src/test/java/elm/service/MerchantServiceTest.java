@@ -1,13 +1,18 @@
 package elm.service;
 
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import elm.common.Result;
 import elm.common.ResultCode;
 import elm.common.exception.DuplicateException;
 import elm.common.exception.ParamException;
 import elm.dto.MerchantRegisterDTO;
+import elm.dto.MerchantResponseDTO;
 import elm.entity.Merchant;
 import elm.mapper.MerchantMapper;
 import elm.service.impl.MerchantServiceImpl;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.apache.ibatis.session.Configuration;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,6 +21,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -35,6 +44,18 @@ public class MerchantServiceTest {
     private MerchantServiceImpl merchantService;
 
     private final BCryptPasswordEncoder realEncoder = new BCryptPasswordEncoder();
+
+    /**
+     * MyBatis-Plus 的 LambdaQueryWrapper 依赖实体元数据缓存。
+     * 纯 Mockito 单测不启动 Spring，需要手动初始化一次。
+     */
+    @BeforeAll
+    static void initMybatisPlusMeta() {
+        TableInfoHelper.initTableInfo(
+                new MapperBuilderAssistant(new Configuration(), ""),
+                Merchant.class
+        );
+    }
 
     // ==================== 注册 ====================
 
@@ -130,5 +151,48 @@ public class MerchantServiceTest {
         assertThrows(ParamException.class, () -> merchantService.register(dto));
         verify(merchantMapper, never()).insert(any());
         verify(merchantMapper, never()).selectOne(any());
+    }
+
+    // ==================== 查询全部商家 ====================
+
+    @Test
+    @DisplayName("查询全部商家返回列表")
+    void listAll_returnsMerchants() {
+        Merchant m1 = new Merchant();
+        m1.setId(1L);
+        m1.setPhone("13900000001");
+        m1.setMerchantName("商家A");
+        m1.setContactName("张三");
+        m1.setAuditStatus(1);
+        m1.setAccountStatus(1);
+
+        Merchant m2 = new Merchant();
+        m2.setId(2L);
+        m2.setPhone("13900000002");
+        m2.setMerchantName("商家B");
+        m2.setContactName("李四");
+        m2.setAuditStatus(0);
+        m2.setAccountStatus(0);
+
+        when(merchantMapper.selectList(any())).thenReturn(Arrays.asList(m1, m2));
+
+        List<MerchantResponseDTO> result = merchantService.listAll();
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals("商家A", result.get(0).getMerchantName());
+        assertEquals("商家B", result.get(1).getMerchantName());
+        verify(merchantMapper, times(1)).selectList(any());
+    }
+
+    @Test
+    @DisplayName("查询全部商家：无数据返回空列表")
+    void listAll_emptyList() {
+        when(merchantMapper.selectList(any())).thenReturn(Collections.emptyList());
+
+        List<MerchantResponseDTO> result = merchantService.listAll();
+
+        assertNotNull(result);
+        assertEquals(0, result.size());
     }
 }

@@ -8,8 +8,10 @@ import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.dto.AuthLoginDTO;
+import elm.entity.Admin;
 import elm.entity.Merchant;
 import elm.entity.User;
+import elm.mapper.AdminMapper;
 import elm.mapper.MerchantMapper;
 import elm.mapper.UserMapper;
 import elm.service.impl.AuthServiceImpl;
@@ -38,6 +40,9 @@ class AuthServiceTest {
 
     @Mock
     private MerchantMapper merchantMapper;
+
+    @Mock
+    private AdminMapper adminMapper;
 
     @Mock
     private PasswordEncoder passwordEncoder;
@@ -259,6 +264,86 @@ class AuthServiceTest {
         assertThrows(ForbiddenException.class, () -> authService.login(dto));
     }
 
+    // ==================== 管理员登录 ====================
+
+    @Test
+    @DisplayName("管理员登录成功")
+    void login_adminSuccess() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("ADMIN");
+        dto.setAccount("demo_admin");
+        dto.setPassword("123456");
+
+        Admin mockAdmin = new Admin();
+        mockAdmin.setId(900001L);
+        mockAdmin.setAccount("demo_admin");
+        mockAdmin.setPassword(realEncoder.encode("123456"));
+        mockAdmin.setStatus(1);
+
+        when(adminMapper.selectOne(any())).thenReturn(mockAdmin);
+
+        Result<Object> result = authService.login(dto);
+
+        assertEquals(ResultCode.SUCCESS, result.getCode());
+        assertEquals("登录成功", result.getMsg());
+        assertNotNull(result.getData());
+        assertTrue(result.getData() instanceof LoginUser);
+        LoginUser loginUser = (LoginUser) result.getData();
+        assertEquals(900001L, loginUser.getId());
+        assertEquals(UserRole.ADMIN, loginUser.getRole());
+    }
+
+    @Test
+    @DisplayName("管理员不存在抛出 NotFoundException")
+    void login_adminNotFound() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("ADMIN");
+        dto.setAccount("nobody");
+        dto.setPassword("123456");
+
+        when(adminMapper.selectOne(any())).thenReturn(null);
+
+        assertThrows(NotFoundException.class, () -> authService.login(dto));
+    }
+
+    @Test
+    @DisplayName("管理员密码错误抛出 ParamException")
+    void login_adminWrongPassword() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("ADMIN");
+        dto.setAccount("demo_admin");
+        dto.setPassword("wrong");
+
+        Admin mockAdmin = new Admin();
+        mockAdmin.setId(900001L);
+        mockAdmin.setAccount("demo_admin");
+        mockAdmin.setPassword(realEncoder.encode("123456"));
+        mockAdmin.setStatus(1);
+
+        when(adminMapper.selectOne(any())).thenReturn(mockAdmin);
+
+        assertThrows(ParamException.class, () -> authService.login(dto));
+    }
+
+    @Test
+    @DisplayName("管理员账号被禁用抛出 ForbiddenException")
+    void login_adminDisabled() {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("ADMIN");
+        dto.setAccount("demo_admin");
+        dto.setPassword("123456");
+
+        Admin mockAdmin = new Admin();
+        mockAdmin.setId(900001L);
+        mockAdmin.setAccount("demo_admin");
+        mockAdmin.setPassword(realEncoder.encode("123456"));
+        mockAdmin.setStatus(0);
+
+        when(adminMapper.selectOne(any())).thenReturn(mockAdmin);
+
+        assertThrows(ForbiddenException.class, () -> authService.login(dto));
+    }
+
     // ==================== 通用参数校验 ====================
 
     @Test
@@ -278,17 +363,6 @@ class AuthServiceTest {
         AuthLoginDTO dto = new AuthLoginDTO();
         dto.setRole("UNKNOWN");
         dto.setAccount("13800138000");
-        dto.setPassword("123456");
-
-        assertThrows(ParamException.class, () -> authService.login(dto));
-    }
-
-    @Test
-    @DisplayName("管理员登录暂未实现抛出 ParamException")
-    void login_adminNotImplemented() {
-        AuthLoginDTO dto = new AuthLoginDTO();
-        dto.setRole("ADMIN");
-        dto.setAccount("admin");
         dto.setPassword("123456");
 
         assertThrows(ParamException.class, () -> authService.login(dto));

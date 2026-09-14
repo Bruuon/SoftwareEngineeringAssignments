@@ -12,6 +12,7 @@ import elm.dto.ShopListItemDTO;
 import elm.dto.ShopUpdateDTO;
 import elm.entity.Shop;
 import elm.mapper.ShopMapper;
+import elm.dto.ShopResponseDTO;
 import elm.service.impl.ShopServiceImpl;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.apache.ibatis.session.Configuration;
@@ -23,7 +24,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -531,4 +534,48 @@ public class ShopServiceTest {
         assertEquals(0, result.getRecords().size());
         assertEquals(0L, result.getTotal());
     }
+
+            // ==================== 查询全部店铺 ====================
+
+    @Test
+    @DisplayName("查询全部店铺返回列表")
+    void listAll_returnsShops() {
+        Shop s1 = new Shop();
+        s1.setId(1L);
+        s1.setMerchantId(100L);
+        s1.setShopName("店铺A");
+        s1.setAuditStatus(1);
+        s1.setBusinessStatus(1);
+        s1.setPlatformStatus(1);
+
+        Shop s2 = new Shop();
+        s2.setId(2L);
+        s2.setMerchantId(200L);
+        s2.setShopName("店铺B");
+        s2.setAuditStatus(0);
+        s2.setBusinessStatus(0);
+        s2.setPlatformStatus(1);
+
+        when(shopMapper.selectList(any())).thenReturn(Arrays.asList(s1, s2));
+
+        List<ShopResponseDTO> result = shopService.listAll();
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals("店铺A", result.get(0).getShopName());
+        assertEquals("店铺B", result.get(1).getShopName());
+        verify(shopMapper, times(1)).selectList(any());
+    }
+
+    @Test
+    @DisplayName("查询全部店铺：无数据返回空列表")
+    void listAll_emptyList() {
+        when(shopMapper.selectList(any())).thenReturn(Collections.emptyList());
+
+        List<ShopResponseDTO> result = shopService.listAll();
+
+        assertNotNull(result);
+        assertEquals(0, result.size());
+    }
+    
 }
