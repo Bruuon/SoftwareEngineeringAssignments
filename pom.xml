@@ -37,6 +37,7 @@
         <druid.version>1.1.23</druid.version>
         <fastjson.version>1.2.76</fastjson.version>
         <commons-lang.version>2.6</commons-lang.version>
+        <jacoco.version>0.8.11</jacoco.version>
     </properties>
 
     <!-- 版本在这里统一声明，子模块只写坐标不写版本 -->
@@ -96,6 +97,45 @@
     </dependencyManagement>
 
     <build>
+        <plugins>
+            <!-- 覆盖率：每个模块跑测试时挂 agent，test 阶段各自出 target/site/jacoco/index.html；
+                 全项目汇总见 elm-app 的 report-aggregate。
+                 只统计有逻辑的类：实体 / DTO / VO / 常量 / 配置 / Mapper 接口不算，数字才对得上
+                 作业要求的"核心接口 100%、关键业务方法 ≥ 90%"。 -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <configuration>
+                    <excludes>
+                        <exclude>**/entity/**</exclude>
+                        <exclude>**/dto/**</exclude>
+                        <exclude>**/vo/**</exclude>
+                        <exclude>**/model/**</exclude>
+                        <exclude>**/constant/**</exclude>
+                        <exclude>**/config/**</exclude>
+                        <exclude>**/mapper/**</exclude>
+                        <exclude>**/*Application.class</exclude>
+                        <exclude>**/common/exception/**</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
         <pluginManagement>
             <plugins>
                 <plugin>
