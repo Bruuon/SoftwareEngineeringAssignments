@@ -68,7 +68,11 @@ public class CouponController {
     /** 膨胀是"创建一次膨胀记录"，POST 到 inflations 子资源 */
     @PostMapping("/{code}/inflations")
     public ResponseEntity<Result<InflateResultVO>> inflate(@PathVariable String code, @RequestBody InflateDTO dto) {
-        throw new UnsupportedOperationException("待实现");
+        // 膨胀的幂等键不代补：连点五次只能膨一次是风控红线，必须由客户端保证同一次操作带同一个键
+        if (dto.getRequestId() == null || dto.getRequestId().trim().isEmpty()) {
+            throw new ParamException("requestId 不能为空");
+        }
+        return ResponseEntity.ok(Result.success(inflateService.inflate(code, dto.getRequestId().trim())));
     }
 
     @GetMapping
