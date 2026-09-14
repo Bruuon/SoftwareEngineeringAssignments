@@ -1,11 +1,14 @@
 package elm.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import elm.common.PageResult;
 import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.dto.ShopCreateDTO;
+import elm.dto.ShopListItemDTO;
 import elm.dto.ShopResponseDTO;
 import elm.dto.ShopUpdateDTO;
 import elm.entity.Shop;
@@ -133,6 +136,28 @@ public class ShopServiceImpl implements ShopService {
         shopMapper.updateById(shop);
     }
 
+    @Override
+    public PageResult<ShopListItemDTO> listAvailableShops(Integer status, Integer page, Integer pageSize) {
+        int p = (page == null || page < 1) ? 1 : page;
+        int ps = (pageSize == null || pageSize < 1) ? 10 : pageSize;
+
+        LambdaQueryWrapper<Shop> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Shop::getAuditStatus, 1)
+               .eq(Shop::getPlatformStatus, 1)
+               .ne(Shop::getBusinessStatus, 3)
+               .eq(status != null, Shop::getBusinessStatus, status)
+               .orderByDesc(Shop::getCreatedAt);
+
+        Page<Shop> pageObj = new Page<>(p, ps);
+        shopMapper.selectPage(pageObj, wrapper);
+
+        List<ShopListItemDTO> records = pageObj.getRecords().stream()
+                .map(this::toListItemDTO)
+                .collect(Collectors.toList());
+
+        return new PageResult<>(records, pageObj.getTotal(), p, ps);
+    }
+
 
     // ===== M3/M4/M5/M6 依赖方法 =====
 
@@ -242,6 +267,18 @@ public class ShopServiceImpl implements ShopService {
         dto.setAuditStatus(shop.getAuditStatus());
         dto.setBusinessStatus(shop.getBusinessStatus());
         dto.setPlatformStatus(shop.getPlatformStatus());
+        return dto;
+    }
+
+    private ShopListItemDTO toListItemDTO(Shop shop) {
+        ShopListItemDTO dto = new ShopListItemDTO();
+        dto.setId(shop.getId());
+        dto.setShopName(shop.getShopName());
+        dto.setAddress(shop.getAddress());
+        dto.setPhone(shop.getPhone());
+        dto.setDescription(shop.getDescription());
+        dto.setLogo(shop.getLogo());
+        dto.setBusinessStatus(shop.getBusinessStatus());
         return dto;
     }
 }

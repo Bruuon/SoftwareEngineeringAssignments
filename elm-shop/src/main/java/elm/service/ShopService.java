@@ -4,6 +4,8 @@ import elm.dto.ShopCreateDTO;
 import elm.dto.ShopResponseDTO;
 import elm.dto.ShopUpdateDTO;
 import elm.entity.Shop;
+import elm.common.PageResult;
+import elm.dto.ShopListItemDTO;
 
 import java.util.List;
 
@@ -89,4 +91,17 @@ public interface ShopService {
      * 获取店铺名称（供 M5/M6 展示）
      */
     String getShopName(Long shopId);
+
+
+    /**
+     * 顾客侧店铺列表。
+     *
+     * 可见规则：
+     * - auditStatus = 1（审核通过）
+     * - platformStatus = 1（平台启用）
+     * - businessStatus != 3（排除已关店）
+     *
+     * @param status 按经营状态筛选，可选。传 0/1/2 过滤，不传返回全部可见店铺。
+     */
+    PageResult<ShopListItemDTO> listAvailableShops(Integer status, Integer page, Integer pageSize);
 }
