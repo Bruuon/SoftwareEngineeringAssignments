@@ -396,23 +396,23 @@ public class ShopServiceTest {
 
     // ==================== Audit Shop ====================
 
-    @Test
-    @DisplayName("audit shop approve")
-    void auditShop_approve() {
+      @Test
+    @DisplayName("审核店铺拒绝")
+    void auditShop_拒绝() {
         Long shopId = 1L;
 
         Shop shop = new Shop();
         shop.setId(shopId);
         shop.setAuditStatus(0);
-        shop.setBusinessStatus(0);
+        shop.setBusinessStatus(1);   // 假设之前是营业中
 
         when(shopMapper.selectById(shopId)).thenReturn(shop);
         when(shopMapper.updateById(any())).thenReturn(1);
 
-        shopService.auditShop(shopId, 1, "pass");
+        shopService.auditShop(shopId, 2, "不符合要求");
 
         verify(shopMapper).updateById(argThat(s ->
-                s.getAuditStatus() == 1 &&
+                s.getAuditStatus() == 2 &&
                 s.getBusinessStatus() == 0
         ));
     }
@@ -696,6 +696,112 @@ public class ShopServiceTest {
 
         assertNotNull(dto);
         assertEquals(2, dto.getBusinessStatus());
+    }
+
+        // ==================== 修改店铺后重新审核 ====================
+
+    @Test
+    @DisplayName("待审核店铺修改信息不改变审核状态")
+    void updateShop_pendingAudit_keepsAuditStatus() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setMerchantId(1L);
+        shop.setShopName("旧名");
+        shop.setAddress("旧地址");
+        shop.setAuditStatus(0);
+        shop.setBusinessStatus(0);
+
+        when(shopMapper.selectById(1L)).thenReturn(shop);
+        when(shopMapper.updateById(any())).thenReturn(1);
+
+        ShopUpdateDTO dto = new ShopUpdateDTO();
+        dto.setShopName("新名");
+
+        shopService.updateShop(dto, 1L, 1L);
+
+        verify(shopMapper).updateById(argThat(s ->
+                s.getAuditStatus() == 0 &&
+                s.getBusinessStatus() == 0
+        ));
+    }
+
+    @Test
+    @DisplayName("已通过店铺改名称重置为待审核")
+    void updateShop_approvedNameChanged_resetsToPending() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setMerchantId(1L);
+        shop.setShopName("旧名");
+        shop.setAddress("旧地址");
+        shop.setAuditStatus(1);
+        shop.setBusinessStatus(1);
+
+        when(shopMapper.selectById(1L)).thenReturn(shop);
+        when(shopMapper.updateById(any())).thenReturn(1);
+
+        ShopUpdateDTO dto = new ShopUpdateDTO();
+        dto.setShopName("新名");
+
+        shopService.updateShop(dto, 1L, 1L);
+
+        verify(shopMapper).updateById(argThat(s ->
+                s.getAuditStatus() == 0 &&
+                s.getBusinessStatus() == 0 &&
+                s.getShopName().equals("新名")
+        ));
+    }
+
+    @Test
+    @DisplayName("已通过店铺只改电话不重置审核状态")
+    void updateShop_approvedPhoneOnly_keepsAuditStatus() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setMerchantId(1L);
+        shop.setShopName("旧名");
+        shop.setAddress("旧地址");
+        shop.setPhone("010-1111");
+        shop.setAuditStatus(1);
+        shop.setBusinessStatus(1);
+
+        when(shopMapper.selectById(1L)).thenReturn(shop);
+        when(shopMapper.updateById(any())).thenReturn(1);
+
+        ShopUpdateDTO dto = new ShopUpdateDTO();
+        dto.setPhone("010-2222");
+
+        shopService.updateShop(dto, 1L, 1L);
+
+        verify(shopMapper).updateById(argThat(s ->
+                s.getAuditStatus() == 1 &&
+                s.getBusinessStatus() == 1 &&
+                s.getPhone().equals("010-2222")
+        ));
+    }
+
+    @Test
+    @DisplayName("已拒绝店铺修改信息重置为待审核")
+    void updateShop_rejected_resetsToPending() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setMerchantId(1L);
+        shop.setShopName("旧名");
+        shop.setAuditStatus(2);
+        shop.setBusinessStatus(0);
+        shop.setRejectReason("资质不全");
+
+        when(shopMapper.selectById(1L)).thenReturn(shop);
+        when(shopMapper.updateById(any())).thenReturn(1);
+
+        ShopUpdateDTO dto = new ShopUpdateDTO();
+        dto.setPhone("010-3333");
+
+        shopService.updateShop(dto, 1L, 1L);
+
+        verify(shopMapper).updateById(argThat(s ->
+                s.getAuditStatus() == 0 &&
+                s.getBusinessStatus() == 0 &&
+                s.getRejectReason() == null
+        ));
     }
     
 }

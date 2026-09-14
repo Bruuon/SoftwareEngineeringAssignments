@@ -21,15 +21,28 @@
           <el-tag :type="businessTagType(row.businessStatus)">{{ businessText(row.businessStatus) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="240">
+      <el-table-column label="操作" width="280">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDialog(row)">修改</el-button>
-          <el-button link type="warning"
-            v-if="row.businessStatus === 1 || row.businessStatus === 0"
-            @click="handleClose(row)">临时闭店</el-button>
-          <el-button link type="success"
-            v-if="row.businessStatus === 2"
-            @click="handleOpen(row)">恢复营业</el-button>
+          <template v-if="row.auditStatus === 1">
+            <el-button
+              link
+              type="warning"
+              v-if="row.businessStatus === 1 || row.businessStatus === 0"
+              @click="handleClose(row)"
+              style="margin-left: 12px;"
+            >临时闭店</el-button>
+            <el-button
+              link
+              type="success"
+              v-if="row.businessStatus === 2"
+              @click="handleOpen(row)"
+              style="margin-left: 12px;"
+            >恢复营业</el-button>
+          </template>
+          <span v-else style="color:#909399;font-size:13px;margin-left: 12px;">
+            {{ row.auditStatus === 0 ? '待审核，暂不可营业' : '审核未通过' }}
+          </span>
         </template>
       </el-table-column>
     </el-table>
@@ -115,15 +128,23 @@ const handleSubmit = async () => {
 
 const handleClose = async (row) => {
   await ElMessageBox.confirm('确定临时闭店？', '提示')
-  await closeShop(row.id)
-  ElMessage.success('已临时闭店')
-  loadShops()
+  try {
+    await closeShop(row.id)
+    ElMessage.success('已临时闭店')
+    loadShops()
+  } catch (e) {
+    ElMessage.error(e.message || '操作失败')
+  }
 }
 
 const handleOpen = async (row) => {
-  await openShop(row.id)
-  ElMessage.success('已恢复营业')
-  loadShops()
+  try {
+    await openShop(row.id)
+    ElMessage.success('已恢复营业')
+    loadShops()
+  } catch (e) {
+    ElMessage.error(e.message || '操作失败')
+  }
 }
 
 onMounted(loadShops)

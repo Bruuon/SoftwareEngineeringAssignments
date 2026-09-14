@@ -50,15 +50,21 @@ public class ShopServiceImpl implements ShopService {
         return shop.getId();
     }
 
-    @Override
+        @Override
     public void updateShop(ShopUpdateDTO dto, Long shopId, Long merchantId) {
         Shop shop = getOwnedShop(shopId, merchantId);
 
-        if (dto.getShopName() != null && !dto.getShopName().trim().isEmpty()) {
+        boolean nameOrAddressChanged = false;
+
+        if (dto.getShopName() != null && !dto.getShopName().trim().isEmpty()
+                && !dto.getShopName().trim().equals(shop.getShopName())) {
             shop.setShopName(dto.getShopName().trim());
+            nameOrAddressChanged = true;
         }
-        if (dto.getAddress() != null && !dto.getAddress().trim().isEmpty()) {
+        if (dto.getAddress() != null && !dto.getAddress().trim().isEmpty()
+                && !dto.getAddress().trim().equals(shop.getAddress())) {
             shop.setAddress(dto.getAddress().trim());
+            nameOrAddressChanged = true;
         }
         if (dto.getPhone() != null && !dto.getPhone().trim().isEmpty()) {
             shop.setPhone(dto.getPhone().trim());
@@ -75,6 +81,21 @@ public class ShopServiceImpl implements ShopService {
                 throw new ParamException("配送费不能为负");
             }
             shop.setDeliveryFee(dto.getDeliveryFee());
+        }
+
+        Integer auditStatus = shop.getAuditStatus();
+        if (auditStatus != null && auditStatus == 0) {
+            // 待审核中：不改状态，管理员看到的就是最新版本
+        } else if (auditStatus != null && auditStatus == 1 && nameOrAddressChanged) {
+            // 已通过 + 改了名称/地址 → 重置为待审核
+            shop.setAuditStatus(0);
+            shop.setBusinessStatus(0);
+            shop.setRejectReason(null);
+        } else if (auditStatus != null && auditStatus == 2) {
+            // 已拒绝 → 修改即视为重新提交，重置为待审核
+            shop.setAuditStatus(0);
+            shop.setBusinessStatus(0);
+            shop.setRejectReason(null);
         }
 
         shopMapper.updateById(shop);
@@ -137,7 +158,7 @@ public class ShopServiceImpl implements ShopService {
                 .collect(Collectors.toList());
     }
 
-    @Override
+        @Override
     public void auditShop(Long shopId, Integer status, String reason) {
         if (shopId == null) {
             throw new ParamException("店铺ID不能为空");
@@ -156,6 +177,17 @@ public class ShopServiceImpl implements ShopService {
         }
 
         shop.setAuditStatus(status);
+        shop.setReviewedAt(java.time.LocalDateTime.now());
+
+        // 两种情况都重置为休息中，营业状态由商家在审核通过后手动开启
+        shop.setBusinessStatus(0);
+
+        if (status == 2) {
+            shop.setRejectReason(reason);
+        } else {
+            shop.setRejectReason(null);
+        }
+
         shopMapper.updateById(shop);
     }
 
