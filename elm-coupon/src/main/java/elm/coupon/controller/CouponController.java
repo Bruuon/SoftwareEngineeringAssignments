@@ -4,14 +4,18 @@ import elm.common.Result;
 import elm.common.exception.ParamException;
 import elm.coupon.entity.Coupon;
 import elm.coupon.dto.ClaimDTO;
+import elm.coupon.dto.InflateDTO;
 import elm.coupon.service.CouponGrantService;
+import elm.coupon.service.CouponInflateService;
 import elm.coupon.service.CouponQueryService;
 import elm.coupon.service.CouponTemplateService;
 import elm.coupon.vo.CouponVO;
+import elm.coupon.vo.InflateResultVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,6 +31,7 @@ import java.util.UUID;
  *
  *   POST /api/v1/coupons/claims           领取一张（body: templateId, requestId）
  *   GET  /api/v1/coupons?tab=unused       我的红包，tab = unused / used / expired
+ *   POST /api/v1/coupons/{code}/inflations 膨胀一次（body: requestId，必填）
  *
  * 领取是"创建一次领取记录"，所以是 POST 到 claims 子资源，而不是动词 URI。
  */
@@ -43,6 +48,9 @@ public class CouponController {
     @Autowired
     private CouponTemplateService templateService;
 
+    @Autowired
+    private CouponInflateService inflateService;
+
     @PostMapping("/claims")
     public ResponseEntity<Result<CouponVO>> claim(@RequestBody ClaimDTO dto) {
         if (dto.getTemplateId() == null) {
@@ -55,6 +63,12 @@ public class CouponController {
         Coupon coupon = grantService.claim(dto.getTemplateId(), requestId);
         CouponVO vo = CouponVO.from(coupon, templateService.getById(dto.getTemplateId()), LocalDateTime.now());
         return ResponseEntity.status(HttpStatus.CREATED).body(Result.success(vo));
+    }
+
+    /** 膨胀是"创建一次膨胀记录"，POST 到 inflations 子资源 */
+    @PostMapping("/{code}/inflations")
+    public ResponseEntity<Result<InflateResultVO>> inflate(@PathVariable String code, @RequestBody InflateDTO dto) {
+        throw new UnsupportedOperationException("待实现");
     }
 
     @GetMapping
