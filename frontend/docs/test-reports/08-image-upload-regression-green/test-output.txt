@@ -1,0 +1,604 @@
+
+> eleme-lite-frontend@0.1.0 test
+> vitest run src/api/merchantProduct.test.js src/views/merchant/DishManageView.test.js --reporter=default --reporter=junit --outputFile=docs/test-reports/08-image-upload-regression-green/TEST-vitest.xml
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 D:/eleme-lite/frontend
+
+ ✓ src/api/merchantProduct.test.js (5 tests) 11ms
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > loads current merchant shops, categories and paged products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > loads current merchant shops, categories and paged products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > loads current merchant shops, categories and paged products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > loads current merchant shops, categories and paged products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows product name, category, price, stock, status, image and actions
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows product name, category, price, stock, status, image and actions
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows product name, category, price, stock, status, image and actions
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows product name, category, price, stock, status, image and actions
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > opens create dialog with product fields, image address choices and preview
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > opens create dialog with product fields, image address choices and preview
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > opens create dialog with product fields, image address choices and preview
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > opens create dialog with product fields, image address choices and preview
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > opens create dialog with product fields, image address choices and preview
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > validates required fields, positive price and non-negative integer stock before creating
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > validates required fields, positive price and non-negative integer stock before creating
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > validates required fields, positive price and non-negative integer stock before creating
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > validates required fields, positive price and non-negative integer stock before creating
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > validates required fields, positive price and non-negative integer stock before creating
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > creates a product, closes dialog and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > creates a product, closes dialog and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > creates a product, closes dialog and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > creates a product, closes dialog and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > creates a product, closes dialog and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > creates a product, closes dialog and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > creates a product, closes dialog and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows backend error and prevents duplicate create submit
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows backend error and prevents duplicate create submit
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows backend error and prevents duplicate create submit
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows backend error and prevents duplicate create submit
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows backend error and prevents duplicate create submit
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > fills the form when editing an existing product
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > fills the form when editing an existing product
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > fills the form when editing an existing product
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > fills the form when editing an existing product
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > fills the form when editing an existing product
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > updates a product and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > updates a product and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > updates a product and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > updates a product and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > updates a product and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > updates a product and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > updates a product and reloads products after success
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > does not edit products from another shop
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > does not edit products from another shop
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > does not edit products from another shop
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > does not edit products from another shop
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > does not edit products from another shop
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows empty, load failure and pagination states
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows empty, load failure and pagination states
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows empty, load failure and pagination states
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows empty, load failure and pagination states
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows empty, load failure and pagination states
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows empty, load failure and pagination states
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows empty, load failure and pagination states
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows empty, load failure and pagination states
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > has a local image picker as the primary image interaction
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > has a local image picker as the primary image interaction
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > has a local image picker as the primary image interaction
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > has a local image picker as the primary image interaction
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > has a local image picker as the primary image interaction
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > rejects invalid image type before uploading
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > rejects invalid image type before uploading
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > rejects invalid image type before uploading
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > rejects invalid image type before uploading
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > rejects invalid image type before uploading
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > rejects oversized image before uploading
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > rejects oversized image before uploading
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > rejects oversized image before uploading
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > rejects oversized image before uploading
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > rejects oversized image before uploading
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows uploading state and prevents duplicate upload
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows uploading state and prevents duplicate upload
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows uploading state and prevents duplicate upload
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows uploading state and prevents duplicate upload
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows uploading state and prevents duplicate upload
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > writes uploaded URL into form image and shows preview
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > writes uploaded URL into form image and shows preview
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > writes uploaded URL into form image and shows preview
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > writes uploaded URL into form image and shows preview
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > writes uploaded URL into form image and shows preview
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > uses the unwrapped uploaded URL string for preview and saving without reading url property
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > uses the unwrapped uploaded URL string for preview and saving without reading url property
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > uses the unwrapped uploaded URL string for preview and saving without reading url property
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > uses the unwrapped uploaded URL string for preview and saving without reading url property
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > uses the unwrapped uploaded URL string for preview and saving without reading url property
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > uses the unwrapped uploaded URL string for preview and saving without reading url property
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > uses the unwrapped uploaded URL string for preview and saving without reading url property
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > uses the unwrapped uploaded URL string for preview and saving without reading url property
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > uses the unwrapped uploaded URL string for preview and saving without reading url property
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > uses the unwrapped uploaded URL string for preview and saving without reading url property
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > only shows preview placeholder after image load failure and clears it after replacing the image
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > only shows preview placeholder after image load failure and clears it after replacing the image
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > only shows preview placeholder after image load failure and clears it after replacing the image
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > only shows preview placeholder after image load failure and clears it after replacing the image
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > only shows preview placeholder after image load failure and clears it after replacing the image
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows backend error when upload fails
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows backend error when upload fails
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows backend error when upload fails
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows backend error when upload fails
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > shows backend error when upload fails
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > submits uploaded image URL when creating and updating products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > submits uploaded image URL when creating and updating products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > submits uploaded image URL when creating and updating products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > submits uploaded image URL when creating and updating products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > submits uploaded image URL when creating and updating products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > submits uploaded image URL when creating and updating products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > submits uploaded image URL when creating and updating products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > submits uploaded image URL when creating and updating products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > submits uploaded image URL when creating and updating products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > submits uploaded image URL when creating and updating products
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > allows saving without uploading a new image
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > allows saving without uploading a new image
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > allows saving without uploading a new image
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > allows saving without uploading a new image
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > allows saving without uploading a new image
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > allows saving without uploading a new image
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/DishManageView.test.js > DishManageView > allows saving without uploading a new image
+[Vue warn]: Failed to resolve directive: loading 
+  at <DishManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/views/merchant/DishManageView.test.js (20 tests) 981ms
+
+ Test Files  2 passed (2)
+      Tests  25 passed (25)
+   Start at  00:53:08
+   Duration  3.93s (environment 66%, tests 17%, transform 11%, import 5%, worker 1%)
+
+JUNIT report written to D:/eleme-lite/frontend/docs/test-reports/08-image-upload-regression-green/TEST-vitest.xml
