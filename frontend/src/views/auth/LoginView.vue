@@ -8,7 +8,7 @@
       <div class="form-inner">
         <div class="logo">
           <span class="logo-icon">🍜</span>
-          <span class="logo-text">菩提阁</span>
+          <span class="logo-text">饿了么</span>
         </div>
 
         <el-form :model="form" label-width="0" class="login-form">
@@ -60,6 +60,13 @@
           <span class="divider">|</span>
           <router-link to="/merchant/register">商家入驻</router-link>
         </div>
+
+        <div class="admin-entry">
+          <router-link to="/admin/login">
+            <el-icon><Setting /></el-icon>
+            管理员登录
+          </router-link>
+        </div>
       </div>
     </div>
   </div>
@@ -69,7 +76,7 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { User, Lock } from '@element-plus/icons-vue'
+import { User, Lock, Setting } from '@element-plus/icons-vue'
 import { login } from '@/api/auth'
 
 const router = useRouter()
@@ -203,6 +210,23 @@ const handleLogin = async () => {
 .divider {
   margin: 0 10px;
   color: #dcdfe6;
+}
+
+.admin-entry {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 13px;
+}
+.admin-entry a {
+  color: #909399;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.2s;
+}
+.admin-entry a:hover {
+  color: #ffc200;
 }
 
 @media (max-width: 900px) {

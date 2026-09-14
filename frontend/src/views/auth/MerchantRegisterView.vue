@@ -46,12 +46,9 @@
                 </el-input>
               </el-form-item>
 
-              <div class="actions">
-                <el-button class="back-btn" @click="$router.back()">返回</el-button>
-                <el-button class="submit-btn" :loading="loading" @click="handleSubmit">
-                  提交入驻申请
-                </el-button>
-              </div>
+              <el-button class="submit-btn" :loading="loading" @click="handleSubmit">
+                提交入驻申请
+              </el-button>
             </el-form>
 
             <div class="links">
@@ -186,25 +183,8 @@ const handleSubmit = async () => {
   box-shadow: 0 0 0 1px #ffc200 inset;
 }
 
-.actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 8px;
-}
-.back-btn {
-  flex: 1;
-  height: 42px;
-  border-radius: 21px;
-  background: #f5f7fa;
-  border: none;
-  color: #606266;
-  font-size: 15px;
-}
-.back-btn:hover {
-  background: #ebeef5;
-}
 .submit-btn {
-  flex: 2;
+  width: 100%;
   height: 42px;
   background: #ffc200;
   color: #2b2f3a;
@@ -212,6 +192,7 @@ const handleSubmit = async () => {
   font-weight: bold;
   border: none;
   border-radius: 21px;
+  margin-top: 8px;
   transition: all 0.2s;
 }
 .submit-btn:hover {
