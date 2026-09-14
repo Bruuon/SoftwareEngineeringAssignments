@@ -19,6 +19,7 @@ const routes = [
     children: [
       { path: '', redirect: '/customer/shops' },
       { path: 'shops', component: () => import('../views/customer/ShopListView.vue') },
+      { path: 'shops/:shopId', component: () => import('../views/customer/ShopDetailView.vue') },
       { path: 'cart', component: () => import('../views/customer/CartView.vue') },
       { path: 'orders', component: () => import('../views/customer/OrderListView.vue') },
       { path: 'address', component: () => import('../views/customer/AddressView.vue') }
