@@ -2,21 +2,18 @@ package elm.dto;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 /**
- * 顾客端店铺列表项。
- * 由 M5/M6 补的编译占位：字段按 ShopServiceTest 的断言给出，M2 负责人接手后可增补。
+ * 顾客侧店铺列表项。只暴露顾客需要看的字段，不返回审核信息、拒绝原因等内部数据。
  */
 @Data
 public class ShopListItemDTO {
-
     private Long id;
-
     private String shopName;
-
     private String address;
-
+    private String phone;
+    private String description;
     private String logo;
-
-    /** 见 ShopStatus：0休息中，1营业中，2临时闭店，3已关店 */
-    private Integer businessStatus;
+    private Integer businessStatus;   // 0休息中 1营业中 2临时闭店
 }

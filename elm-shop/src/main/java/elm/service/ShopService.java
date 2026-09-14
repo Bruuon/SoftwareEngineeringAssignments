@@ -1,11 +1,11 @@
 package elm.service;
 
-import elm.common.PageResult;
 import elm.dto.ShopCreateDTO;
-import elm.dto.ShopListItemDTO;
 import elm.dto.ShopResponseDTO;
 import elm.dto.ShopUpdateDTO;
 import elm.entity.Shop;
+import elm.common.PageResult;
+import elm.dto.ShopListItemDTO;
 
 import java.util.List;
 
@@ -92,9 +92,16 @@ public interface ShopService {
      */
     String getShopName(Long shopId);
 
+
     /**
-     * 顾客端店铺列表：只出审核通过且平台启用的店铺，可按关键字过滤。
-     * 编译占位，签名按 ShopServiceTest 推断，M2 负责人实现。
+     * 顾客侧店铺列表。
+     *
+     * 可见规则：
+     * - auditStatus = 1（审核通过）
+     * - platformStatus = 1（平台启用）
+     * - businessStatus != 3（排除已关店）
+     *
+     * @param status 按经营状态筛选，可选。传 0/1/2 过滤，不传返回全部可见店铺。
      */
-    PageResult<ShopListItemDTO> listAvailableShops(String keyword, Integer page, Integer pageSize);
+    PageResult<ShopListItemDTO> listAvailableShops(Integer status, Integer page, Integer pageSize);
 }
