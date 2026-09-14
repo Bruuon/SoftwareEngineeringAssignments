@@ -75,7 +75,7 @@
 <script setup>
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { User, Lock, Setting } from '@element-plus/icons-vue'
 import { login } from '@/api/auth'
 
@@ -99,7 +99,26 @@ const handleLogin = async () => {
     ElMessage.success('登录成功')
     router.push(form.role === 'CUSTOMER' ? '/customer' : '/merchant')
   } catch (e) {
-    ElMessage.error(e.message || '登录失败')
+    const msg = e.message || '登录失败'
+
+    if (form.role === 'MERCHANT' && msg.includes('已被拒绝')) {
+      await ElMessageBox.alert(
+        msg + '\n\n是否前往入驻页重新提交申请？',
+        '入驻申请已被拒绝',
+        {
+          confirmButtonText: '重新申请',
+          type: 'warning'
+        }
+      ).catch(() => {})
+      router.push({
+        path: '/merchant/register',
+        query: { phone: form.account }
+      })
+    } else if (form.role === 'MERCHANT' && msg.includes('待审核')) {
+      ElMessage.warning('您的入驻申请还在审核中，请耐心等待')
+    } else {
+      ElMessage.error(msg)
+    }
   } finally {
     loading.value = false
   }

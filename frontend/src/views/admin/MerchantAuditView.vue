@@ -14,14 +14,44 @@
           <el-tag :type="auditTagType(row.auditStatus)">{{ auditText(row.auditStatus) }}</el-tag>
         </template>
       </el-table-column>
+      <el-table-column prop="rejectReason" label="拒绝原因" width="180">
+        <template #default="{ row }">
+          <span style="color:#909399;font-size:13px">{{ row.rejectReason || '-' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" width="200">
         <template #default="{ row }">
           <el-button link type="success" v-if="row.auditStatus === 0" @click="handleAudit(row, 1)">通过</el-button>
-          <el-button link type="danger" v-if="row.auditStatus === 0" @click="handleAudit(row, 2)">拒绝</el-button>
+          <el-button link type="danger" v-if="row.auditStatus === 0" @click="openRejectDialog(row)">拒绝</el-button>
           <span v-else style="color:#909399;font-size:13px">已审核</span>
         </template>
       </el-table-column>
     </el-table>
+
+    <el-dialog
+      v-model="rejectDialogVisible"
+      title="拒绝原因"
+      width="500px"
+      align-center
+    >
+      <el-form label-width="80px">
+        <el-form-item label="商家">
+          <span>{{ currentRow?.merchantName }}</span>
+        </el-form-item>
+        <el-form-item label="拒绝原因">
+          <el-input
+            v-model="rejectReason"
+            type="textarea"
+            :rows="3"
+            placeholder="请填写拒绝原因（可选）"
+          />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="rejectDialogVisible = false">取消</el-button>
+        <el-button type="danger" @click="confirmReject">确认拒绝</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -32,6 +62,9 @@ import request from '@/utils/request'
 
 const merchants = ref([])
 const loading = ref(false)
+const rejectDialogVisible = ref(false)
+const rejectReason = ref('')
+const currentRow = ref(null)
 
 const auditText = (s) => ['待审核', '已通过', '已拒绝'][s] ?? '未知'
 const auditTagType = (s) => ['warning', 'success', 'danger'][s] ?? 'info'
@@ -39,7 +72,6 @@ const auditTagType = (s) => ['warning', 'success', 'danger'][s] ?? 'info'
 const loadMerchants = async () => {
   loading.value = true
   try {
-    // 假设后端有 GET /admin/merchants 返回全部商家，没有的话要补
     merchants.value = await request.get('/admin/merchants')
   } catch (e) {
     ElMessage.error(e.message || '加载失败')
@@ -49,11 +81,44 @@ const loadMerchants = async () => {
 }
 
 const handleAudit = async (row, status) => {
-  const action = status === 1 ? '通过' : '拒绝'
-  await ElMessageBox.confirm(`确定${action}「${row.merchantName}」？`, '提示')
-  await request.post(`/admin/merchants/${row.id}`, { status, reason: '' })
-  ElMessage.success('审核成功')
-  loadMerchants()
+  await ElMessageBox.confirm(
+    `确定通过「${row.merchantName}」的入驻申请？`,
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+      customClass: 'center-message-box',
+      width: '500px'
+    }
+  )
+  try {
+    await request.post(`/admin/merchants/${row.id}`, { status, reason: '' })
+    ElMessage.success('审核通过')
+    loadMerchants()
+  } catch (e) {
+    ElMessage.error(e.message || '操作失败')
+  }
+}
+
+const openRejectDialog = (row) => {
+  currentRow.value = row
+  rejectReason.value = ''
+  rejectDialogVisible.value = true
+}
+
+const confirmReject = async () => {
+  try {
+    await request.post(`/admin/merchants/${currentRow.value.id}`, {
+      status: 2,
+      reason: rejectReason.value.trim()
+    })
+    ElMessage.success('已拒绝')
+    rejectDialogVisible.value = false
+    loadMerchants()
+  } catch (e) {
+    ElMessage.error(e.message || '操作失败')
+  }
 }
 
 onMounted(loadMerchants)
