@@ -48,7 +48,13 @@
 
         <div class="summary">
           <span>总金额：￥{{ formatMoney(group.totalAmount) }}</span>
-          <el-button type="primary" :disabled="!group.orderable">去结算（下一步完成）</el-button>
+          <el-button
+            type="primary"
+            :disabled="!group.orderable"
+            @click="goCheckout(group)"
+          >
+            去结算
+          </el-button>
         </div>
       </el-card>
     </div>
@@ -56,7 +62,7 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { getCurrentInstance, onMounted, ref } from 'vue'
 import {
   clearCart,
   deleteCartItem,
@@ -64,6 +70,7 @@ import {
   updateCartItem,
 } from '../../api/cart'
 
+const instance = getCurrentInstance()
 const loading = ref(false)
 const errorMessage = ref('')
 const groups = ref([])
@@ -95,6 +102,11 @@ const handleDelete = async (id) => {
 const handleClear = async (shopId) => {
   await clearCart(shopId)
   await loadCart()
+}
+
+const goCheckout = (group) => {
+  if (!group.orderable) return
+  instance?.proxy?.$router?.push(`/customer/checkout/${group.shopId}`)
 }
 
 const formatMoney = (value) => Number(value || 0).toFixed(2)

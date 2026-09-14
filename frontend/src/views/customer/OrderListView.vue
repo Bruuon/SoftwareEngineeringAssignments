@@ -1,16 +1,70 @@
 <template>
   <div class="page">
     <div class="header">
-      <h1>我的订单</h1>
+      <div>
+        <h1>我的订单</h1>
+        <p>查看历史订单和配送信息</p>
+      </div>
       <el-button @click="$router.back()">返回</el-button>
     </div>
-    <el-card>
-      <p>订单列表待实现</p>
-    </el-card>
+
+    <div v-if="loading" class="state">加载中</div>
+    <div v-else-if="errorMessage" class="state error">{{ errorMessage }}</div>
+    <el-empty v-else-if="orders.length === 0" description="暂无订单" />
+
+    <div v-else class="order-list">
+      <el-card v-for="order in orders" :key="order.id" class="order-card">
+        <div class="order-main">
+          <div>
+            <div class="title-row">
+              <strong>{{ order.orderNo }}</strong>
+              <span class="status">{{ order.statusText || order.status }}</span>
+            </div>
+            <p>{{ order.shopName }}</p>
+            <p class="meta">收货人：{{ order.consignee }}</p>
+            <p class="meta">创建时间：{{ order.createdAt }}</p>
+          </div>
+          <div class="order-side">
+            <strong>￥{{ formatMoney(order.payableAmount ?? order.amount) }}</strong>
+            <el-button type="primary" @click="goDetail(order.id)">详情</el-button>
+          </div>
+        </div>
+      </el-card>
+    </div>
   </div>
 </template>
 
 <script setup>
+import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { getOrders } from '../../api/order'
+
+const router = useRouter()
+const loading = ref(false)
+const errorMessage = ref('')
+const orders = ref([])
+
+const loadOrders = async () => {
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    const page = await getOrders({ page: 1, pageSize: 10 })
+    orders.value = page?.records || []
+  } catch (error) {
+    errorMessage.value = error?.message || '订单加载失败'
+    orders.value = []
+  } finally {
+    loading.value = false
+  }
+}
+
+const goDetail = (id) => {
+  router.push(`/customer/orders/${id}`)
+}
+
+const formatMoney = (value) => Number(value || 0).toFixed(2)
+
+onMounted(loadOrders)
 </script>
 
 <style scoped>
@@ -22,12 +76,70 @@
 .header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 16px;
   max-width: 1200px;
   margin: 0 auto 24px;
 }
 .header h1 {
   margin: 0;
   font-size: 22px;
+}
+.header p {
+  margin: 8px 0 0;
+  color: #606266;
+}
+.state {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  text-align: center;
+  color: #606266;
+}
+.error {
+  color: #f56c6c;
+}
+.order-list {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+}
+.order-main {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.status {
+  color: #409eff;
+}
+.meta,
+.order-main p {
+  color: #606266;
+}
+.order-side {
+  display: grid;
+  gap: 12px;
+  justify-items: end;
+  align-content: center;
+}
+.order-side strong {
+  color: #f56c6c;
+  font-size: 20px;
+}
+@media (max-width: 700px) {
+  .order-main {
+    display: block;
+  }
+  .order-side {
+    justify-items: start;
+    margin-top: 12px;
+  }
 }
 </style>
