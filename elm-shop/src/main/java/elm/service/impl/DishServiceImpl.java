@@ -3,10 +3,13 @@ package elm.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import elm.common.PageQuery;
+import elm.common.PageResult;
 import elm.common.Result;
+import elm.common.exception.BusinessException;
 import elm.common.exception.DuplicateException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
+import elm.common.exception.ParamException;
 import elm.dto.CreateProductDTO;
 import elm.dto.ProductFlavorDTO;
 import elm.dto.ProductResponseDTO;
@@ -16,8 +19,10 @@ import elm.entity.Dish;
 import elm.entity.DishFlavor;
 import elm.mapper.CategoryMapper;
 import elm.mapper.DishFlavorMapper;
+import elm.mapper.DishMapper;
 import elm.service.DishService;
 import elm.service.ShopService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,11 +30,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import elm.common.exception.BusinessException;
-import elm.common.exception.ParamException;
-import elm.mapper.DishMapper;
-import org.springframework.beans.factory.annotation.Autowired;
-import elm.common.PageResult;
 
 @Service
 public class DishServiceImpl implements DishService {
@@ -50,7 +50,8 @@ public class DishServiceImpl implements DishService {
     public Result<PageResult<ProductResponseDTO>> listProducts(
             Long shopId,
             Long categoryId,
-            PageQuery pageQuery) {
+            PageQuery pageQuery,
+            boolean includeAllStatus) {
 
         if (shopId == null) {
             throw new ParamException("店铺ID不能为空");
@@ -62,11 +63,12 @@ public class DishServiceImpl implements DishService {
 
         pageQuery.normalize();
 
-        LambdaQueryWrapper<Dish> wrapper =
-                new LambdaQueryWrapper<>();
+        LambdaQueryWrapper<Dish> wrapper = new LambdaQueryWrapper<>();
 
         wrapper.eq(Dish::getShopId, shopId)
-                .eq(Dish::getStatus, 1)
+                // 商家侧 includeAllStatus=true：不过滤 status，返回全部（含下架）
+                // 顾客侧 includeAllStatus=false：只返回起售商品
+                .eq(!includeAllStatus, Dish::getStatus, 1)
                 .eq(categoryId != null, Dish::getCategoryId, categoryId)
                 .orderByDesc(Dish::getCreatedAt)
                 .orderByDesc(Dish::getId);
@@ -84,13 +86,12 @@ public class DishServiceImpl implements DishService {
             responses.add(toProductResponse(dish));
         }
 
-        PageResult<ProductResponseDTO> pageResult =
-                new PageResult<>(
-                        responses,
-                        page.getTotal(),
-                        pageQuery.getPage(),
-                        pageQuery.getPageSize()
-                );
+        PageResult<ProductResponseDTO> pageResult = new PageResult<>(
+                responses,
+                page.getTotal(),
+                pageQuery.getPage(),
+                pageQuery.getPageSize()
+        );
 
         return Result.success(pageResult);
     }
@@ -107,14 +108,11 @@ public class DishServiceImpl implements DishService {
             throw new NotFoundException("商品不存在");
         }
 
-        LambdaQueryWrapper<DishFlavor> wrapper =
-                new LambdaQueryWrapper<>();
-
+        LambdaQueryWrapper<DishFlavor> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(DishFlavor::getDishId, productId)
                 .orderByAsc(DishFlavor::getId);
 
-        List<DishFlavor> flavors =
-                dishFlavorMapper.selectList(wrapper);
+        List<DishFlavor> flavors = dishFlavorMapper.selectList(wrapper);
 
         ProductResponseDTO response = toProductResponse(dish);
         List<ProductFlavorDTO> flavorResponses = new ArrayList<>();
@@ -130,11 +128,9 @@ public class DishServiceImpl implements DishService {
 
     private ProductFlavorDTO toFlavorResponse(DishFlavor flavor) {
         ProductFlavorDTO dto = new ProductFlavorDTO();
-
         dto.setId(flavor.getId());
         dto.setName(flavor.getName());
         dto.setValue(flavor.getValue());
-
         return dto;
     }
 
@@ -181,23 +177,16 @@ public class DishServiceImpl implements DishService {
             throw new ParamException("商品库存不能小于0");
         }
 
-        if (dto.getStatus() != null
-                && dto.getStatus() != 0
-                && dto.getStatus() != 1) {
+        if (dto.getStatus() != null && dto.getStatus() != 0 && dto.getStatus() != 1) {
             throw new ParamException("商品状态只能为0或1");
         }
 
         if (dto.getImage() != null && dto.getImage().length() > 255) {
-            throw new ParamException(
-                    "商品图片地址长度不能超过255个字符"
-            );
+            throw new ParamException("商品图片地址长度不能超过255个字符");
         }
 
-        if (dto.getDescription() != null
-                && dto.getDescription().length() > 500) {
-            throw new ParamException(
-                    "商品描述长度不能超过500个字符"
-            );
+        if (dto.getDescription() != null && dto.getDescription().length() > 500) {
+            throw new ParamException("商品描述长度不能超过500个字符");
         }
 
         validateProductFlavors(dto.getFlavors());
@@ -225,10 +214,7 @@ public class DishServiceImpl implements DishService {
                 throw new BusinessException("商品创建失败");
             }
 
-            flavorResponses = saveProductFlavors(
-                    dish.getId(),
-                    dto.getFlavors()
-            );
+            flavorResponses = saveProductFlavors(dish.getId(), dto.getFlavors());
         } catch (DuplicateKeyException exception) {
             throw new DuplicateException("商品名称或口味名称已存在");
         }
@@ -269,9 +255,7 @@ public class DishServiceImpl implements DishService {
                         && dto.getFlavors() == null;
 
         if (noFieldProvided) {
-            throw new ParamException(
-                    "至少提供一个需要修改的商品字段"
-            );
+            throw new ParamException("至少提供一个需要修改的商品字段");
         }
 
         if (dto.getName() != null) {
@@ -280,14 +264,11 @@ public class DishServiceImpl implements DishService {
             }
 
             if (dto.getName().trim().length() > 100) {
-                throw new ParamException(
-                        "商品名称长度不能超过100个字符"
-                );
+                throw new ParamException("商品名称长度不能超过100个字符");
             }
         }
 
-        if (dto.getPrice() != null
-                && dto.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
+        if (dto.getPrice() != null && dto.getPrice().compareTo(BigDecimal.ZERO) <= 0) {
             throw new ParamException("商品价格必须大于0");
         }
 
@@ -295,24 +276,16 @@ public class DishServiceImpl implements DishService {
             throw new ParamException("商品库存不能小于0");
         }
 
-        if (dto.getStatus() != null
-                && dto.getStatus() != 0
-                && dto.getStatus() != 1) {
+        if (dto.getStatus() != null && dto.getStatus() != 0 && dto.getStatus() != 1) {
             throw new ParamException("商品状态只能为0或1");
         }
 
-        if (dto.getImage() != null
-                && dto.getImage().length() > 255) {
-            throw new ParamException(
-                    "商品图片地址长度不能超过255个字符"
-            );
+        if (dto.getImage() != null && dto.getImage().length() > 255) {
+            throw new ParamException("商品图片地址长度不能超过255个字符");
         }
 
-        if (dto.getDescription() != null
-                && dto.getDescription().length() > 500) {
-            throw new ParamException(
-                    "商品描述长度不能超过500个字符"
-            );
+        if (dto.getDescription() != null && dto.getDescription().length() > 500) {
+            throw new ParamException("商品描述长度不能超过500个字符");
         }
 
         if (dto.getFlavors() != null) {
@@ -369,10 +342,7 @@ public class DishServiceImpl implements DishService {
                 flavorResponses = queryProductFlavors(productId);
             } else {
                 deleteProductFlavors(productId);
-                flavorResponses = saveProductFlavors(
-                        productId,
-                        dto.getFlavors()
-                );
+                flavorResponses = saveProductFlavors(productId, dto.getFlavors());
             }
         } catch (DuplicateKeyException exception) {
             throw new DuplicateException("商品名称或口味名称已存在");
@@ -416,9 +386,7 @@ public class DishServiceImpl implements DishService {
         }
     }
 
-    private void validateProductFlavors(
-            List<ProductFlavorDTO> flavors) {
-
+    private void validateProductFlavors(List<ProductFlavorDTO> flavors) {
         if (flavors == null || flavors.isEmpty()) {
             return;
         }
@@ -428,33 +396,26 @@ public class DishServiceImpl implements DishService {
                 throw new ParamException("商品口味不能为空");
             }
 
-            if (flavor.getName() == null
-                    || flavor.getName().trim().isEmpty()) {
+            if (flavor.getName() == null || flavor.getName().trim().isEmpty()) {
                 throw new ParamException("口味名称不能为空");
             }
 
             if (flavor.getName().trim().length() > 50) {
-                throw new ParamException(
-                        "口味名称长度不能超过50个字符"
-                );
+                throw new ParamException("口味名称长度不能超过50个字符");
             }
 
-            if (flavor.getValue() == null
-                    || flavor.getValue().trim().isEmpty()) {
+            if (flavor.getValue() == null || flavor.getValue().trim().isEmpty()) {
                 throw new ParamException("口味选项不能为空");
             }
 
             if (flavor.getValue().length() > 255) {
-                throw new ParamException(
-                        "口味选项长度不能超过255个字符"
-                );
+                throw new ParamException("口味选项长度不能超过255个字符");
             }
         }
     }
 
     private ProductResponseDTO toProductResponse(Dish dish) {
         ProductResponseDTO dto = new ProductResponseDTO();
-
         dto.setId(dish.getId());
         dto.setCategoryId(dish.getCategoryId());
         dto.setName(dish.getName());
@@ -465,7 +426,6 @@ public class DishServiceImpl implements DishService {
         dto.setStatus(dish.getStatus());
         dto.setCreatedAt(dish.getCreatedAt());
         dto.setUpdatedAt(dish.getUpdatedAt());
-
         return dto;
     }
 
@@ -476,8 +436,7 @@ public class DishServiceImpl implements DishService {
     private void requireDishCategory(Long categoryId, Long shopId) {
         Category category = categoryMapper.selectById(categoryId);
 
-        if (category == null
-                || Integer.valueOf(1).equals(category.getIsDeleted())) {
+        if (category == null || Integer.valueOf(1).equals(category.getIsDeleted())) {
             throw new NotFoundException("分类不存在");
         }
 
@@ -519,23 +478,17 @@ public class DishServiceImpl implements DishService {
     }
 
     private void deleteProductFlavors(Long dishId) {
-        LambdaQueryWrapper<DishFlavor> wrapper =
-                new LambdaQueryWrapper<>();
-
+        LambdaQueryWrapper<DishFlavor> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(DishFlavor::getDishId, dishId);
-
         dishFlavorMapper.delete(wrapper);
     }
 
     private List<ProductFlavorDTO> queryProductFlavors(Long dishId) {
-        LambdaQueryWrapper<DishFlavor> wrapper =
-                new LambdaQueryWrapper<>();
-
+        LambdaQueryWrapper<DishFlavor> wrapper = new LambdaQueryWrapper<>();
         wrapper.eq(DishFlavor::getDishId, dishId)
                 .orderByAsc(DishFlavor::getId);
 
-        List<DishFlavor> flavors =
-                dishFlavorMapper.selectList(wrapper);
+        List<DishFlavor> flavors = dishFlavorMapper.selectList(wrapper);
 
         List<ProductFlavorDTO> flavorResponses = new ArrayList<>();
 
