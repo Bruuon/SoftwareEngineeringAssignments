@@ -5,6 +5,7 @@ import RegisterView from '../views/auth/RegisterView.vue'
 import MerchantRegisterView from '../views/auth/MerchantRegisterView.vue'
 import CustomerLayout from '../layouts/CustomerLayout.vue'
 import MerchantLayout from '../layouts/MerchantLayout.vue'
+import AdminLayout from '../layouts/AdminLayout.vue'
 
 const routes = [
   { path: '/', redirect: '/login' },
@@ -35,6 +36,19 @@ const routes = [
       { path: 'categories', component: () => import('../views/merchant/CategoryManageView.vue') },
       { path: 'dishes', component: () => import('../views/merchant/DishManageView.vue') },
       { path: 'orders', component: () => import('../views/merchant/OrderManageView.vue') }
+    ]
+  },
+
+  // 管理端
+  { path: '/admin/login', component: () => import('../views/admin/AdminLoginView.vue') },
+  {
+    path: '/admin',
+    component: AdminLayout,
+    children: [
+      { path: '', redirect: '/admin/merchants' },
+      { path: 'merchants', component: () => import('../views/admin/MerchantAuditView.vue') },
+      { path: 'shops', component: () => import('../views/admin/ShopAuditView.vue') },
+      { path: 'accounts', component: () => import('../views/admin/AccountManageView.vue') }
     ]
   },
 
