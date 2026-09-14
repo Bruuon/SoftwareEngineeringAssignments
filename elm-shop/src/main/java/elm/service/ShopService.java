@@ -1,6 +1,8 @@
 package elm.service;
 
+import elm.common.PageResult;
 import elm.dto.ShopCreateDTO;
+import elm.dto.ShopListItemDTO;
 import elm.dto.ShopResponseDTO;
 import elm.dto.ShopUpdateDTO;
 import elm.entity.Shop;
@@ -89,4 +91,10 @@ public interface ShopService {
      * 获取店铺名称（供 M5/M6 展示）
      */
     String getShopName(Long shopId);
+
+    /**
+     * 顾客端店铺列表：只出审核通过且平台启用的店铺，可按关键字过滤。
+     * 编译占位，签名按 ShopServiceTest 推断，M2 负责人实现。
+     */
+    PageResult<ShopListItemDTO> listAvailableShops(String keyword, Integer page, Integer pageSize);
 }

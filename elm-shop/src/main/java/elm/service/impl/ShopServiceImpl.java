@@ -5,7 +5,9 @@ import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
+import elm.common.PageResult;
 import elm.dto.ShopCreateDTO;
+import elm.dto.ShopListItemDTO;
 import elm.dto.ShopResponseDTO;
 import elm.dto.ShopUpdateDTO;
 import elm.entity.Shop;
@@ -243,5 +245,11 @@ public class ShopServiceImpl implements ShopService {
         dto.setBusinessStatus(shop.getBusinessStatus());
         dto.setPlatformStatus(shop.getPlatformStatus());
         return dto;
+    }
+
+    /** 编译占位，M2 负责人实现 */
+    @Override
+    public PageResult<ShopListItemDTO> listAvailableShops(String keyword, Integer page, Integer pageSize) {
+        throw new UnsupportedOperationException("待实现");
     }
 }
