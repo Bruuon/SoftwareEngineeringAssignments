@@ -21,6 +21,7 @@ public class CappedMerchantSharePolicy implements CostSharePolicy {
 
     @Override
     public CostShare split(long discount) {
-        throw new UnsupportedOperationException("待实现");
+        long merchant = Math.min(Math.max(discount, 0L), merchantCap);
+        return new CostShare(discount - merchant, merchant);
     }
 }
