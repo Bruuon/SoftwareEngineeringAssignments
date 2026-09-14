@@ -178,6 +178,81 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    public PageResult<OrderVO> pageByShop(Long merchantId, Long shopId, OrderQuery query) {
+        if (merchantId == null) {
+            throw new ParamException("商家ID不能为空");
+        }
+        if (shopId == null) {
+            throw new ParamException("店铺ID不能为空");
+        }
+
+        shopService.assertOwnedBy(shopId, merchantId);
+
+        query.normalize();
+
+        Page<Order> page = new Page<>(query.getPage(), query.getPageSize());
+        Page<Order> result = orderMapper.selectPage(page,
+                new LambdaQueryWrapper<Order>()
+                        .eq(Order::getShopId, shopId)
+                        .eq(query.getStatus() != null, Order::getStatus, query.getStatus())
+                        .orderByDesc(Order::getCreatedAt));
+
+        List<OrderVO> records = result.getRecords() == null
+                ? new ArrayList<>()
+                : result.getRecords().stream().map(this::toOrderVO).collect(Collectors.toList());
+        return new PageResult<>(records, result.getTotal(),
+                (int) result.getCurrent(), (int) result.getSize());
+    }
+
+    @Override
+    public void dispatch(Long merchantId, Long orderId) {
+        if (merchantId == null) {
+            throw new ParamException("商家ID不能为空");
+        }
+        if (orderId == null) {
+            throw new ParamException("订单ID不能为空");
+        }
+
+        Order order = orderMapper.selectById(orderId);
+        if (order == null) {
+            throw new NotFoundException("订单不存在");
+        }
+
+        shopService.assertOwnedBy(order.getShopId(), merchantId);
+
+        if (order.getStatus() == null || order.getStatus() != OrderStatus.PENDING_DISPATCH) {
+            throw new BusinessException("当前订单状态不是待派送，不可派送");
+        }
+
+        order.setStatus(OrderStatus.DISPATCHED);
+        orderMapper.updateById(order);
+    }
+
+    @Override
+    public void complete(Long merchantId, Long orderId) {
+        if (merchantId == null) {
+            throw new ParamException("商家ID不能为空");
+        }
+        if (orderId == null) {
+            throw new ParamException("订单ID不能为空");
+        }
+
+        Order order = orderMapper.selectById(orderId);
+        if (order == null) {
+            throw new NotFoundException("订单不存在");
+        }
+
+        shopService.assertOwnedBy(order.getShopId(), merchantId);
+
+        if (order.getStatus() == null || order.getStatus() != OrderStatus.DISPATCHED) {
+            throw new BusinessException("当前订单状态不是已派送，不可完成");
+        }
+
+        order.setStatus(OrderStatus.COMPLETED);
+        orderMapper.updateById(order);
+    }
+
+    @Override
     public OrderDetailVO getDetail(Long orderId) {
         Order order = orderMapper.selectById(orderId);
         if (order == null) {

@@ -27,10 +27,6 @@ public interface OrderService {
 
     /**
      * 分页查询当前用户的订单，可按状态与店铺过滤。
-     *
-     * 返回 PageResult 而不是 MyBatis-Plus 的 Page：Page 会把 orders、
-     * optimizeCountSql 这些内部字段一起序列化出去，且与商品模块的分页结构不一致，
-     * 前端要适配两种形状。
      */
     PageResult<OrderVO> pageByUser(OrderQuery query);
 
@@ -41,7 +37,23 @@ public interface OrderService {
 
     /**
      * 下单前：当前用户购物车中该店铺的商品，配合名下红包，给出每张券可否使用、优惠多少。
-     * 可用的按优惠额降序排在前，不可用的带原因排在后。
      */
     List<CouponOptionVO> couponOptions(Long shopId);
+
+    // ===== M6 商家侧订单管理 =====
+
+    /**
+     * 商家侧订单列表：按店铺查订单。
+     */
+    PageResult<OrderVO> pageByShop(Long merchantId, Long shopId, OrderQuery query);
+
+    /**
+     * 商家派送订单。
+     */
+    void dispatch(Long merchantId, Long orderId);
+
+    /**
+     * 商家完成订单。
+     */
+    void complete(Long merchantId, Long orderId);
 }
