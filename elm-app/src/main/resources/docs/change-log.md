@@ -1,0 +1,18 @@
+# 需求迭代变更记录
+
+> 作业 §四 阶段二：模拟企业需求临时变更，考察架构能否以小改动吸收。
+> 每条变更记录：变更内容、触及文件、新增测试、回归结果。数字在绿灯提交后回填。
+
+## CR-1 红包费用分摊（2026-09-15）
+
+**变更内容**：红包优惠由"平台全额出资"改为"平台与商家分摊"——优惠 ≤ 5 元由商家全额承担；> 5 元商家承担 5 元、其余由平台承担。每笔核销需记录两方各承担多少。
+
+**设计**：出资规则独立成 `CostSharePolicy` 策略接口，`CappedMerchantSharePolicy` 实现，封顶额走配置 `elm.coupon.cost-share.merchant-cap-yuan`（配 0 即退回平台全担）。核销代码只调 `split()`，不自己算。流水表 `coupon_logs.platform_share / merchant_share` 两列在 v1 就预留了，无需改表。
+
+**触及文件**：主代码 4 个——新增 `policy/CostSharePolicy`、`policy/CostShare`、`policy/CappedMerchantSharePolicy` 3 个文件；**修改仅 1 个**：`CouponUsageServiceImpl.use()` +9 / −3 行。数据库零改动。
+
+**新增测试**：`CostSharePolicyTest` 5 条 + `CouponUsageServiceImplTest.use_delegatesCostSplitToPolicy` 1 条；原有 `use_marksUsedAndWritesLog`、`CouponIT.order_withCoupon_settlesAndLogs` 两条按新规则改期望值（平台 12.00 → 平台 7.00 / 商家 5.00）。
+
+**回归结果**：`mvn clean test` 546 条全绿。红灯报告 `test-reports/29-cr1-cost-share-red/`，绿灯 `30-cr1-cost-share-green/`。
+
+**提交**：`06c6c90 test:` → 绿灯提交见下一条。

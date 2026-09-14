@@ -19,6 +19,8 @@ import elm.coupon.mapper.CouponMapper;
 import elm.coupon.mapper.CouponTemplateMapper;
 import elm.coupon.model.CouponOption;
 import elm.coupon.model.OrderSnapshot;
+import elm.coupon.policy.CappedMerchantSharePolicy;
+import elm.coupon.policy.CostSharePolicy;
 import elm.coupon.rule.CategoryRule;
 import elm.coupon.rule.CouponRuleRegistry;
 import elm.coupon.rule.DiscountRule;
@@ -83,6 +85,10 @@ class CouponUsageServiceImplTest {
     @Spy
     private CouponRuleRegistry ruleRegistry = new CouponRuleRegistry(Arrays.asList(
             new NoThresholdRule(), new FullReductionRule(), new DiscountRule(), new CategoryRule()));
+
+    /** CR-1：商家封顶 5 元 */
+    @Spy
+    private CostSharePolicy costSharePolicy = new CappedMerchantSharePolicy(new java.math.BigDecimal("5"));
 
     @InjectMocks
     private CouponUsageServiceImpl usageService;
@@ -226,9 +232,26 @@ class CouponUsageServiceImplTest {
         verify(logMapper).insert(logCaptor.capture());
         assertEquals(CouponAction.USE, logCaptor.getValue().getAction());
         assertEquals(1200, logCaptor.getValue().getAmountBefore());
-        assertEquals(1200, logCaptor.getValue().getPlatformShare(), "v1 平台全额出资");
-        assertEquals(0, logCaptor.getValue().getMerchantShare());
+        // CR-1：12 元优惠，商家担封顶的 5 元，平台担剩下 7 元
+        assertEquals(700, logCaptor.getValue().getPlatformShare());
+        assertEquals(500, logCaptor.getValue().getMerchantShare());
         assertEquals("ORDER:60", logCaptor.getValue().getSource());
+    }
+
+    @Test
+    @DisplayName("CR-1 核销时出资拆分交给策略，核销代码不自己算")
+    void use_delegatesCostSplitToPolicy() {
+        CouponTemplate t = noThreshold(10L, 300);
+        givenTemplates(t);
+        when(couponMapper.selectOne(any())).thenReturn(coupon(1L, t));
+
+        usageService.use("c", order(5000), 60L);
+
+        verify(costSharePolicy).split(300L);
+        ArgumentCaptor<CouponLog> logCaptor = ArgumentCaptor.forClass(CouponLog.class);
+        verify(logMapper).insert(logCaptor.capture());
+        assertEquals(300, logCaptor.getValue().getMerchantShare(), "3 元不到封顶，商家全担");
+        assertEquals(0, logCaptor.getValue().getPlatformShare());
     }
 
     @Test

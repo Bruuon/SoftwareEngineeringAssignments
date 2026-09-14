@@ -222,7 +222,9 @@ class CouponIT extends IntegrationTestBase {
         List<CouponLog> logs = logsOf(coupon);
         assertEquals(2, logs.size(), "GRANT + USE");
         CouponLog use = logs.stream().filter(l -> CouponAction.USE.equals(l.getAction())).findFirst().orElseThrow(AssertionError::new);
-        assertEquals(1200L, use.getPlatformShare());
+        // CR-1 费用分摊：12 元优惠 → 商家 5 元、平台 7 元
+        assertEquals(500L, use.getMerchantShare());
+        assertEquals(700L, use.getPlatformShare());
         assertEquals("ORDER:" + order.getId(), use.getSource());
     }
 

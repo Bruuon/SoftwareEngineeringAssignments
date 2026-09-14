@@ -16,6 +16,8 @@ import elm.coupon.mapper.CouponTemplateMapper;
 import elm.coupon.model.CouponOption;
 import elm.coupon.model.Evaluation;
 import elm.coupon.model.OrderSnapshot;
+import elm.coupon.policy.CostShare;
+import elm.coupon.policy.CostSharePolicy;
 import elm.coupon.rule.CouponRuleRegistry;
 import elm.coupon.service.CouponUsageService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,6 +55,9 @@ public class CouponUsageServiceImpl implements CouponUsageService {
 
     @Autowired
     private CouponRuleRegistry ruleRegistry;
+
+    @Autowired
+    private CostSharePolicy costSharePolicy;
 
     private Clock clock = Clock.systemDefaultZone();
 
@@ -127,6 +132,8 @@ public class CouponUsageServiceImpl implements CouponUsageService {
         }
 
         long discount = option.getDiscount();
+        // CR-1：出资拆分交给策略，这里只记结果
+        CostShare share = costSharePolicy.split(discount);
         CouponLog log = new CouponLog();
         log.setCouponId(coupon.getId());
         log.setCouponCode(coupon.getCode());
@@ -134,9 +141,8 @@ public class CouponUsageServiceImpl implements CouponUsageService {
         log.setAction(CouponAction.USE);
         log.setAmountBefore(before);
         log.setAmountAfter(0L);
-        // v1 平台全额出资；费用分摊（CR-1）来了只改这两行
-        log.setPlatformShare(discount);
-        log.setMerchantShare(0L);
+        log.setPlatformShare(share.getPlatform());
+        log.setMerchantShare(share.getMerchant());
         log.setSource("ORDER:" + orderId);
         logMapper.insert(log);
         return discount;
