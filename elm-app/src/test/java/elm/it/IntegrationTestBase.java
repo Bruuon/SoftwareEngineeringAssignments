@@ -9,6 +9,10 @@ import elm.entity.Dish;
 import elm.entity.Merchant;
 import elm.entity.Shop;
 import elm.entity.User;
+import elm.coupon.constant.TemplateStatus;
+import elm.coupon.constant.ValidMode;
+import elm.coupon.entity.CouponTemplate;
+import elm.coupon.mapper.CouponTemplateMapper;
 import elm.filter.LoginCheckFilter;
 import elm.mapper.AddressBookMapper;
 import elm.mapper.CategoryMapper;
@@ -61,6 +65,9 @@ public abstract class IntegrationTestBase {
 
     @Autowired
     protected AddressBookMapper addressBookMapper;
+
+    @Autowired
+    protected CouponTemplateMapper couponTemplateMapper;
 
     protected User newUser(String phone) {
         User user = new User();
@@ -133,6 +140,25 @@ public abstract class IntegrationTestBase {
         address.setIsDefault(1);
         addressBookMapper.insert(address);
         return address;
+    }
+
+    /** 生效中的红包模板：领取后 72 小时有效。金额单位为分 */
+    protected CouponTemplate newActiveTemplate(String name, int type, long faceCents, long thresholdCents,
+                                               int stock, int perUserLimit) {
+        CouponTemplate t = new CouponTemplate();
+        t.setName(name);
+        t.setType(type);
+        t.setFaceValue(faceCents);
+        t.setThreshold(thresholdCents);
+        t.setValidMode(ValidMode.RELATIVE);
+        t.setValidHours(72);
+        t.setTotalStock(stock);
+        t.setRemainingStock(stock);
+        t.setPerUserLimit(perUserLimit);
+        t.setStatus(TemplateStatus.ACTIVE);
+        t.setInflatable(false);
+        couponTemplateMapper.insert(t);
+        return t;
     }
 
     /** 已登录的 Session，过滤器据此放行并写入 BaseContext */

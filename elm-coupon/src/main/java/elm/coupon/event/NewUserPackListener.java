@@ -48,7 +48,7 @@ public class NewUserPackListener {
     }
 
     /** 供测试注入配置 */
-    void setTemplateIds(List<Long> templateIds) {
+    public void setTemplateIds(List<Long> templateIds) {
         this.templateIds = templateIds;
     }
 }
