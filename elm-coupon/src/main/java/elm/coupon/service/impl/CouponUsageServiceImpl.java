@@ -16,6 +16,7 @@ import elm.coupon.mapper.CouponTemplateMapper;
 import elm.coupon.model.CouponOption;
 import elm.coupon.model.Evaluation;
 import elm.coupon.model.OrderSnapshot;
+import elm.coupon.policy.CostSharePolicy;
 import elm.coupon.rule.CouponRuleRegistry;
 import elm.coupon.service.CouponUsageService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,6 +54,9 @@ public class CouponUsageServiceImpl implements CouponUsageService {
 
     @Autowired
     private CouponRuleRegistry ruleRegistry;
+
+    @Autowired
+    private CostSharePolicy costSharePolicy;
 
     private Clock clock = Clock.systemDefaultZone();
 
