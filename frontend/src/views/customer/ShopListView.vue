@@ -26,8 +26,13 @@
         @click="enterShop(shop)"
       >
         <div class="shop-cover">
-          <span v-if="!shop.logo">店铺</span>
-          <img v-else :src="shop.logo" :alt="shop.shopName" />
+          <span v-if="!visibleLogos[shop.id]">店铺</span>
+          <img
+            v-else
+            :src="normalizeImagePath(shop.logo)"
+            :alt="shop.shopName || '店铺图片'"
+            @error="hideLogo(shop.id)"
+          />
         </div>
         <div class="shop-info">
           <div class="shop-title">
@@ -60,6 +65,7 @@ const instance = getCurrentInstance()
 const loading = ref(false)
 const errorMessage = ref('')
 const shops = ref([])
+const visibleLogos = ref({})
 
 const loadShops = async () => {
   loading.value = true
@@ -67,9 +73,13 @@ const loadShops = async () => {
   try {
     const page = await getShops({ status: 1, page: 1, pageSize: 10 })
     shops.value = page?.records || []
+    visibleLogos.value = Object.fromEntries(
+      shops.value.map((shop) => [shop.id, Boolean(shop.logo)]),
+    )
   } catch (error) {
     errorMessage.value = error?.message || '店铺加载失败'
     shops.value = []
+    visibleLogos.value = {}
   } finally {
     loading.value = false
   }
@@ -78,6 +88,19 @@ const loadShops = async () => {
 const enterShop = (shop) => {
   if (shop.businessStatus !== 1) return
   instance?.proxy?.$router?.push(`/customer/shops/${shop.id}`)
+}
+
+const normalizeImagePath = (path) => {
+  if (!path) return ''
+  if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) return path
+  return `/${path}`
+}
+
+const hideLogo = (shopId) => {
+  visibleLogos.value = {
+    ...visibleLogos.value,
+    [shopId]: false,
+  }
 }
 
 onMounted(loadShops)
