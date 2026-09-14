@@ -17,10 +17,13 @@ public final class CouponType {
     /** 品类：限指定分类，规则同满减 */
     public static final int CATEGORY = 4;
 
+    /** 免配送费（CR-2）：优惠作用于配送费而不是商品金额。面额 0 表示全免 */
+    public static final int FREE_DELIVERY = 5;
+
     private CouponType() {
     }
 
     public static boolean isValid(Integer type) {
-        return type != null && type >= NO_THRESHOLD && type <= CATEGORY;
+        return type != null && type >= NO_THRESHOLD && type <= FREE_DELIVERY;
     }
 }

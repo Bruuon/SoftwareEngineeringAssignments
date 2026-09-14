@@ -480,6 +480,22 @@ class OrderServiceImplTest {
         assertEquals(0, new BigDecimal("29.70").compareTo(order.getPayableAmount()));
     }
 
+    @Test
+    @DisplayName("CR-2 免配送费券：应付减去配送费，商品金额不动")
+    void create_freeDeliveryCouponWaivesFee() {
+        givenShopFees(SHOP_A, "0", "3.00");
+        givenCart(dishRow(1L, DISH_ID, 3));                      // 29.70
+        givenCouponEvaluates("FREE1", 300);
+
+        orderService.create(orderDTOWithCoupon("FREE1"));
+
+        Order order = capturedOrder();
+        assertEquals(0, new BigDecimal("29.70").compareTo(order.getAmount()));
+        assertEquals(0, new BigDecimal("3.00").compareTo(order.getDiscountAmount()));
+        assertEquals(0, new BigDecimal("3.00").compareTo(order.getDeliveryFee()), "配送费本身照记");
+        assertEquals(0, new BigDecimal("29.70").compareTo(order.getPayableAmount()), "29.70 − 3 + 3");
+    }
+
     // ---------------- 红包 ----------------
 
     @Test

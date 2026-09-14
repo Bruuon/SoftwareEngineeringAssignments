@@ -44,3 +44,17 @@
 **新增测试**：`ShopDeliveryConfigTest` 4 条、`OrderServiceImplTest` 5 条、`CartServiceImplTest` 1 条、`OrderIT` 1 条真库用例，共 11 条；`OrderControllerSliceTest` 一条改期望。
 
 **回归结果**：`mvn clean test` 612 条全绿。红灯报告 `test-reports/35-delivery-fee-red/`，绿灯 `36-delivery-fee-green/`。
+
+## CR-2 免配送费红包 T5（2026-09-15）
+
+**变更内容**：新增一种红包类型，优惠作用对象从"商品金额"变为"配送费"。面额 0 表示全免，否则最多减面额；门槛仍按商品金额算（"满 20 免运费"）。
+
+**设计**：
+- 新增 `FreeDeliveryRule` 一个策略类，注册表自动收集，**四种老规则一行不动**。
+- `Evaluation` 增加 `target`（ITEMS / DELIVERY），使用服务按作用对象封顶（配送费券按配送费封顶，不再被商品金额截断）。
+- 交易模块**零改动**：应付公式 `amount − discount + deliveryFee` 本就与作用对象无关，`OrderServiceImplTest` 新增的免运费用例在红灯阶段即通过，证明了这一点。
+- 前端通过 `CouponOptionVO.target` 知道把折扣画在哪一行。
+
+**触及文件**：待回填
+**新增测试**：待回填
+**回归结果**：待回填

@@ -273,6 +273,32 @@ class CouponIT extends IntegrationTestBase {
         assertEquals(1, orderMapper.selectCount(new LambdaQueryWrapper<Order>().eq(Order::getUserId, alice.getId())));
     }
 
+    // ---------------- CR-2 免配送费券 ----------------
+
+    @Test
+    @DisplayName("免配送费券真库走一遍：评估作用于配送费，下单后应付等于商品金额")
+    void order_withFreeDeliveryCoupon() throws Exception {
+        shopA.setDeliveryFee(new BigDecimal("3.00"));
+        shopMapper.updateById(shopA);
+        CouponTemplate freeDelivery = newActiveTemplate("满 20 免运费", CouponType.FREE_DELIVERY, 0, 2000, 100, 1);
+        String code = claimAndGetCode(alice, "{\"templateId\":" + freeDelivery.getId() + ",\"requestId\":\"req-fd\"}");
+        addToCart(alice, dish1550, 2);                            // 31.00
+
+        mockMvc.perform(get("/api/v1/orders/coupon-options")
+                        .param("shopId", String.valueOf(shopA.getId())).session(sessionOf(alice)))
+                .andExpect(jsonPath("$.data[0].usable").value(true))
+                .andExpect(jsonPath("$.data[0].discount").value(3.00))
+                .andExpect(jsonPath("$.data[0].target").value("DELIVERY"));
+
+        mockMvc.perform(post("/api/v1/orders").session(sessionOf(alice))
+                        .contentType(MediaType.APPLICATION_JSON).content(orderBody(code)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.amount").value(31.00))
+                .andExpect(jsonPath("$.data.deliveryFee").value(3.00))
+                .andExpect(jsonPath("$.data.discountAmount").value(3.00))
+                .andExpect(jsonPath("$.data.payableAmount").value(31.00));
+    }
+
     // ---------------- CR-6 过期召回 ----------------
 
     @Test

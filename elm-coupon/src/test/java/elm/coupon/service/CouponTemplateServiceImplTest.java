@@ -202,6 +202,22 @@ class CouponTemplateServiceImplTest {
         assertThrows(ParamException.class, () -> templateService.create(noTimes));
     }
 
+    @Test
+    @DisplayName("CR-2 免配送费券允许面额为 0（表示全免）")
+    void create_allowsZeroFaceValueForFreeDelivery() {
+        CreateTemplateDTO dto = fullReduction();
+        dto.setName("满 20 免运费");
+        dto.setType(CouponType.FREE_DELIVERY);
+        dto.setFaceValue(BigDecimal.ZERO);
+        dto.setThreshold(new BigDecimal("20.00"));
+
+        templateService.create(dto);
+
+        CouponTemplate saved = captured();
+        assertEquals(0L, saved.getFaceValue());
+        assertEquals(CouponType.FREE_DELIVERY, saved.getType());
+    }
+
     // ---------------- 状态机 ----------------
 
     @Test

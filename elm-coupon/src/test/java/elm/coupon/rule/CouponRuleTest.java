@@ -174,6 +174,61 @@ class CouponRuleTest {
     }
 
     @Nested
+    @DisplayName("T5 免配送费（CR-2）")
+    class FreeDelivery {
+
+        private final CouponRule rule = new FreeDeliveryRule();
+
+        @Test
+        @DisplayName("面额为 0 表示配送费全免，优惠作用于配送费")
+        void waivesWholeFeeWhenFaceValueZero() {
+            Evaluation e = rule.evaluate(template(CouponType.FREE_DELIVERY, 0), 0, orderWithFee(3000, 300));
+            assertTrue(e.isUsable());
+            assertEquals(300, e.getDiscount());
+            assertEquals(Evaluation.Target.DELIVERY, e.getTarget());
+        }
+
+        @Test
+        @DisplayName("有面额时最多减面额")
+        void capsAtFaceValue() {
+            Evaluation e = rule.evaluate(template(CouponType.FREE_DELIVERY, 0), 200, orderWithFee(3000, 500));
+            assertEquals(200, e.getDiscount());
+        }
+
+        @Test
+        @DisplayName("面额超过配送费时只减到配送费，不倒找")
+        void capsAtFee() {
+            Evaluation e = rule.evaluate(template(CouponType.FREE_DELIVERY, 0), 500, orderWithFee(3000, 200));
+            assertEquals(200, e.getDiscount());
+        }
+
+        @Test
+        @DisplayName("本单没有配送费时不可用并说明")
+        void rejectsWhenNoDeliveryFee() {
+            Evaluation e = rule.evaluate(template(CouponType.FREE_DELIVERY, 0), 0, orderWithFee(3000, 0));
+            assertFalse(e.isUsable());
+            assertTrue(e.getReason().contains("配送费"));
+        }
+
+        @Test
+        @DisplayName("门槛按商品金额算：满 20 免运费，商品 15 元不可用")
+        void rejectsBelowThreshold() {
+            Evaluation e = rule.evaluate(template(CouponType.FREE_DELIVERY, 2000), 0, orderWithFee(1500, 300));
+            assertFalse(e.isUsable());
+            assertTrue(e.getReason().contains("还差"));
+        }
+
+        @Test
+        @DisplayName("现有四种规则的评估结果作用于商品金额，不受新类型影响")
+        void existingRulesTargetItems() {
+            assertEquals(Evaluation.Target.ITEMS,
+                    new NoThresholdRule().evaluate(template(CouponType.NO_THRESHOLD, 0), 500, orderWithFee(3000, 300)).getTarget());
+            assertEquals(Evaluation.Target.ITEMS,
+                    new FullReductionRule().evaluate(template(CouponType.FULL_REDUCTION, 0), 500, orderWithFee(3000, 300)).getTarget());
+        }
+    }
+
+    @Nested
     @DisplayName("注册表")
     class Registry {
 
@@ -181,10 +236,12 @@ class CouponRuleTest {
         @DisplayName("按类型分发到对应规则")
         void resolvesEachType() {
             CouponRuleRegistry registry = new CouponRuleRegistry(Arrays.asList(
-                    new NoThresholdRule(), new FullReductionRule(), new DiscountRule(), new CategoryRule()));
+                    new NoThresholdRule(), new FullReductionRule(), new DiscountRule(), new CategoryRule(),
+                    new FreeDeliveryRule()));
 
             assertEquals(CouponType.NO_THRESHOLD, registry.forType(CouponType.NO_THRESHOLD).type());
             assertEquals(CouponType.DISCOUNT, registry.forType(CouponType.DISCOUNT).type());
+            assertEquals(CouponType.FREE_DELIVERY, registry.forType(CouponType.FREE_DELIVERY).type());
         }
 
         @Test
@@ -216,5 +273,11 @@ class CouponRuleTest {
     static OrderSnapshot order(long itemsTotal) {
         return new OrderSnapshot(7L, itemsTotal,
                 Collections.singletonList(new OrderSnapshot.Line(1L, itemsTotal)));
+    }
+
+    static OrderSnapshot orderWithFee(long itemsTotal, long deliveryFee) {
+        OrderSnapshot o = order(itemsTotal);
+        o.setDeliveryFee(deliveryFee);
+        return o;
     }
 }

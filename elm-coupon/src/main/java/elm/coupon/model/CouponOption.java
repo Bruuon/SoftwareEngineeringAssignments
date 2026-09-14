@@ -44,4 +44,8 @@ public class CouponOption {
     public String getReason() {
         return evaluation.getReason();
     }
+
+    public Evaluation.Target getTarget() {
+        return evaluation.getTarget();
+    }
 }

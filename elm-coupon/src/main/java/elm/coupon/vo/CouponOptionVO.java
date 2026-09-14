@@ -34,6 +34,9 @@ public class CouponOptionVO {
     /** 不可用的原因，可用时为 null */
     private String reason;
 
+    /** 优惠作用于哪一项：ITEMS 商品金额 / DELIVERY 配送费。前端据此把折扣画在对应那一行 */
+    private String target;
+
     public static CouponOptionVO from(CouponOption option) {
         CouponOptionVO vo = new CouponOptionVO();
         vo.setCode(option.getCoupon().getCode());
@@ -45,6 +48,7 @@ public class CouponOptionVO {
         vo.setUsable(option.isUsable());
         vo.setDiscount(Money.toYuan(option.getDiscount()));
         vo.setReason(option.getReason());
+        vo.setTarget(option.getTarget().name());
         return vo;
     }
 }

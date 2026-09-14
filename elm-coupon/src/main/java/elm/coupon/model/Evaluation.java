@@ -6,24 +6,42 @@ package elm.coupon.model;
  */
 public final class Evaluation {
 
+    /** 优惠作用于哪一项金额。CR-2 之前只有商品金额 */
+    public enum Target {
+        ITEMS, DELIVERY
+    }
+
     private final boolean usable;
 
     private final long discount;
 
     private final String reason;
 
-    private Evaluation(boolean usable, long discount, String reason) {
+    private final Target target;
+
+    private Evaluation(boolean usable, long discount, String reason, Target target) {
         this.usable = usable;
         this.discount = discount;
         this.reason = reason;
+        this.target = target;
     }
 
+    /** 作用于商品金额 */
     public static Evaluation usable(long discount) {
-        return new Evaluation(true, discount, null);
+        return new Evaluation(true, discount, null, Target.ITEMS);
+    }
+
+    /** 作用于配送费 */
+    public static Evaluation usableOnDelivery(long discount) {
+        return new Evaluation(true, discount, null, Target.DELIVERY);
     }
 
     public static Evaluation unusable(String reason) {
-        return new Evaluation(false, 0L, reason);
+        return new Evaluation(false, 0L, reason, Target.ITEMS);
+    }
+
+    public Target getTarget() {
+        return target;
     }
 
     public boolean isUsable() {

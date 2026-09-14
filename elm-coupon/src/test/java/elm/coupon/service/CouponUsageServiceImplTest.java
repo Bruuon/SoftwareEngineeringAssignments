@@ -84,7 +84,8 @@ class CouponUsageServiceImplTest {
 
     @Spy
     private CouponRuleRegistry ruleRegistry = new CouponRuleRegistry(Arrays.asList(
-            new NoThresholdRule(), new FullReductionRule(), new DiscountRule(), new CategoryRule()));
+            new NoThresholdRule(), new FullReductionRule(), new DiscountRule(), new CategoryRule(),
+            new elm.coupon.rule.FreeDeliveryRule()));
 
     /** CR-1：商家封顶 5 元 */
     @Spy
@@ -208,6 +209,22 @@ class CouponUsageServiceImplTest {
 
         assertTrue(capturedListSql().contains("status"), "查询条件要过滤状态");
         assertTrue(capturedListSql().contains("user_id"), "只查自己的券");
+    }
+
+    @Test
+    @DisplayName("CR-2 免配送费券按配送费封顶，不按商品金额封顶")
+    void evaluate_freeDeliveryCapsAtFee() {
+        CouponTemplate t = noThreshold(20L, 0);
+        t.setType(CouponType.FREE_DELIVERY);
+        givenTemplates(t);
+        when(couponMapper.selectOne(any())).thenReturn(coupon(5L, t));
+        OrderSnapshot cheapOrderExpensiveFee = order(100);       // 商品 1 元
+        cheapOrderExpensiveFee.setDeliveryFee(300);              // 配送费 3 元
+
+        CouponOption option = usageService.evaluate("CODE5", cheapOrderExpensiveFee);
+
+        assertEquals(300, option.getDiscount(), "作用于配送费的优惠不能被商品金额 1 元截断");
+        assertEquals(elm.coupon.model.Evaluation.Target.DELIVERY, option.getTarget());
     }
 
     // ---------------- 核销 ----------------
