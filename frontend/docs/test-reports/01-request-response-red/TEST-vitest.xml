@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="4" failures="3" errors="0" time="0.038035">
+    <testsuite name="src/utils/request.test.js" timestamp="2026-09-11T14:31:41.608Z" hostname="上道卷织" tests="3" failures="3" errors="0" skipped="0" time="0.0315133">
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; returns data when the backend result is successful" time="0.0214189">
+            <failure message="expected { data: { code: 1, …(2) }, …(4) } to deeply equal { id: 1, name: &apos;测试用户&apos; }" type="AssertionError">
+AssertionError: expected { data: { code: 1, …(2) }, …(4) } to deeply equal { id: 1, name: &apos;测试用户&apos; }
+
+- Expected
++ Received
+
+  {
++   &quot;config&quot;: {
++     &quot;adapter&quot;: [Function anonymous],
++     &quot;allowAbsoluteUrls&quot;: true,
++     &quot;baseURL&quot;: &quot;/api/v1&quot;,
++     &quot;data&quot;: undefined,
++     &quot;env&quot;: {
++       &quot;Blob&quot;: [Function Blob],
++       &quot;FormData&quot;: [Function FormData],
++     },
++     &quot;headers&quot;: {
++       &quot;Accept&quot;: &quot;application/json, text/plain, */*&quot;,
++     },
++     &quot;maxBodyLength&quot;: -1,
++     &quot;maxContentLength&quot;: -1,
++     &quot;method&quot;: &quot;get&quot;,
++     &quot;timeout&quot;: 10000,
++     &quot;transformRequest&quot;: [
++       [Function transformRequest],
++     ],
++     &quot;transformResponse&quot;: [
++       [Function transformResponse],
++     ],
++     &quot;transitional&quot;: {
++       &quot;advertiseZstdAcceptEncoding&quot;: false,
++       &quot;clarifyTimeoutError&quot;: false,
++       &quot;forcedJSONParsing&quot;: true,
++       &quot;legacyInterceptorReqResOrdering&quot;: true,
++       &quot;silentJSONParsing&quot;: true,
++       &quot;validateStatusUndefinedResolves&quot;: true,
++     },
++     &quot;url&quot;: &quot;/test&quot;,
++     &quot;validateStatus&quot;: [Function validateStatus],
++     &quot;withCredentials&quot;: true,
++     &quot;xsrfCookieName&quot;: &quot;XSRF-TOKEN&quot;,
++     &quot;xsrfHeaderName&quot;: &quot;X-XSRF-TOKEN&quot;,
++   },
++   &quot;data&quot;: {
++     &quot;code&quot;: 1,
++     &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;测试用户&quot;,
++     },
++     &quot;msg&quot;: &quot;操作成功&quot;,
++   },
++   &quot;headers&quot;: {},
++   &quot;status&quot;: 200,
++   &quot;statusText&quot;: &quot;OK&quot;,
+  }
+
+ ❯ src/utils/request.test.js:37:24
+            </failure>
+        </testcase>
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; throws the backend message when the business result fails" time="0.0051749">
+            <failure message="promise resolved &quot;{ data: { code: +0, …(2) }, …(4) }&quot; instead of rejecting" type="AssertionError">
+AssertionError: promise resolved &quot;{ data: { code: +0, …(2) }, …(4) }&quot; instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   &quot;message&quot;: &quot;rejected promise&quot;,
++ {
++   &quot;config&quot;: {
++     &quot;adapter&quot;: [Function anonymous],
++     &quot;allowAbsoluteUrls&quot;: true,
++     &quot;baseURL&quot;: &quot;/api/v1&quot;,
++     &quot;data&quot;: undefined,
++     &quot;env&quot;: {
++       &quot;Blob&quot;: [Function Blob],
++       &quot;FormData&quot;: [Function FormData],
++     },
++     &quot;headers&quot;: {
++       &quot;Accept&quot;: &quot;application/json, text/plain, */*&quot;,
++     },
++     &quot;maxBodyLength&quot;: -1,
++     &quot;maxContentLength&quot;: -1,
++     &quot;method&quot;: &quot;get&quot;,
++     &quot;timeout&quot;: 10000,
++     &quot;transformRequest&quot;: [
++       [Function transformRequest],
++     ],
++     &quot;transformResponse&quot;: [
++       [Function transformResponse],
++     ],
++     &quot;transitional&quot;: {
++       &quot;advertiseZstdAcceptEncoding&quot;: false,
++       &quot;clarifyTimeoutError&quot;: false,
++       &quot;forcedJSONParsing&quot;: true,
++       &quot;legacyInterceptorReqResOrdering&quot;: true,
++       &quot;silentJSONParsing&quot;: true,
++       &quot;validateStatusUndefinedResolves&quot;: true,
++     },
++     &quot;url&quot;: &quot;/test&quot;,
++     &quot;validateStatus&quot;: [Function validateStatus],
++     &quot;withCredentials&quot;: true,
++     &quot;xsrfCookieName&quot;: &quot;XSRF-TOKEN&quot;,
++     &quot;xsrfHeaderName&quot;: &quot;X-XSRF-TOKEN&quot;,
++   },
++   &quot;data&quot;: {
++     &quot;code&quot;: 0,
++     &quot;data&quot;: null,
++     &quot;msg&quot;: &quot;库存不足&quot;,
++   },
++   &quot;headers&quot;: {},
++   &quot;status&quot;: 200,
++   &quot;statusText&quot;: &quot;OK&quot;,
+  }
+
+ ❯ src/utils/request.test.js:55:10
+            </failure>
+        </testcase>
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; returns null for a 204 response" time="0.0017883">
+            <failure message="expected { data: null, status: 204, …(3) } to be null" type="AssertionError">
+AssertionError: expected { data: null, status: 204, …(3) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  &quot;config&quot;: {
+    &quot;adapter&quot;: [Function anonymous],
+    &quot;allowAbsoluteUrls&quot;: true,
+    &quot;baseURL&quot;: &quot;/api/v1&quot;,
+    &quot;data&quot;: undefined,
+    &quot;env&quot;: {
+      &quot;Blob&quot;: [Function Blob],
+      &quot;FormData&quot;: [Function FormData],
+    },
+    &quot;headers&quot;: AxiosHeaders {
+      &quot;Accept&quot;: &quot;application/json, text/plain, */*&quot;,
+      &quot;Content-Type&quot;: undefined,
+    },
+    &quot;maxBodyLength&quot;: -1,
+    &quot;maxContentLength&quot;: -1,
+    &quot;method&quot;: &quot;get&quot;,
+    &quot;timeout&quot;: 10000,
+    &quot;transformRequest&quot;: [
+      [Function transformRequest],
+    ],
+    &quot;transformResponse&quot;: [
+      [Function transformResponse],
+    ],
+    &quot;transitional&quot;: {
+      &quot;advertiseZstdAcceptEncoding&quot;: false,
+      &quot;clarifyTimeoutError&quot;: false,
+      &quot;forcedJSONParsing&quot;: true,
+      &quot;legacyInterceptorReqResOrdering&quot;: true,
+      &quot;silentJSONParsing&quot;: true,
+      &quot;validateStatusUndefinedResolves&quot;: true,
+    },
+    &quot;url&quot;: &quot;/test&quot;,
+    &quot;validateStatus&quot;: [Function validateStatus],
+    &quot;withCredentials&quot;: true,
+    &quot;xsrfCookieName&quot;: &quot;XSRF-TOKEN&quot;,
+    &quot;xsrfHeaderName&quot;: &quot;X-XSRF-TOKEN&quot;,
+  },
+  &quot;data&quot;: null,
+  &quot;headers&quot;: AxiosHeaders {},
+  &quot;status&quot;: 204,
+  &quot;statusText&quot;: &quot;No Content&quot;,
+}
+
+ ❯ src/utils/request.test.js:66:24
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/environment.test.js" timestamp="2026-09-11T14:31:41.623Z" hostname="上道卷织" tests="1" failures="0" errors="0" skipped="0" time="0.0065217">
+        <testcase classname="tests/environment.test.js" name="frontend test environment &gt; provides a browser-like DOM environment" time="0.0042516">
+        </testcase>
+    </testsuite>
+</testsuites>

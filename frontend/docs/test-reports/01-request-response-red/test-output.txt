@@ -1,0 +1,214 @@
+
+> eleme-lite-frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.0.0 D:/eleme-lite/frontend
+
+ ✓ tests/environment.test.js (1 test) 7ms
+ ❯ src/utils/request.test.js (3 tests | 3 failed) 31ms
+   ❯ request response handling (3)
+     × returns data when the backend result is successful 20ms
+     × throws the backend message when the business result fails 6ms
+     × returns null for a 204 response 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/utils/request.test.js > request response handling > returns data when the backend result is successful
+AssertionError: expected { data: { code: 1, …(2) }, …(4) } to deeply equal { id: 1, name: '测试用户' }
+
+- Expected
++ Received
+
+  {
++   "config": {
++     "adapter": [Function anonymous],
++     "allowAbsoluteUrls": true,
++     "baseURL": "/api/v1",
++     "data": undefined,
++     "env": {
++       "Blob": [Function Blob],
++       "FormData": [Function FormData],
++     },
++     "headers": {
++       "Accept": "application/json, text/plain, */*",
++     },
++     "maxBodyLength": -1,
++     "maxContentLength": -1,
++     "method": "get",
++     "timeout": 10000,
++     "transformRequest": [
++       [Function transformRequest],
++     ],
++     "transformResponse": [
++       [Function transformResponse],
++     ],
++     "transitional": {
++       "advertiseZstdAcceptEncoding": false,
++       "clarifyTimeoutError": false,
++       "forcedJSONParsing": true,
++       "legacyInterceptorReqResOrdering": true,
++       "silentJSONParsing": true,
++       "validateStatusUndefinedResolves": true,
++     },
++     "url": "/test",
++     "validateStatus": [Function validateStatus],
++     "withCredentials": true,
++     "xsrfCookieName": "XSRF-TOKEN",
++     "xsrfHeaderName": "X-XSRF-TOKEN",
++   },
++   "data": {
++     "code": 1,
++     "data": {
+        "id": 1,
+        "name": "测试用户",
++     },
++     "msg": "操作成功",
++   },
++   "headers": {},
++   "status": 200,
++   "statusText": "OK",
+  }
+
+ ❯ src/utils/request.test.js:37:24
+     35|         })
+     36|
+     37|         expect(result).toEqual({
+       |                        ^
+     38|             id: 1,
+     39|             name: '测试用户',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/utils/request.test.js > request response handling > throws the backend message when the business result fails
+AssertionError: promise resolved "{ data: { code: +0, …(2) }, …(4) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "config": {
++     "adapter": [Function anonymous],
++     "allowAbsoluteUrls": true,
++     "baseURL": "/api/v1",
++     "data": undefined,
++     "env": {
++       "Blob": [Function Blob],
++       "FormData": [Function FormData],
++     },
++     "headers": {
++       "Accept": "application/json, text/plain, */*",
++     },
++     "maxBodyLength": -1,
++     "maxContentLength": -1,
++     "method": "get",
++     "timeout": 10000,
++     "transformRequest": [
++       [Function transformRequest],
++     ],
++     "transformResponse": [
++       [Function transformResponse],
++     ],
++     "transitional": {
++       "advertiseZstdAcceptEncoding": false,
++       "clarifyTimeoutError": false,
++       "forcedJSONParsing": true,
++       "legacyInterceptorReqResOrdering": true,
++       "silentJSONParsing": true,
++       "validateStatusUndefinedResolves": true,
++     },
++     "url": "/test",
++     "validateStatus": [Function validateStatus],
++     "withCredentials": true,
++     "xsrfCookieName": "XSRF-TOKEN",
++     "xsrfHeaderName": "X-XSRF-TOKEN",
++   },
++   "data": {
++     "code": 0,
++     "data": null,
++     "msg": "库存不足",
++   },
++   "headers": {},
++   "status": 200,
++   "statusText": "OK",
+  }
+
+ ❯ src/utils/request.test.js:55:10
+     53|                 }),
+     54|             }),
+     55|         ).rejects.toThrow('库存不足')
+       |          ^
+     56|     })
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/utils/request.test.js > request response handling > returns null for a 204 response
+AssertionError: expected { data: null, status: 204, …(3) } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "config": {
+    "adapter": [Function anonymous],
+    "allowAbsoluteUrls": true,
+    "baseURL": "/api/v1",
+    "data": undefined,
+    "env": {
+      "Blob": [Function Blob],
+      "FormData": [Function FormData],
+    },
+    "headers": AxiosHeaders {
+      "Accept": "application/json, text/plain, */*",
+      "Content-Type": undefined,
+    },
+    "maxBodyLength": -1,
+    "maxContentLength": -1,
+    "method": "get",
+    "timeout": 10000,
+    "transformRequest": [
+      [Function transformRequest],
+    ],
+    "transformResponse": [
+      [Function transformResponse],
+    ],
+    "transitional": {
+      "advertiseZstdAcceptEncoding": false,
+      "clarifyTimeoutError": false,
+      "forcedJSONParsing": true,
+      "legacyInterceptorReqResOrdering": true,
+      "silentJSONParsing": true,
+      "validateStatusUndefinedResolves": true,
+    },
+    "url": "/test",
+    "validateStatus": [Function validateStatus],
+    "withCredentials": true,
+    "xsrfCookieName": "XSRF-TOKEN",
+    "xsrfHeaderName": "X-XSRF-TOKEN",
+  },
+  "data": null,
+  "headers": AxiosHeaders {},
+  "status": 204,
+  "statusText": "No Content",
+}
+
+ ❯ src/utils/request.test.js:66:24
+     64|         })
+     65|
+     66|         expect(result).toBeNull()
+       |                        ^
+     67|     })
+     68| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 1 passed (4)
+   Start at  22:31:19
+   Duration  2.08s (environment 88%, import 6%, transform 4%, worker 1%, tests 1%)
+
