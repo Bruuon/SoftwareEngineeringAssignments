@@ -49,6 +49,12 @@ public class CouponVO {
 
     private BigDecimal inflateMax;
 
+    /** 见 InflateMode */
+    private Integer inflateMode;
+
+    /** 任务模式下可做的任务与增幅（元），供前端画任务列表 */
+    private java.util.Map<String, BigDecimal> inflateTaskRules;
+
     /**
      * @param now 用来判定"待使用但已过期"——库里状态不一定及时更新（惰性过期）
      */

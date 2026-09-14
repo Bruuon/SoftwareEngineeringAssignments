@@ -218,6 +218,52 @@ class CouponTemplateServiceImplTest {
         assertEquals(CouponType.FREE_DELIVERY, saved.getType());
     }
 
+    @Test
+    @DisplayName("CR-4 可膨胀模板缺省随机模式")
+    void create_defaultsInflateModeToRandom() {
+        templateService.create(inflatable());
+
+        assertEquals(elm.coupon.constant.InflateMode.RANDOM, captured().getInflateMode());
+    }
+
+    @Test
+    @DisplayName("CR-4 任务模式：任务增幅按元传入、按分存为 JSON")
+    void create_storesTaskRulesAsCents() {
+        CreateTemplateDTO dto = inflatable();
+        dto.setInflateMode(elm.coupon.constant.InflateMode.TASK);
+        java.util.Map<String, BigDecimal> rules = new java.util.LinkedHashMap<>();
+        rules.put("BROWSE_SHOPS", new BigDecimal("2.00"));
+        rules.put("SHARE", new BigDecimal("3.00"));
+        dto.setInflateTaskRules(rules);
+        dto.setInflateMinStep(null);
+        dto.setInflateMaxStep(null);
+
+        templateService.create(dto);
+
+        CouponTemplate saved = captured();
+        assertEquals(elm.coupon.constant.InflateMode.TASK, saved.getInflateMode());
+        assertEquals(200L, elm.coupon.support.TaskRules.parse(saved.getInflateTaskRules()).get("BROWSE_SHOPS"));
+        assertEquals(300L, elm.coupon.support.TaskRules.parse(saved.getInflateTaskRules()).get("SHARE"));
+    }
+
+    @Test
+    @DisplayName("CR-4 任务模式必须配至少一个任务且增幅为正；随机模式仍要区间")
+    void create_validatesByInflateMode() {
+        CreateTemplateDTO noRules = inflatable();
+        noRules.setInflateMode(elm.coupon.constant.InflateMode.TASK);
+        noRules.setInflateTaskRules(java.util.Collections.emptyMap());
+        assertThrows(ParamException.class, () -> templateService.create(noRules));
+
+        CreateTemplateDTO zeroRule = inflatable();
+        zeroRule.setInflateMode(elm.coupon.constant.InflateMode.TASK);
+        zeroRule.setInflateTaskRules(java.util.Collections.singletonMap("SHARE", BigDecimal.ZERO));
+        assertThrows(ParamException.class, () -> templateService.create(zeroRule));
+
+        CreateTemplateDTO randomNoRange = inflatable();
+        randomNoRange.setInflateMinStep(null);
+        assertThrows(ParamException.class, () -> templateService.create(randomNoRange));
+    }
+
     // ---------------- 状态机 ----------------
 
     @Test

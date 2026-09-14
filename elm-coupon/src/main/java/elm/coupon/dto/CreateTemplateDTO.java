@@ -50,4 +50,10 @@ public class CreateTemplateDTO {
     private Integer inflateTimes;
 
     private Integer inflateValidHours;
+
+    /** 见 InflateMode，缺省随机 */
+    private Integer inflateMode;
+
+    /** 任务模式：任务类型 → 增幅（元） */
+    private java.util.Map<String, BigDecimal> inflateTaskRules;
 }

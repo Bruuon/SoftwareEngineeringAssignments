@@ -45,6 +45,9 @@ public class CouponLog implements Serializable {
     /** 触发来源：REGISTER / CLAIM / ORDER:{id} 等 */
     private String source;
 
+    /** 任务膨胀时完成的任务类型；随机膨胀与其他动作为 null */
+    private String taskType;
+
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 }

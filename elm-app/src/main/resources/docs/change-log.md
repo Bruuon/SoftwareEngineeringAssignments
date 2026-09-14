@@ -62,3 +62,17 @@
 **回归结果**：`mvn clean test` 626 条全绿。红灯报告 `test-reports/37-cr2-free-delivery-red/`，绿灯 `38-cr2-free-delivery-green/`。
 
 **顺带修的测试缺陷**：`CouponIT.claimAndGetCode` 原用正则从响应里抠券码，`getContentAsString()` 默认 ISO-8859-1 解码，中文"免"的 UTF-8 字节含 0x85（Java 正则 `.` 视为换行）导致匹配截断。改为 UTF-8 + Jackson 解析。
+
+## CR-4 任务制膨胀（2026-09-15）
+
+**变更内容**：膨胀由"随机增幅"改为可在"随机 / 任务"两种模式间二选一。任务模式下，完成指定任务（如浏览 3 家店铺 +2 元、分享 +3 元、连续登录 2 天 +5 元）获得固定增幅，同一任务每张券只能用一次。上限截断、次数、有效期收紧、幂等、并发规则两种模式共用。
+
+**设计**：
+- 新增 `InflateStrategy` 策略接口，`RandomInflateStrategy`（原逻辑搬入）与 `TaskInflateStrategy` 两个实现，`InflateStrategyRegistry` 按模板的 `inflate_mode` 分发。`CouponInflateService` 只把"涨多少"委托出去，其余规则不动。
+- 任务与增幅是模板上的 JSON 配置（`inflate_task_rules`），运营可配任意任务名，不写死三种。
+- 流水加 `task_type` 列，既做"同任务只用一次"的判定，也留审计。
+- **已知取舍**：任务是否真完成由前端上报，服务端只保证不重复计次；浏览计数、登录天数的真实核验需要账号/店铺模块配合，留作后续通过端口接入。
+
+**触及文件**：待回填
+**新增测试**：待回填
+**回归结果**：待回填

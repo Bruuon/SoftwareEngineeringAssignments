@@ -9,4 +9,7 @@ import lombok.Data;
 public class InflateDTO {
 
     private String requestId;
+
+    /** 任务模式必填：本次完成的任务类型，如 BROWSE_SHOPS / SHARE / LOGIN_STREAK */
+    private String taskType;
 }

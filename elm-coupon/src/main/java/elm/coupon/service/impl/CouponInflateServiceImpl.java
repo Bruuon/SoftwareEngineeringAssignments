@@ -15,6 +15,7 @@ import elm.coupon.mapper.CouponMapper;
 import elm.coupon.mapper.CouponTemplateMapper;
 import elm.coupon.service.CouponInflateService;
 import elm.coupon.support.Money;
+import elm.coupon.inflate.InflateStrategyRegistry;
 import elm.coupon.support.RandomSource;
 import elm.coupon.vo.InflateResultVO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +52,9 @@ public class CouponInflateServiceImpl implements CouponInflateService {
 
     private RandomSource random = RandomSource.DEFAULT;
 
+    @Autowired
+    private InflateStrategyRegistry strategies;
+
     public void setClock(Clock clock) {
         this.clock = clock;
     }
@@ -59,9 +63,18 @@ public class CouponInflateServiceImpl implements CouponInflateService {
         this.random = random;
     }
 
+    public void setStrategies(InflateStrategyRegistry strategies) {
+        this.strategies = strategies;
+    }
+
+    @Override
+    public InflateResultVO inflate(String couponCode, String requestId) {
+        return inflate(couponCode, requestId, null);
+    }
+
     @Override
     @Transactional
-    public InflateResultVO inflate(String couponCode, String requestId) {
+    public InflateResultVO inflate(String couponCode, String requestId, String taskType) {
         Coupon coupon = couponMapper.selectOne(new LambdaQueryWrapper<Coupon>().eq(Coupon::getCode, couponCode));
         if (coupon == null) {
             throw new NotFoundException("红包不存在");

@@ -17,4 +17,9 @@ public interface CouponInflateService {
      * @throws elm.common.exception.BusinessException  不可膨胀 / 次数用尽 / 已达上限 / 已使用或过期 / 并发冲突
      */
     InflateResultVO inflate(String couponCode, String requestId);
+
+    /**
+     * 带任务类型的膨胀。随机模式忽略 taskType；任务模式必填。
+     */
+    InflateResultVO inflate(String couponCode, String requestId, String taskType);
 }

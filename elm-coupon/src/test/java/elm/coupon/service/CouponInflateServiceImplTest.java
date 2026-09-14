@@ -11,6 +11,10 @@ import elm.common.exception.NotFoundException;
 import elm.coupon.constant.CouponAction;
 import elm.coupon.constant.CouponStatus;
 import elm.coupon.constant.CouponType;
+import elm.coupon.constant.InflateMode;
+import elm.coupon.inflate.InflateStrategyRegistry;
+import elm.coupon.inflate.RandomInflateStrategy;
+import elm.coupon.inflate.TaskInflateStrategy;
 import elm.coupon.entity.Coupon;
 import elm.coupon.entity.CouponLog;
 import elm.coupon.entity.CouponTemplate;
@@ -37,6 +41,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -73,6 +78,9 @@ class CouponInflateServiceImplTest {
     @InjectMocks
     private CouponInflateServiceImpl inflateService;
 
+    /** 随机策略的随机源由各用例按需替换 */
+    private final RandomInflateStrategy randomStrategy = new RandomInflateStrategy();
+
     private CouponTemplate template;
     private Coupon coupon;
 
@@ -87,7 +95,10 @@ class CouponInflateServiceImplTest {
     void setUp() {
         BaseContext.setCurrentUser(new LoginUser(CURRENT_USER, UserRole.CUSTOMER));
         inflateService.setClock(Clock.fixed(NOW.atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault()));
-        inflateService.setRandom((min, max) -> 300);            // 默认每次 +3 元
+        randomStrategy.setRandom((min, max) -> 300);            // 默认每次 +3 元
+        inflateService.setStrategies(new InflateStrategyRegistry(Arrays.asList(
+                randomStrategy, new TaskInflateStrategy(logMapper))));
+        when(logMapper.selectCount(any())).thenReturn(0);
         // 5 元起、上限 20、每次 [0.5, 8]、可膨 2 次、膨后 24h
         template = inflatable(500, 2000, 50, 800, 2, 24);
         coupon = coupon(template, 500, 0, NOW.plusDays(7));
@@ -120,7 +131,7 @@ class CouponInflateServiceImplTest {
     void inflate_drawsWithinConfiguredRange() {
         AtomicLong seenMin = new AtomicLong();
         AtomicLong seenMax = new AtomicLong();
-        inflateService.setRandom((min, max) -> {
+        randomStrategy.setRandom((min, max) -> {
             seenMin.set(min);
             seenMax.set(max);
             return min;
@@ -136,7 +147,7 @@ class CouponInflateServiceImplTest {
     @DisplayName("B2 累加后超过上限时截断到上限，一分不多")
     void inflate_capsAtMax() {
         coupon.setFaceValue(1900L);
-        inflateService.setRandom((min, max) -> 800);
+        randomStrategy.setRandom((min, max) -> 800);
 
         InflateResultVO result = inflateService.inflate(coupon.getCode(), "req-1");
 
@@ -147,7 +158,7 @@ class CouponInflateServiceImplTest {
     @Test
     @DisplayName("B6 取到区间下限时面额仍然增加，永不减少")
     void inflate_neverDecreases() {
-        inflateService.setRandom((min, max) -> min);
+        randomStrategy.setRandom((min, max) -> min);
 
         InflateResultVO result = inflateService.inflate(coupon.getCode(), "req-1");
 
@@ -246,6 +257,67 @@ class CouponInflateServiceImplTest {
         assertEquals(500L, log.getAmountBefore());
         assertEquals(800L, log.getAmountAfter());
         assertEquals("INFLATE:req-1", log.getSource());
+    }
+
+    // ---------------- CR-4 任务模式 ----------------
+
+    @Test
+    @DisplayName("任务模式：完成任务按配置固定涨，不走随机")
+    void inflate_taskMode_usesConfiguredIncrement() {
+        template.setInflateMode(InflateMode.TASK);
+        template.setInflateTaskRules("{\"BROWSE_SHOPS\":200,\"SHARE\":300}");
+        randomStrategy.setRandom((min, max) -> { throw new AssertionError("任务模式不该取随机数"); });
+
+        InflateResultVO result = inflateService.inflate(coupon.getCode(), "req-1", "SHARE");
+
+        assertEquals(800L, updatedCoupon().getFaceValue(), "5.00 + 3.00");
+        assertEquals("SHARE", result.getTaskType());
+    }
+
+    @Test
+    @DisplayName("任务模式的流水记下任务类型")
+    void inflate_taskMode_logsTaskType() {
+        template.setInflateMode(InflateMode.TASK);
+        template.setInflateTaskRules("{\"SHARE\":300}");
+
+        inflateService.inflate(coupon.getCode(), "req-1", "SHARE");
+
+        ArgumentCaptor<CouponLog> captor = ArgumentCaptor.forClass(CouponLog.class);
+        verify(logMapper).insert(captor.capture());
+        assertEquals("SHARE", captor.getValue().getTaskType());
+    }
+
+    @Test
+    @DisplayName("任务模式共用上限截断与有效期收紧")
+    void inflate_taskMode_sharesCommonRules() {
+        template.setInflateMode(InflateMode.TASK);
+        template.setInflateTaskRules("{\"LOGIN_STREAK\":500}");
+        coupon.setFaceValue(1800L);                                // 18 + 5 > 20
+
+        InflateResultVO result = inflateService.inflate(coupon.getCode(), "req-1", "LOGIN_STREAK");
+
+        assertEquals(2000L, updatedCoupon().getFaceValue(), "截断到上限");
+        assertTrue(result.isReachedMax());
+        assertEquals(NOW.plusHours(24), updatedCoupon().getValidTo(), "有效期同样收紧");
+    }
+
+    @Test
+    @DisplayName("任务模式缺任务类型返回 400 语义，不动券")
+    void inflate_taskMode_requiresTaskType() {
+        template.setInflateMode(InflateMode.TASK);
+        template.setInflateTaskRules("{\"SHARE\":300}");
+
+        assertThrows(elm.common.exception.ParamException.class,
+                () -> inflateService.inflate(coupon.getCode(), "req-1", null));
+        verify(couponMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("随机模式下传了任务类型也照常随机，不报错")
+    void inflate_randomMode_ignoresTaskType() {
+        inflateService.inflate(coupon.getCode(), "req-1", "SHARE");
+
+        assertEquals(800L, updatedCoupon().getFaceValue());
     }
 
     // ---------------- 权限与状态 ----------------

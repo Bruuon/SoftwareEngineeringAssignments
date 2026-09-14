@@ -302,6 +302,41 @@ class CouponIT extends IntegrationTestBase {
                 .andExpect(jsonPath("$.data.payableAmount").value(31.00));
     }
 
+    // ---------------- CR-4 任务制膨胀 ----------------
+
+    @Test
+    @DisplayName("任务模式真库走一遍：浏览 +2、分享 +3，重复分享 409，面额 5 → 7 → 10")
+    void inflate_taskMode_endToEnd() throws Exception {
+        CouponTemplate task = newActiveTemplate("任务膨胀券", CouponType.NO_THRESHOLD, 500, 0, 100, 1);
+        task.setInflatable(true);
+        task.setInflateMode(elm.coupon.constant.InflateMode.TASK);
+        task.setInflateTaskRules("{\"BROWSE_SHOPS\":200,\"SHARE\":300}");
+        task.setInflateMax(2000L);
+        task.setInflateTimes(5);
+        task.setInflateValidHours(24);
+        couponTemplateMapper.updateById(task);
+        String code = claimAndGetCode(alice, "{\"templateId\":" + task.getId() + ",\"requestId\":\"req-task\"}");
+
+        mockMvc.perform(post("/api/v1/coupons/" + code + "/inflations").session(sessionOf(alice))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"requestId\":\"t1\",\"taskType\":\"BROWSE_SHOPS\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.after").value(7.00));
+
+        mockMvc.perform(post("/api/v1/coupons/" + code + "/inflations").session(sessionOf(alice))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"requestId\":\"t2\",\"taskType\":\"SHARE\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.after").value(10.00));
+
+        mockMvc.perform(post("/api/v1/coupons/" + code + "/inflations").session(sessionOf(alice))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"requestId\":\"t3\",\"taskType\":\"SHARE\"}"))
+                .andExpect(status().isConflict());
+
+        assertEquals(1000L, couponsOf(alice).get(0).getFaceValue());
+    }
+
     // ---------------- CR-6 过期召回 ----------------
 
     @Test

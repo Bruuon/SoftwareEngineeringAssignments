@@ -84,6 +84,12 @@ public class CouponTemplate implements Serializable {
     /** 膨胀后剩余有效小时数 */
     private Integer inflateValidHours;
 
+    /** 见 InflateMode，默认随机 */
+    private Integer inflateMode;
+
+    /** 任务模式各任务的固定增幅（分），JSON 字符串：{"BROWSE_SHOPS":200,"SHARE":300} */
+    private String inflateTaskRules;
+
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
 

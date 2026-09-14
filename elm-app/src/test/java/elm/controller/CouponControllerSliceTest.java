@@ -196,7 +196,7 @@ class CouponControllerSliceTest {
         result.setAfter(new BigDecimal("8.00"));
         result.setDelta(new BigDecimal("3.00"));
         result.setRemainingTimes(1);
-        when(inflateService.inflate("ABC", "req-1")).thenReturn(result);
+        when(inflateService.inflate("ABC", "req-1", null)).thenReturn(result);
 
         mockMvc.perform(post("/api/v1/coupons/ABC/inflations")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -209,6 +209,20 @@ class CouponControllerSliceTest {
     }
 
     @Test
+    @DisplayName("CR-4 任务类型透传给 Service")
+    void inflate_passesTaskType() throws Exception {
+        InflateResultVO result = new InflateResultVO();
+        result.setTaskType("SHARE");
+        when(inflateService.inflate("ABC", "req-1", "SHARE")).thenReturn(result);
+
+        mockMvc.perform(post("/api/v1/coupons/ABC/inflations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"requestId\":\"req-1\",\"taskType\":\"SHARE\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.taskType").value("SHARE"));
+    }
+
+    @Test
     @DisplayName("膨胀必须带 requestId，缺失返回 400 且不调用 Service")
     void inflate_returns400WhenNoRequestId() throws Exception {
         mockMvc.perform(post("/api/v1/coupons/ABC/inflations")
@@ -216,13 +230,13 @@ class CouponControllerSliceTest {
                         .content("{}"))
                 .andExpect(status().isBadRequest());
 
-        verify(inflateService, never()).inflate(any(), any());
+        verify(inflateService, never()).inflate(any(), any(), any());
     }
 
     @Test
     @DisplayName("次数用尽 / 已达上限 / 不可膨胀返回 409")
     void inflate_returns409OnBusinessRule() throws Exception {
-        when(inflateService.inflate(anyString(), anyString())).thenThrow(new BusinessException("膨胀次数已用完"));
+        when(inflateService.inflate(anyString(), anyString(), any())).thenThrow(new BusinessException("膨胀次数已用完"));
 
         mockMvc.perform(post("/api/v1/coupons/ABC/inflations")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -234,7 +248,7 @@ class CouponControllerSliceTest {
     @Test
     @DisplayName("膨胀他人的券返回 403")
     void inflate_returns403ForOthers() throws Exception {
-        when(inflateService.inflate(anyString(), anyString())).thenThrow(new elm.common.exception.ForbiddenException("无权操作"));
+        when(inflateService.inflate(anyString(), anyString(), any())).thenThrow(new elm.common.exception.ForbiddenException("无权操作"));
 
         mockMvc.perform(post("/api/v1/coupons/ABC/inflations")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -245,7 +259,7 @@ class CouponControllerSliceTest {
     @Test
     @DisplayName("券码不存在返回 404")
     void inflate_returns404WhenMissing() throws Exception {
-        when(inflateService.inflate(anyString(), anyString())).thenThrow(new NotFoundException("红包不存在"));
+        when(inflateService.inflate(anyString(), anyString(), any())).thenThrow(new NotFoundException("红包不存在"));
 
         mockMvc.perform(post("/api/v1/coupons/NOPE/inflations")
                         .contentType(MediaType.APPLICATION_JSON)

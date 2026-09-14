@@ -25,4 +25,7 @@ public class InflateResultVO {
 
     /** 是否已到膨胀上限 */
     private boolean reachedMax;
+
+    /** 任务模式下本次完成的任务；随机模式为 null */
+    private String taskType;
 }
