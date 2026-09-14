@@ -1,0 +1,106 @@
+
+> eleme-lite-frontend@0.1.0 test
+> vitest run --reporter=default --reporter=junit --outputFile=docs/test-reports/02-customer-api-red/TEST-vitest.xml
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 D:/eleme-lite/frontend
+
+ ❯ src/api/order.test.js (0 test)
+ ❯ src/api/cart.test.js (0 test)
+ ❯ src/api/address.test.js (0 test)
+ ✓ tests/environment.test.js (1 test) 9ms
+ ❯ src/api/customerShop.test.js (0 test)
+ ✓ src/utils/request.test.js (3 tests) 28ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/address.test.js [ src/api/address.test.js ]
+Error: Failed to resolve import "./address" from "src/api/address.test.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: D:/eleme-lite/frontend/src/api/address.test.js:4:0
+  9  |  }))
+  10 |  const __vi_import_0__ = await import("../utils/request");
+  11 |  const __vi_import_1__ = await import("./address");
+     |                                       ^
+  12 |  import { beforeEach, describe, expect, it, vi } from 'vitest'
+  13 |  
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8393:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8390:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/node.js:26058:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26128:30
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26094:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8172:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19634:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/api/cart.test.js [ src/api/cart.test.js ]
+Error: Failed to resolve import "./cart" from "src/api/cart.test.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: D:/eleme-lite/frontend/src/api/cart.test.js:4:0
+  9  |  }))
+  10 |  const __vi_import_0__ = await import("../utils/request");
+  11 |  const __vi_import_1__ = await import("./cart");
+     |                                       ^
+  12 |  import { beforeEach, describe, expect, it, vi } from 'vitest'
+  13 |  
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8393:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8390:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/node.js:26058:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26128:30
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26094:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8172:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19634:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/api/customerShop.test.js [ src/api/customerShop.test.js ]
+Error: Failed to resolve import "./customerShop" from "src/api/customerShop.test.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: D:/eleme-lite/frontend/src/api/customerShop.test.js:4:0
+  9  |  }))
+  10 |  const __vi_import_0__ = await import("../utils/request");
+  11 |  const __vi_import_1__ = await import("./customerShop");
+     |                                       ^
+  12 |  import { beforeEach, describe, expect, it, vi } from 'vitest'
+  13 |  
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8393:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8390:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/node.js:26058:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26128:30
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26094:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8172:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19634:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/api/order.test.js [ src/api/order.test.js ]
+Error: Failed to resolve import "./order" from "src/api/order.test.js". Does the file exist?
+  Plugin: vite:import-analysis
+  File: D:/eleme-lite/frontend/src/api/order.test.js:4:0
+  9  |  }))
+  10 |  const __vi_import_0__ = await import("../utils/request");
+  11 |  const __vi_import_1__ = await import("./order");
+     |                                       ^
+  12 |  import { beforeEach, describe, expect, it, vi } from 'vitest'
+  13 |  
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8393:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8390:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/node.js:26058:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26128:30
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26094:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8172:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19634:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed | 2 passed (6)
+      Tests  4 passed (4)
+   Start at  16:51:35
+   Duration  4.92s (environment 95%, transform 3%, import 1%, worker 1%)
+
+JUNIT report written to D:/eleme-lite/frontend/docs/test-reports/02-customer-api-red/TEST-vitest.xml

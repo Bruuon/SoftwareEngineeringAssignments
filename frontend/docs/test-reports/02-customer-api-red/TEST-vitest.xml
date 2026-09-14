@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="8" failures="4" errors="0" time="0.0375925">
+    <testsuite name="src/api/address.test.js" timestamp="2026-09-14T08:51:40.473Z" hostname="上道卷织" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="src/api/address.test.js" name="src/api/address.test.js" time="0">
+            <failure message="Failed to resolve import &quot;./address&quot; from &quot;src/api/address.test.js&quot;. Does the file exist?" type="Error">
+Error: Failed to resolve import &quot;./address&quot; from &quot;src/api/address.test.js&quot;. Does the file exist?
+  Plugin: vite:import-analysis
+  File: D:/eleme-lite/frontend/src/api/address.test.js:4:0
+  9  |  }))
+  10 |  const __vi_import_0__ = await import(&quot;../utils/request&quot;);
+  11 |  const __vi_import_1__ = await import(&quot;./address&quot;);
+     |                                       ^
+  12 |  import { beforeEach, describe, expect, it, vi } from &apos;vitest&apos;
+  13 |  
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8393:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8390:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/node.js:26058:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26128:30
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26094:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8172:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19634:26
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/cart.test.js" timestamp="2026-09-14T08:51:40.479Z" hostname="上道卷织" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="src/api/cart.test.js" name="src/api/cart.test.js" time="0">
+            <failure message="Failed to resolve import &quot;./cart&quot; from &quot;src/api/cart.test.js&quot;. Does the file exist?" type="Error">
+Error: Failed to resolve import &quot;./cart&quot; from &quot;src/api/cart.test.js&quot;. Does the file exist?
+  Plugin: vite:import-analysis
+  File: D:/eleme-lite/frontend/src/api/cart.test.js:4:0
+  9  |  }))
+  10 |  const __vi_import_0__ = await import(&quot;../utils/request&quot;);
+  11 |  const __vi_import_1__ = await import(&quot;./cart&quot;);
+     |                                       ^
+  12 |  import { beforeEach, describe, expect, it, vi } from &apos;vitest&apos;
+  13 |  
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8393:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8390:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/node.js:26058:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26128:30
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26094:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8172:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19634:26
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/customerShop.test.js" timestamp="2026-09-14T08:51:40.484Z" hostname="上道卷织" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="src/api/customerShop.test.js" name="src/api/customerShop.test.js" time="0">
+            <failure message="Failed to resolve import &quot;./customerShop&quot; from &quot;src/api/customerShop.test.js&quot;. Does the file exist?" type="Error">
+Error: Failed to resolve import &quot;./customerShop&quot; from &quot;src/api/customerShop.test.js&quot;. Does the file exist?
+  Plugin: vite:import-analysis
+  File: D:/eleme-lite/frontend/src/api/customerShop.test.js:4:0
+  9  |  }))
+  10 |  const __vi_import_0__ = await import(&quot;../utils/request&quot;);
+  11 |  const __vi_import_1__ = await import(&quot;./customerShop&quot;);
+     |                                       ^
+  12 |  import { beforeEach, describe, expect, it, vi } from &apos;vitest&apos;
+  13 |  
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8393:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8390:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/node.js:26058:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26128:30
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26094:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8172:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19634:26
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/order.test.js" timestamp="2026-09-14T08:51:40.489Z" hostname="上道卷织" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="src/api/order.test.js" name="src/api/order.test.js" time="0">
+            <failure message="Failed to resolve import &quot;./order&quot; from &quot;src/api/order.test.js&quot;. Does the file exist?" type="Error">
+Error: Failed to resolve import &quot;./order&quot; from &quot;src/api/order.test.js&quot;. Does the file exist?
+  Plugin: vite:import-analysis
+  File: D:/eleme-lite/frontend/src/api/order.test.js:4:0
+  9  |  }))
+  10 |  const __vi_import_0__ = await import(&quot;../utils/request&quot;);
+  11 |  const __vi_import_1__ = await import(&quot;./order&quot;);
+     |                                       ^
+  12 |  import { beforeEach, describe, expect, it, vi } from &apos;vitest&apos;
+  13 |  
+ ❯ TransformPluginContext._formatLog node_modules/vite/dist/node/chunks/node.js:8393:39
+ ❯ TransformPluginContext.error node_modules/vite/dist/node/chunks/node.js:8390:14
+ ❯ normalizeUrl node_modules/vite/dist/node/chunks/node.js:26058:18
+ ❯ node_modules/vite/dist/node/chunks/node.js:26128:30
+ ❯ TransformPluginContext.transform node_modules/vite/dist/node/chunks/node.js:26094:4
+ ❯ EnvironmentPluginContainer.transform node_modules/vite/dist/node/chunks/node.js:8172:14
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/node.js:19634:26
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/utils/request.test.js" timestamp="2026-09-14T08:51:40.493Z" hostname="上道卷织" tests="3" failures="0" errors="0" skipped="0" time="0.0282656">
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; returns data when the backend result is successful" time="0.0109918">
+        </testcase>
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; throws the backend message when the business result fails" time="0.0122778">
+        </testcase>
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; returns null for a 204 response" time="0.0009211">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/environment.test.js" timestamp="2026-09-14T08:51:40.499Z" hostname="上道卷织" tests="1" failures="0" errors="0" skipped="0" time="0.0093269">
+        <testcase classname="tests/environment.test.js" name="frontend test environment &gt; provides a browser-like DOM environment" time="0.0062319">
+        </testcase>
+    </testsuite>
+</testsuites>
