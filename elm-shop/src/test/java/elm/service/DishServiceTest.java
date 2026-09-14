@@ -1413,4 +1413,53 @@ class DishServiceTest {
         dto.setFlavors(Collections.emptyList());
         return dto;
     }
+
+        // ==================== 删除菜品 ====================
+
+    
+  @Test
+void deleteProduct_shouldMarkDeleted_whenOwnerDeletes() {
+    Dish dish = existingDish();
+    when(dishMapper.selectById(100L)).thenReturn(dish);
+    when(dishMapper.deleteById(100L)).thenReturn(1);
+
+    dishService.deleteProduct(1L, 100L);
+
+    verify(dishMapper).deleteById(100L);
+    verify(dishMapper, never()).updateById(any());
+}
+
+    @Test
+    void deleteProduct_shouldThrowParamException_whenMerchantIdIsNull() {
+        assertThrows(ParamException.class,
+                () -> dishService.deleteProduct(null, 100L));
+        verify(dishMapper, never()).updateById(any());
+    }
+
+    @Test
+    void deleteProduct_shouldThrowParamException_whenProductIdIsNull() {
+        assertThrows(ParamException.class,
+                () -> dishService.deleteProduct(1L, null));
+        verify(dishMapper, never()).updateById(any());
+    }
+
+    @Test
+    void deleteProduct_shouldThrowNotFoundException_whenProductDoesNotExist() {
+        when(dishMapper.selectById(100L)).thenReturn(null);
+
+        assertThrows(NotFoundException.class,
+                () -> dishService.deleteProduct(1L, 100L));
+        verify(dishMapper, never()).updateById(any());
+    }
+
+    @Test
+    void deleteProduct_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant() {
+        when(dishMapper.selectById(100L)).thenReturn(existingDish());
+        doThrow(new ForbiddenException("无权操作该店铺"))
+                .when(shopService).assertOwnedBy(10L, 1L);
+
+        assertThrows(ForbiddenException.class,
+                () -> dishService.deleteProduct(1L, 100L));
+        verify(dishMapper, never()).updateById(any());
+    }
 }
