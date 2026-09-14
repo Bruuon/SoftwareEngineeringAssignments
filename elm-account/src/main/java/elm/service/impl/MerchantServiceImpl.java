@@ -48,18 +48,41 @@ public class MerchantServiceImpl implements MerchantService {
                 new LambdaQueryWrapper<Merchant>()
                         .eq(Merchant::getPhone, dto.getPhone().trim())
         );
+
         if (existMerchant != null) {
-            throw new DuplicateException("手机号已被注册");
+            Integer auditStatus = existMerchant.getAuditStatus();
+
+            // 已通过审核：不允许重复注册
+            if (auditStatus != null && auditStatus == 1) {
+                throw new DuplicateException("手机号已被注册");
+            }
+
+            // 待审核：不允许重复提交
+            if (auditStatus != null && auditStatus == 0) {
+                throw new DuplicateException("该手机号已提交申请，请等待审核");
+            }
+
+            // 被拒绝：允许重新提交，覆盖旧记录
+            existMerchant.setPassword(passwordEncoder.encode(dto.getPassword()));
+            existMerchant.setMerchantName(dto.getMerchantName().trim());
+            existMerchant.setContactName(dto.getContactName().trim());
+            existMerchant.setAuditStatus(0);      // 重新待审核
+            existMerchant.setAccountStatus(0);    // 账号保持禁用
+            existMerchant.setRejectReason(null);  // 清空旧的拒绝原因
+
+            merchantMapper.updateById(existMerchant);
+
+            return Result.success(null, "重新提交成功，等待管理员审核");
         }
 
-        // 创建商家（待审核 + 账号禁用）
+        // 手机号从未注册过：新建
         Merchant merchant = new Merchant();
         merchant.setPhone(dto.getPhone().trim());
         merchant.setPassword(passwordEncoder.encode(dto.getPassword()));
         merchant.setMerchantName(dto.getMerchantName().trim());
         merchant.setContactName(dto.getContactName().trim());
-        merchant.setAuditStatus(0);    // 待审核
-        merchant.setAccountStatus(0);  // 禁用（审核通过后启用）
+        merchant.setAuditStatus(0);
+        merchant.setAccountStatus(0);
 
         merchantMapper.insert(merchant);
 
@@ -117,19 +140,7 @@ public class MerchantServiceImpl implements MerchantService {
                 .collect(Collectors.toList());
     }
 
-    private MerchantResponseDTO toResponseDTO(Merchant merchant) {
-        MerchantResponseDTO dto = new MerchantResponseDTO();
-        dto.setId(merchant.getId());
-        dto.setPhone(merchant.getPhone());
-        dto.setMerchantName(merchant.getMerchantName());
-        dto.setContactName(merchant.getContactName());
-        dto.setAuditStatus(merchant.getAuditStatus());
-        dto.setAccountStatus(merchant.getAccountStatus());
-        dto.setRejectReason(merchant.getRejectReason());
-        return dto;
-    }
-
-        @Override
+    @Override
     public void disableMerchant(Long merchantId) {
         if (merchantId == null) {
             throw new ParamException("商家ID不能为空");
@@ -140,7 +151,6 @@ public class MerchantServiceImpl implements MerchantService {
             throw new NotFoundException("商家不存在");
         }
 
-        // 只有审核已通过的商家才有"停用/启用"意义
         if (merchant.getAuditStatus() == null || merchant.getAuditStatus() != 1) {
             throw new ParamException("该商家未通过审核，不可停用");
         }
@@ -174,5 +184,17 @@ public class MerchantServiceImpl implements MerchantService {
 
         merchant.setAccountStatus(1);
         merchantMapper.updateById(merchant);
+    }
+
+    private MerchantResponseDTO toResponseDTO(Merchant merchant) {
+        MerchantResponseDTO dto = new MerchantResponseDTO();
+        dto.setId(merchant.getId());
+        dto.setPhone(merchant.getPhone());
+        dto.setMerchantName(merchant.getMerchantName());
+        dto.setContactName(merchant.getContactName());
+        dto.setAuditStatus(merchant.getAuditStatus());
+        dto.setAccountStatus(merchant.getAccountStatus());
+        dto.setRejectReason(merchant.getRejectReason());
+        return dto;
     }
 }
