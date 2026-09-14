@@ -27,6 +27,8 @@
 - 候选人与防重发都靠已有的幂等键：新人券 `requestId = REGISTER:{userId}:{templateId}`，回归券 `RECALL:{userId}`。**无新表、无新列**。
 - 回归模板 id、宽限天数、cron 全部走配置。
 
-**触及文件**：待回填
-**新增测试**：待回填
-**回归结果**：待回填
+**触及文件**：主代码新增 6 个（`port/CustomerActivityPort`、`service/CouponRecallService` + impl、`job/NewcomerRecallJob`、`controller/CouponRecallController`、trade 侧 `OrderHistoryAdapter`）；**修改已有文件仅 1 个**：启动类加 `@EnableScheduling` 一行。数据库零改动。
+
+**新增测试**：`CouponRecallServiceImplTest` 9 条、`OrderHistoryAdapterTest` 2 条、`CouponRecallControllerSliceTest` 2 条、`CouponIT` 2 条真库用例，共 15 条。
+
+**回归结果**：`mvn clean test` 601 条全绿。红灯报告 `test-reports/33-cr6-recall-red/`，绿灯 `34-cr6-recall-green/`。
