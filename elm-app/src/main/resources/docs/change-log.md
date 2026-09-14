@@ -16,3 +16,17 @@
 **回归结果**：`mvn clean test` 546 条全绿。红灯报告 `test-reports/29-cr1-cost-share-red/`，绿灯 `30-cr1-cost-share-green/`。
 
 **提交**：`06c6c90 test:` → 绿灯提交见下一条。
+
+## CR-6 新人红包过期召回（2026-09-15）
+
+**变更内容**：新人红包全部过期满 7 天、期间一单未下的顾客，自动补发一张"回归红包"（面额更大、有效期更短）。每人只召回一次。
+
+**设计**：
+- 新增 `CouponRecallService`，定时任务 `NewcomerRecallJob` 每天凌晨 3 点调用；另有管理员手动触发接口 `POST /api/v1/coupon-recalls` 供验收。
+- "顾客是否下过单"通过端口 `CustomerActivityPort` 询问，接口定义在 coupon 模块、由 trade 模块的 `OrderHistoryAdapter` 实现——**依赖方向不变**（trade → coupon），红包模块不认识订单表。
+- 候选人与防重发都靠已有的幂等键：新人券 `requestId = REGISTER:{userId}:{templateId}`，回归券 `RECALL:{userId}`。**无新表、无新列**。
+- 回归模板 id、宽限天数、cron 全部走配置。
+
+**触及文件**：待回填
+**新增测试**：待回填
+**回归结果**：待回填

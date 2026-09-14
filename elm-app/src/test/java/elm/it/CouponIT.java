@@ -10,6 +10,9 @@ import elm.coupon.entity.CouponTemplate;
 import elm.coupon.event.NewUserPackListener;
 import elm.coupon.mapper.CouponLogMapper;
 import elm.coupon.mapper.CouponMapper;
+import elm.coupon.service.CouponGrantService;
+import elm.coupon.service.CouponRecallService;
+import elm.coupon.service.impl.CouponRecallServiceImpl;
 import elm.entity.AddressBook;
 import elm.entity.Category;
 import elm.entity.Dish;
@@ -58,6 +61,12 @@ class CouponIT extends IntegrationTestBase {
 
     @Autowired
     private NewUserPackListener newUserPackListener;
+
+    @Autowired
+    private CouponGrantService grantService;
+
+    @Autowired
+    private CouponRecallService recallService;
 
     private User alice;
     private Shop shopA;
@@ -262,6 +271,43 @@ class CouponIT extends IntegrationTestBase {
                 .andExpect(jsonPath("$.msg").value("红包已使用"));
 
         assertEquals(1, orderMapper.selectCount(new LambdaQueryWrapper<Order>().eq(Order::getUserId, alice.getId())));
+    }
+
+    // ---------------- CR-6 过期召回 ----------------
+
+    @Test
+    @DisplayName("新人券过期 8 天未下单：召回一次发回归红包，再跑不重复")
+    void recall_grantsOnceToDormantNewcomer() throws Exception {
+        CouponTemplate recallTpl = newActiveTemplate("回归红包", CouponType.NO_THRESHOLD, 2000, 0, 100, 1);
+        ((CouponRecallServiceImpl) recallService).setRecallTemplateId(recallTpl.getId());
+        Coupon newcomer = grantService.grantTo(alice.getId(), full30minus12.getId(), "REGISTER:" + alice.getId() + ":" + full30minus12.getId(), "REGISTER");
+        newcomer.setValidTo(LocalDateTime.now().minusDays(8));
+        couponMapper.updateById(newcomer);
+
+        assertEquals(1, recallService.recallExpiredNewcomers());
+        assertEquals(0, recallService.recallExpiredNewcomers(), "第二次跑不能重复发");
+
+        List<Coupon> coupons = couponsOf(alice);
+        assertEquals(2, coupons.size());
+        assertTrue(coupons.stream().anyMatch(c -> ("RECALL:" + alice.getId()).equals(c.getRequestId())));
+    }
+
+    @Test
+    @DisplayName("下过单的顾客即使新人券过期也不召回")
+    void recall_skipsCustomerWithOrders() throws Exception {
+        CouponTemplate recallTpl = newActiveTemplate("回归红包", CouponType.NO_THRESHOLD, 2000, 0, 100, 1);
+        ((CouponRecallServiceImpl) recallService).setRecallTemplateId(recallTpl.getId());
+        Coupon newcomer = grantService.grantTo(alice.getId(), full30minus12.getId(), "REGISTER:" + alice.getId() + ":" + full30minus12.getId(), "REGISTER");
+        newcomer.setValidTo(LocalDateTime.now().minusDays(8));
+        couponMapper.updateById(newcomer);
+        addToCart(alice, dish1550, 3);
+        mockMvc.perform(post("/api/v1/orders").session(sessionOf(alice))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"shopId\":" + shopA.getId() + ",\"addressId\":" + address.getId() + "}"))
+                .andExpect(status().isCreated());
+
+        assertEquals(0, recallService.recallExpiredNewcomers());
+        assertEquals(1, couponsOf(alice).size());
     }
 
     // ---------------- 辅助 ----------------
