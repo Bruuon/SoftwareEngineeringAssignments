@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -31,14 +32,16 @@ class ImageUploadFailureControllerTest {
     @TempDir
     static Path tempDir;
 
-    static Path uploadPathFile;
+    static Path uploadPathFile = Paths.get(
+            System.getProperty("java.io.tmpdir"),
+            "eleme-lite-upload-blocker-" + System.nanoTime()
+    );
 
     @Autowired
     private MockMvc mockMvc;
 
     @BeforeAll
     static void setUpUploadPathFile() throws Exception {
-        uploadPathFile = tempDir.resolve("not-a-directory");
         Files.write(uploadPathFile, new byte[]{1});
     }
 

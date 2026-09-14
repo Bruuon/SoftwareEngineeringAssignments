@@ -8,7 +8,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 
@@ -19,11 +22,14 @@ import java.util.List;
  * 必须显式登记进 Tomcat 的过滤器链，这就是这个类存在的唯一理由。
  */
 @Configuration
-public class WebConfig {
+public class WebConfig implements WebMvcConfigurer {
 
     /** 前端开发地址，逗号分隔。带凭证的 CORS 不允许 *，必须逐个列出 */
     @Value("${elm.cors.allowed-origins:http://localhost:5173,http://127.0.0.1:5173}")
     private List<String> allowedOrigins;
+
+    @Value("${elm.upload.directory:uploads/images}")
+    private String uploadDirectory;
 
     /**
      * CORS 过滤器必须排在登录校验之前。
@@ -65,5 +71,12 @@ public class WebConfig {
         registration.setOrder(1);
         registration.setName("loginCheckFilter");
         return registration;
+    }
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String location = Paths.get(uploadDirectory).toAbsolutePath().normalize().toUri().toString();
+        registry.addResourceHandler("/uploads/images/**")
+                .addResourceLocations(location);
     }
 }
