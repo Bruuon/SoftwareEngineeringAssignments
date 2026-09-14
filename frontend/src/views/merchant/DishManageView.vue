@@ -2,8 +2,11 @@
   <div>
     <div class="toolbar">
       <div class="left">
-        <el-select v-model="shopId" placeholder="请选择店铺" style="width: 220px;" @change="loadDishes">
+        <el-select v-model="shopId" placeholder="请选择店铺" style="width: 220px;" @change="onShopChange">
           <el-option v-for="s in shops" :key="s.id" :label="s.shopName" :value="s.id" />
+        </el-select>
+        <el-select v-model="categoryFilter" placeholder="全部分类" clearable style="width: 180px; margin-left: 12px;" @change="loadDishes">
+          <el-option v-for="c in categories" :key="c.id" :label="c.name" :value="c.id" />
         </el-select>
         <el-input
           v-model="keyword"
@@ -24,7 +27,11 @@
 
     <el-table :data="dishes" style="margin-top: 16px;" border v-loading="loading">
       <el-table-column prop="name" label="菜品名称" />
-      <el-table-column prop="categoryName" label="菜品分类" />
+      <el-table-column label="分类" width="150">
+        <template #default="{ row }">
+          {{ categoryName(row.categoryId) }}
+        </template>
+      </el-table-column>
       <el-table-column label="售价" width="120">
         <template #default="{ row }">¥{{ row.price }}</template>
       </el-table-column>
@@ -47,13 +54,25 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog v-model="dialogVisible" :title="editId ? '修改菜品' : '新建菜品'" width="500px">
+    <el-dialog
+      v-model="dialogVisible"
+      :title="editId ? '修改菜品' : '新建菜品'"
+      width="500px"
+      align-center
+    >
       <el-form :model="form" label-width="80px">
         <el-form-item label="菜品名称">
-          <el-input v-model="form.name" />
+          <el-input v-model="form.name" placeholder="请输入菜品名称" />
         </el-form-item>
         <el-form-item label="分类">
-          <el-input v-model="form.categoryName" />
+          <el-select v-model="form.categoryId" placeholder="请选择分类" style="width: 100%;">
+            <el-option
+              v-for="c in categories"
+              :key="c.id"
+              :label="c.name"
+              :value="c.id"
+            />
+          </el-select>
         </el-form-item>
         <el-form-item label="价格">
           <el-input-number v-model="form.price" :min="0.01" :precision="2" />
@@ -79,22 +98,41 @@ import { getMerchantShopList } from '@/api/shop'
 
 const shops = ref([])
 const shopId = ref(null)
+const categories = ref([])
+const categoryFilter = ref(null)
 const keyword = ref('')
 const dishes = ref([])
 const loading = ref(false)
 const dialogVisible = ref(false)
 const editId = ref(null)
-const form = reactive({ name: '', categoryName: '', price: 0, stock: 0 })
+const form = reactive({ name: '', categoryId: null, price: 0, stock: 0 })
+
+const categoryName = (id) => {
+  const c = categories.value.find(item => item.id === id)
+  return c ? c.name : '-'
+}
 
 const loadShops = async () => {
   try {
     shops.value = await getMerchantShopList()
     if (shops.value.length > 0) {
       shopId.value = shops.value[0].id
+      await loadCategories()
       loadDishes()
     }
   } catch (e) {
     ElMessage.error(e.message || '加载店铺失败')
+  }
+}
+
+const loadCategories = async () => {
+  if (!shopId.value) return
+  try {
+    categories.value = await request.get(`/shops/${shopId.value}/categories`, {
+      params: { type: 1 }
+    }) || []
+  } catch (e) {
+    ElMessage.error(e.message || '加载分类失败')
   }
 }
 
@@ -103,7 +141,11 @@ const loadDishes = async () => {
   loading.value = true
   try {
     const result = await request.get(`/shops/${shopId.value}/products`, {
-      params: { keyword: keyword.value, page: 1, pageSize: 50 }
+      params: {
+        categoryId: categoryFilter.value || undefined,
+        page: 1,
+        pageSize: 50
+      }
     })
     dishes.value = result.records || result || []
   } catch (e) {
@@ -113,17 +155,23 @@ const loadDishes = async () => {
   }
 }
 
+const onShopChange = async () => {
+  categoryFilter.value = null
+  await loadCategories()
+  loadDishes()
+}
+
 const openDialog = (row) => {
   if (row) {
     editId.value = row.id
     form.name = row.name
-    form.categoryName = row.categoryName
+    form.categoryId = row.categoryId
     form.price = row.price
     form.stock = row.stock
   } else {
     editId.value = null
     form.name = ''
-    form.categoryName = ''
+    form.categoryId = null
     form.price = 0
     form.stock = 0
   }
@@ -132,12 +180,26 @@ const openDialog = (row) => {
 
 const handleSubmit = async () => {
   if (!form.name.trim()) return ElMessage.warning('请输入菜品名称')
+  if (!form.categoryId) return ElMessage.warning('请选择分类')
+  if (form.price <= 0) return ElMessage.warning('价格必须大于0')
+
   try {
     if (editId.value) {
-      await request.patch(`/merchant/products/${editId.value}`, form)
+      await request.patch(`/merchant/products/${editId.value}`, {
+        categoryId: form.categoryId,
+        name: form.name,
+        price: form.price,
+        stock: form.stock
+      })
       ElMessage.success('修改成功')
     } else {
-      await request.post(`/merchant/shops/${shopId.value}/products`, form)
+      await request.post(`/merchant/shops/${shopId.value}/products`, {
+        categoryId: form.categoryId,
+        name: form.name,
+        price: form.price,
+        stock: form.stock,
+        status: 0
+      })
       ElMessage.success('新建成功')
     }
     dialogVisible.value = false
@@ -149,16 +211,24 @@ const handleSubmit = async () => {
 
 const toggleStatus = async (row) => {
   const newStatus = row.status === 1 ? 0 : 1
-  await request.patch(`/merchant/products/${row.id}/status`, { status: newStatus })
-  ElMessage.success(newStatus === 1 ? '已起售' : '已停售')
-  loadDishes()
+  try {
+    await request.patch(`/merchant/products/${row.id}`, { status: newStatus })
+    ElMessage.success(newStatus === 1 ? '已起售' : '已停售')
+    loadDishes()
+  } catch (e) {
+    ElMessage.error(e.message || '操作失败')
+  }
 }
 
 const handleDelete = async (row) => {
   await ElMessageBox.confirm(`确定删除「${row.name}」？`, '提示')
-  await request.delete(`/merchant/products/${row.id}`)
-  ElMessage.success('删除成功')
-  loadDishes()
+  try {
+    await request.delete(`/merchant/products/${row.id}`)
+    ElMessage.success('删除成功')
+    loadDishes()
+  } catch (e) {
+    ElMessage.error(e.message || '删除失败')
+  }
 }
 
 onMounted(loadShops)
