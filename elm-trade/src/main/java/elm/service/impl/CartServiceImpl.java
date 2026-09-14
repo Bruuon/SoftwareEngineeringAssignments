@@ -262,6 +262,8 @@ public class CartServiceImpl implements CartService {
         if (!group.getOrderable()) {
             group.setUnorderableReason("店铺当前不营业");
         }
+        group.setMinOrderAmount(shop == null || shop.getMinOrderAmount() == null ? BigDecimal.ZERO : shop.getMinOrderAmount());
+        group.setDeliveryFee(shop == null || shop.getDeliveryFee() == null ? BigDecimal.ZERO : shop.getDeliveryFee());
         group.setTotalAmount(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP));
         group.setItems(new ArrayList<>());
         return group;

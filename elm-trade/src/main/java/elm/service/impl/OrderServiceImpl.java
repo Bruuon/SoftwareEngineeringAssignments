@@ -22,6 +22,7 @@ import elm.entity.Dish;
 import elm.entity.Order;
 import elm.entity.OrderDetail;
 import elm.entity.Setmeal;
+import elm.entity.Shop;
 import elm.entity.ShoppingCartItem;
 import elm.mapper.OrderDetailMapper;
 import elm.mapper.OrderMapper;
@@ -124,8 +125,18 @@ public class OrderServiceImpl implements OrderService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
 
+        // 起送价与配送费来自店铺配置；没配按 0
+        Shop shop = shopService.getById(dto.getShopId());
+        BigDecimal minOrder = zeroIfNull(shop == null ? null : shop.getMinOrderAmount());
+        BigDecimal deliveryFee = zeroIfNull(shop == null ? null : shop.getDeliveryFee());
+        if (amount.compareTo(minOrder) < 0) {
+            throw new BusinessException("未达起送价，还差 "
+                    + minOrder.subtract(amount).setScale(2, RoundingMode.HALF_UP).toPlainString() + " 元");
+        }
+
         // 红包：先评估，不可用就在写入任何数据之前拒绝。关闭开关时整段跳过（降级）
         OrderSnapshot snapshot = snapshotOf(dto.getShopId(), amount, resolved);
+        snapshot.setDeliveryFee(toCents(deliveryFee));
         CouponOption coupon = null;
         if (couponEnabled && dto.getCouponCode() != null && !dto.getCouponCode().trim().isEmpty()) {
             coupon = couponUsageService.evaluate(dto.getCouponCode().trim(), snapshot);
@@ -138,7 +149,9 @@ public class OrderServiceImpl implements OrderService {
         Order order = buildOrder(dto, address, amount);
         order.setCouponCode(coupon == null ? null : coupon.getCoupon().getCode());
         order.setDiscountAmount(discount);
-        order.setPayableAmount(amount.subtract(discount).setScale(2, RoundingMode.HALF_UP));
+        order.setDeliveryFee(deliveryFee);
+        // 红包只抵商品金额，配送费原样加上
+        order.setPayableAmount(amount.subtract(discount).add(deliveryFee).setScale(2, RoundingMode.HALF_UP));
         orderMapper.insert(order);
 
         details.forEach(detail -> {
@@ -354,6 +367,10 @@ public class OrderServiceImpl implements OrderService {
         return BigDecimal.valueOf(cents, 2);
     }
 
+    private static BigDecimal zeroIfNull(BigDecimal value) {
+        return value == null ? BigDecimal.ZERO : value;
+    }
+
     /** 套餐表没有库存字段，阶段一套餐不扣库存 */
     private void deductStockIfDish(ShoppingCartItem row) {
         if (ItemType.DISH == row.getItemType()) {
@@ -395,6 +412,7 @@ public class OrderServiceImpl implements OrderService {
         vo.setAmount(order.getAmount());
         vo.setCouponCode(order.getCouponCode());
         vo.setDiscountAmount(order.getDiscountAmount());
+        vo.setDeliveryFee(order.getDeliveryFee());
         vo.setPayableAmount(order.getPayableAmount());
         vo.setRemark(order.getRemark());
         vo.setConsignee(order.getConsignee());

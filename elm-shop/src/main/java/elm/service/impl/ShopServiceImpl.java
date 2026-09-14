@@ -63,6 +63,19 @@ public class ShopServiceImpl implements ShopService {
         if (dto.getPhone() != null && !dto.getPhone().trim().isEmpty()) {
             shop.setPhone(dto.getPhone().trim());
         }
+        // 起送价与配送费：0 合法（不设），负数不行
+        if (dto.getMinOrderAmount() != null) {
+            if (dto.getMinOrderAmount().signum() < 0) {
+                throw new ParamException("起送价不能为负");
+            }
+            shop.setMinOrderAmount(dto.getMinOrderAmount());
+        }
+        if (dto.getDeliveryFee() != null) {
+            if (dto.getDeliveryFee().signum() < 0) {
+                throw new ParamException("配送费不能为负");
+            }
+            shop.setDeliveryFee(dto.getDeliveryFee());
+        }
 
         shopMapper.updateById(shop);
     }
@@ -277,6 +290,8 @@ public class ShopServiceImpl implements ShopService {
         dto.setAuditStatus(shop.getAuditStatus());
         dto.setBusinessStatus(shop.getBusinessStatus());
         dto.setPlatformStatus(shop.getPlatformStatus());
+        dto.setMinOrderAmount(shop.getMinOrderAmount());
+        dto.setDeliveryFee(shop.getDeliveryFee());
         return dto;
     }
 
@@ -289,6 +304,8 @@ public class ShopServiceImpl implements ShopService {
         dto.setDescription(shop.getDescription());
         dto.setLogo(shop.getLogo());
         dto.setBusinessStatus(shop.getBusinessStatus());
+        dto.setMinOrderAmount(shop.getMinOrderAmount());
+        dto.setDeliveryFee(shop.getDeliveryFee());
         return dto;
     }
 

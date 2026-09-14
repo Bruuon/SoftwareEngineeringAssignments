@@ -39,6 +39,8 @@
 
 **设计**：`shops` 加 `min_order_amount / delivery_fee` 两列，`orders` 加 `delivery_fee` 快照列（迁移脚本 `003`）。应付公式扩为 `amount − discount + deliveryFee`。红包快照 `OrderSnapshot` 新增 `deliveryFee` 字段但现有四种规则不读它——这是给 CR-2 免配送费券预留的作用对象。
 
-**触及文件**：待回填
-**新增测试**：待回填
-**回归结果**：待回填
+**触及文件**：主代码修改 8 个（`Shop` 实体、`ShopUpdateDTO` / `ShopListItemDTO` / `ShopResponseDTO`、`ShopServiceImpl` 更新与两处映射、`Order` / `OrderVO` / `CartShopGroupVO`、`OrderServiceImpl` 起送校验与应付公式、`CartServiceImpl` 分组带费用、`OrderSnapshot` 加 `deliveryFee`）；无新增文件。数据库：`shops` +2 列、`orders` +1 列（迁移 `003`）。
+
+**新增测试**：`ShopDeliveryConfigTest` 4 条、`OrderServiceImplTest` 5 条、`CartServiceImplTest` 1 条、`OrderIT` 1 条真库用例，共 11 条；`OrderControllerSliceTest` 一条改期望。
+
+**回归结果**：`mvn clean test` 612 条全绿。红灯报告 `test-reports/35-delivery-fee-red/`，绿灯 `36-delivery-fee-green/`。
