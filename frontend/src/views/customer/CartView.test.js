@@ -42,6 +42,8 @@ const cartGroups = [
   },
 ]
 
+const routerPush = vi.fn()
+
 function mountView() {
   return mount(CartView, {
     global: {
@@ -58,6 +60,7 @@ function mountView() {
       mocks: {
         $router: {
           back: vi.fn(),
+          push: routerPush,
         },
       },
     },
@@ -192,5 +195,55 @@ describe('CartView', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('店铺休息中')
+  })
+
+  it('shows checkout action for an orderable shop cart', async () => {
+    getCartItems.mockResolvedValue(cartGroups)
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    const checkoutButton = wrapper.findAll('button').find((button) => button.text().includes('去结算'))
+    expect(checkoutButton).toBeTruthy()
+    expect(checkoutButton.attributes('disabled')).toBeUndefined()
+  })
+
+  it('navigates to checkout for the selected shop', async () => {
+    getCartItems.mockResolvedValue(cartGroups)
+
+    const wrapper = mountView()
+    await flushPromises()
+    const checkoutButton = wrapper.findAll('button').find((button) => button.text().includes('去结算'))
+    expect(checkoutButton).toBeTruthy()
+    if (!checkoutButton) return
+    await checkoutButton.trigger('click')
+
+    expect(routerPush).toHaveBeenCalledWith('/customer/checkout/900001')
+  })
+
+  it('does not allow checkout for an unorderable shop cart', async () => {
+    getCartItems.mockResolvedValue([
+      {
+        ...cartGroups[0],
+        orderable: false,
+        unorderableReason: '店铺休息中',
+      },
+    ])
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    const checkoutButton = wrapper.findAll('button').find((button) => button.text().includes('去结算'))
+    expect(checkoutButton).toBeTruthy()
+    expect(checkoutButton.attributes('disabled')).toBeDefined()
+  })
+
+  it('does not show checkout action for an empty cart', async () => {
+    getCartItems.mockResolvedValue([])
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.findAll('button').some((button) => button.text().includes('去结算'))).toBe(false)
   })
 })
