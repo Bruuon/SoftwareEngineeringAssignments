@@ -1,50 +1,41 @@
 <template>
-  <div class="shop-manage">
-    <div class="header">
-      <h2>店铺管理</h2>
-      <el-button type="primary" @click="dialogVisible = true">创建店铺</el-button>
+  <div>
+    <div class="toolbar">
+      <span class="title">共 {{ shops.length }} 家店铺</span>
+      <div class="actions">
+        <el-button type="warning" @click="openDialog()">+ 创建店铺</el-button>
+      </div>
     </div>
 
-    <el-table :data="shops" v-loading="loading" border>
+    <el-table :data="shops" style="margin-top: 16px;" border v-loading="loading">
       <el-table-column prop="shopName" label="店铺名称" />
       <el-table-column prop="address" label="地址" />
-      <el-table-column prop="phone" label="联系电话" />
-      <el-table-column label="审核状态">
+      <el-table-column prop="phone" label="联系电话" width="160" />
+      <el-table-column label="审核状态" width="100">
         <template #default="{ row }">
-          <el-tag :type="auditTagType(row.auditStatus)">
-            {{ auditText(row.auditStatus) }}
-          </el-tag>
+          <el-tag :type="auditTagType(row.auditStatus)">{{ auditText(row.auditStatus) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="经营状态">
+      <el-table-column label="经营状态" width="100">
         <template #default="{ row }">
-          <el-tag :type="businessTagType(row.businessStatus)">
-            {{ businessText(row.businessStatus) }}
-          </el-tag>
+          <el-tag :type="businessTagType(row.businessStatus)">{{ businessText(row.businessStatus) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="220">
+      <el-table-column label="操作" width="240">
         <template #default="{ row }">
-          <el-button size="small" @click="handleEdit(row)">修改</el-button>
-          <el-button
-            size="small"
-            type="warning"
-            v-if="row.businessStatus !== 2 && row.businessStatus !== 3"
-            @click="handleClose(row)"
-          >临时闭店</el-button>
-          <el-button
-            size="small"
-            type="success"
+          <el-button link type="primary" @click="openDialog(row)">修改</el-button>
+          <el-button link type="warning"
+            v-if="row.businessStatus === 1 || row.businessStatus === 0"
+            @click="handleClose(row)">临时闭店</el-button>
+          <el-button link type="success"
             v-if="row.businessStatus === 2"
-            @click="handleOpen(row)"
-          >恢复营业</el-button>
+            @click="handleOpen(row)">恢复营业</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <!-- 创建/修改弹窗 -->
-    <el-dialog v-model="dialogVisible" :title="editId ? '修改店铺' : '创建店铺'">
-      <el-form :model="form">
+    <el-dialog v-model="dialogVisible" :title="editId ? '修改店铺' : '创建店铺'" width="500px">
+      <el-form :model="form" label-width="80px">
         <el-form-item label="店铺名称">
           <el-input v-model="form.shopName" />
         </el-form-item>
@@ -66,7 +57,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { getShopList, createShop, updateShop, closeShop, openShop } from '@/api/shop'
+import { getMerchantShopList, createShop, updateShop, closeShop, openShop } from '@/api/shop'
 
 const shops = ref([])
 const loading = ref(false)
@@ -82,32 +73,44 @@ const businessTagType = (s) => ['info', 'success', 'warning', 'danger'][s] ?? 'i
 const loadShops = async () => {
   loading.value = true
   try {
-    shops.value = await getShopList()
+    shops.value = await getMerchantShopList()
+  } catch (e) {
+    ElMessage.error(e.message || '加载失败')
   } finally {
     loading.value = false
   }
 }
 
-const handleEdit = (row) => {
-  editId.value = row.id
-  form.shopName = row.shopName
-  form.address = row.address
-  form.phone = row.phone
+const openDialog = (row) => {
+  if (row) {
+    editId.value = row.id
+    form.shopName = row.shopName
+    form.address = row.address
+    form.phone = row.phone
+  } else {
+    editId.value = null
+    form.shopName = ''
+    form.address = ''
+    form.phone = ''
+  }
   dialogVisible.value = true
 }
 
 const handleSubmit = async () => {
-  if (editId.value) {
-    await updateShop(editId.value, form)
-    ElMessage.success('修改成功')
-  } else {
-    await createShop(form)
-    ElMessage.success('创建成功，等待审核')
+  if (!form.shopName.trim()) return ElMessage.warning('请输入店铺名称')
+  try {
+    if (editId.value) {
+      await updateShop(editId.value, form)
+      ElMessage.success('修改成功')
+    } else {
+      await createShop(form)
+      ElMessage.success('创建成功，等待审核')
+    }
+    dialogVisible.value = false
+    loadShops()
+  } catch (e) {
+    ElMessage.error(e.message || '操作失败')
   }
-  dialogVisible.value = false
-  editId.value = null
-  form.shopName = form.address = form.phone = ''
-  loadShops()
 }
 
 const handleClose = async (row) => {
@@ -125,3 +128,23 @@ const handleOpen = async (row) => {
 
 onMounted(loadShops)
 </script>
+
+<style scoped>
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  padding: 16px;
+  border-radius: 8px;
+}
+.title {
+  font-size: 14px;
+  color: #606266;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+</style>
