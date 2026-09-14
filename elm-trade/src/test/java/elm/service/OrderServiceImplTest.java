@@ -766,4 +766,118 @@ class OrderServiceImplTest {
         verify(orderMapper).selectPage(any(), captor.capture());
         return captor.getValue().getTargetSql();
     }
+
+        // ---------------- 商家侧订单管理 ----------------
+
+    private static final long MERCHANT = 88L;
+
+    @Test
+    @DisplayName("商家订单列表：归属校验通过后按店铺查订单")
+    void pageByShop_scopesToShop() {
+        givenEmptyPage();
+
+        orderService.pageByShop(MERCHANT, SHOP_A, new OrderQuery());
+
+        verify(shopService, times(1)).assertOwnedBy(SHOP_A, MERCHANT);
+        assertTrue(capturedPageSql().contains("shop_id"));
+    }
+
+    @Test
+    @DisplayName("商家订单列表：店铺不属于该商家时拒绝")
+    void pageByShop_rejectsForeignShop() {
+        doThrow(new ForbiddenException("无权操作该店铺"))
+                .when(shopService).assertOwnedBy(SHOP_A, MERCHANT);
+
+        assertThrows(ForbiddenException.class,
+                () -> orderService.pageByShop(MERCHANT, SHOP_A, new OrderQuery()));
+        verify(orderMapper, never()).selectPage(any(), any());
+    }
+
+    @Test
+    @DisplayName("商家订单列表：未传 shopId 时抛参数异常")
+    void pageByShop_rejectsNullShopId() {
+        assertThrows(ParamException.class,
+                () -> orderService.pageByShop(MERCHANT, null, new OrderQuery()));
+        verify(orderMapper, never()).selectPage(any(), any());
+    }
+
+    @Test
+    @DisplayName("商家派送：待派送订单被置为已派送")
+    void dispatch_movesPendingToDispatched() {
+        Order order = order(60L, CURRENT_USER);
+        order.setShopId(SHOP_A);
+        order.setStatus(OrderStatus.PENDING_DISPATCH);
+        when(orderMapper.selectById(60L)).thenReturn(order);
+        when(orderMapper.updateById(any())).thenReturn(1);
+
+        orderService.dispatch(MERCHANT, 60L);
+
+        verify(shopService, times(1)).assertOwnedBy(SHOP_A, MERCHANT);
+        ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
+        verify(orderMapper).updateById(captor.capture());
+        assertEquals(OrderStatus.DISPATCHED, captor.getValue().getStatus());
+    }
+
+    @Test
+    @DisplayName("商家派送：订单不存在时抛 404 语义")
+    void dispatch_rejectsMissingOrder() {
+        when(orderMapper.selectById(60L)).thenReturn(null);
+
+        assertThrows(NotFoundException.class, () -> orderService.dispatch(MERCHANT, 60L));
+        verify(orderMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("商家派送：订单不属于该商家时拒绝")
+    void dispatch_rejectsForeignShop() {
+        Order order = order(60L, OTHER_USER);
+        order.setShopId(SHOP_B);
+        when(orderMapper.selectById(60L)).thenReturn(order);
+        doThrow(new ForbiddenException("无权操作该店铺"))
+                .when(shopService).assertOwnedBy(SHOP_B, MERCHANT);
+
+        assertThrows(ForbiddenException.class, () -> orderService.dispatch(MERCHANT, 60L));
+        verify(orderMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("商家派送：订单状态不是待派送时拒绝")
+    void dispatch_rejectsWrongStatus() {
+        Order order = order(60L, CURRENT_USER);
+        order.setShopId(SHOP_A);
+        order.setStatus(OrderStatus.DISPATCHED);
+        when(orderMapper.selectById(60L)).thenReturn(order);
+
+        assertThrows(BusinessException.class, () -> orderService.dispatch(MERCHANT, 60L));
+        verify(orderMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("商家完成：已派送订单被置为已完成")
+    void complete_movesDispatchedToCompleted() {
+        Order order = order(60L, CURRENT_USER);
+        order.setShopId(SHOP_A);
+        order.setStatus(OrderStatus.DISPATCHED);
+        when(orderMapper.selectById(60L)).thenReturn(order);
+        when(orderMapper.updateById(any())).thenReturn(1);
+
+        orderService.complete(MERCHANT, 60L);
+
+        verify(shopService, times(1)).assertOwnedBy(SHOP_A, MERCHANT);
+        ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
+        verify(orderMapper).updateById(captor.capture());
+        assertEquals(OrderStatus.COMPLETED, captor.getValue().getStatus());
+    }
+
+    @Test
+    @DisplayName("商家完成：订单状态不是已派送时拒绝")
+    void complete_rejectsWrongStatus() {
+        Order order = order(60L, CURRENT_USER);
+        order.setShopId(SHOP_A);
+        order.setStatus(OrderStatus.PENDING_DISPATCH);
+        when(orderMapper.selectById(60L)).thenReturn(order);
+
+        assertThrows(BusinessException.class, () -> orderService.complete(MERCHANT, 60L));
+        verify(orderMapper, never()).updateById(any());
+    }
 }
