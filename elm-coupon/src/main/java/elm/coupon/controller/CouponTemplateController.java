@@ -1,11 +1,18 @@
 package elm.coupon.controller;
 
+import elm.common.BaseContext;
+import elm.common.LoginUser;
 import elm.common.Result;
+import elm.common.UserRole;
+import elm.common.exception.ForbiddenException;
+import elm.common.exception.ParamException;
+import elm.coupon.constant.TemplateStatus;
 import elm.coupon.dto.CreateTemplateDTO;
 import elm.coupon.dto.TemplateStatusDTO;
 import elm.coupon.entity.CouponTemplate;
 import elm.coupon.service.CouponTemplateService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,16 +41,44 @@ public class CouponTemplateController {
 
     @PostMapping
     public ResponseEntity<Result<CouponTemplate>> create(@RequestBody CreateTemplateDTO dto) {
-        throw new UnsupportedOperationException("待实现");
+        requireAdmin();
+        return ResponseEntity.status(HttpStatus.CREATED).body(Result.success(templateService.create(dto)));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Result<CouponTemplate>> get(@PathVariable Long id) {
-        throw new UnsupportedOperationException("待实现");
+        requireAdmin();
+        return ResponseEntity.ok(Result.success(templateService.getById(id)));
     }
 
+    /** 目标状态决定动作：1 上线、2 暂停、3 结束。非法流转由 Service 抛 409 */
     @PutMapping("/{id}/status")
     public ResponseEntity<Result<Object>> changeStatus(@PathVariable Long id, @RequestBody TemplateStatusDTO dto) {
-        throw new UnsupportedOperationException("待实现");
+        requireAdmin();
+        if (dto.getStatus() == null) {
+            throw new ParamException("status 不能为空");
+        }
+        switch (dto.getStatus()) {
+            case TemplateStatus.ACTIVE:
+                templateService.activate(id);
+                break;
+            case TemplateStatus.PAUSED:
+                templateService.pause(id);
+                break;
+            case TemplateStatus.ENDED:
+                templateService.end(id);
+                break;
+            default:
+                throw new ParamException("status 只能是 1（上线）、2（暂停）、3（结束）");
+        }
+        return ResponseEntity.ok(Result.success(null, "状态已更新"));
+    }
+
+    /** 红包模板是平台运营的工具，顾客与商家都不能碰 */
+    private static void requireAdmin() {
+        LoginUser user = BaseContext.getCurrentUser();
+        if (user == null || user.getRole() != UserRole.ADMIN) {
+            throw new ForbiddenException("仅平台管理员可管理红包模板");
+        }
     }
 }
