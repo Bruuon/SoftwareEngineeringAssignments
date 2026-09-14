@@ -3,7 +3,7 @@
     <aside class="sidebar">
       <div class="logo">
         <span class="logo-icon">🍜</span>
-        <span class="logo-text">饿了么</span>
+        <span class="logo-text">eleme-lite</span>
       </div>
 
       <nav class="menu">
@@ -85,6 +85,9 @@ const handleLogout = () => {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
 }
 
 .logo {
@@ -95,6 +98,7 @@ const handleLogout = () => {
   font-size: 18px;
   font-weight: bold;
   border-bottom: 1px solid #3a3f4b;
+  flex-shrink: 0;
 }
 .logo-icon {
   font-size: 24px;
@@ -103,6 +107,7 @@ const handleLogout = () => {
 .menu {
   flex: 1;
   padding: 12px 0;
+  overflow-y: auto;
 }
 
 .menu-item {
@@ -134,6 +139,7 @@ const handleLogout = () => {
   flex-direction: column;
   background: #f6f7f9;
   min-width: 0;
+  min-height: 100vh;
 }
 
 .topbar {
@@ -144,6 +150,10 @@ const handleLogout = () => {
   justify-content: space-between;
   align-items: center;
   padding: 0 24px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
 }
 .topbar h2 {
   margin: 0;
@@ -160,5 +170,9 @@ const handleLogout = () => {
   flex: 1;
   padding: 24px;
   overflow-y: auto;
+}
+
+:deep(.el-card) {
+  border-radius: 8px;
 }
 </style>

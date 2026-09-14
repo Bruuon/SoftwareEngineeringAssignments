@@ -3,8 +3,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import LoginView from '../views/auth/LoginView.vue'
 import RegisterView from '../views/auth/RegisterView.vue'
 import MerchantRegisterView from '../views/auth/MerchantRegisterView.vue'
-import CustomerHomeView from '../views/customer/CustomerHomeView.vue'
-import MerchantHomeView from '../views/merchant/MerchantHomeView.vue'
+import CustomerLayout from '../layouts/CustomerLayout.vue'
+import MerchantLayout from '../layouts/MerchantLayout.vue'
 
 const routes = [
   { path: '/', redirect: '/login' },
@@ -12,15 +12,31 @@ const routes = [
   { path: '/register', component: RegisterView },
   { path: '/merchant/register', component: MerchantRegisterView },
 
-  // 顾客端
-  { path: '/customer', component: CustomerHomeView },
-  { path: '/customer/shops', component: () => import('../views/customer/ShopListView.vue') },
-  { path: '/customer/cart', component: () => import('../views/customer/CartView.vue') },
-  { path: '/customer/orders', component: () => import('../views/customer/OrderListView.vue') },
-  { path: '/customer/address', component: () => import('../views/customer/AddressView.vue') },
+  // 顾客端（嵌套布局）
+  {
+    path: '/customer',
+    component: CustomerLayout,
+    children: [
+      { path: '', redirect: '/customer/shops' },
+      { path: 'shops', component: () => import('../views/customer/ShopListView.vue') },
+      { path: 'cart', component: () => import('../views/customer/CartView.vue') },
+      { path: 'orders', component: () => import('../views/customer/OrderListView.vue') },
+      { path: 'address', component: () => import('../views/customer/AddressView.vue') }
+    ]
+  },
 
-  // 商家端
-  { path: '/merchant', component: MerchantHomeView },
+  // 商家端（嵌套布局）
+  {
+    path: '/merchant',
+    component: MerchantLayout,
+    children: [
+      { path: '', redirect: '/merchant/shops' },
+      { path: 'shops', component: () => import('../views/merchant/ShopManageView.vue') },
+      { path: 'categories', component: () => import('../views/merchant/CategoryManageView.vue') },
+      { path: 'dishes', component: () => import('../views/merchant/DishManageView.vue') },
+      { path: 'orders', component: () => import('../views/merchant/OrderManageView.vue') }
+    ]
+  },
 
   { path: '/:pathMatch(.*)*', redirect: '/login' },
 ]
