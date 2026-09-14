@@ -43,6 +43,7 @@ import org.springframework.dao.DuplicateKeyException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -314,7 +315,7 @@ class DishServiceTest {
                 });
 
         Result<PageResult<ProductResponseDTO>> result =
-                dishService.listProducts(10L, null, pageQuery);
+                dishService.listProducts(10L, null, pageQuery, false);
 
         assertEquals(Integer.valueOf(1), result.getCode());
         assertNotNull(result.getData());
@@ -347,7 +348,7 @@ class DishServiceTest {
                 });
 
         Result<PageResult<ProductResponseDTO>> result =
-                dishService.listProducts(10L, 20L, pageQuery);
+                dishService.listProducts(10L, 20L, pageQuery, false);
 
         assertNotNull(result.getData());
         assertNotNull(result.getData().getRecords());
@@ -1219,7 +1220,7 @@ class DishServiceTest {
 
         ParamException exception = assertThrows(
                 ParamException.class,
-                () -> dishService.listProducts(null, null, pageQuery)
+                () -> dishService.listProducts(null, null, pageQuery, false)
         );
 
         assertEquals("店铺ID不能为空", exception.getMessage());
@@ -1231,7 +1232,7 @@ class DishServiceTest {
     void listProducts_shouldThrowParamException_whenPageQueryIsNull() {
         ParamException exception = assertThrows(
                 ParamException.class,
-                () -> dishService.listProducts(10L, null, null)
+                () -> dishService.listProducts(10L, null, null, false)
         );
 
         assertEquals("分页参数不能为空", exception.getMessage());
@@ -1259,7 +1260,7 @@ class DishServiceTest {
                 });
 
         Result<PageResult<ProductResponseDTO>> result =
-                dishService.listProducts(10L, null, pageQuery);
+                dishService.listProducts(10L, null, pageQuery, false);
 
         assertNotNull(result.getData());
         assertEquals(Long.valueOf(12L), result.getData().getTotal());
@@ -1268,6 +1269,42 @@ class DishServiceTest {
 
         verify(pageQuery).normalize();
         verify(dishMapper).selectPage(any(), any());
+    }
+
+    @Test
+    void listProducts_shouldIncludeAllStatus_whenIncludeAllStatusIsTrue() {
+        PageQuery pageQuery = mock(PageQuery.class);
+
+        doNothing().when(pageQuery).normalize();
+        when(pageQuery.getPage()).thenReturn(1);
+        when(pageQuery.getPageSize()).thenReturn(10);
+
+        Dish onSale = new Dish();
+        onSale.setId(1L);
+        onSale.setName("上架菜");
+        onSale.setStatus(1);
+        onSale.setIsDeleted(0);
+
+        Dish offSale = new Dish();
+        offSale.setId(2L);
+        offSale.setName("下架菜");
+        offSale.setStatus(0);
+        offSale.setIsDeleted(0);
+
+        when(dishMapper.selectPage(any(), any()))
+                .thenAnswer(invocation -> {
+                    Page<Dish> page = invocation.getArgument(0);
+                    page.setRecords(Arrays.asList(onSale, offSale));
+                    page.setTotal(2);
+                    return page;
+                });
+
+        Result<PageResult<ProductResponseDTO>> result =
+                dishService.listProducts(10L, null, pageQuery, true);
+
+        assertEquals(2, result.getData().getRecords().size());
+        assertEquals("上架菜", result.getData().getRecords().get(0).getName());
+        assertEquals("下架菜", result.getData().getRecords().get(1).getName());
     }
 
     @Test

@@ -13,6 +13,7 @@ import elm.dto.ProductResponseDTO;
 import elm.dto.UpdateProductDTO;
 import elm.filter.LoginCheckFilter;
 import elm.service.DishService;
+import elm.service.ShopService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,9 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -56,6 +59,9 @@ class ProductControllerTest {
     @MockBean
     private DishService dishService;
 
+    @MockBean
+    private ShopService shopService;
+
     @AfterEach
     void tearDown() {
         BaseContext.remove();
@@ -73,7 +79,7 @@ class ProductControllerTest {
                         5
                 );
 
-        when(dishService.listProducts(eq(10L), eq(20L), any(PageQuery.class)))
+        when(dishService.listProducts(eq(10L), eq(20L), any(PageQuery.class), anyBoolean()))
                 .thenReturn(Result.success(pageResult));
 
         mockMvc.perform(get("/api/v1/shops/10/products")
@@ -93,12 +99,37 @@ class ProductControllerTest {
         verify(dishService).listProducts(
                 eq(10L),
                 eq(20L),
-                pageQueryCaptor.capture()
+                pageQueryCaptor.capture(),
+                eq(false)
         );
         assertEquals(Integer.valueOf(2), pageQueryCaptor.getValue().getPage());
         assertEquals(
                 Integer.valueOf(5),
                 pageQueryCaptor.getValue().getPageSize()
+        );
+    }
+
+    @Test
+    @DisplayName("商家访问自己店铺商品列表时 includeAllStatus 为 true")
+    void listProducts_merchantOwner_includeAllStatus() throws Exception {
+        doNothing().when(shopService).assertOwnedBy(10L, 88L);
+
+        PageResult<ProductResponseDTO> empty =
+                new PageResult<>(Collections.emptyList(), 0L, 1, 10);
+
+        when(dishService.listProducts(eq(10L), any(), any(PageQuery.class), eq(true)))
+                .thenReturn(Result.success(empty));
+
+        mockMvc.perform(get("/api/v1/shops/10/products")
+                        .session(session(88L, UserRole.MERCHANT)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1));
+
+        verify(dishService).listProducts(
+                eq(10L),
+                any(),
+                any(PageQuery.class),
+                eq(true)
         );
     }
 
