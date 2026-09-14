@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -47,10 +48,6 @@ public class MerchantServiceTest {
 
     private final BCryptPasswordEncoder realEncoder = new BCryptPasswordEncoder();
 
-    /**
-     * MyBatis-Plus 的 LambdaQueryWrapper 依赖实体元数据缓存。
-     * 纯 Mockito 单测不启动 Spring，需要手动初始化一次。
-     */
     @BeforeAll
     static void initMybatisPlusMeta() {
         TableInfoHelper.initTableInfo(
@@ -92,11 +89,13 @@ public class MerchantServiceTest {
 
         Merchant existMerchant = new Merchant();
         existMerchant.setPhone("13900139000");
+        existMerchant.setAuditStatus(1);
 
         when(merchantMapper.selectOne(any())).thenReturn(existMerchant);
 
         assertThrows(DuplicateException.class, () -> merchantService.register(dto));
         verify(merchantMapper, never()).insert(any());
+        verify(merchantMapper, never()).updateById(any());
     }
 
     @Test
@@ -153,6 +152,66 @@ public class MerchantServiceTest {
         assertThrows(ParamException.class, () -> merchantService.register(dto));
         verify(merchantMapper, never()).insert(any());
         verify(merchantMapper, never()).selectOne(any());
+    }
+
+    // ==================== 被拒后重新提交 ====================
+
+    @Test
+    @DisplayName("手机号待审核时拒绝重复提交")
+    void register_待审核_抛出DuplicateException() {
+        MerchantRegisterDTO dto = new MerchantRegisterDTO();
+        dto.setPassword("123456");
+        dto.setMerchantName("测试商家");
+        dto.setPhone("13900139000");
+        dto.setContactName("张三");
+
+        Merchant exist = new Merchant();
+        exist.setPhone("13900139000");
+        exist.setAuditStatus(0);
+
+        when(merchantMapper.selectOne(any())).thenReturn(exist);
+
+        assertThrows(DuplicateException.class, () -> merchantService.register(dto));
+        verify(merchantMapper, never()).insert(any());
+        verify(merchantMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("手机号被拒绝时允许重新提交")
+    void register_被拒绝_允许重新提交() {
+        MerchantRegisterDTO dto = new MerchantRegisterDTO();
+        dto.setPassword("newpass123");
+        dto.setMerchantName("新商家名");
+        dto.setPhone("13900139000");
+        dto.setContactName("李四");
+
+        Merchant exist = new Merchant();
+        exist.setId(1L);
+        exist.setPhone("13900139000");
+        exist.setAuditStatus(2);
+        exist.setAccountStatus(0);
+        exist.setRejectReason("资料不全");
+
+        when(merchantMapper.selectOne(any())).thenReturn(exist);
+        when(passwordEncoder.encode(any())).thenReturn(realEncoder.encode("newpass123"));
+        when(merchantMapper.updateById(any())).thenReturn(1);
+
+        Result<Object> result = merchantService.register(dto);
+
+        assertEquals(ResultCode.SUCCESS, result.getCode());
+        assertEquals("重新提交成功，等待管理员审核", result.getMsg());
+
+        ArgumentCaptor<Merchant> captor = ArgumentCaptor.forClass(Merchant.class);
+        verify(merchantMapper).updateById(captor.capture());
+
+        Merchant updated = captor.getValue();
+        assertEquals(Integer.valueOf(0), updated.getAuditStatus());
+        assertEquals(Integer.valueOf(0), updated.getAccountStatus());
+        assertNull(updated.getRejectReason());
+        assertEquals("新商家名", updated.getMerchantName());
+        assertEquals("李四", updated.getContactName());
+
+        verify(merchantMapper, never()).insert(any());
     }
 
     // ==================== 查询全部商家 ====================
