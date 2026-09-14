@@ -76,6 +76,13 @@ public class CouponVO {
         vo.setInflateCount(coupon.getInflateCount());
         vo.setInflateTimes(template.getInflateTimes());
         vo.setInflateMax(template.getInflateMax() == null ? null : Money.toYuan(template.getInflateMax()));
+        vo.setInflateMode(template.getInflateMode());
+        if (template.getInflateTaskRules() != null) {
+            java.util.Map<String, BigDecimal> rules = new java.util.LinkedHashMap<>();
+            elm.coupon.support.TaskRules.parse(template.getInflateTaskRules())
+                    .forEach((task, cents) -> rules.put(task, Money.toYuan(cents)));
+            vo.setInflateTaskRules(rules);
+        }
         return vo;
     }
 

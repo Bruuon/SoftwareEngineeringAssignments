@@ -16,7 +16,6 @@ import elm.coupon.mapper.CouponTemplateMapper;
 import elm.coupon.service.CouponInflateService;
 import elm.coupon.support.Money;
 import elm.coupon.inflate.InflateStrategyRegistry;
-import elm.coupon.support.RandomSource;
 import elm.coupon.vo.InflateResultVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -50,17 +49,11 @@ public class CouponInflateServiceImpl implements CouponInflateService {
 
     private Clock clock = Clock.systemDefaultZone();
 
-    private RandomSource random = RandomSource.DEFAULT;
-
     @Autowired
     private InflateStrategyRegistry strategies;
 
     public void setClock(Clock clock) {
         this.clock = clock;
-    }
-
-    public void setRandom(RandomSource random) {
-        this.random = random;
     }
 
     public void setStrategies(InflateStrategyRegistry strategies) {
@@ -94,14 +87,19 @@ public class CouponInflateServiceImpl implements CouponInflateService {
                 .eq(CouponLog::getAction, CouponAction.INFLATE)
                 .eq(CouponLog::getSource, source));
         if (prior != null) {
-            return result(coupon, template, prior.getAmountBefore(), prior.getAmountAfter());
+            InflateResultVO replay = result(coupon, template, prior.getAmountBefore(), prior.getAmountAfter());
+            replay.setTaskType(prior.getTaskType());
+            return replay;
         }
 
         LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.SECONDS);
         requireInflatable(coupon, template, now);
 
         long before = coupon.getFaceValue();
-        long delta = random.nextBetween(template.getInflateMinStep(), template.getInflateMaxStep());
+        // "涨多少"由模式决定：随机取区间，任务取配置；其余规则两种模式共用
+        int mode = template.getInflateMode() == null ? elm.coupon.constant.InflateMode.RANDOM : template.getInflateMode();
+        String task = taskType == null ? null : taskType.trim();
+        long delta = strategies.forMode(mode).increment(template, coupon, task);
         // 一分钱都不能超上限
         long after = Math.min(before + delta, template.getInflateMax());
 
@@ -126,9 +124,12 @@ public class CouponInflateServiceImpl implements CouponInflateService {
         log.setPlatformShare(0L);
         log.setMerchantShare(0L);
         log.setSource(source);
+        log.setTaskType(mode == elm.coupon.constant.InflateMode.TASK ? task : null);
         logMapper.insert(log);
 
-        return result(coupon, template, before, after);
+        InflateResultVO vo = result(coupon, template, before, after);
+        vo.setTaskType(log.getTaskType());
+        return vo;
     }
 
     private void requireInflatable(Coupon coupon, CouponTemplate template, LocalDateTime now) {

@@ -73,6 +73,8 @@
 - 流水加 `task_type` 列，既做"同任务只用一次"的判定，也留审计。
 - **已知取舍**：任务是否真完成由前端上报，服务端只保证不重复计次；浏览计数、登录天数的真实核验需要账号/店铺模块配合，留作后续通过端口接入。
 
-**触及文件**：待回填
-**新增测试**：待回填
-**回归结果**：待回填
+**触及文件**：新增 `inflate/InflateStrategy`、`RandomInflateStrategy`、`TaskInflateStrategy`、`InflateStrategyRegistry`、`constant/InflateMode`、`support/TaskRules` 6 个；修改 `CouponInflateServiceImpl`（"涨多少"改为委托策略，−随机源 +注册表）、`CouponTemplateServiceImpl`（按模式校验与存储）、`CouponController`（透传 taskType）、`CouponTemplate` / `CouponLog` 实体、`CreateTemplateDTO` / `InflateDTO` / `InflateResultVO` / `CouponVO` 各加字段。数据库：`coupon_templates` +2 列、`coupon_logs` +1 列（迁移 `005`）。膨胀的上限、次数、有效期、幂等、并发逻辑**一行未动**。
+
+**新增测试**：`InflateStrategyTest` 8 条、`CouponInflateServiceImplTest` 5 条、`CouponTemplateServiceImplTest` 3 条、`CouponControllerSliceTest` 1 条、`CouponIT` 1 条真库用例，共 18 条；原有 16 条膨胀测试改为经由策略注册表注入随机源，断言不变。
+
+**回归结果**：`mvn clean test` 644 条全绿。红灯报告 `test-reports/39-cr4-task-inflate-red/`，绿灯 `40-cr4-task-inflate-green/`。

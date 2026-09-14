@@ -4,6 +4,11 @@ import elm.common.exception.BusinessException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.coupon.constant.CouponType;
+import elm.coupon.constant.InflateMode;
+import elm.coupon.support.TaskRules;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
 import elm.coupon.constant.TemplateStatus;
 import elm.coupon.constant.ValidMode;
 import elm.coupon.dto.CreateTemplateDTO;
@@ -52,11 +57,20 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
         boolean inflatable = Boolean.TRUE.equals(dto.getInflatable());
         t.setInflatable(inflatable);
         if (inflatable) {
+            int mode = dto.getInflateMode() == null ? InflateMode.RANDOM : dto.getInflateMode();
+            t.setInflateMode(mode);
             t.setInflateMax(Money.toCents(dto.getInflateMax()));
-            t.setInflateMinStep(Money.toCents(dto.getInflateMinStep()));
-            t.setInflateMaxStep(Money.toCents(dto.getInflateMaxStep()));
             t.setInflateTimes(dto.getInflateTimes());
             t.setInflateValidHours(dto.getInflateValidHours());
+            if (mode == InflateMode.TASK) {
+                // 任务增幅：元 → 分 → JSON
+                Map<String, Long> rules = new LinkedHashMap<>();
+                dto.getInflateTaskRules().forEach((task, yuan) -> rules.put(task, Money.toCents(yuan)));
+                t.setInflateTaskRules(TaskRules.toJson(rules));
+            } else {
+                t.setInflateMinStep(Money.toCents(dto.getInflateMinStep()));
+                t.setInflateMaxStep(Money.toCents(dto.getInflateMaxStep()));
+            }
         }
 
         templateMapper.insert(t);
@@ -171,13 +185,27 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
     private void validateInflation(CreateTemplateDTO dto) {
         long face = Money.toCents(dto.getFaceValue());
         long max = Money.toCents(dto.getInflateMax());
-        long minStep = Money.toCents(dto.getInflateMinStep());
-        long maxStep = Money.toCents(dto.getInflateMaxStep());
         if (max <= face) {
             throw new ParamException("膨胀上限必须高于基础面额");
         }
-        if (minStep <= 0 || maxStep < minStep) {
-            throw new ParamException("膨胀区间必须满足 0 < 下限 ≤ 上限");
+        int mode = dto.getInflateMode() == null ? InflateMode.RANDOM : dto.getInflateMode();
+        if (mode == InflateMode.TASK) {
+            if (dto.getInflateTaskRules() == null || dto.getInflateTaskRules().isEmpty()) {
+                throw new ParamException("任务模式至少要配置一个任务");
+            }
+            dto.getInflateTaskRules().forEach((task, yuan) -> {
+                if (task == null || task.trim().isEmpty() || yuan == null || Money.toCents(yuan) <= 0) {
+                    throw new ParamException("任务增幅必须大于 0：" + task);
+                }
+            });
+        } else if (mode == InflateMode.RANDOM) {
+            long minStep = Money.toCents(dto.getInflateMinStep());
+            long maxStep = Money.toCents(dto.getInflateMaxStep());
+            if (minStep <= 0 || maxStep < minStep) {
+                throw new ParamException("膨胀区间必须满足 0 < 下限 ≤ 上限");
+            }
+        } else {
+            throw new ParamException("未知的膨胀模式：" + mode);
         }
         if (dto.getInflateTimes() == null || dto.getInflateTimes() <= 0) {
             throw new ParamException("单券膨胀次数必须大于 0");

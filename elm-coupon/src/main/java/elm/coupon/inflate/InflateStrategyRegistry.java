@@ -16,6 +16,11 @@ public class InflateStrategyRegistry {
 
     /** @throws IllegalStateException 没有实现声明该模式 */
     public InflateStrategy forMode(int mode) {
-        throw new UnsupportedOperationException("待实现");
+        for (InflateStrategy strategy : strategies) {
+            if (strategy.mode() == mode) {
+                return strategy;
+            }
+        }
+        throw new IllegalStateException("没有模式为 " + mode + " 的膨胀策略实现");
     }
 }

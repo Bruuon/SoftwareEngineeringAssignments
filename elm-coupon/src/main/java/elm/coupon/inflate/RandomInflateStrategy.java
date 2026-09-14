@@ -23,6 +23,6 @@ public class RandomInflateStrategy implements InflateStrategy {
 
     @Override
     public long increment(CouponTemplate template, Coupon coupon, String taskType) {
-        throw new UnsupportedOperationException("待实现");
+        return random.nextBetween(template.getInflateMinStep(), template.getInflateMaxStep());
     }
 }

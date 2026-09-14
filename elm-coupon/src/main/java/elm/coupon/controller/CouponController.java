@@ -72,7 +72,7 @@ public class CouponController {
         if (dto.getRequestId() == null || dto.getRequestId().trim().isEmpty()) {
             throw new ParamException("requestId 不能为空");
         }
-        return ResponseEntity.ok(Result.success(inflateService.inflate(code, dto.getRequestId().trim())));
+        return ResponseEntity.ok(Result.success(inflateService.inflate(code, dto.getRequestId().trim(), dto.getTaskType())));
     }
 
     @GetMapping
