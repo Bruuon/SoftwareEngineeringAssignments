@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import elm.common.Result;
 import elm.common.ResultCode;
 import elm.common.exception.DuplicateException;
+import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.dto.MerchantRegisterDTO;
 import elm.dto.MerchantResponseDTO;
@@ -28,6 +29,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -194,5 +196,94 @@ public class MerchantServiceTest {
 
         assertNotNull(result);
         assertEquals(0, result.size());
+    }
+
+    // ==================== 账号治理 ====================
+
+    @Test
+    @DisplayName("停用商家账号成功")
+    void disableMerchant_success() {
+        Merchant merchant = new Merchant();
+        merchant.setId(1L);
+        merchant.setAuditStatus(1);
+        merchant.setAccountStatus(1);
+
+        when(merchantMapper.selectById(1L)).thenReturn(merchant);
+        when(merchantMapper.updateById(any())).thenReturn(1);
+
+        merchantService.disableMerchant(1L);
+
+        verify(merchantMapper).updateById(argThat(m ->
+                m.getAccountStatus() == 0
+        ));
+    }
+
+    @Test
+    @DisplayName("停用商家：商家不存在抛 NotFoundException")
+    void disableMerchant_notFound() {
+        when(merchantMapper.selectById(1L)).thenReturn(null);
+
+        assertThrows(NotFoundException.class, () -> merchantService.disableMerchant(1L));
+        verify(merchantMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("停用商家：未通过审核抛 ParamException")
+    void disableMerchant_notApproved() {
+        Merchant merchant = new Merchant();
+        merchant.setId(1L);
+        merchant.setAuditStatus(0);
+        merchant.setAccountStatus(0);
+
+        when(merchantMapper.selectById(1L)).thenReturn(merchant);
+
+        assertThrows(ParamException.class, () -> merchantService.disableMerchant(1L));
+        verify(merchantMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("停用商家：已停用的商家抛 ParamException")
+    void disableMerchant_alreadyDisabled() {
+        Merchant merchant = new Merchant();
+        merchant.setId(1L);
+        merchant.setAuditStatus(1);
+        merchant.setAccountStatus(0);
+
+        when(merchantMapper.selectById(1L)).thenReturn(merchant);
+
+        assertThrows(ParamException.class, () -> merchantService.disableMerchant(1L));
+        verify(merchantMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("启用商家账号成功")
+    void enableMerchant_success() {
+        Merchant merchant = new Merchant();
+        merchant.setId(1L);
+        merchant.setAuditStatus(1);
+        merchant.setAccountStatus(0);
+
+        when(merchantMapper.selectById(1L)).thenReturn(merchant);
+        when(merchantMapper.updateById(any())).thenReturn(1);
+
+        merchantService.enableMerchant(1L);
+
+        verify(merchantMapper).updateById(argThat(m ->
+                m.getAccountStatus() == 1
+        ));
+    }
+
+    @Test
+    @DisplayName("启用商家：已启用的商家抛 ParamException")
+    void enableMerchant_alreadyEnabled() {
+        Merchant merchant = new Merchant();
+        merchant.setId(1L);
+        merchant.setAuditStatus(1);
+        merchant.setAccountStatus(1);
+
+        when(merchantMapper.selectById(1L)).thenReturn(merchant);
+
+        assertThrows(ParamException.class, () -> merchantService.enableMerchant(1L));
+        verify(merchantMapper, never()).updateById(any());
     }
 }

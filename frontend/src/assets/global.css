@@ -1,0 +1,36 @@
+/* ===== 全局圆角 ===== */
+.el-dialog {
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+.el-message-box {
+  border-radius: 16px !important;
+  overflow: hidden;
+}
+.el-message {
+  border-radius: 8px !important;
+}
+.el-card {
+  border-radius: 12px !important;
+}
+
+/* ===== 提示框居中 ===== */
+.center-message-box .el-message-box__header {
+  text-align: center;
+  padding: 20px 20px 10px;
+}
+.center-message-box .el-message-box__title {
+  font-size: 18px;
+  font-weight: bold;
+  width: 100%;
+  text-align: center;
+}
+.center-message-box .el-message-box__content {
+  text-align: center;
+  padding: 20px;
+  font-size: 15px;
+}
+.center-message-box .el-message-box__btns {
+  justify-content: center;
+  padding: 10px 20px 20px;
+}
