@@ -20,6 +20,15 @@ public class FreeDeliveryRule implements CouponRule {
 
     @Override
     public Evaluation evaluate(CouponTemplate template, long faceValue, OrderSnapshot order) {
-        throw new UnsupportedOperationException("待实现");
+        long fee = order.getDeliveryFee();
+        if (fee <= 0) {
+            return Evaluation.unusable("本单没有配送费");
+        }
+        if (order.getItemsTotal() < template.getThreshold()) {
+            return RuleSupport.shortBy(template.getThreshold(), order.getItemsTotal(), "");
+        }
+        // 面额 0 = 全免；有面额则最多减面额；任何情况不超过本单配送费
+        long discount = faceValue <= 0 ? fee : Math.min(faceValue, fee);
+        return Evaluation.usableOnDelivery(discount);
     }
 }

@@ -55,6 +55,10 @@
 - 交易模块**零改动**：应付公式 `amount − discount + deliveryFee` 本就与作用对象无关，`OrderServiceImplTest` 新增的免运费用例在红灯阶段即通过，证明了这一点。
 - 前端通过 `CouponOptionVO.target` 知道把折扣画在哪一行。
 
-**触及文件**：待回填
-**新增测试**：待回填
-**回归结果**：待回填
+**触及文件**：coupon 模块新增 `rule/FreeDeliveryRule` 1 个；修改 `CouponType`（加常量）、`Evaluation`（加 target）、`CouponOption` / `CouponOptionVO`（透出 target）、`CouponUsageServiceImpl`（按作用对象封顶）、`CouponTemplateServiceImpl`（T5 允许面额 0）。**四种老规则零改动。** trade 模块修改 1 处：`couponOptions()` 的快照补上配送费（下单 `create()` 已带，评估接口漏了，集成测试抓出来的）。数据库：`coupon_templates` 的 CHECK 约束放开到类型 5（迁移 `004`）——建表时把类型枚举写死进 CHECK 是个教训。
+
+**新增测试**：`CouponRuleTest` 6 条、`CouponUsageServiceImplTest` 1 条、`CouponTemplateServiceImplTest` 1 条、`OrderServiceImplTest` 1 条（红灯阶段即绿，证明交易模块无需改动）、`CouponIT` 1 条真库用例，共 10 条。
+
+**回归结果**：`mvn clean test` 626 条全绿。红灯报告 `test-reports/37-cr2-free-delivery-red/`，绿灯 `38-cr2-free-delivery-green/`。
+
+**顺带修的测试缺陷**：`CouponIT.claimAndGetCode` 原用正则从响应里抠券码，`getContentAsString()` 默认 ISO-8859-1 解码，中文"免"的 UTF-8 字节含 0x85（Java 正则 `.` 视为换行）导致匹配截断。改为 UTF-8 + Jackson 解析。

@@ -294,7 +294,11 @@ public class OrderServiceImpl implements OrderService {
         BigDecimal amount = resolved.stream()
                 .map(r -> r.detail.getAmount())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        return couponUsageService.listOptions(snapshotOf(shopId, amount, resolved)).stream()
+        OrderSnapshot snapshot = snapshotOf(shopId, amount, resolved);
+        // 下单前评估也要带配送费，否则免配送费券在下单页永远显示不可用
+        Shop shop = shopService.getById(shopId);
+        snapshot.setDeliveryFee(toCents(zeroIfNull(shop == null ? null : shop.getDeliveryFee())));
+        return couponUsageService.listOptions(snapshot).stream()
                 .map(CouponOptionVO::from)
                 .collect(Collectors.toList());
     }

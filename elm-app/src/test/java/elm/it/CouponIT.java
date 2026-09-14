@@ -68,6 +68,9 @@ class CouponIT extends IntegrationTestBase {
     @Autowired
     private CouponRecallService recallService;
 
+    @Autowired
+    private com.fasterxml.jackson.databind.ObjectMapper objectMapper;
+
     private User alice;
     private Shop shopA;
     private Dish dish990;      // 9.90
@@ -345,8 +348,9 @@ class CouponIT extends IntegrationTestBase {
                         .content(body))
                 .andExpect(status().isCreated())
                 .andReturn();
-        String json = result.getResponse().getContentAsString();
-        return json.replaceAll(".*\"code\":\"([^\"]+)\".*", "$1");
+        // 按 UTF-8 读并用 Jackson 解析：用正则抠字段会被中文里的 0x85 字节（Java 正则视为换行）咬一口
+        String json = result.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        return objectMapper.readTree(json).path("data").path("code").asText();
     }
 
     private void addToCart(User user, Dish dish, int quantity) throws Exception {

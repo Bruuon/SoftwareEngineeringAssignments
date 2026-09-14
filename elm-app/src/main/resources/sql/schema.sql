@@ -297,7 +297,7 @@ CREATE TABLE IF NOT EXISTS `order_details` (
 CREATE TABLE IF NOT EXISTS `coupon_templates` (
   `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '模板ID',
   `name` VARCHAR(100) NOT NULL COMMENT '模板名称',
-  `type` TINYINT NOT NULL COMMENT '类型：1无门槛，2满减，3折扣，4品类',
+  `type` TINYINT NOT NULL COMMENT '类型：1无门槛，2满减，3折扣，4品类，5免配送费',
   `face_value` BIGINT NOT NULL DEFAULT 0 COMMENT '面额（分），折扣券为0',
   `threshold` BIGINT NOT NULL DEFAULT 0 COMMENT '门槛（分），0为无门槛',
   `discount_rate` INT NULL COMMENT '折扣率百分制，80=8折，仅折扣券',
@@ -322,7 +322,7 @@ CREATE TABLE IF NOT EXISTS `coupon_templates` (
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_coupon_templates_status` (`status`),
-  CONSTRAINT `chk_coupon_templates_type` CHECK (`type` IN (1, 2, 3, 4)),
+  CONSTRAINT `chk_coupon_templates_type` CHECK (`type` IN (1, 2, 3, 4, 5)),
   CONSTRAINT `chk_coupon_templates_status` CHECK (`status` IN (0, 1, 2, 3)),
   CONSTRAINT `chk_coupon_templates_stock` CHECK (`remaining_stock` >= 0 AND `remaining_stock` <= `total_stock`),
   CONSTRAINT `chk_coupon_templates_valid_mode` CHECK (`valid_mode` IN (1, 2))

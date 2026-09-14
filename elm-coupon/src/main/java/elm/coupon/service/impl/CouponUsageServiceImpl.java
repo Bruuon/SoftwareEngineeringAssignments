@@ -169,10 +169,15 @@ public class CouponUsageServiceImpl implements CouponUsageService {
         }
         Evaluation evaluation = ruleRegistry.forType(template.getType())
                 .evaluate(template, coupon.getFaceValue(), order);
-        if (evaluation.isUsable() && evaluation.getDiscount() > order.getItemsTotal()) {
-            // 规则实现都应已封顶，这里是最后一道保险：绝不倒找
-            return Evaluation.usable(order.getItemsTotal());
+        if (!evaluation.isUsable()) {
+            return evaluation;
         }
-        return evaluation;
+        // 规则实现都应已封顶，这里是最后一道保险：按作用对象封顶，绝不倒找
+        if (evaluation.getTarget() == Evaluation.Target.DELIVERY) {
+            return evaluation.getDiscount() > order.getDeliveryFee()
+                    ? Evaluation.usableOnDelivery(order.getDeliveryFee()) : evaluation;
+        }
+        return evaluation.getDiscount() > order.getItemsTotal()
+                ? Evaluation.usable(order.getItemsTotal()) : evaluation;
     }
 }

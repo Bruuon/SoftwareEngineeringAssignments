@@ -138,8 +138,10 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
             }
             return;
         }
-        if (dto.getFaceValue() == null || Money.toCents(dto.getFaceValue()) <= 0) {
-            throw new ParamException("面额必须大于 0");
+        // 免配送费券面额 0 表示全免；其余类型面额必须为正
+        long face = Money.toCents(dto.getFaceValue());
+        if (dto.getType() == CouponType.FREE_DELIVERY ? face < 0 : face <= 0) {
+            throw new ParamException(dto.getType() == CouponType.FREE_DELIVERY ? "面额不能为负" : "面额必须大于 0");
         }
         if (dto.getType() == CouponType.CATEGORY && dto.getCategoryId() == null) {
             throw new ParamException("品类券必须指定适用分类");
