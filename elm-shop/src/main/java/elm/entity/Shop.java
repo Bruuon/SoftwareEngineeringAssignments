@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -25,6 +26,11 @@ public class Shop implements Serializable {
     private String phone;
     private String description;
     private String logo;
+
+    /** 起送价：商品总额低于此不可下单 */
+    private BigDecimal minOrderAmount;
+
+    private BigDecimal deliveryFee;
     private Integer auditStatus;
     private Integer businessStatus;
     private Integer platformStatus;

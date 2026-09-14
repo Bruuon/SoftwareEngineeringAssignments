@@ -150,6 +150,27 @@ class OrderIT extends IntegrationTestBase {
                 .andExpect(jsonPath("$.data.records[0].consignee").value("张三"));
     }
 
+    // ---------------- 起送价与配送费 ----------------
+
+    @Test
+    @DisplayName("店铺配了起送价与配送费：不够起送 409，够了应付含配送费")
+    void create_appliesShopFees() throws Exception {
+        shopA.setMinOrderAmount(new java.math.BigDecimal("25.00"));
+        shopA.setDeliveryFee(new java.math.BigDecimal("3.00"));
+        shopMapper.updateById(shopA);
+        addToCart(alice, dishA1, 2);                              // 19.80
+
+        placeOrder(alice, shopA)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.msg").value("未达起送价，还差 5.20 元"));
+
+        addToCart(alice, dishA2, 1);                              // + 12.00 = 31.80
+        placeOrder(alice, shopA)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.deliveryFee").value(3.00))
+                .andExpect(jsonPath("$.data.payableAmount").value(34.80));
+    }
+
     // ---------------- 辅助 ----------------
 
     private void addToCart(User user, Dish dish, int quantity) throws Exception {

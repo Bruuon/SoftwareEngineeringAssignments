@@ -32,3 +32,13 @@
 **新增测试**：`CouponRecallServiceImplTest` 9 条、`OrderHistoryAdapterTest` 2 条、`CouponRecallControllerSliceTest` 2 条、`CouponIT` 2 条真库用例，共 15 条。
 
 **回归结果**：`mvn clean test` 601 条全绿。红灯报告 `test-reports/33-cr6-recall-red/`，绿灯 `34-cr6-recall-green/`。
+
+## B3 店铺起送价与配送费（2026-09-15，代队友 B 完成）
+
+**变更内容**：店铺可配置起送价与配送费；商品总额低于起送价不可下单并提示还差多少；配送费在下单时定格进订单并计入应付；红包只抵商品金额，不抵配送费；购物车分组与顾客端店铺列表带出这两项供前端提示凑单。
+
+**设计**：`shops` 加 `min_order_amount / delivery_fee` 两列，`orders` 加 `delivery_fee` 快照列（迁移脚本 `003`）。应付公式扩为 `amount − discount + deliveryFee`。红包快照 `OrderSnapshot` 新增 `deliveryFee` 字段但现有四种规则不读它——这是给 CR-2 免配送费券预留的作用对象。
+
+**触及文件**：待回填
+**新增测试**：待回填
+**回归结果**：待回填

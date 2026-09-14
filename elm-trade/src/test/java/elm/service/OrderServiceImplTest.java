@@ -407,6 +407,79 @@ class OrderServiceImplTest {
         verify(orderMapper, never()).insert(any());
     }
 
+    // ---------------- 起送价与配送费 ----------------
+
+    @Test
+    @DisplayName("商品总额低于起送价时拒绝下单，原因说明还差多少")
+    void create_rejectsBelowMinOrder() {
+        givenShopFees(SHOP_A, "30.00", "3.00");
+        givenCart(dishRow(1L, DISH_ID, 2));                      // 19.80 < 30
+
+        BusinessException ex = assertThrows(BusinessException.class, () -> orderService.create(orderDTO(SHOP_A)));
+
+        assertTrue(ex.getMessage().contains("起送"), ex.getMessage());
+        assertTrue(ex.getMessage().contains("10.20"), "还差 10.20 元：" + ex.getMessage());
+        verify(orderMapper, never()).insert(any());
+        verify(dishService, never()).deductStock(anyLong(), anyInt());
+    }
+
+    @Test
+    @DisplayName("恰好达到起送价即可下单")
+    void create_allowsAtMinOrder() {
+        givenShopFees(SHOP_A, "29.70", "3.00");
+        givenCart(dishRow(1L, DISH_ID, 3));                      // 29.70
+
+        orderService.create(orderDTO(SHOP_A));
+
+        verify(orderMapper).insert(any(Order.class));
+    }
+
+    @Test
+    @DisplayName("配送费从店铺配置定格进订单并计入应付")
+    void create_addsDeliveryFeeToPayable() {
+        givenShopFees(SHOP_A, "0", "3.00");
+        givenCart(dishRow(1L, DISH_ID, 3));                      // 29.70
+
+        orderService.create(orderDTO(SHOP_A));
+
+        Order order = capturedOrder();
+        assertEquals(0, new BigDecimal("3.00").compareTo(order.getDeliveryFee()));
+        assertEquals(0, new BigDecimal("32.70").compareTo(order.getPayableAmount()), "29.70 + 3.00");
+    }
+
+    @Test
+    @DisplayName("红包只抵商品，不抵配送费；快照里的商品总额不含配送费")
+    void create_couponNeverDiscountsDeliveryFee() {
+        givenShopFees(SHOP_A, "0", "3.00");
+        givenCart(dishRow(1L, DISH_ID, 3));                      // 29.70
+        givenCouponEvaluates("CODE1", 1200);
+
+        orderService.create(orderDTOWithCoupon("CODE1"));
+
+        Order order = capturedOrder();
+        assertEquals(0, new BigDecimal("20.70").compareTo(order.getPayableAmount()), "29.70 - 12 + 3");
+        ArgumentCaptor<OrderSnapshot> captor = ArgumentCaptor.forClass(OrderSnapshot.class);
+        verify(couponUsageService).evaluate(eq("CODE1"), captor.capture());
+        assertEquals(2970, captor.getValue().getItemsTotal(), "基数是商品总额");
+        assertEquals(300, captor.getValue().getDeliveryFee(), "配送费单独带给红包模块，留给免配送费券");
+    }
+
+    @Test
+    @DisplayName("店铺没配配送费时按 0 处理，应付等于商品总额")
+    void create_defaultsDeliveryFeeToZero() {
+        Shop shop = openShop(SHOP_A);
+        shop.setDeliveryFee(null);
+        shop.setMinOrderAmount(null);
+        when(shopService.getById(SHOP_A)).thenReturn(shop);
+        givenCart(dishRow(1L, DISH_ID, 3));
+
+        orderService.create(orderDTO(SHOP_A));
+
+        Order order = capturedOrder();
+        assertEquals(0, BigDecimal.ZERO.compareTo(order.getDeliveryFee()));
+        assertEquals(0, new BigDecimal("29.70").compareTo(order.getPayableAmount()));
+    }
+
     // ---------------- 红包 ----------------
 
     @Test
@@ -631,6 +704,13 @@ class OrderServiceImplTest {
         dto.setAddressId(ADDRESS_ID);
         dto.setRemark("不要辣");
         return dto;
+    }
+
+    private void givenShopFees(long shopId, String minOrder, String deliveryFee) {
+        Shop shop = openShop(shopId);
+        shop.setMinOrderAmount(new BigDecimal(minOrder));
+        shop.setDeliveryFee(new BigDecimal(deliveryFee));
+        when(shopService.getById(shopId)).thenReturn(shop);
     }
 
     private CreateOrderDTO orderDTOWithCoupon(String code) {

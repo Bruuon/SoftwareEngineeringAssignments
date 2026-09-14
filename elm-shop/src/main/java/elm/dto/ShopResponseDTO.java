@@ -2,6 +2,8 @@ package elm.dto;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 @Data
 public class ShopResponseDTO {
     private Long id;
@@ -12,4 +14,10 @@ public class ShopResponseDTO {
     private Integer auditStatus;
     private Integer businessStatus;
     private Integer platformStatus;
+
+    /** 起送价（元） */
+    private BigDecimal minOrderAmount;
+
+    /** 配送费（元） */
+    private BigDecimal deliveryFee;
 }

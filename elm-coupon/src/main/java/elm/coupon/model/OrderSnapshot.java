@@ -14,8 +14,11 @@ public class OrderSnapshot {
 
     private Long shopId;
 
-    /** 商品总额（分）。v1 没有商家满减与配送费，计算基数就是它 */
+    /** 商品总额（分）。现有四种红包的计算基数，不含配送费 */
     private long itemsTotal;
+
+    /** 配送费（分）。现有规则不碰它，留给免配送费券（CR-2）作用 */
+    private long deliveryFee;
 
     private List<Line> lines = new ArrayList<>();
 
@@ -34,6 +37,14 @@ public class OrderSnapshot {
 
     public void setShopId(Long shopId) {
         this.shopId = shopId;
+    }
+
+    public long getDeliveryFee() {
+        return deliveryFee;
+    }
+
+    public void setDeliveryFee(long deliveryFee) {
+        this.deliveryFee = deliveryFee;
     }
 
     public long getItemsTotal() {

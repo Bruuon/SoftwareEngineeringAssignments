@@ -16,4 +16,10 @@ public class ShopListItemDTO {
     private String description;
     private String logo;
     private Integer businessStatus;   // 0休息中 1营业中 2临时闭店
+
+    /** 起送价（元） */
+    private BigDecimal minOrderAmount;
+
+    /** 配送费（元） */
+    private BigDecimal deliveryFee;
 }

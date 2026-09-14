@@ -2,9 +2,17 @@ package elm.dto;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
+
 @Data
 public class ShopUpdateDTO {
     private String shopName;
     private String address;
     private String phone;
+
+    /** 起送价（元） */
+    private BigDecimal minOrderAmount;
+
+    /** 配送费（元） */
+    private BigDecimal deliveryFee;
 }

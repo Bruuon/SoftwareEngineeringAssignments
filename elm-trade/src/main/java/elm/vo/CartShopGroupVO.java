@@ -22,6 +22,12 @@ public class CartShopGroupVO {
     /** orderable 为 false 时的原因 */
     private String unorderableReason;
 
+    /** 店铺起送价（元），前端据此提示"还差 X 元起送" */
+    private BigDecimal minOrderAmount;
+
+    /** 店铺配送费（元） */
+    private BigDecimal deliveryFee;
+
     /** 本组小计，只累加 available 为 true 的条目 */
     private BigDecimal totalAmount;
 

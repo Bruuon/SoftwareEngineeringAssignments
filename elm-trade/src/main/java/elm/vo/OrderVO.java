@@ -30,7 +30,10 @@ public class OrderVO {
     /** 红包优惠额 */
     private BigDecimal discountAmount;
 
-    /** 应付金额 */
+    /** 配送费 */
+    private BigDecimal deliveryFee;
+
+    /** 应付金额 = 商品总额 - 红包优惠 + 配送费 */
     private BigDecimal payableAmount;
 
     private String remark;

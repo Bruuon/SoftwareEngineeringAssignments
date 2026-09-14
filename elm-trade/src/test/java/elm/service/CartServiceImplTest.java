@@ -543,6 +543,24 @@ class CartServiceImplTest {
                 "已下架的套餐不该被计入小计");
     }
 
+    @Test
+    @DisplayName("分组带出店铺起送价与配送费，前端据此提示凑单")
+    void listGrouped_carriesShopFeeConfig() {
+        when(cartItemMapper.selectList(any()))
+                .thenReturn(Collections.singletonList(cartRow(50L, CURRENT_USER, SHOP_A, 1)));
+        Shop shop = shop(SHOP_A);
+        shop.setMinOrderAmount(new BigDecimal("20.00"));
+        shop.setDeliveryFee(new BigDecimal("3.00"));
+        when(shopService.getById(SHOP_A)).thenReturn(shop);
+        when(shopService.isAvailable(SHOP_A)).thenReturn(true);
+        givenOnSaleDish(DISH_ID, SHOP_A, 10);
+
+        CartShopGroupVO group = cartService.listGrouped().get(0);
+
+        assertEquals(0, new BigDecimal("20.00").compareTo(group.getMinOrderAmount()));
+        assertEquals(0, new BigDecimal("3.00").compareTo(group.getDeliveryFee()));
+    }
+
     // ---------------- 清空与结算取数 ----------------
 
     @Test

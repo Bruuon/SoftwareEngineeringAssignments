@@ -46,7 +46,10 @@ public class Order implements Serializable {
     /** 红包优惠额，未用券为 0 */
     private BigDecimal discountAmount;
 
-    /** 应付 = amount - discountAmount */
+    /** 配送费快照，下单时从店铺配置定格 */
+    private BigDecimal deliveryFee;
+
+    /** 应付 = amount - discountAmount + deliveryFee */
     private BigDecimal payableAmount;
     private Integer paymentMethod;
     private LocalDateTime paidAt;

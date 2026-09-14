@@ -185,7 +185,8 @@ class OrderControllerSliceTest {
         OrderVO vo = orderVO();
         vo.setCouponCode("CODE1");
         vo.setDiscountAmount(new BigDecimal("12.00"));
-        vo.setPayableAmount(new BigDecimal("17.70"));
+        vo.setDeliveryFee(new BigDecimal("3.00"));
+        vo.setPayableAmount(new BigDecimal("20.70"));
         when(orderService.create(any(CreateOrderDTO.class))).thenReturn(vo);
 
         mockMvc.perform(post("/api/v1/orders")
@@ -194,7 +195,8 @@ class OrderControllerSliceTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.couponCode").value("CODE1"))
                 .andExpect(jsonPath("$.data.discountAmount").value(12.00))
-                .andExpect(jsonPath("$.data.payableAmount").value(17.70));
+                .andExpect(jsonPath("$.data.deliveryFee").value(3.00))
+                .andExpect(jsonPath("$.data.payableAmount").value(20.70));
     }
 
     @Test
