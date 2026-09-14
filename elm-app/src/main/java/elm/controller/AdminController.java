@@ -50,6 +50,28 @@ public class AdminController {
     }
 
     /**
+     * 管理员停用商家账号
+     * POST /api/v1/admin/merchants/{merchantId}/disable
+     */
+    @PostMapping("/merchants/{merchantId}/disable")
+    public ResponseEntity<Result<Object>> disableMerchant(@PathVariable Long merchantId) {
+        checkAdmin();
+        merchantService.disableMerchant(merchantId);
+        return ResponseEntity.ok(Result.success(null, "已停用"));
+    }
+
+    /**
+     * 管理员启用商家账号
+     * POST /api/v1/admin/merchants/{merchantId}/enable
+     */
+    @PostMapping("/merchants/{merchantId}/enable")
+    public ResponseEntity<Result<Object>> enableMerchant(@PathVariable Long merchantId) {
+        checkAdmin();
+        merchantService.enableMerchant(merchantId);
+        return ResponseEntity.ok(Result.success(null, "已启用"));
+    }
+
+    /**
      * 查询全部店铺（供管理员审核列表用）
      * GET /api/v1/admin/shops
      */

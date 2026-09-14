@@ -128,4 +128,51 @@ public class MerchantServiceImpl implements MerchantService {
         dto.setRejectReason(merchant.getRejectReason());
         return dto;
     }
+
+        @Override
+    public void disableMerchant(Long merchantId) {
+        if (merchantId == null) {
+            throw new ParamException("商家ID不能为空");
+        }
+
+        Merchant merchant = merchantMapper.selectById(merchantId);
+        if (merchant == null) {
+            throw new NotFoundException("商家不存在");
+        }
+
+        // 只有审核已通过的商家才有"停用/启用"意义
+        if (merchant.getAuditStatus() == null || merchant.getAuditStatus() != 1) {
+            throw new ParamException("该商家未通过审核，不可停用");
+        }
+
+        if (merchant.getAccountStatus() != null && merchant.getAccountStatus() == 0) {
+            throw new ParamException("该商家账号已处于停用状态");
+        }
+
+        merchant.setAccountStatus(0);
+        merchantMapper.updateById(merchant);
+    }
+
+    @Override
+    public void enableMerchant(Long merchantId) {
+        if (merchantId == null) {
+            throw new ParamException("商家ID不能为空");
+        }
+
+        Merchant merchant = merchantMapper.selectById(merchantId);
+        if (merchant == null) {
+            throw new NotFoundException("商家不存在");
+        }
+
+        if (merchant.getAuditStatus() == null || merchant.getAuditStatus() != 1) {
+            throw new ParamException("该商家未通过审核，不可启用");
+        }
+
+        if (merchant.getAccountStatus() != null && merchant.getAccountStatus() == 1) {
+            throw new ParamException("该商家账号已处于启用状态");
+        }
+
+        merchant.setAccountStatus(1);
+        merchantMapper.updateById(merchant);
+    }
 }
