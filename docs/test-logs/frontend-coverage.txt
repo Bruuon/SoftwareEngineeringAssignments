@@ -6,87 +6,126 @@
   - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
 Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
 
-[1m[30m[46m RUN [49m[39m[22m [36mv5.0.0 [39m[90mC:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend[39m
+[1m[30m[46m RUN [49m[39m[22m [36mv5.0.0 [39m[90m<PROJECT_ROOT>/frontend[39m
       [2mCoverage enabled with [22m[33mv8[39m
 
- [32m✓[39m src/api/cart.test.js [2m([22m[2m5 tests[22m[2m)[22m[32m 145[2mms[22m[39m
- [32m✓[39m src/utils/request.test.js [2m([22m[2m3 tests[22m[2m)[22m[32m 54[2mms[22m[39m
- [32m✓[39m src/views/customer/OrderDetailView.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 1575[2mms[22m[39m
-   [32m✓[39m OrderDetailView [2m(5)[22m
-     [33m[2m✓[22m[39m loads order detail by route id on mount[33m 1346[2mms[22m[39m
- [32m✓[39m src/views/customer/OrderListView.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 673[2mms[22m[39m
+ [32m✓[39m src/api/cart.test.js [2m([22m[2m5 tests[22m[2m)[22m[32m 89[2mms[22m[39m
+ [32m✓[39m src/utils/request.test.js [2m([22m[2m3 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+[90mstderr[2m | src/views/customer/ShopListView.test.js[2m > [22m[2mShopListView[2m > [22m[2mnavigates to shop detail when entering a shop
+[22m[39m[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+[90mstderr[2m | src/views/customer/ShopListView.test.js[2m > [22m[2mShopListView[2m > [22m[2mnavigates to shop detail when entering a shop
+[22m[39m[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+[90mstderr[2m | src/views/customer/ShopListView.test.js[2m > [22m[2mShopListView[2m > [22m[2mnavigates to shop detail when entering a shop
+[22m[39m[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ [32m✓[39m src/views/customer/OrderListView.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 3125[2mms[22m[39m
    [32m✓[39m OrderListView [2m(5)[22m
-     [33m[2m✓[22m[39m loads orders with the first page params on mount[33m 346[2mms[22m[39m
-[90mstderr[2m | src/views/customer/ShopListView.test.js[2m > [22m[2mShopListView[2m > [22m[2mnavigates to shop detail when entering a shop
-[22m[39m[Vue warn]: Failed to resolve component: el-empty
-If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
-  at <ShopListView ref="VTU_COMPONENT" > 
-  at <VTUROOT>
-
-[90mstderr[2m | src/views/customer/ShopListView.test.js[2m > [22m[2mShopListView[2m > [22m[2mnavigates to shop detail when entering a shop
-[22m[39m[Vue warn]: Failed to resolve component: el-empty
-If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
-  at <ShopListView ref="VTU_COMPONENT" > 
-  at <VTUROOT>
-
-[90mstderr[2m | src/views/customer/ShopListView.test.js[2m > [22m[2mShopListView[2m > [22m[2mnavigates to shop detail when entering a shop
-[22m[39m[Vue warn]: Failed to resolve component: el-empty
-If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
-  at <ShopListView ref="VTU_COMPONENT" > 
-  at <VTUROOT>
-
- [32m✓[39m src/views/customer/CartView.test.js [2m([22m[2m16 tests[22m[2m)[22m[33m 1481[2mms[22m[39m
-   [32m✓[39m CartView [2m(16)[22m
-     [33m[2m✓[22m[39m loads cart items on mount[33m 337[2mms[22m[39m
-     [33m[2m✓[22m[39m updates item quantity[33m 326[2mms[22m[39m
- [32m✓[39m src/views/merchant/ShopManageView.test.js [2m([22m[2m3 tests[22m[2m)[22m[33m 1368[2mms[22m[39m
-   [32m✓[39m ShopManageView [2m(3)[22m
-     [33m[2m✓[22m[39m shows min order amount and delivery fee fields in dialog[33m 886[2mms[22m[39m
- [32m✓[39m src/views/customer/CouponView.test.js [2m([22m[2m9 tests[22m[2m)[22m[33m 1462[2mms[22m[39m
-   [32m✓[39m CouponView [2m(9)[22m
-     [33m[2m✓[22m[39m loads unused coupons and claimable templates on mount[33m 386[2mms[22m[39m
-     [33m[2m✓[22m[39m switches tab and reloads coupons[33m 433[2mms[22m[39m
- [32m✓[39m src/views/customer/AddressView.test.js [2m([22m[2m7 tests[22m[2m)[22m[33m 1537[2mms[22m[39m
-   [32m✓[39m AddressView [2m(7)[22m
-     [33m[2m✓[22m[39m loads addresses on mount[33m 437[2mms[22m[39m
-     [33m[2m✓[22m[39m creates an address and reloads addresses after success[33m 313[2mms[22m[39m
- [32m✓[39m src/views/merchant/ShopCouponView.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 1584[2mms[22m[39m
-   [32m✓[39m ShopCouponView [2m(5)[22m
-     [33m[2m✓[22m[39m loads templates of the first shop on mount[33m 628[2mms[22m[39m
-     [33m[2m✓[22m[39m creates a shop coupon bound to the selected shop[33m 515[2mms[22m[39m
- [32m✓[39m src/views/customer/ShopListView.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 868[2mms[22m[39m
+     [33m[2m✓[22m[39m loads orders with the first page params on mount[33m 1360[2mms[22m[39m
+     [33m[2m✓[22m[39m shows order number, shop, status, amount, consignee and created time[33m 612[2mms[22m[39m
+     [33m[2m✓[22m[39m navigates to order detail when an order is clicked[33m 867[2mms[22m[39m
+ [32m✓[39m src/views/customer/ShopListView.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 3417[2mms[22m[39m
    [32m✓[39m ShopListView [2m(5)[22m
-     [33m[2m✓[22m[39m loads open shops on mount[33m 445[2mms[22m[39m
- [32m✓[39m src/views/customer/PaymentView.test.js [2m([22m[2m16 tests[22m[2m)[22m[33m 4589[2mms[22m[39m
-   [32m✓[39m PaymentView [2m(16)[22m
-     [33m[2m✓[22m[39m loads addresses and cart items on mount[33m 2649[2mms[22m[39m
- [32m✓[39m src/views/merchant/SetmealManageView.test.js [2m([22m[2m9 tests[22m[2m)[22m[33m 2316[2mms[22m[39m
-   [32m✓[39m SetmealManageView [2m(9)[22m
-     [33m[2m✓[22m[39m loads setmeals of the first shop on mount[33m 701[2mms[22m[39m
-     [33m[2m✓[22m[39m creates a setmeal with dishes[33m 443[2mms[22m[39m
- [32m✓[39m src/views/admin/CouponTemplateView.test.js [2m([22m[2m7 tests[22m[2m)[22m[33m 2585[2mms[22m[39m
-   [32m✓[39m CouponTemplateView [2m(7)[22m
-     [33m[2m✓[22m[39m lists templates on mount with amounts in yuan[33m 755[2mms[22m[39m
-     [33m[2m✓[22m[39m activates a draft template[33m 475[2mms[22m[39m
-     [33m[2m✓[22m[39m pauses and ends an active template[33m 434[2mms[22m[39m
-     [33m[2m✓[22m[39m creates a template with amounts in yuan[33m 457[2mms[22m[39m
- [32m✓[39m src/router/customerOrderRoutes.test.js [2m([22m[2m8 tests[22m[2m)[22m[33m 2874[2mms[22m[39m
+     [33m[2m✓[22m[39m loads open shops on mount[33m 1328[2mms[22m[39m
+     [33m[2m✓[22m[39m shows shop information and enter action[33m 655[2mms[22m[39m
+     [33m[2m✓[22m[39m navigates to shop detail when entering a shop[33m 1033[2mms[22m[39m
+ [32m✓[39m src/views/customer/OrderDetailView.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 4880[2mms[22m[39m
+   [32m✓[39m OrderDetailView [2m(5)[22m
+     [33m[2m✓[22m[39m loads order detail by route id on mount[33m 2900[2mms[22m[39m
+     [33m[2m✓[22m[39m shows order, address, amount and detail items[33m 578[2mms[22m[39m
+     [33m[2m✓[22m[39m returns to order list[33m 878[2mms[22m[39m
+ [32m✓[39m src/views/merchant/ShopManageView.test.js [2m([22m[2m3 tests[22m[2m)[22m[33m 5119[2mms[22m[39m
+   [32m✓[39m ShopManageView [2m(3)[22m
+     [33m[2m✓[22m[39m shows min order amount and delivery fee fields in dialog[33m 3421[2mms[22m[39m
+     [33m[2m✓[22m[39m prefills fee fields when editing[33m 442[2mms[22m[39m
+     [33m[2m✓[22m[39m submits min order amount and delivery fee on update[33m 1188[2mms[22m[39m
+ [32m✓[39m src/views/customer/CouponView.test.js [2m([22m[2m9 tests[22m[2m)[22m[33m 5550[2mms[22m[39m
+   [32m✓[39m CouponView [2m(9)[22m
+     [33m[2m✓[22m[39m loads unused coupons and claimable templates on mount[33m 2155[2mms[22m[39m
+     [33m[2m✓[22m[39m shows coupon name, face value, threshold and expiry[33m 532[2mms[22m[39m
+     [33m[2m✓[22m[39m switches tab and reloads coupons[33m 832[2mms[22m[39m
+     [33m[2m✓[22m[39m inflates an inflatable coupon and shows the new value[33m 483[2mms[22m[39m
+     [33m[2m✓[22m[39m does not show inflate action for a non-inflatable coupon[33m 528[2mms[22m[39m
+ [32m✓[39m src/views/customer/CartView.test.js [2m([22m[2m16 tests[22m[2m)[22m[33m 6463[2mms[22m[39m
+   [32m✓[39m CartView [2m(16)[22m
+     [33m[2m✓[22m[39m loads cart items on mount[33m 1488[2mms[22m[39m
+     [33m[2m✓[22m[39m shows cart shop, product, quantity and total amount[33m 921[2mms[22m[39m
+     [33m[2m✓[22m[39m updates item quantity[33m 1255[2mms[22m[39m
+     [33m[2m✓[22m[39m reloads cart after update, delete or clear succeeds[33m 429[2mms[22m[39m
+     [33m[2m✓[22m[39m shows checkout action for an orderable shop cart[33m 327[2mms[22m[39m
+ [32m✓[39m src/views/merchant/ShopCouponView.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 6744[2mms[22m[39m
+   [32m✓[39m ShopCouponView [2m(5)[22m
+     [33m[2m✓[22m[39m loads templates of the first shop on mount[33m 3256[2mms[22m[39m
+     [33m[2m✓[22m[39m creates a shop coupon bound to the selected shop[33m 1294[2mms[22m[39m
+     [33m[2m✓[22m[39m does not offer platform-only fields like category coupon[33m 949[2mms[22m[39m
+     [33m[2m✓[22m[39m activates, pauses and ends a shop coupon[33m 767[2mms[22m[39m
+     [33m[2m✓[22m[39m shows empty message when the merchant has no shop[33m 417[2mms[22m[39m
+ [32m✓[39m src/views/customer/AddressView.test.js [2m([22m[2m7 tests[22m[2m)[22m[33m 6944[2mms[22m[39m
+   [32m✓[39m AddressView [2m(7)[22m
+     [33m[2m✓[22m[39m loads addresses on mount[33m 2219[2mms[22m[39m
+     [33m[2m✓[22m[39m shows address list[33m 654[2mms[22m[39m
+     [33m[2m✓[22m[39m shows empty and failure states[33m 531[2mms[22m[39m
+     [33m[2m✓[22m[39m creates an address and reloads addresses after success[33m 1544[2mms[22m[39m
+     [33m[2m✓[22m[39m sets default address and reloads addresses after success[33m 860[2mms[22m[39m
+     [33m[2m✓[22m[39m deletes an address and reloads addresses after success[33m 592[2mms[22m[39m
+     [33m[2m✓[22m[39m validates required fields before creating an address[33m 448[2mms[22m[39m
+ [32m✓[39m src/router/customerOrderRoutes.test.js [2m([22m[2m8 tests[22m[2m)[22m[33m 9862[2mms[22m[39m
    [32m✓[39m customer order routes [2m(8)[22m
-     [33m[2m✓[22m[39m resolves /customer/address[33m 2600[2mms[22m[39m
- [32m✓[39m src/api/customerShop.test.js [2m([22m[2m4 tests[22m[2m)[22m[32m 26[2mms[22m[39m
- [32m✓[39m src/api/setmeal.test.js [2m([22m[2m5 tests[22m[2m)[22m[32m 28[2mms[22m[39m
- [32m✓[39m src/api/address.test.js [2m([22m[2m6 tests[22m[2m)[22m[32m 30[2mms[22m[39m
- [32m✓[39m tests/environment.test.js [2m([22m[2m1 test[22m[2m)[22m[32m 22[2mms[22m[39m
- [32m✓[39m src/api/order.test.js [2m([22m[2m3 tests[22m[2m)[22m[32m 28[2mms[22m[39m
- [32m✓[39m src/api/coupon.test.js [2m([22m[2m12 tests[22m[2m)[22m[32m 23[2mms[22m[39m
- [32m✓[39m src/views/customer/ShopDetailView.test.js [2m([22m[2m18 tests[22m[2m)[22m[33m 535[2mms[22m[39m
+     [33m[2m✓[22m[39m resolves /customer/address[33m 8674[2mms[22m[39m
+     [33m[2m✓[22m[39m resolves /customer/cart[33m 377[2mms[22m[39m
+     [33m[2m✓[22m[39m resolves /customer/checkout/:shopId[33m 447[2mms[22m[39m
+ [32m✓[39m src/views/merchant/SetmealManageView.test.js [2m([22m[2m9 tests[22m[2m)[22m[33m 8206[2mms[22m[39m
+   [32m✓[39m SetmealManageView [2m(9)[22m
+     [33m[2m✓[22m[39m loads setmeals of the first shop on mount[33m 3063[2mms[22m[39m
+     [33m[2m✓[22m[39m shows setmeal name, price, category, status and dish count[33m 475[2mms[22m[39m
+     [33m[2m✓[22m[39m creates a setmeal with dishes[33m 1691[2mms[22m[39m
+     [33m[2m✓[22m[39m does not create a setmeal without dishes[33m 817[2mms[22m[39m
+     [33m[2m✓[22m[39m prefills the dialog when editing and patches on submit[33m 847[2mms[22m[39m
+     [33m[2m✓[22m[39m toggles sale status[33m 488[2mms[22m[39m
+     [33m[2m✓[22m[39m deletes a setmeal after confirm[33m 350[2mms[22m[39m
+ [32m✓[39m src/views/customer/PaymentView.test.js [2m([22m[2m16 tests[22m[2m)[22m[33m 10749[2mms[22m[39m
+   [32m✓[39m PaymentView [2m(16)[22m
+     [33m[2m✓[22m[39m loads addresses and cart items on mount[33m 4489[2mms[22m[39m
+     [33m[2m✓[22m[39m selects the default address when submitting[33m 1247[2mms[22m[39m
+     [33m[2m✓[22m[39m shows current shop cart items and amount only[33m 319[2mms[22m[39m
+     [33m[2m✓[22m[39m does not submit an unorderable cart group[33m 605[2mms[22m[39m
+     [33m[2m✓[22m[39m creates an order with shopId, addressId, remark and couponCode, then navigates to detail[33m 919[2mms[22m[39m
+     [33m[2m✓[22m[39m prevents duplicate submit while order creation is pending[33m 455[2mms[22m[39m
+     [33m[2m✓[22m[39m shows an error message when order creation fails[33m 425[2mms[22m[39m
+     [33m[2m✓[22m[39m shows delivery fee row[33m 384[2mms[22m[39m
+ [32m✓[39m src/views/admin/CouponTemplateView.test.js [2m([22m[2m7 tests[22m[2m)[22m[33m 8679[2mms[22m[39m
+   [32m✓[39m CouponTemplateView [2m(7)[22m
+     [33m[2m✓[22m[39m lists templates on mount with amounts in yuan[33m 3353[2mms[22m[39m
+     [33m[2m✓[22m[39m activates a draft template[33m 1455[2mms[22m[39m
+     [33m[2m✓[22m[39m pauses and ends an active template[33m 1483[2mms[22m[39m
+     [33m[2m✓[22m[39m creates a template with amounts in yuan[33m 1078[2mms[22m[39m
+     [33m[2m✓[22m[39m triggers newcomer recall and shows the count[33m 429[2mms[22m[39m
+     [33m[2m✓[22m[39m hides threshold for no-threshold coupon[33m 393[2mms[22m[39m
+     [33m[2m✓[22m[39m submits zero threshold for no-threshold coupon even if edited before[33m 407[2mms[22m[39m
+ [32m✓[39m src/api/address.test.js [2m([22m[2m6 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+ [32m✓[39m src/api/coupon.test.js [2m([22m[2m12 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m tests/environment.test.js [2m([22m[2m1 test[22m[2m)[22m[32m 95[2mms[22m[39m
+ [32m✓[39m src/api/customerShop.test.js [2m([22m[2m4 tests[22m[2m)[22m[32m 83[2mms[22m[39m
+ [32m✓[39m src/api/setmeal.test.js [2m([22m[2m5 tests[22m[2m)[22m[32m 76[2mms[22m[39m
+ [32m✓[39m src/api/order.test.js [2m([22m[2m3 tests[22m[2m)[22m[32m 154[2mms[22m[39m
+ [32m✓[39m src/views/customer/ShopDetailView.test.js [2m([22m[2m18 tests[22m[2m)[22m[33m 807[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m21 passed[39m[22m[90m (21)[39m
 [2m      Tests [22m [1m[32m152 passed[39m[22m[90m (152)[39m
-[2m   Start at [22m 19:55:16
-[2m   Duration [22m 51.77s[2m (environment 74%, import 13%, transform 6%, tests 5%, worker 2%)[22m
+[2m   Start at [22m 21:11:48
+[2m   Duration [22m 62.58s[2m (environment 69%, tests 13%, import 10%, transform 5%, worker 2%)[22m
 
-[2mEnvironment [22m [33mjsdom was created 21 times[39m[2m · 343.25s total, 74% of tracked time[22m
+[2mEnvironment [22m [33mjsdom was created 21 times[39m[2m · 418.75s total, 69% of tracked time[22m
 [2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
 [2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
 
