@@ -1,0 +1,340 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend
+
+ ✓ src/api/customerShop.test.js (4 tests) 13ms
+ ✓ src/api/coupon.test.js (10 tests) 20ms
+stderr | src/views/merchant/SetmealManageView.test.js > SetmealManageView > loads setmeals of the first shop on mount
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-card
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/SetmealManageView.test.js > SetmealManageView > shows setmeal name, price, category, status and dish count
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-card
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/SetmealManageView.test.js > SetmealManageView > creates a setmeal with dishes
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-card
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/utils/request.test.js (3 tests) 101ms
+stderr | src/views/merchant/SetmealManageView.test.js > SetmealManageView > does not create a setmeal without dishes
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-card
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/SetmealManageView.test.js > SetmealManageView > prefills the dialog when editing and patches on submit
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-card
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/SetmealManageView.test.js > SetmealManageView > toggles sale status
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-card
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/SetmealManageView.test.js > SetmealManageView > deletes a setmeal after confirm
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-card
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/SetmealManageView.test.js > SetmealManageView > shows empty message when the merchant has no shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-card
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <SetmealManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ❯ src/views/merchant/SetmealManageView.test.js (8 tests | 8 failed) 647ms
+   ❯ SetmealManageView (8)
+     × loads setmeals of the first shop on mount 249ms
+     × shows setmeal name, price, category, status and dish count 78ms
+     × creates a setmeal with dishes 123ms
+     × does not create a setmeal without dishes 49ms
+     × prefills the dialog when editing and patches on submit 28ms
+     × toggles sale status 31ms
+     × deletes a setmeal after confirm 11ms
+     × shows empty message when the merchant has no shop 53ms
+ ✓ src/views/customer/OrderDetailView.test.js (5 tests) 1695ms
+   ✓ OrderDetailView (5)
+     ✓ loads order detail by route id on mount 1315ms
+ ✓ src/views/customer/OrderListView.test.js (5 tests) 790ms
+   ✓ OrderListView (5)
+     ✓ loads orders with the first page params on mount 417ms
+ ✓ src/views/customer/ShopListView.test.js (5 tests) 884ms
+   ✓ ShopListView (5)
+     ✓ loads open shops on mount 454ms
+ ✓ src/views/merchant/ShopManageView.test.js (3 tests) 1076ms
+   ✓ ShopManageView (3)
+     ✓ shows min order amount and delivery fee fields in dialog 767ms
+ ✓ src/views/customer/CouponView.test.js (9 tests) 1380ms
+   ✓ CouponView (9)
+     ✓ loads unused coupons and claimable templates on mount 526ms
+     ✓ switches tab and reloads coupons 317ms
+ ✓ src/views/customer/AddressView.test.js (7 tests) 1459ms
+   ✓ AddressView (7)
+     ✓ loads addresses on mount 591ms
+ ✓ src/views/customer/CartView.test.js (16 tests) 1538ms
+   ✓ CartView (16)
+     ✓ loads cart items on mount 457ms
+     ✓ updates item quantity 365ms
+ ✓ src/views/customer/PaymentView.test.js (16 tests) 2812ms
+   ✓ PaymentView (16)
+     ✓ loads addresses and cart items on mount 1351ms
+     ✓ selects the default address when submitting 304ms
+ ✓ src/views/admin/CouponTemplateView.test.js (5 tests) 1618ms
+   ✓ CouponTemplateView (5)
+     ✓ lists templates on mount with amounts in yuan 798ms
+ ✓ src/router/customerOrderRoutes.test.js (7 tests) 2242ms
+   ✓ customer order routes (7)
+     ✓ resolves /customer/address 1995ms
+ ✓ src/api/cart.test.js (5 tests) 15ms
+ ✓ src/api/address.test.js (6 tests) 15ms
+ ❯ src/api/setmeal.test.js (5 tests | 5 failed) 33ms
+   ❯ setmeal api contracts (5)
+     × lists setmeals of a shop with paging 21ms
+     × gets setmeal detail 2ms
+     × creates a setmeal under merchant shop 1ms
+     × updates a setmeal with patch 1ms
+     × deletes a setmeal 1ms
+ ✓ tests/environment.test.js (1 test) 10ms
+ ✓ src/api/order.test.js (3 tests) 14ms
+ ✓ src/views/customer/ShopDetailView.test.js (8 tests) 278ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/setmeal.test.js > setmeal api contracts > lists setmeals of a shop with paging
+Error: 待实现
+ ❯ Module.todo src/api/setmeal.js:2:28
+      1| // 套餐接口（红灯占位，待实现）
+      2| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      3|
+      4| export const getSetmeals = todo
+ ❯ src/api/setmeal.test.js:28:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  src/api/setmeal.test.js > setmeal api contracts > gets setmeal detail
+Error: 待实现
+ ❯ Module.todo src/api/setmeal.js:2:28
+      1| // 套餐接口（红灯占位，待实现）
+      2| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      3|
+      4| export const getSetmeals = todo
+ ❯ src/api/setmeal.test.js:34:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  src/api/setmeal.test.js > setmeal api contracts > creates a setmeal under merchant shop
+Error: 待实现
+ ❯ Module.todo src/api/setmeal.js:2:28
+      1| // 套餐接口（红灯占位，待实现）
+      2| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      3|
+      4| export const getSetmeals = todo
+ ❯ src/api/setmeal.test.js:42:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  src/api/setmeal.test.js > setmeal api contracts > updates a setmeal with patch
+Error: 待实现
+ ❯ Module.todo src/api/setmeal.js:2:28
+      1| // 套餐接口（红灯占位，待实现）
+      2| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      3|
+      4| export const getSetmeals = todo
+ ❯ src/api/setmeal.test.js:48:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  src/api/setmeal.test.js > setmeal api contracts > deletes a setmeal
+Error: 待实现
+ ❯ Module.todo src/api/setmeal.js:2:28
+      1| // 套餐接口（红灯占位，待实现）
+      2| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      3|
+      4| export const getSetmeals = todo
+ ❯ src/api/setmeal.test.js:54:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  src/views/merchant/SetmealManageView.test.js > SetmealManageView > loads setmeals of the first shop on mount
+AssertionError: expected "vi.fn()" to be called at least once
+ ❯ src/views/merchant/SetmealManageView.test.js:146:33
+    144|     await flushPromises()
+    145|
+    146|     expect(getMerchantShopList).toHaveBeenCalled()
+       |                                 ^
+    147|     expect(getSetmeals).toHaveBeenCalledWith(800001, expect.objectCont…
+    148|     expect(getCategories).toHaveBeenCalledWith(800001, 2)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  src/views/merchant/SetmealManageView.test.js > SetmealManageView > shows setmeal name, price, category, status and dish count
+AssertionError: expected '套餐管理' to contain '双人套餐'
+
+Expected: "双人套餐"
+Received: "套餐管理"
+
+ ❯ src/views/merchant/SetmealManageView.test.js:155:28
+    153|     await flushPromises()
+    154|
+    155|     expect(wrapper.text()).toContain('双人套餐')
+       |                            ^
+    156|     expect(wrapper.text()).toContain('39.9')
+    157|     expect(wrapper.text()).toContain('超值套餐')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  src/views/merchant/SetmealManageView.test.js > SetmealManageView > creates a setmeal with dishes
+TypeError: Cannot read properties of undefined (reading 'trigger')
+ ❯ src/views/merchant/SetmealManageView.test.js:167:34
+    165|     const wrapper = mountView()
+    166|     await flushPromises()
+    167|     await button(wrapper, '新建套餐').trigger('click')
+       |                                  ^
+    168|     await field(wrapper, '套餐名称').setValue('单人套餐')
+    169|     await field(wrapper, '分类').setValue('12')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  src/views/merchant/SetmealManageView.test.js > SetmealManageView > does not create a setmeal without dishes
+TypeError: Cannot read properties of undefined (reading 'trigger')
+ ❯ src/views/merchant/SetmealManageView.test.js:194:34
+    192|     const wrapper = mountView()
+    193|     await flushPromises()
+    194|     await button(wrapper, '新建套餐').trigger('click')
+       |                                  ^
+    195|     await field(wrapper, '套餐名称').setValue('空套餐')
+    196|     await field(wrapper, '分类').setValue('12')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  src/views/merchant/SetmealManageView.test.js > SetmealManageView > prefills the dialog when editing and patches on submit
+TypeError: Cannot read properties of undefined (reading 'trigger')
+ ❯ src/views/merchant/SetmealManageView.test.js:209:32
+    207|     const wrapper = mountView()
+    208|     await flushPromises()
+    209|     await button(wrapper, '修改').trigger('click')
+       |                                ^
+    210|
+    211|     expect(field(wrapper, '套餐名称').element.value).toBe('双人套餐')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  src/views/merchant/SetmealManageView.test.js > SetmealManageView > toggles sale status
+TypeError: Cannot read properties of undefined (reading 'trigger')
+ ❯ src/views/merchant/SetmealManageView.test.js:231:32
+    229|     const wrapper = mountView()
+    230|     await flushPromises()
+    231|     await button(wrapper, '停售').trigger('click')
+       |                                ^
+    232|     await flushPromises()
+    233|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  src/views/merchant/SetmealManageView.test.js > SetmealManageView > deletes a setmeal after confirm
+TypeError: Cannot read properties of undefined (reading 'trigger')
+ ❯ src/views/merchant/SetmealManageView.test.js:242:32
+    240|     const wrapper = mountView()
+    241|     await flushPromises()
+    242|     await button(wrapper, '删除').trigger('click')
+       |                                ^
+    243|     await flushPromises()
+    244|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  src/views/merchant/SetmealManageView.test.js > SetmealManageView > shows empty message when the merchant has no shop
+AssertionError: expected '套餐管理' to contain '请先创建店铺'
+
+Expected: "请先创建店铺"
+Received: "套餐管理"
+
+ ❯ src/views/merchant/SetmealManageView.test.js:256:28
+    254|
+    255|     expect(getSetmeals).not.toHaveBeenCalled()
+    256|     expect(wrapper.text()).toContain('请先创建店铺')
+       |                            ^
+    257|   })
+    258| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  2 failed | 18 passed (20)
+      Tests  13 failed | 118 passed (131)
+   Start at  16:01:28
+   Duration  24.99s (environment 78%, import 9%, tests 7%, transform 6%, worker 1%)
+
+Environment  jsdom was created 20 times · 197.83s total, 78% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+JUNIT report written to C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend/docs/test-reports/07-setmeal-manage-red/TEST-vitest.xml
