@@ -1,0 +1,247 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend
+
+ ✓ src/api/address.test.js (6 tests) 41ms
+ ✓ src/api/customerShop.test.js (4 tests) 36ms
+ ✓ src/views/customer/OrderListView.test.js (5 tests) 996ms
+   ✓ OrderListView (5)
+     ✓ loads orders with the first page params on mount 513ms
+ ✓ src/views/customer/OrderDetailView.test.js (5 tests) 1897ms
+   ✓ OrderDetailView (5)
+     ✓ loads order detail by route id on mount 1394ms
+ ✓ src/views/merchant/ShopManageView.test.js (3 tests) 1595ms
+   ✓ ShopManageView (3)
+     ✓ shows min order amount and delivery fee fields in dialog 1086ms
+ ✓ src/views/customer/AddressView.test.js (7 tests) 1957ms
+   ✓ AddressView (7)
+     ✓ loads addresses on mount 754ms
+     ✓ creates an address and reloads addresses after success 585ms
+ ✓ src/utils/request.test.js (3 tests) 116ms
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/router/customerOrderRoutes.test.js (7 tests) 3316ms
+   ✓ customer order routes (7)
+     ✓ resolves /customer/address 2963ms
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/views/customer/ShopListView.test.js (5 tests) 1025ms
+   ✓ ShopListView (5)
+     ✓ loads open shops on mount 466ms
+ ✓ src/views/merchant/SetmealManageView.test.js (9 tests) 2854ms
+   ✓ SetmealManageView (9)
+     ✓ loads setmeals of the first shop on mount 958ms
+     ✓ shows setmeal name, price, category, status and dish count 380ms
+     ✓ creates a setmeal with dishes 616ms
+     ✓ prefills the dialog when editing and patches on submit 324ms
+ ✓ src/views/admin/CouponTemplateView.test.js (7 tests) 2656ms
+   ✓ CouponTemplateView (7)
+     ✓ lists templates on mount with amounts in yuan 1004ms
+     ✓ activates a draft template 469ms
+     ✓ pauses and ends an active template 347ms
+     ✓ creates a template with amounts in yuan 436ms
+ ✓ src/views/customer/CouponView.test.js (9 tests) 1324ms
+   ✓ CouponView (9)
+     ✓ loads unused coupons and claimable templates on mount 517ms
+ ✓ src/views/customer/PaymentView.test.js (16 tests) 4342ms
+   ✓ PaymentView (16)
+     ✓ loads addresses and cart items on mount 2125ms
+     ✓ selects the default address when submitting 434ms
+     ✓ creates an order with shopId, addressId, remark and couponCode, then navigates to detail 395ms
+ ✓ src/views/customer/CartView.test.js (16 tests) 1441ms
+   ✓ CartView (16)
+     ✓ loads cart items on mount 748ms
+ ❯ src/api/coupon.test.js (11 tests | 2 failed) 120ms
+   ❯ coupon api contracts (11)
+     ✓ lists my coupons by tab 22ms
+     ✓ claims a template with requestId 4ms
+     ✓ inflates a coupon by code 2ms
+     ✓ inflates a coupon with task type 4ms
+     ✓ loads coupon options for a shop order 3ms
+     × lists claimable templates 50ms
+     × lists claimable templates for a shop 12ms
+     ✓ lists templates for admin with optional status 2ms
+     ✓ creates a template 2ms
+     ✓ changes template status 3ms
+     ✓ triggers newcomer recall 3ms
+ ✓ src/api/cart.test.js (5 tests) 26ms
+ ✓ tests/environment.test.js (1 test) 24ms
+ ✓ src/api/setmeal.test.js (5 tests) 31ms
+ ✓ src/api/order.test.js (3 tests) 24ms
+ ❯ src/views/customer/ShopDetailView.test.js (18 tests | 4 failed) 318ms
+   ❯ ShopDetailView (18)
+     ✓ loads dish categories on mount 76ms
+     ✓ loads products on mount 11ms
+     ✓ shows category names 10ms
+     ✓ shows product name, price and stock 8ms
+     ✓ reloads products with categoryId when a category is clicked 28ms
+     ✓ adds an available product to cart 42ms
+     ✓ does not allow adding products without stock or not on sale 9ms
+     ✓ shows add cart success and failure messages 40ms
+     ✓ loads setmeals on mount 7ms
+     ✓ shows setmeal name, price and dishes 7ms
+     ✓ hides setmeal section when the shop has none 6ms
+     ✓ adds a setmeal to cart with setmealId 24ms
+     ✓ keeps products visible when setmeals fail to load 7ms
+     × loads claimable coupons of the shop on mount 15ms
+     × shows claimable coupons with amounts in yuan 10ms
+     ✓ hides coupon section when nothing to claim 4ms
+     × claims a coupon from the shop page 6ms
+     × shows claim failure reason 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/coupon.test.js > coupon api contracts > lists claimable templates
+AssertionError: expected "vi.fn()" to be called with arguments: [ '/coupon-templates/claimable', …(1) ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+    "/coupon-templates/claimable",
+-   {
+-     "params": {
+-       "shopId": undefined,
+-     },
+-   },
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/api/coupon.test.js:64:25
+     62|     getClaimableTemplates()
+     63|
+     64|     expect(request.get).toHaveBeenCalledWith('/coupon-templates/claima…
+       |                         ^
+     65|   })
+     66|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/api/coupon.test.js > coupon api contracts > lists claimable templates for a shop
+AssertionError: expected "vi.fn()" to be called with arguments: [ '/coupon-templates/claimable', …(1) ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+    "/coupon-templates/claimable",
+-   {
+-     "params": {
+-       "shopId": 900004,
+-     },
+-   },
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/api/coupon.test.js:70:25
+     68|     getClaimableTemplates(900004)
+     69|
+     70|     expect(request.get).toHaveBeenCalledWith('/coupon-templates/claima…
+       |                         ^
+     71|   })
+     72|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/views/customer/ShopDetailView.test.js > ShopDetailView > loads claimable coupons of the shop on mount
+AssertionError: expected "vi.fn()" to be called with arguments: [ 900001 ]
+
+Number of calls: 0
+
+ ❯ src/views/customer/ShopDetailView.test.js:298:35
+    296|     await flushPromises()
+    297|
+    298|     expect(getClaimableTemplates).toHaveBeenCalledWith(900001)
+       |                                   ^
+    299|   })
+    300|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/views/customer/ShopDetailView.test.js > ShopDetailView > shows claimable coupons with amounts in yuan
+AssertionError: expected '店铺点餐选择分类并加入购物车返回店铺列表进入购物车分类热销推荐商品招牌牛肉…' to contain '本店可领红包'
+
+Expected: "本店可领红包"
+Received: "店铺点餐选择分类并加入购物车返回店铺列表进入购物车分类热销推荐商品招牌牛肉饭米饭搭配牛肉和时蔬￥18.00库存：100状态：上架加入购物车"
+
+ ❯ src/views/customer/ShopDetailView.test.js:309:28
+    307|     await flushPromises()
+    308|
+    309|     expect(wrapper.text()).toContain('本店可领红包')
+       |                            ^
+    310|     expect(wrapper.text()).toContain('平台满 30 减 12')
+    311|     expect(wrapper.text()).toContain('川香小馆专属满 50 减 8')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/views/customer/ShopDetailView.test.js > ShopDetailView > claims a coupon from the shop page
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/views/customer/ShopDetailView.test.js:335:19
+    333|     await flushPromises()
+    334|     const claim = wrapper.findAll('button').find((item) => item.text()…
+    335|     expect(claim).toBeTruthy()
+       |                   ^
+    336|     if (!claim) return
+    337|     await claim.trigger('click')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/views/customer/ShopDetailView.test.js > ShopDetailView > shows claim failure reason
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/views/customer/ShopDetailView.test.js:353:19
+    351|     await flushPromises()
+    352|     const claim = wrapper.findAll('button').find((item) => item.text()…
+    353|     expect(claim).toBeTruthy()
+       |                   ^
+    354|     if (!claim) return
+    355|     await claim.trigger('click')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed | 18 passed (20)
+      Tests  6 failed | 139 passed (145)
+   Start at  17:32:15
+   Duration  42.16s (environment 82%, import 7%, transform 5%, tests 5%, worker 1%)
+
+Environment  jsdom was created 20 times · 392.34s total, 82% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+JUNIT report written to C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend/docs/test-reports/10-shop-claimable-red/TEST-vitest.xml

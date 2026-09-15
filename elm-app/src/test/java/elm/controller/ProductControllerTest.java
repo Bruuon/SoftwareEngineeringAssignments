@@ -5,6 +5,7 @@ import elm.common.BaseContext;
 import elm.common.LoginUser;
 import elm.common.PageQuery;
 import elm.common.PageResult;
+import elm.common.exception.ForbiddenException;
 import elm.common.Result;
 import elm.common.UserRole;
 import elm.common.exception.ParamException;
@@ -36,6 +37,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -133,6 +135,26 @@ class ProductControllerTest {
                 any(PageQuery.class),
                 eq(true)
         );
+    }
+
+    @Test
+    @DisplayName("商家访问别人店铺的商品列表时降级为顾客视角，只看起售")
+    void listProducts_merchantNotOwner_fallsBackToCustomerView() throws Exception {
+        doThrow(new ForbiddenException("无权操作该店铺"))
+                .when(shopService).assertOwnedBy(10L, 88L);
+
+        PageResult<ProductResponseDTO> empty =
+                new PageResult<>(Collections.emptyList(), 0L, 1, 10);
+
+        when(dishService.listProducts(eq(10L), any(), any(PageQuery.class), eq(false)))
+                .thenReturn(Result.success(empty));
+
+        mockMvc.perform(get("/api/v1/shops/10/products")
+                        .session(session(88L, UserRole.MERCHANT)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1));
+
+        verify(dishService).listProducts(eq(10L), any(), any(PageQuery.class), eq(false));
     }
 
     @Test

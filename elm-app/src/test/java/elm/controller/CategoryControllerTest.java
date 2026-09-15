@@ -5,6 +5,8 @@ import elm.common.BaseContext;
 import elm.common.LoginUser;
 import elm.common.Result;
 import elm.common.UserRole;
+import elm.common.exception.BusinessException;
+import elm.common.exception.ForbiddenException;
 import elm.common.exception.ParamException;
 import elm.dto.CategoryResponseDTO;
 import elm.filter.LoginCheckFilter;
@@ -28,10 +30,14 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -158,6 +164,108 @@ class CategoryControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.msg").value("分类类型只能为1或2"));
+    }
+
+    // ==================== 修改分类 ====================
+
+    @Test
+    @DisplayName("商家修改分类成功返回 200")
+    void update_success_returns200() throws Exception {
+        CategoryResponseDTO response = new CategoryResponseDTO();
+        response.setId(100L);
+        response.setType(1);
+        response.setName("招牌菜");
+        response.setSort(2);
+
+        when(categoryService.updateCategory(eq(88L), eq(10L), eq(100L), any()))
+                .thenReturn(Result.success(response));
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("name", "招牌菜");
+        body.put("sort", 2);
+
+        mockMvc.perform(patch("/api/v1/merchant/shops/10/categories/100")
+                        .session(session(88L, UserRole.MERCHANT))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.name").value("招牌菜"))
+                .andExpect(jsonPath("$.data.sort").value(2));
+
+        ArgumentCaptor<elm.dto.UpdateCategoryDTO> dtoCaptor =
+                ArgumentCaptor.forClass(elm.dto.UpdateCategoryDTO.class);
+        verify(categoryService).updateCategory(eq(88L), eq(10L), eq(100L), dtoCaptor.capture());
+        assertEquals("招牌菜", dtoCaptor.getValue().getName());
+    }
+
+    @Test
+    @DisplayName("非商家角色修改分类返回 403")
+    void update_withCustomerRole_returns403() throws Exception {
+        Map<String, Object> body = new HashMap<>();
+        body.put("name", "招牌菜");
+
+        mockMvc.perform(patch("/api/v1/merchant/shops/10/categories/100")
+                        .session(session(1L, UserRole.CUSTOMER))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.msg").value("仅商家可操作"));
+
+        verify(categoryService, never()).updateCategory(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("修改不属于自己的分类返回 403")
+    void update_whenNotOwner_returns403() throws Exception {
+        when(categoryService.updateCategory(eq(88L), eq(10L), eq(100L), any()))
+                .thenThrow(new ForbiddenException("无权操作该店铺"));
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("name", "招牌菜");
+
+        mockMvc.perform(patch("/api/v1/merchant/shops/10/categories/100")
+                        .session(session(88L, UserRole.MERCHANT))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(status().isForbidden());
+    }
+
+    // ==================== 删除分类 ====================
+
+    @Test
+    @DisplayName("商家删除分类成功返回 200")
+    void delete_success_returns200() throws Exception {
+        doNothing().when(categoryService).deleteCategory(88L, 10L, 100L);
+
+        mockMvc.perform(delete("/api/v1/merchant/shops/10/categories/100")
+                        .session(session(88L, UserRole.MERCHANT)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.msg").value("删除成功"));
+
+        verify(categoryService).deleteCategory(88L, 10L, 100L);
+    }
+
+    @Test
+    @DisplayName("非商家角色删除分类返回 403")
+    void delete_withCustomerRole_returns403() throws Exception {
+        mockMvc.perform(delete("/api/v1/merchant/shops/10/categories/100")
+                        .session(session(1L, UserRole.CUSTOMER)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.msg").value("仅商家可操作"));
+
+        verify(categoryService, never()).deleteCategory(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("删除分类下仍有商品时返回 409")
+    void delete_whenCategoryNotEmpty_returns409() throws Exception {
+        doThrow(new BusinessException("分类下还有商品，不能删除"))
+                .when(categoryService).deleteCategory(88L, 10L, 100L);
+
+        mockMvc.perform(delete("/api/v1/merchant/shops/10/categories/100")
+                        .session(session(88L, UserRole.MERCHANT)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.msg").value("分类下还有商品，不能删除"));
     }
 
     private MockHttpSession session(Long id, UserRole role) {

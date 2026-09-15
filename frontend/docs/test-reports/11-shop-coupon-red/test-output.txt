@@ -1,0 +1,220 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend
+
+ ❯ src/views/merchant/ShopCouponView.test.js (5 tests | 5 failed) 338ms
+   ❯ ShopCouponView (5)
+     × loads templates of the first shop on mount 146ms
+     × creates a shop coupon bound to the selected shop 76ms
+     × does not offer platform-only fields like category coupon 53ms
+     × activates, pauses and ends a shop coupon 15ms
+     × shows empty message when the merchant has no shop 38ms
+ ✓ src/utils/request.test.js (3 tests) 38ms
+ ❯ src/api/coupon.test.js (12 tests | 1 failed) 77ms
+   ❯ coupon api contracts (12)
+     ✓ lists my coupons by tab 11ms
+     ✓ claims a template with requestId 2ms
+     ✓ inflates a coupon by code 1ms
+     ✓ inflates a coupon with task type 1ms
+     ✓ loads coupon options for a shop order 1ms
+     ✓ lists claimable templates 1ms
+     ✓ lists claimable templates for a shop 1ms
+     ✓ lists templates for admin with optional status 1ms
+     × lists templates of a merchant shop 42ms
+     ✓ creates a template 2ms
+     ✓ changes template status 2ms
+     ✓ triggers newcomer recall 1ms
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/views/customer/OrderDetailView.test.js (5 tests) 1697ms
+   ✓ OrderDetailView (5)
+     ✓ loads order detail by route id on mount 1379ms
+ ✓ src/views/customer/ShopListView.test.js (5 tests) 658ms
+   ✓ ShopListView (5)
+     ✓ loads open shops on mount 335ms
+ ✓ src/views/customer/OrderListView.test.js (5 tests) 634ms
+   ✓ OrderListView (5)
+     ✓ loads orders with the first page params on mount 339ms
+ ✓ src/views/merchant/ShopManageView.test.js (3 tests) 1123ms
+   ✓ ShopManageView (3)
+     ✓ shows min order amount and delivery fee fields in dialog 680ms
+ ✓ src/views/customer/CouponView.test.js (9 tests) 1325ms
+   ✓ CouponView (9)
+     ✓ loads unused coupons and claimable templates on mount 414ms
+ ✓ src/views/customer/AddressView.test.js (7 tests) 1471ms
+   ✓ AddressView (7)
+     ✓ loads addresses on mount 446ms
+ ✓ src/views/customer/CartView.test.js (16 tests) 1515ms
+   ✓ CartView (16)
+     ✓ loads cart items on mount 407ms
+ ✓ src/views/merchant/SetmealManageView.test.js (9 tests) 1787ms
+   ✓ SetmealManageView (9)
+     ✓ loads setmeals of the first shop on mount 558ms
+     ✓ creates a setmeal with dishes 405ms
+ ✓ src/views/customer/PaymentView.test.js (16 tests) 2963ms
+   ✓ PaymentView (16)
+     ✓ loads addresses and cart items on mount 1483ms
+     ✓ selects the default address when submitting 346ms
+ ✓ src/views/admin/CouponTemplateView.test.js (7 tests) 1924ms
+   ✓ CouponTemplateView (7)
+     ✓ lists templates on mount with amounts in yuan 554ms
+     ✓ activates a draft template 479ms
+ ❯ src/router/customerOrderRoutes.test.js (8 tests | 1 failed) 2077ms
+   ❯ customer order routes (8)
+     ✓ resolves /customer/address 1755ms
+     ✓ resolves /customer/cart 90ms
+     ✓ resolves /customer/checkout/:shopId 81ms
+     ✓ resolves /customer/orders 31ms
+     ✓ resolves /customer/orders/:id 30ms
+     ✓ resolves /customer/coupons 35ms
+     ✓ resolves /admin/coupon-templates 6ms
+     × resolves /merchant/coupons 38ms
+ ✓ src/api/address.test.js (6 tests) 34ms
+ ✓ src/api/order.test.js (3 tests) 27ms
+ ✓ src/api/setmeal.test.js (5 tests) 13ms
+ ✓ src/api/customerShop.test.js (4 tests) 15ms
+ ✓ src/api/cart.test.js (5 tests) 19ms
+ ✓ tests/environment.test.js (1 test) 10ms
+ ✓ src/views/customer/ShopDetailView.test.js (18 tests) 328ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/coupon.test.js > coupon api contracts > lists templates of a merchant shop
+AssertionError: expected "vi.fn()" to be called with arguments: [ '/coupon-templates', …(1) ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+    "/coupon-templates",
+    {
+      "params": {
+-       "shopId": 900004,
+        "status": null,
+      },
+    },
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/api/coupon.test.js:82:25
+     80|     getCouponTemplates(null, 900004)
+     81|
+     82|     expect(request.get).toHaveBeenCalledWith('/coupon-templates', { pa…
+       |                         ^
+     83|   })
+     84|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  src/router/customerOrderRoutes.test.js > customer order routes > resolves /merchant/coupons
+AssertionError: expected '/login' to be '/merchant/coupons' // Object.is equality
+
+Expected: "/merchant/coupons"
+Received: "/login"
+
+ ❯ src/router/customerOrderRoutes.test.js:71:26
+     69|
+     70|     const current = router.currentRoute.value
+     71|     expect(current.path).toBe('/merchant/coupons')
+       |                          ^
+     72|     expect(current.matched.at(0)?.path).toBe('/merchant')
+     73|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/views/merchant/ShopCouponView.test.js > ShopCouponView > loads templates of the first shop on mount
+AssertionError: expected "vi.fn()" to be called at least once
+ ❯ src/views/merchant/ShopCouponView.test.js:124:33
+    122|     await flushPromises()
+    123|
+    124|     expect(getMerchantShopList).toHaveBeenCalled()
+       |                                 ^
+    125|     expect(getCouponTemplates).toHaveBeenCalledWith(null, 900004)
+    126|     expect(wrapper.text()).toContain('川香小馆专属满 50 减 8')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/views/merchant/ShopCouponView.test.js > ShopCouponView > creates a shop coupon bound to the selected shop
+TypeError: Cannot read properties of undefined (reading 'trigger')
+ ❯ src/views/merchant/ShopCouponView.test.js:136:36
+    134|     const wrapper = mountView()
+    135|     await flushPromises()
+    136|     await button(wrapper, '新建店铺红包').trigger('click')
+       |                                    ^
+    137|     await fieldInput(wrapper, '名称').setValue('本店满 30 减 5')
+    138|     await fieldInput(wrapper, '面额').setValue('5')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/views/merchant/ShopCouponView.test.js > ShopCouponView > does not offer platform-only fields like category coupon
+TypeError: Cannot read properties of undefined (reading 'trigger')
+ ❯ src/views/merchant/ShopCouponView.test.js:157:36
+    155|     const wrapper = mountView()
+    156|     await flushPromises()
+    157|     await button(wrapper, '新建店铺红包').trigger('click')
+       |                                    ^
+    158|
+    159|     const typeSelect = fieldInput(wrapper, '类型')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/views/merchant/ShopCouponView.test.js > ShopCouponView > activates, pauses and ends a shop coupon
+TypeError: Cannot read properties of undefined (reading 'trigger')
+ ❯ src/views/merchant/ShopCouponView.test.js:168:32
+    166|     const wrapper = mountView()
+    167|     await flushPromises()
+    168|     await button(wrapper, '暂停').trigger('click')
+       |                                ^
+    169|     await flushPromises()
+    170|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  src/views/merchant/ShopCouponView.test.js > ShopCouponView > shows empty message when the merchant has no shop
+AssertionError: expected '待实现' to contain '请先创建店铺'
+
+Expected: "请先创建店铺"
+Received: "待实现"
+
+ ❯ src/views/merchant/ShopCouponView.test.js:181:28
+    179|
+    180|     expect(getCouponTemplates).not.toHaveBeenCalled()
+    181|     expect(wrapper.text()).toContain('请先创建店铺')
+       |                            ^
+    182|   })
+    183| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  3 failed | 18 passed (21)
+      Tests  7 failed | 145 passed (152)
+   Start at  17:45:14
+   Duration  27.07s (environment 79%, import 8%, transform 6%, tests 6%, worker 1%)
+
+Environment  jsdom was created 21 times · 226.75s total, 79% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+JUNIT report written to C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend/docs/test-reports/11-shop-coupon-red/TEST-vitest.xml

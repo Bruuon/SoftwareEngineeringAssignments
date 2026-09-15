@@ -1,0 +1,165 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend
+
+ ✓ src/api/address.test.js (6 tests) 61ms
+ ✓ src/api/coupon.test.js (10 tests) 52ms
+ ✓ src/utils/request.test.js (3 tests) 73ms
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/views/customer/OrderDetailView.test.js (5 tests) 1790ms
+   ✓ OrderDetailView (5)
+     ✓ loads order detail by route id on mount 1386ms
+ ✓ src/views/customer/ShopListView.test.js (5 tests) 930ms
+   ✓ ShopListView (5)
+     ✓ loads open shops on mount 414ms
+ ✓ src/views/customer/OrderListView.test.js (5 tests) 863ms
+   ✓ OrderListView (5)
+     ✓ loads orders with the first page params on mount 501ms
+ ✓ src/views/merchant/ShopManageView.test.js (3 tests) 1207ms
+   ✓ ShopManageView (3)
+     ✓ shows min order amount and delivery fee fields in dialog 778ms
+ ✓ src/views/customer/CartView.test.js (16 tests) 1568ms
+   ✓ CartView (16)
+     ✓ loads cart items on mount 407ms
+ ✓ src/views/customer/CouponView.test.js (9 tests) 1558ms
+   ✓ CouponView (9)
+     ✓ loads unused coupons and claimable templates on mount 573ms
+ ✓ src/views/customer/AddressView.test.js (7 tests) 1598ms
+   ✓ AddressView (7)
+     ✓ loads addresses on mount 574ms
+     ✓ creates an address and reloads addresses after success 481ms
+ ❯ src/views/merchant/SetmealManageView.test.js (9 tests | 1 failed) 2206ms
+   ❯ SetmealManageView (9)
+     ✓ loads setmeals of the first shop on mount 720ms
+     ✓ shows setmeal name, price, category, status and dish count 220ms
+     ✓ creates a setmeal with dishes 434ms
+     ✓ does not create a setmeal without dishes 219ms
+     ✓ prefills the dialog when editing and patches on submit 168ms
+     ✓ toggles sale status 80ms
+     ✓ deletes a setmeal after confirm 59ms
+     ✓ shows empty message when the merchant has no shop 53ms
+     × loads dish options within the backend page size limit 104ms
+ ✓ src/views/customer/PaymentView.test.js (16 tests) 4789ms
+   ✓ PaymentView (16)
+     ✓ loads addresses and cart items on mount 3137ms
+     ✓ creates an order with shopId, addressId, remark and couponCode, then navigates to detail 357ms
+ ❯ src/views/admin/CouponTemplateView.test.js (7 tests | 2 failed) 2130ms
+   ❯ CouponTemplateView (7)
+     ✓ lists templates on mount with amounts in yuan 821ms
+     ✓ activates a draft template 499ms
+     ✓ pauses and ends an active template 240ms
+     ✓ creates a template with amounts in yuan 182ms
+     ✓ triggers newcomer recall and shows the count 76ms
+     × hides threshold for no-threshold coupon 149ms
+     × submits zero threshold for no-threshold coupon even if edited before 153ms
+ ✓ src/router/customerOrderRoutes.test.js (7 tests) 2099ms
+   ✓ customer order routes (7)
+     ✓ resolves /customer/address 1804ms
+ ✓ src/api/order.test.js (3 tests) 24ms
+ ✓ src/api/setmeal.test.js (5 tests) 22ms
+ ✓ src/api/customerShop.test.js (4 tests) 18ms
+ ✓ tests/environment.test.js (1 test) 18ms
+ ✓ src/api/cart.test.js (5 tests) 26ms
+ ✓ src/views/customer/ShopDetailView.test.js (13 tests) 884ms
+   ✓ ShopDetailView (13)
+     ✓ loads dish categories on mount 333ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/admin/CouponTemplateView.test.js > CouponTemplateView > hides threshold for no-threshold coupon
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ src/views/admin/CouponTemplateView.test.js:230:61
+    228|     await fieldInput(wrapper, '类型').setValue('1')
+    229|
+    230|     expect(wrapper.find('label[data-label="门槛"]').exists()).toBe(false)
+       |                                                             ^
+    231|   })
+    232|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/views/admin/CouponTemplateView.test.js > CouponTemplateView > submits zero threshold for no-threshold coupon even if edited before
+AssertionError: expected "vi.fn()" to be called with arguments: [ ObjectContaining{…} ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   ObjectContaining {
+-     "threshold": 0,
++   {
++     "faceValue": 3,
++     "inflatable": false,
++     "name": "无门槛 3 元",
++     "perUserLimit": 1,
++     "threshold": 50,
++     "totalStock": 100,
+      "type": 1,
++     "validHours": 72,
++     "validMode": 2,
+    },
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/views/admin/CouponTemplateView.test.js:246:34
+    244|     await flushPromises()
+    245|
+    246|     expect(createCouponTemplate).toHaveBeenCalledWith(expect.objectCon…
+       |                                  ^
+    247|       type: 1,
+    248|       threshold: 0,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/views/merchant/SetmealManageView.test.js > SetmealManageView > loads dish options within the backend page size limit
+AssertionError: expected 200 to be less than or equal to 100
+ ❯ src/views/merchant/SetmealManageView.test.js:264:29
+    262|
+    263|     const params = getProducts.mock.calls[0][1]
+    264|     expect(params.pageSize).toBeLessThanOrEqual(100)
+       |                             ^
+    265|   })
+    266| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 18 passed (20)
+      Tests  3 failed | 136 passed (139)
+   Start at  17:09:30
+   Duration  39.33s (environment 74%, import 12%, tests 7%, transform 6%, worker 1%)
+
+Environment  jsdom was created 20 times · 246.76s total, 74% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+JUNIT report written to C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend/docs/test-reports/09-small-fixes-red/TEST-vitest.xml

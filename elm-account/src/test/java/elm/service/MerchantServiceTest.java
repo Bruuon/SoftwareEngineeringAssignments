@@ -372,4 +372,162 @@ public class MerchantServiceTest {
         assertThrows(ParamException.class, () -> merchantService.register(dto));
         verify(merchantMapper, never()).insert(any());
     }
+
+    // ==================== 审核 ====================
+
+    @Test
+    @DisplayName("审核通过：置为已通过并启用账号，清空拒绝原因")
+    void auditMerchant_approvesAndEnablesAccount() {
+        Merchant merchant = new Merchant();
+        merchant.setId(1L);
+        merchant.setAuditStatus(0);
+        merchant.setAccountStatus(0);
+        merchant.setRejectReason("上次被拒的原因");
+
+        when(merchantMapper.selectById(1L)).thenReturn(merchant);
+        when(merchantMapper.updateById(any())).thenReturn(1);
+
+        merchantService.auditMerchant(1L, 1, null);
+
+        verify(merchantMapper).updateById(argThat(m ->
+                m.getAuditStatus() == 1
+                        && m.getAccountStatus() == 1
+                        && m.getRejectReason() == null
+                        && m.getReviewedAt() != null
+        ));
+    }
+
+    @Test
+    @DisplayName("审核拒绝：置为已拒绝并记录拒绝原因，账号保持禁用")
+    void auditMerchant_rejectsAndKeepsReason() {
+        Merchant merchant = new Merchant();
+        merchant.setId(1L);
+        merchant.setAuditStatus(0);
+        merchant.setAccountStatus(0);
+
+        when(merchantMapper.selectById(1L)).thenReturn(merchant);
+        when(merchantMapper.updateById(any())).thenReturn(1);
+
+        merchantService.auditMerchant(1L, 2, "营业执照不清晰");
+
+        verify(merchantMapper).updateById(argThat(m ->
+                m.getAuditStatus() == 2
+                        && m.getAccountStatus() == 0
+                        && "营业执照不清晰".equals(m.getRejectReason())
+        ));
+    }
+
+    @Test
+    @DisplayName("审核：商家ID为空抛 ParamException")
+    void auditMerchant_nullIdThrowsParamException() {
+        assertThrows(ParamException.class, () -> merchantService.auditMerchant(null, 1, null));
+        verify(merchantMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("审核：状态为空抛 ParamException")
+    void auditMerchant_nullStatusThrowsParamException() {
+        assertThrows(ParamException.class, () -> merchantService.auditMerchant(1L, null, null));
+        verify(merchantMapper, never()).selectById(any());
+    }
+
+    @Test
+    @DisplayName("审核：状态非 1 或 2 抛 ParamException")
+    void auditMerchant_invalidStatusThrowsParamException() {
+        assertThrows(ParamException.class, () -> merchantService.auditMerchant(1L, 3, null));
+        verify(merchantMapper, never()).selectById(any());
+    }
+
+    @Test
+    @DisplayName("审核：商家不存在抛 NotFoundException")
+    void auditMerchant_notFound() {
+        when(merchantMapper.selectById(1L)).thenReturn(null);
+
+        assertThrows(NotFoundException.class, () -> merchantService.auditMerchant(1L, 1, null));
+        verify(merchantMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("审核：已审核过的商家不可重复审核")
+    void auditMerchant_alreadyReviewed() {
+        Merchant merchant = new Merchant();
+        merchant.setId(1L);
+        merchant.setAuditStatus(1);
+
+        when(merchantMapper.selectById(1L)).thenReturn(merchant);
+
+        assertThrows(ParamException.class, () -> merchantService.auditMerchant(1L, 2, "理由"));
+        verify(merchantMapper, never()).updateById(any());
+    }
+
+    // ==================== 商家信息 ====================
+
+    @Test
+    @DisplayName("查询商家信息返回不含密码的 DTO")
+    void getMerchantInfo_returnsDtoWithoutPassword() {
+        Merchant merchant = new Merchant();
+        merchant.setId(1L);
+        merchant.setPhone("13800138000");
+        merchant.setPassword("encoded-secret");
+        merchant.setMerchantName("测试商家");
+        merchant.setContactName("张三");
+        merchant.setAuditStatus(1);
+        merchant.setAccountStatus(1);
+
+        when(merchantMapper.selectById(1L)).thenReturn(merchant);
+
+        MerchantResponseDTO dto = merchantService.getMerchantInfo(1L);
+
+        assertEquals(1L, dto.getId());
+        assertEquals("测试商家", dto.getMerchantName());
+        assertEquals("13800138000", dto.getPhone());
+        assertEquals(1, dto.getAuditStatus());
+    }
+
+    @Test
+    @DisplayName("查询商家信息：商家不存在抛 NotFoundException")
+    void getMerchantInfo_notFound() {
+        when(merchantMapper.selectById(9L)).thenReturn(null);
+
+        assertThrows(NotFoundException.class, () -> merchantService.getMerchantInfo(9L));
+    }
+
+    // ==================== 账号治理补充分支 ====================
+
+    @Test
+    @DisplayName("停用商家：商家ID为空抛 ParamException")
+    void disableMerchant_nullIdThrowsParamException() {
+        assertThrows(ParamException.class, () -> merchantService.disableMerchant(null));
+        verify(merchantMapper, never()).selectById(any());
+    }
+
+    @Test
+    @DisplayName("启用商家：商家ID为空抛 ParamException")
+    void enableMerchant_nullIdThrowsParamException() {
+        assertThrows(ParamException.class, () -> merchantService.enableMerchant(null));
+        verify(merchantMapper, never()).selectById(any());
+    }
+
+    @Test
+    @DisplayName("启用商家：商家不存在抛 NotFoundException")
+    void enableMerchant_notFound() {
+        when(merchantMapper.selectById(1L)).thenReturn(null);
+
+        assertThrows(NotFoundException.class, () -> merchantService.enableMerchant(1L));
+        verify(merchantMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("启用商家：未通过审核抛 ParamException")
+    void enableMerchant_notApproved() {
+        Merchant merchant = new Merchant();
+        merchant.setId(1L);
+        merchant.setAuditStatus(2);
+        merchant.setAccountStatus(0);
+
+        when(merchantMapper.selectById(1L)).thenReturn(merchant);
+
+        assertThrows(ParamException.class, () -> merchantService.enableMerchant(1L));
+        verify(merchantMapper, never()).updateById(any());
+    }
 }

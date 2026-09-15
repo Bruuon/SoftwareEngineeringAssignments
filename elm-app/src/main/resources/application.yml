@@ -29,3 +29,7 @@ elm:
   cors:
     # 前端开发地址，逗号分隔。带凭证的 CORS 不允许 *，必须逐个列出
     allowed-origins: http://localhost:5173,http://127.0.0.1:5173,http://localhost:8081
+  coupon:
+    new-user-pack:
+      # 注册即发的新人红包模板 id（seed.sql 里的 900002 新人无门槛 5 元），逗号分隔，留空则不发
+      template-ids: 900002

@@ -220,4 +220,32 @@ describe('CouponTemplateView', () => {
     expect(triggerCouponRecall).toHaveBeenCalled()
     expect(wrapper.text()).toContain('3')
   })
+
+  it('hides threshold for no-threshold coupon', async () => {
+    const wrapper = await mountView()
+    await flushPromises()
+    await button(wrapper, '新建模板').trigger('click')
+    await fieldInput(wrapper, '类型').setValue('1')
+
+    expect(wrapper.find('label[data-label="门槛"]').exists()).toBe(false)
+  })
+
+  it('submits zero threshold for no-threshold coupon even if edited before', async () => {
+    createCouponTemplate.mockResolvedValue({ id: 14 })
+
+    const wrapper = await mountView()
+    await flushPromises()
+    await button(wrapper, '新建模板').trigger('click')
+    await fieldInput(wrapper, '名称').setValue('无门槛 3 元')
+    await fieldInput(wrapper, '门槛').setValue('50')
+    await fieldInput(wrapper, '类型').setValue('1')
+    await fieldInput(wrapper, '面额').setValue('3')
+    await button(wrapper, '确定').trigger('click')
+    await flushPromises()
+
+    expect(createCouponTemplate).toHaveBeenCalledWith(expect.objectContaining({
+      type: 1,
+      threshold: 0,
+    }))
+  })
 })
