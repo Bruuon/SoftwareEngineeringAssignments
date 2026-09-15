@@ -43,7 +43,7 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="200">
+      <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDialog(row)">修改</el-button>
           <el-button link type="primary" @click="toggleStatus(row)">
@@ -314,12 +314,16 @@ onMounted(loadShops)
   justify-content: space-between;
   align-items: center;
   background: #fff;
-  padding: 16px;
-  border-radius: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
 }
 .left {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .actions {
   display: flex;
@@ -332,16 +336,17 @@ onMounted(loadShops)
   gap: 10px;
 }
 .uploading {
-  color: #409eff;
+  color: #d87800;
 }
 .upload-error {
   color: #f56c6c;
 }
 .image-preview {
   width: 160px;
-  height: 120px;
-  border-radius: 6px;
-  background: #f5f9ff;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  border-radius: 10px;
+  background: #fff8e8;
   color: #909399;
   display: grid;
   place-items: center;
@@ -351,5 +356,25 @@ onMounted(loadShops)
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+@media (max-width: 820px) {
+  .toolbar {
+    display: block;
+  }
+
+  .left {
+    align-items: stretch;
+  }
+
+  .left :deep(.el-select),
+  .left :deep(.el-input) {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .actions {
+    margin-top: 12px;
+  }
 }
 </style>

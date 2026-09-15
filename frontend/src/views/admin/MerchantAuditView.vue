@@ -19,7 +19,7 @@
           <span style="color:#909399;font-size:13px">{{ row.rejectReason || '-' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="200">
+      <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
           <el-button link type="success" v-if="row.auditStatus === 0" @click="handleAudit(row, 1)">通过</el-button>
           <el-button link type="danger" v-if="row.auditStatus === 0" @click="openRejectDialog(row)">拒绝</el-button>
@@ -130,11 +130,14 @@ onMounted(loadMerchants)
   justify-content: space-between;
   align-items: center;
   background: #fff;
-  padding: 16px;
-  border-radius: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
 }
 .title {
   font-size: 16px;
   font-weight: bold;
+  color: var(--app-text);
 }
 </style>
