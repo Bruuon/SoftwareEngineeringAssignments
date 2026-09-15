@@ -1,0 +1,105 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { h } from 'vue'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import OrderManageView from './OrderManageView.vue'
+import request from '../../utils/request'
+import { getMerchantShopList } from '../../api/shop'
+
+vi.mock('../../utils/request', () => ({
+  default: {
+    get: vi.fn(),
+    post: vi.fn(),
+  },
+}))
+
+vi.mock('../../api/shop', () => ({
+  getMerchantShopList: vi.fn(),
+}))
+
+vi.mock('element-plus', () => ({
+  ElMessage: { success: vi.fn(), error: vi.fn() },
+}))
+
+const shops = [{ id: 800001, shopName: '演示轻食店' }]
+const orders = {
+  records: [
+    { id: 1, orderNo: 'ORD1', consignee: '张三', amount: 36, status: 2, createdAt: '2026-09-15 10:00:00' },
+    { id: 2, orderNo: 'ORD2', consignee: '李四', amount: 20, status: 6, createdAt: '2026-09-15 11:00:00' },
+  ],
+}
+
+const RowScope = {
+  props: ['row'],
+  provide() {
+    return { row: this.row }
+  },
+  render() {
+    return h('div', this.$slots.default())
+  },
+}
+
+const ElTable = {
+  props: ['data'],
+  render() {
+    return h('div', (this.data || []).map((row) => h(RowScope, { row, key: row.id }, () => this.$slots.default())))
+  },
+}
+
+const ElTableColumn = {
+  inject: ['row'],
+  props: ['prop'],
+  render() {
+    if (this.$slots.default) return h('div', this.$slots.default({ row: this.row }))
+    return h('div', this.prop ? String(this.row[this.prop] ?? '') : '')
+  },
+}
+
+function mountView() {
+  return mount(OrderManageView, {
+    global: {
+      directives: { loading: {} },
+      stubs: {
+        ElTable,
+        ElTableColumn,
+        ElTag: { template: '<span><slot /></span>' },
+        ElIcon: { template: '<span><slot /></span>' },
+        Search: { template: '<span />' },
+        ElInput: {
+          props: ['modelValue'],
+          emits: ['update:modelValue'],
+          template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+        },
+        ElButton: {
+          template: '<button @click="$emit(\'click\')"><slot /></button>',
+        },
+        ElSelect: {
+          props: ['modelValue'],
+          emits: ['update:modelValue', 'change'],
+          template: '<select :value="modelValue ?? \'\'" @change="$emit(\'update:modelValue\', Number($event.target.value)); $emit(\'change\', Number($event.target.value))"><slot /></select>',
+        },
+        ElOption: {
+          props: ['label', 'value'],
+          template: '<option :value="value">{{ label }}</option>',
+        },
+      },
+    },
+  })
+}
+
+describe('OrderManageView', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    getMerchantShopList.mockResolvedValue(shops)
+    request.get.mockResolvedValue(orders)
+  })
+
+  it('shows merchant order statuses as Chinese text and handles unknown values', async () => {
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('待派送')
+    expect(wrapper.text()).toContain('未知状态（6）')
+    expect(wrapper.text()).not.toContain('状态：2')
+  })
+})

@@ -27,7 +27,7 @@ const orderDetail = {
   id: 990001,
   orderNo: 'ORD202609140001',
   shopName: '演示轻食店',
-  statusText: '已完成',
+  status: 3,
   amount: 36,
   consignee: '张三',
   phone: '13900000001',
@@ -102,7 +102,8 @@ describe('OrderDetailView', () => {
 
     expect(wrapper.text()).toContain('ORD202609140001')
     expect(wrapper.text()).toContain('演示轻食店')
-    expect(wrapper.text()).toContain('已完成')
+    expect(wrapper.text()).toContain('已派送')
+    expect(wrapper.text()).not.toContain('状态：3')
     expect(wrapper.text()).toContain('36')
     expect(wrapper.text()).toContain('张三')
     expect(wrapper.text()).toContain('13900000001')
@@ -110,6 +111,15 @@ describe('OrderDetailView', () => {
     expect(wrapper.text()).toContain('世纪大道100号')
     expect(wrapper.text()).toContain('招牌牛肉饭')
     expect(wrapper.text()).toContain('2')
+  })
+
+  it('safely shows unknown status values', async () => {
+    getOrderDetail.mockResolvedValue({ ...orderDetail, status: null })
+
+    const wrapper = await mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('状态未知')
   })
 
   it('shows failure message when order detail cannot load', async () => {

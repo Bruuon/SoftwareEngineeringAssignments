@@ -24,7 +24,7 @@ const orderPage = {
       id: 990001,
       orderNo: 'ORD202609140001',
       shopName: '演示轻食店',
-      statusText: '已完成',
+      status: 2,
       amount: 36,
       consignee: '张三',
       createdAt: '2026-09-14 18:30:00',
@@ -82,10 +82,23 @@ describe('OrderListView', () => {
 
     expect(wrapper.text()).toContain('ORD202609140001')
     expect(wrapper.text()).toContain('演示轻食店')
-    expect(wrapper.text()).toContain('已完成')
+    expect(wrapper.text()).toContain('待派送')
+    expect(wrapper.text()).not.toContain('状态：2')
     expect(wrapper.text()).toContain('36')
     expect(wrapper.text()).toContain('张三')
     expect(wrapper.text()).toContain('2026-09-14 18:30:00')
+  })
+
+  it('safely shows unknown status values', async () => {
+    getOrders.mockResolvedValue({
+      ...orderPage,
+      records: [{ ...orderPage.records[0], status: 6 }],
+    })
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('未知状态（6）')
   })
 
   it('navigates to order detail when an order is clicked', async () => {
