@@ -146,8 +146,9 @@ const handleSubmit = async () => {
 
   try {
     if (editId.value) {
+      // 修改店铺信息 —— 提交审核申请，等待管理员审核
       await updateShop(editId.value, { ...form })
-      ElMessage.success('修改成功')
+      ElMessage.success('修改申请已提交，等待管理员审核')
     } else {
       // 创建接口不收费用字段，审核通过后再在"修改"里设置
       await createShop({ shopName: form.shopName, address: form.address, phone: form.phone })
