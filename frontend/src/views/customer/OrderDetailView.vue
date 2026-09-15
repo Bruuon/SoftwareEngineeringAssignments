@@ -109,14 +109,11 @@ onMounted(loadOrder)
 
 <style scoped>
 .page {
-  min-height: 100vh;
-  background: #f6f7f9;
-  padding: 24px;
+  min-height: 100%;
 }
 .header,
 .content {
-  max-width: 1200px;
-  margin: 0 auto 24px;
+  margin: 0 0 22px;
 }
 .header {
   display: flex;
@@ -125,11 +122,11 @@ onMounted(loadOrder)
 }
 .header h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
 }
 .header p {
   margin: 8px 0 0;
-  color: #606266;
+  color: var(--app-muted);
 }
 .content {
   display: grid;
@@ -140,11 +137,11 @@ h2 {
   font-size: 18px;
 }
 .state {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px;
+  padding: 34px;
   text-align: center;
-  color: #606266;
+  color: var(--app-muted);
+  background: #fff;
+  border-radius: var(--app-radius);
 }
 .error {
   color: #f56c6c;
@@ -156,7 +153,7 @@ h2 {
 }
 .info-grid span,
 .meta {
-  color: #606266;
+  color: var(--app-muted);
 }
 .address {
   margin: 0;
@@ -185,7 +182,7 @@ h2 {
   padding: 8px 0;
 }
 .payable strong {
-  color: #f56c6c;
+  color: #e07900;
   font-size: 20px;
 }
 @media (max-width: 760px) {

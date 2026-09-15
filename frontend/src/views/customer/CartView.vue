@@ -123,42 +123,37 @@ onMounted(loadCart)
 
 <style scoped>
 .page {
-  min-height: 100vh;
-  background: #f6f7f9;
-  padding: 24px;
+  min-height: 100%;
 }
 .header {
-  max-width: 1200px;
-  margin: 0 auto 24px;
+  margin: 0 0 22px;
   display: flex;
   justify-content: space-between;
   gap: 16px;
 }
 .header h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
 }
 .header p {
   margin: 8px 0 0;
-  color: #606266;
+  color: var(--app-muted);
 }
 .state {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px;
+  padding: 34px;
   text-align: center;
-  color: #606266;
+  color: var(--app-muted);
+  background: #fff;
+  border-radius: var(--app-radius);
 }
 .error,
 .warn {
   color: #f56c6c;
 }
 .ok {
-  color: #00a870;
+  color: #0f9860;
 }
 .cart-list {
-  max-width: 1200px;
-  margin: 0 auto;
   display: grid;
   gap: 16px;
 }
@@ -187,12 +182,13 @@ onMounted(loadCart)
   border-top: 1px solid #ebeef5;
 }
 .item-image {
-  height: 96px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #e8f3ff, #f5f9ff);
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fff0bd, #fff8e4);
   display: grid;
   place-items: center;
-  color: #409eff;
+  color: #d99500;
   font-weight: 700;
   overflow: hidden;
 }
@@ -207,7 +203,7 @@ onMounted(loadCart)
 }
 .meta,
 .quantity {
-  color: #606266;
+  color: var(--app-muted);
   font-size: 14px;
 }
 .item-actions {
@@ -223,6 +219,9 @@ onMounted(loadCart)
   font-weight: 700;
 }
 @media (max-width: 760px) {
+  .header {
+    display: block;
+  }
   .cart-item {
     grid-template-columns: 1fr;
   }

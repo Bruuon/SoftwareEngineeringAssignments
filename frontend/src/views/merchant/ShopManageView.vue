@@ -21,7 +21,7 @@
           <el-tag :type="businessTagType(row.businessStatus)">{{ businessText(row.businessStatus) }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="280">
+      <el-table-column label="操作" width="280" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDialog(row)">修改</el-button>
           <template v-if="row.auditStatus === 1">
@@ -191,16 +191,29 @@ onMounted(loadShops)
   justify-content: space-between;
   align-items: center;
   background: #fff;
-  padding: 16px;
-  border-radius: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
 }
 .title {
   font-size: 14px;
-  color: #606266;
+  color: var(--app-muted);
+  font-weight: 700;
 }
 .actions {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .toolbar {
+    display: block;
+  }
+
+  .actions {
+    margin-top: 12px;
+  }
 }
 </style>
