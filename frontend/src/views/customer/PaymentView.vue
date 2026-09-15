@@ -65,10 +65,19 @@
             <el-input v-model="couponCode" placeholder="优惠券码" />
           </el-form-item>
         </el-form>
+        <div class="amount-row">
+          <span>商品金额</span>
+          <span>￥{{ formatMoney(currentCart?.totalAmount) }}</span>
+        </div>
+        <div class="amount-row">
+          <span>配送费</span>
+          <span>￥{{ formatMoney(currentCart?.deliveryFee) }}</span>
+        </div>
         <div class="total">
           <span>应付金额</span>
-          <strong>￥{{ formatMoney(currentCart?.totalAmount) }}</strong>
+          <strong>￥{{ formatMoney(payableAmount) }}</strong>
         </div>
+        <div v-if="shortAmount > 0" class="state error">未达起送价，还差 ￥{{ formatMoney(shortAmount) }}</div>
         <div v-if="submitError" class="state error">{{ submitError }}</div>
         <el-button
           type="primary"
@@ -107,8 +116,17 @@ const currentCart = computed(() =>
   cartGroups.value.find((group) => Number(group.shopId) === shopId.value),
 )
 
+// 距起送价还差多少，<= 0 表示已达到
+const shortAmount = computed(() =>
+  Number(currentCart.value?.minOrderAmount || 0) - Number(currentCart.value?.totalAmount || 0),
+)
+
+const payableAmount = computed(() =>
+  Number(currentCart.value?.totalAmount || 0) + Number(currentCart.value?.deliveryFee || 0),
+)
+
 const canSubmit = computed(() =>
-  Boolean(selectedAddressId.value && currentCart.value && currentCart.value.orderable),
+  Boolean(selectedAddressId.value && currentCart.value && currentCart.value.orderable && shortAmount.value <= 0),
 )
 
 const isDefault = (address) => address.isDefault === 1 || address.isDefault === true
@@ -150,6 +168,10 @@ const handleSubmit = async () => {
   }
   if (!currentCart.value || !currentCart.value.orderable) {
     submitError.value = currentCart.value?.unorderableReason || '购物车不可提交'
+    return
+  }
+  if (shortAmount.value > 0) {
+    submitError.value = `未达起送价，还差 ￥${formatMoney(shortAmount.value)}`
     return
   }
 
@@ -265,6 +287,12 @@ h2 {
 .summary-card {
   position: sticky;
   top: 16px;
+}
+.amount-row {
+  display: flex;
+  justify-content: space-between;
+  color: #606266;
+  margin-bottom: 8px;
 }
 .total {
   display: flex;

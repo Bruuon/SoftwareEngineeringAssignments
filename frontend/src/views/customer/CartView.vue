@@ -47,10 +47,14 @@
         </div>
 
         <div class="summary">
-          <span>总金额：￥{{ formatMoney(group.totalAmount) }}</span>
+          <div class="summary-amount">
+            <span>总金额：￥{{ formatMoney(group.totalAmount) }}</span>
+            <span class="meta">配送费：￥{{ formatMoney(group.deliveryFee) }}　起送价：￥{{ formatMoney(group.minOrderAmount) }}</span>
+            <span v-if="shortAmount(group) > 0" class="warn">还差 ￥{{ formatMoney(shortAmount(group)) }} 起送</span>
+          </div>
           <el-button
             type="primary"
-            :disabled="!group.orderable"
+            :disabled="!group.orderable || shortAmount(group) > 0"
             @click="goCheckout(group)"
           >
             去结算
@@ -105,11 +109,14 @@ const handleClear = async (shopId) => {
 }
 
 const goCheckout = (group) => {
-  if (!group.orderable) return
+  if (!group.orderable || shortAmount(group) > 0) return
   instance?.proxy?.$router?.push(`/customer/checkout/${group.shopId}`)
 }
 
 const formatMoney = (value) => Number(value || 0).toFixed(2)
+
+// 距起送价还差多少，<= 0 表示已达到
+const shortAmount = (group) => Number(group.minOrderAmount || 0) - Number(group.totalAmount || 0)
 
 onMounted(loadCart)
 </script>
@@ -161,6 +168,11 @@ onMounted(loadCart)
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+}
+.summary-amount {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 .shop-head h2 {
   margin: 0;

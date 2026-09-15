@@ -58,6 +58,10 @@
           <span>优惠金额</span>
           <strong>￥{{ formatMoney(order.discountAmount) }}</strong>
         </div>
+        <div class="amount-row">
+          <span>配送费</span>
+          <strong>￥{{ formatMoney(order.deliveryFee) }}</strong>
+        </div>
         <div class="amount-row payable">
           <span>实付金额</span>
           <strong>￥{{ formatMoney(order.payableAmount ?? order.amount) }}</strong>
