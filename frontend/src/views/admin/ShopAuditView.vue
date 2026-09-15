@@ -17,7 +17,7 @@
               <el-tag :type="auditTagType(row.auditStatus)">{{ auditText(row.auditStatus) }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="200">
+          <el-table-column label="操作" width="200" fixed="right">
             <template #default="{ row }">
               <el-button link type="success" v-if="row.auditStatus === 0" @click="handleAudit(row, 1)">通过</el-button>
               <el-button link type="danger" v-if="row.auditStatus === 0" @click="handleAudit(row, 2)">拒绝</el-button>
@@ -65,7 +65,7 @@
               <span style="color:#909399;font-size:13px">{{ row.reason || '-' }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="200">
+          <el-table-column label="操作" width="200" fixed="right">
             <template #default="{ row }">
               <el-button link type="success" v-if="row.status === 0" @click="handleShopAudit(row, 1)">通过</el-button>
               <el-button link type="danger" v-if="row.status === 0" @click="openShopRejectDialog(row)">拒绝</el-button>
@@ -224,8 +224,10 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   background: #fff;
-  padding: 16px;
-  border-radius: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
 }
 .title {
   font-size: 16px;
@@ -236,15 +238,15 @@ onMounted(() => {
   line-height: 22px;
 }
 .old {
-  color: #909399;
+  color: var(--app-muted);
   text-decoration: line-through;
 }
 .arrow {
-  color: #409EFF;
+  color: #d87800;
   margin: 0 6px;
 }
 .new {
-  color: #67C23A;
+  color: #0f9860;
   font-weight: 500;
 }
 </style>

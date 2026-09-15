@@ -1,0 +1,414 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] eleme-lite                                                         [pom]
+[INFO] elm-common                                                         [jar]
+[INFO] elm-account                                                        [jar]
+[INFO] elm-shop                                                           [jar]
+[INFO] elm-coupon                                                         [jar]
+[INFO] elm-trade                                                          [jar]
+[INFO] elm-app                                                            [jar]
+[INFO] 
+[INFO] ---------------------------< elm:eleme-lite >---------------------------
+[INFO] Building eleme-lite 1.0-SNAPSHOT                                   [1/7]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] ---------------------------< elm:elm-common >---------------------------
+[INFO] Building elm-common 1.0-SNAPSHOT                                   [2/7]
+[INFO]   from elm-common\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ elm-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-common\src\main\resources
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-common\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ elm-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ elm-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-common\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ elm-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ elm-common ---
+[INFO] 
+[INFO] --------------------------< elm:elm-account >---------------------------
+[INFO] Building elm-account 1.0-SNAPSHOT                                  [3/7]
+[INFO]   from elm-account\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ elm-account ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-account\src\main\resources
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-account\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ elm-account ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ elm-account ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-account\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ elm-account ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ elm-account ---
+[INFO] 
+[INFO] ----------------------------< elm:elm-shop >----------------------------
+[INFO] Building elm-shop 1.0-SNAPSHOT                                     [4/7]
+[INFO]   from elm-shop\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ elm-shop ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-shop\src\main\resources
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-shop\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ elm-shop ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ elm-shop ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-shop\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ elm-shop ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ elm-shop ---
+[INFO] 
+[INFO] ---------------------------< elm:elm-coupon >---------------------------
+[INFO] Building elm-coupon 1.0-SNAPSHOT                                   [5/7]
+[INFO]   from elm-coupon\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ elm-coupon ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-coupon\src\main\resources
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-coupon\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ elm-coupon ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ elm-coupon ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-coupon\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ elm-coupon ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ elm-coupon ---
+[INFO] 
+[INFO] ---------------------------< elm:elm-trade >----------------------------
+[INFO] Building elm-trade 1.0-SNAPSHOT                                    [6/7]
+[INFO]   from elm-trade\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ elm-trade ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-trade\src\main\resources
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-trade\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ elm-trade ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ elm-trade ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory D:\eleme-lite\elm-trade\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ elm-trade ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ elm-trade ---
+[INFO] 
+[INFO] ----------------------------< elm:elm-app >-----------------------------
+[INFO] Building elm-app 1.0-SNAPSHOT                                      [7/7]
+[INFO]   from elm-app\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] 2 problems were encountered while building the effective model for com.alibaba:druid:jar:1.1.23 during dependency collection step for project (use -X to see details)
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ elm-app ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 1 resource
+[INFO] Copying 101 resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ elm-app ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ elm-app ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 1 resource
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ elm-app ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 21 source files to D:\eleme-lite\elm-app\target\test-classes
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ elm-app ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running elm.controller.ImageUploadControllerTest
+00:37:56.430 [main] DEBUG org.springframework.test.context.BootstrapUtils - Instantiating CacheAwareContextLoaderDelegate from class [org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate]
+00:37:56.450 [main] DEBUG org.springframework.test.context.BootstrapUtils - Instantiating BootstrapContext using constructor [public org.springframework.test.context.support.DefaultBootstrapContext(java.lang.Class,org.springframework.test.context.CacheAwareContextLoaderDelegate)]
+00:37:56.519 [main] DEBUG org.springframework.test.context.BootstrapUtils - Instantiating TestContextBootstrapper for test class [elm.controller.ImageUploadControllerTest] from class [org.springframework.boot.test.context.SpringBootTestContextBootstrapper]
+00:37:56.542 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper - Neither @ContextConfiguration nor @ContextHierarchy found for test class [elm.controller.ImageUploadControllerTest], using SpringBootContextLoader
+00:37:56.552 [main] DEBUG org.springframework.test.context.support.AbstractContextLoader - Did not detect default resource location for test class [elm.controller.ImageUploadControllerTest]: class path resource [elm/controller/ImageUploadControllerTest-context.xml] does not exist
+00:37:56.553 [main] DEBUG org.springframework.test.context.support.AbstractContextLoader - Did not detect default resource location for test class [elm.controller.ImageUploadControllerTest]: class path resource [elm/controller/ImageUploadControllerTestContext.groovy] does not exist
+00:37:56.554 [main] INFO org.springframework.test.context.support.AbstractContextLoader - Could not detect default resource locations for test class [elm.controller.ImageUploadControllerTest]: no resource found for suffixes {-context.xml, Context.groovy}.
+00:37:56.555 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [elm.controller.ImageUploadControllerTest]: ImageUploadControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:37:56.666 [main] DEBUG org.springframework.test.context.support.ActiveProfilesUtils - Could not find an 'annotation declaring class' for annotation type [org.springframework.test.context.ActiveProfiles] and class [elm.controller.ImageUploadControllerTest]
+00:37:56.830 [main] DEBUG org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider - Identified candidate component class: file [D:\eleme-lite\elm-app\target\classes\elm\ElemeLiteApplication.class]
+00:37:56.831 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration elm.ElemeLiteApplication for test class elm.controller.ImageUploadControllerTest
+00:37:57.018 [main] DEBUG org.springframework.boot.test.context.SpringBootTestContextBootstrapper - @TestExecutionListeners is not present for class [elm.controller.ImageUploadControllerTest]: using defaults.
+00:37:57.019 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper - Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener, org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener]
+00:37:57.050 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper - Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@79517588, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@3a0baae5, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@7ac0e420, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@289710d9, org.springframework.boot.test.autoconfigure.SpringBootDependencyInjectionTestExecutionListener@5a18cd76, org.springframework.test.context.support.DirtiesContextTestExecutionListener@3da30852, org.springframework.test.context.transaction.TransactionalTestExecutionListener@403f0a22, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@503ecb24, org.springframework.test.context.event.EventPublishingTestExecutionListener@4c51cf28, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@6995bf68, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@5143c662, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@77825085, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@3568f9d2, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@71c27ee8, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@3e7dd664]
+00:37:57.058 [main] DEBUG org.springframework.test.context.support.AbstractDirtiesContextTestExecutionListener - Before test class: context [DefaultTestContext@77d67cf3 testClass = ImageUploadControllerTest, testInstance = [null], testMethod = [null], testException = [null], mergedContextConfiguration = [WebMergedContextConfiguration@6dee4f1b testClass = ImageUploadControllerTest, locations = '{}', classes = '{class elm.ElemeLiteApplication}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{org.springframework.boot.test.context.SpringBootTestContextBootstrapper=true}', contextCustomizers = set[[ImportsContextCustomizer@176b3f44 key = [org.springframework.boot.test.autoconfigure.web.servlet.MockMvcAutoConfiguration, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcWebClientAutoConfiguration, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcWebDriverAutoConfiguration, org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration, org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration, org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration, org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration, org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcSecurityConfiguration]], org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@1530c739, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@6e9175d8, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.web.client.TestRestTemplateContextCustomizer@235ecd9f, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@795509d9, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@4b3fa0b3, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@3ba987b8, org.springframework.test.context.support.DynamicPropertiesContextCustomizer@65a62f14, org.springframework.boot.test.context.SpringBootTestArgs@1, org.springframework.boot.test.context.SpringBootTestWebEnvironment@6121c9d6], resourceBasePath = 'src/main/webapp', contextLoader = 'org.springframework.boot.test.context.SpringBootContextLoader', parent = [null]], attributes = map['org.springframework.test.context.web.ServletTestExecutionListener.activateListener' -> true]], class annotated with @DirtiesContext [false] with mode [null].
+00:37:57.122 [main] DEBUG org.springframework.test.context.support.TestPropertySourceUtils - Adding inlined properties to environment: {spring.jmx.enabled=false, org.springframework.boot.test.context.SpringBootTestContextBootstrapper=true}
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v2.4.5)
+
+2026-09-15 00:37:57.715  INFO 21428 --- [           main] e.controller.ImageUploadControllerTest   : Starting ImageUploadControllerTest using Java 21.0.12 on �ϵ���֯ with PID 21428 (started by 31060 in D:\eleme-lite\elm-app)
+2026-09-15 00:37:57.722  INFO 21428 --- [           main] e.controller.ImageUploadControllerTest   : No active profile set, falling back to default profiles: default
+Logging initialized using 'class org.apache.ibatis.logging.stdout.StdOutImpl' adapter.
+2026-09-15 00:38:00.508  INFO 21428 --- [           main] c.a.d.s.b.a.DruidDataSourceAutoConfigure : Init DruidDataSource
+2026-09-15 00:38:00.996  INFO 21428 --- [           main] com.alibaba.druid.pool.DruidDataSource   : {dataSource-1} inited
+Registered plugin: 'com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor@1e1eeedd'
+Property 'mapperLocations' was not specified.
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.4.2 
+2026-09-15 00:38:03.241  INFO 21428 --- [           main] o.s.s.concurrent.ThreadPoolTaskExecutor  : Initializing ExecutorService 'applicationTaskExecutor'
+2026-09-15 00:38:04.130  INFO 21428 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 01f98fa4-e33d-47fa-b6fa-6f6d2842751f
+
+2026-09-15 00:38:04.418  INFO 21428 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@1a0d313, org.springframework.security.web.context.SecurityContextPersistenceFilter@e3ed455, org.springframework.security.web.header.HeaderWriterFilter@50df37eb, org.springframework.security.web.authentication.logout.LogoutFilter@30d15e4a, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@2e3cd732, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@30eedaa4, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@13908f9c, org.springframework.security.web.session.SessionManagementFilter@74707df8, org.springframework.security.web.access.ExceptionTranslationFilter@23396fc0, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@5d84e363]
+2026-09-15 00:38:04.616  INFO 21428 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-15 00:38:04.616  INFO 21428 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-15 00:38:04.618  INFO 21428 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-09-15 00:38:04.666  INFO 21428 --- [           main] e.controller.ImageUploadControllerTest   : Started ImageUploadControllerTest in 7.532 seconds (JVM running for 9.556)
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.607 s - in elm.controller.ImageUploadControllerTest
+[INFO] Running elm.controller.ImageUploadFailureControllerTest
+2026-09-15 00:38:05.833  INFO 21428 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Neither @ContextConfiguration nor @ContextHierarchy found for test class [elm.controller.ImageUploadFailureControllerTest], using SpringBootContextLoader
+2026-09-15 00:38:05.834  INFO 21428 --- [           main] o.s.t.c.support.AbstractContextLoader    : Could not detect default resource locations for test class [elm.controller.ImageUploadFailureControllerTest]: no resource found for suffixes {-context.xml, Context.groovy}.
+2026-09-15 00:38:05.835  INFO 21428 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [elm.controller.ImageUploadFailureControllerTest]: ImageUploadFailureControllerTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-15 00:38:05.838  INFO 21428 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration elm.ElemeLiteApplication for test class elm.controller.ImageUploadFailureControllerTest
+2026-09-15 00:38:05.841  INFO 21428 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener, org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener]
+2026-09-15 00:38:05.841  INFO 21428 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@1fba3fd6, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@3aab42d6, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@6badb08c, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@5939f047, org.springframework.boot.test.autoconfigure.SpringBootDependencyInjectionTestExecutionListener@17332039, org.springframework.test.context.support.DirtiesContextTestExecutionListener@776e7dfb, org.springframework.test.context.transaction.TransactionalTestExecutionListener@71418a4a, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@67ecf7ed, org.springframework.test.context.event.EventPublishingTestExecutionListener@69d021c1, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@6d5508a5, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@103bcc9f, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@106802ea, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@785ef70f, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@3d8bd881, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@731ab49b]
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v2.4.5)
+
+2026-09-15 00:38:05.899  INFO 21428 --- [           main] e.c.ImageUploadFailureControllerTest     : Starting ImageUploadFailureControllerTest using Java 21.0.12 on �ϵ���֯ with PID 21428 (started by 31060 in D:\eleme-lite\elm-app)
+2026-09-15 00:38:05.901  INFO 21428 --- [           main] e.c.ImageUploadFailureControllerTest     : No active profile set, falling back to default profiles: default
+Logging initialized using 'class org.apache.ibatis.logging.stdout.StdOutImpl' adapter.
+2026-09-15 00:38:06.499  INFO 21428 --- [           main] c.a.d.s.b.a.DruidDataSourceAutoConfigure : Init DruidDataSource
+2026-09-15 00:38:06.537  INFO 21428 --- [           main] com.alibaba.druid.pool.DruidDataSource   : {dataSource-2} inited
+Registered plugin: 'com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor@7c5d36c3'
+Property 'mapperLocations' was not specified.
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.4.2 
+2026-09-15 00:38:07.418  INFO 21428 --- [           main] o.s.s.concurrent.ThreadPoolTaskExecutor  : Initializing ExecutorService 'applicationTaskExecutor'
+2026-09-15 00:38:07.699  INFO 21428 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 00282af8-eea9-40ac-9f01-981e91fe9ec9
+
+2026-09-15 00:38:07.782  INFO 21428 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@455d04d2, org.springframework.security.web.context.SecurityContextPersistenceFilter@718d6b7c, org.springframework.security.web.header.HeaderWriterFilter@1e01b195, org.springframework.security.web.authentication.logout.LogoutFilter@54f9326c, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@1b994617, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@807c1e8, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@998fbd4, org.springframework.security.web.session.SessionManagementFilter@59a3eaf7, org.springframework.security.web.access.ExceptionTranslationFilter@5dd6f517, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@4b2acb12]
+2026-09-15 00:38:07.869  INFO 21428 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-15 00:38:07.869  INFO 21428 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-15 00:38:07.870  INFO 21428 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-09-15 00:38:07.886  INFO 21428 --- [           main] e.c.ImageUploadFailureControllerTest     : Started ImageUploadFailureControllerTest in 2.034 seconds (JVM running for 12.776)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.029 s - in elm.controller.ImageUploadFailureControllerTest
+[INFO] Running elm.controller.ImageUploadStaticResourceRegressionTest
+2026-09-15 00:38:07.911  INFO 21428 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Neither @ContextConfiguration nor @ContextHierarchy found for test class [elm.controller.ImageUploadStaticResourceRegressionTest], using SpringBootContextLoader
+2026-09-15 00:38:07.912  INFO 21428 --- [           main] o.s.t.c.support.AbstractContextLoader    : Could not detect default resource locations for test class [elm.controller.ImageUploadStaticResourceRegressionTest]: no resource found for suffixes {-context.xml, Context.groovy}.
+2026-09-15 00:38:07.913  INFO 21428 --- [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [elm.controller.ImageUploadStaticResourceRegressionTest]: ImageUploadStaticResourceRegressionTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-15 00:38:07.916  INFO 21428 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration elm.ElemeLiteApplication for test class elm.controller.ImageUploadStaticResourceRegressionTest
+2026-09-15 00:38:07.918  INFO 21428 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener, org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener]
+2026-09-15 00:38:07.919  INFO 21428 --- [           main] .b.t.c.SpringBootTestContextBootstrapper : Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@4be7acd9, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@58afecfd, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@4d79d187, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@3e63bd6b, org.springframework.boot.test.autoconfigure.SpringBootDependencyInjectionTestExecutionListener@48144f1a, org.springframework.test.context.support.DirtiesContextTestExecutionListener@6f7b8ae1, org.springframework.test.context.transaction.TransactionalTestExecutionListener@6c8d8b60, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@4fa6fb7f, org.springframework.test.context.event.EventPublishingTestExecutionListener@2520010e, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@163fbbc9, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@1669f4e5, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@6e6c8854, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@4be1dce6, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@206bd7a0, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@79fcd194]
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v2.4.5)
+
+2026-09-15 00:38:07.954  INFO 21428 --- [           main] .ImageUploadStaticResourceRegressionTest : Starting ImageUploadStaticResourceRegressionTest using Java 21.0.12 on �ϵ���֯ with PID 21428 (started by 31060 in D:\eleme-lite\elm-app)
+2026-09-15 00:38:07.955  INFO 21428 --- [           main] .ImageUploadStaticResourceRegressionTest : No active profile set, falling back to default profiles: default
+Logging initialized using 'class org.apache.ibatis.logging.stdout.StdOutImpl' adapter.
+2026-09-15 00:38:08.466  INFO 21428 --- [           main] c.a.d.s.b.a.DruidDataSourceAutoConfigure : Init DruidDataSource
+2026-09-15 00:38:08.496  INFO 21428 --- [           main] com.alibaba.druid.pool.DruidDataSource   : {dataSource-3} inited
+Registered plugin: 'com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor@1dac0784'
+Property 'mapperLocations' was not specified.
+ _ _   |_  _ _|_. ___ _ |    _ 
+| | |\/|_)(_| | |_\  |_)||_|_\ 
+     /               |         
+                        3.4.2 
+2026-09-15 00:38:09.295  INFO 21428 --- [           main] o.s.s.concurrent.ThreadPoolTaskExecutor  : Initializing ExecutorService 'applicationTaskExecutor'
+2026-09-15 00:38:09.602  INFO 21428 --- [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 4d4c94ec-726a-4270-9240-9f145c6afaf5
+
+2026-09-15 00:38:09.682  INFO 21428 --- [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@a1a72d4, org.springframework.security.web.context.SecurityContextPersistenceFilter@1be4a7e3, org.springframework.security.web.header.HeaderWriterFilter@1adf387e, org.springframework.security.web.authentication.logout.LogoutFilter@65a66a75, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@632b96b8, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@544e6b, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@66d44581, org.springframework.security.web.session.SessionManagementFilter@72b53f27, org.springframework.security.web.access.ExceptionTranslationFilter@2c1a95a2, org.springframework.security.web.access.intercept.FilterSecurityInterceptor@6d0bcf8c]
+2026-09-15 00:38:09.756  INFO 21428 --- [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-09-15 00:38:09.757  INFO 21428 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-09-15 00:38:09.757  INFO 21428 --- [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-09-15 00:38:09.769  INFO 21428 --- [           main] .ImageUploadStaticResourceRegressionTest : Started ImageUploadStaticResourceRegressionTest in 1.846 seconds (JVM running for 14.66)
+
+MockHttpServletRequest:
+      HTTP Method = POST
+      Request URI = /api/v1/files/images
+       Parameters = {}
+          Headers = [Content-Type:"multipart/form-data;charset=UTF-8"]
+             Body = null
+    Session Attrs = {loginUser=elm.common.LoginUser@76b019c4}
+
+Handler:
+             Type = elm.controller.FileController
+           Method = elm.controller.FileController#uploadImage(MultipartFile)
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 200
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", Content-Type:"application/json", X-Content-Type-Options:"nosniff", X-XSS-Protection:"1; mode=block", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = application/json
+             Body = {"code":1,"msg":"????????????","data":"/uploads/images/b98d8a71-0207-403a-96c2-c9623c0e3c5b.png"}
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+
+MockHttpServletRequest:
+      HTTP Method = GET
+      Request URI = /uploads/images/b98d8a71-0207-403a-96c2-c9623c0e3c5b.png
+       Parameters = {}
+          Headers = []
+             Body = null
+    Session Attrs = {}
+
+Handler:
+             Type = org.springframework.web.servlet.resource.ResourceHttpRequestHandler
+
+Async:
+    Async started = false
+     Async result = null
+
+Resolved Exception:
+             Type = null
+
+ModelAndView:
+        View name = null
+             View = null
+            Model = null
+
+FlashMap:
+       Attributes = null
+
+MockHttpServletResponse:
+           Status = 404
+    Error message = null
+          Headers = [Vary:"Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers", X-Content-Type-Options:"nosniff", X-XSS-Protection:"1; mode=block", Cache-Control:"no-cache, no-store, max-age=0, must-revalidate", Pragma:"no-cache", Expires:"0", X-Frame-Options:"DENY"]
+     Content type = null
+             Body = 
+    Forwarded URL = null
+   Redirected URL = null
+          Cookies = []
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.903 s <<< FAILURE! - in elm.controller.ImageUploadStaticResourceRegressionTest
+[ERROR] uploadedImage_canBeReadWhenUploadDirectoryWasMissingAtStartup  Time elapsed: 0.046 s  <<< FAILURE!
+java.lang.AssertionError: Status expected:<200> but was:<404>
+	at elm.controller.ImageUploadStaticResourceRegressionTest.uploadedImage_canBeReadWhenUploadDirectoryWasMissingAtStartup(ImageUploadStaticResourceRegressionTest.java:70)
+
+2026-09-15 00:38:09.849  INFO 21428 --- [extShutdownHook] o.s.s.concurrent.ThreadPoolTaskExecutor  : Shutting down ExecutorService 'applicationTaskExecutor'
+2026-09-15 00:38:09.849  INFO 21428 --- [extShutdownHook] o.s.s.concurrent.ThreadPoolTaskExecutor  : Shutting down ExecutorService 'applicationTaskExecutor'
+2026-09-15 00:38:09.849  INFO 21428 --- [extShutdownHook] o.s.s.concurrent.ThreadPoolTaskExecutor  : Shutting down ExecutorService 'applicationTaskExecutor'
+2026-09-15 00:38:09.854  INFO 21428 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-2} closing ...
+2026-09-15 00:38:09.855  INFO 21428 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-3} closing ...
+2026-09-15 00:38:09.854  INFO 21428 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-1} closing ...
+2026-09-15 00:38:09.858  INFO 21428 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-2} closed
+2026-09-15 00:38:09.858  INFO 21428 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-3} closed
+2026-09-15 00:38:09.858  INFO 21428 --- [extShutdownHook] com.alibaba.druid.pool.DruidDataSource   : {dataSource-1} closed
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   ImageUploadStaticResourceRegressionTest.uploadedImage_canBeReadWhenUploadDirectoryWasMissingAtStartup:70 Status expected:<200> but was:<404>
+[INFO] 
+[ERROR] Tests run: 14, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for eleme-lite 1.0-SNAPSHOT:
+[INFO] 
+[INFO] eleme-lite ......................................... SUCCESS [  0.006 s]
+[INFO] elm-common ......................................... SUCCESS [  2.391 s]
+[INFO] elm-account ........................................ SUCCESS [  0.371 s]
+[INFO] elm-shop ........................................... SUCCESS [  0.177 s]
+[INFO] elm-coupon ......................................... SUCCESS [  0.175 s]
+[INFO] elm-trade .......................................... SUCCESS [  0.226 s]
+[INFO] elm-app ............................................ FAILURE [ 22.634 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  26.689 s
+[INFO] Finished at: 2026-09-15T00:38:10+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.22.2:test (default-test) on project elm-app: There are test failures.
+[ERROR] 
+[ERROR] Please refer to D:\eleme-lite\elm-app\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :elm-app

@@ -18,7 +18,7 @@
           <div>
             <div class="title-row">
               <strong>{{ order.orderNo }}</strong>
-              <span class="status">{{ order.statusText || order.status }}</span>
+              <span class="status">{{ statusText(order) }}</span>
             </div>
             <p>{{ order.shopName }}</p>
             <p class="meta">收货人：{{ order.consignee }}</p>
@@ -38,6 +38,7 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getOrders } from '../../api/order'
+import { getOrderStatusText } from '../../utils/orderStatus'
 
 const router = useRouter()
 const loading = ref(false)
@@ -64,44 +65,41 @@ const goDetail = (id) => {
 
 const formatMoney = (value) => Number(value || 0).toFixed(2)
 
+const statusText = (order) => order.statusText || getOrderStatusText(order.status)
+
 onMounted(loadOrders)
 </script>
 
 <style scoped>
 .page {
-  min-height: 100vh;
-  background: #f6f7f9;
-  padding: 24px;
+  min-height: 100%;
 }
 .header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
-  max-width: 1200px;
-  margin: 0 auto 24px;
+  margin: 0 0 22px;
 }
 .header h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
 }
 .header p {
   margin: 8px 0 0;
-  color: #606266;
+  color: var(--app-muted);
 }
 .state {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px;
+  padding: 34px;
   text-align: center;
-  color: #606266;
+  color: var(--app-muted);
+  background: #fff;
+  border-radius: var(--app-radius);
 }
 .error {
   color: #f56c6c;
 }
 .order-list {
-  max-width: 1200px;
-  margin: 0 auto;
   display: grid;
   gap: 16px;
 }
@@ -117,11 +115,17 @@ onMounted(loadOrders)
   flex-wrap: wrap;
 }
 .status {
-  color: #409eff;
+  display: inline-flex;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fff3cf;
+  color: #c47a00;
+  font-size: 12px;
+  font-weight: 700;
 }
 .meta,
 .order-main p {
-  color: #606266;
+  color: var(--app-muted);
 }
 .order-side {
   display: grid;
@@ -130,10 +134,13 @@ onMounted(loadOrders)
   align-content: center;
 }
 .order-side strong {
-  color: #f56c6c;
+  color: #e07900;
   font-size: 20px;
 }
 @media (max-width: 700px) {
+  .header {
+    display: block;
+  }
   .order-main {
     display: block;
   }

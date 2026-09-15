@@ -26,8 +26,13 @@
         @click="enterShop(shop)"
       >
         <div class="shop-cover">
-          <span v-if="!shop.logo">店铺</span>
-          <img v-else :src="shop.logo" :alt="shop.shopName" />
+          <span v-if="!visibleLogos[shop.id]">店铺</span>
+          <img
+            v-else
+            :src="normalizeImagePath(shop.logo)"
+            :alt="shop.shopName || '店铺图片'"
+            @error="hideLogo(shop.id)"
+          />
         </div>
         <div class="shop-info">
           <div class="shop-title">
@@ -60,6 +65,7 @@ const instance = getCurrentInstance()
 const loading = ref(false)
 const errorMessage = ref('')
 const shops = ref([])
+const visibleLogos = ref({})
 
 const loadShops = async () => {
   loading.value = true
@@ -67,9 +73,13 @@ const loadShops = async () => {
   try {
     const page = await getShops({ status: 1, page: 1, pageSize: 10 })
     shops.value = page?.records || []
+    visibleLogos.value = Object.fromEntries(
+      shops.value.map((shop) => [shop.id, Boolean(shop.logo)]),
+    )
   } catch (error) {
     errorMessage.value = error?.message || '店铺加载失败'
     shops.value = []
+    visibleLogos.value = {}
   } finally {
     loading.value = false
   }
@@ -80,30 +90,40 @@ const enterShop = (shop) => {
   instance?.proxy?.$router?.push(`/customer/shops/${shop.id}`)
 }
 
+const normalizeImagePath = (path) => {
+  if (!path) return ''
+  if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) return path
+  return `/${path}`
+}
+
+const hideLogo = (shopId) => {
+  visibleLogos.value = {
+    ...visibleLogos.value,
+    [shopId]: false,
+  }
+}
+
 onMounted(loadShops)
 </script>
 
 <style scoped>
 .page {
-  min-height: 100vh;
-  background: #f6f7f9;
-  padding: 24px;
+  min-height: 100%;
 }
 .header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
-  max-width: 1200px;
-  margin: 0 auto 24px;
+  margin: 0 0 22px;
 }
 .header h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
 }
 .header p {
   margin: 8px 0 0;
-  color: #606266;
+  color: var(--app-muted);
 }
 .actions {
   display: flex;
@@ -112,30 +132,33 @@ onMounted(loadShops)
   justify-content: flex-end;
 }
 .state {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px;
+  padding: 34px;
   text-align: center;
-  color: #606266;
+  color: var(--app-muted);
+  background: #fff;
+  border-radius: var(--app-radius);
 }
 .error {
   color: #f56c6c;
 }
 .shop-grid {
-  max-width: 1200px;
-  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
 }
 .shop-card {
   cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.shop-card:hover {
+  transform: translateY(-2px);
 }
 .shop-cover {
-  height: 120px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #e8f3ff, #f5f9ff);
-  color: #409eff;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fff0bd, #fff8e4);
+  color: #d99500;
   display: grid;
   place-items: center;
   font-weight: 700;
@@ -158,6 +181,7 @@ onMounted(loadShops)
 .shop-title h2 {
   margin: 0;
   font-size: 18px;
+  color: var(--app-text);
 }
 .status {
   flex-shrink: 0;
@@ -166,8 +190,8 @@ onMounted(loadShops)
   border-radius: 999px;
 }
 .open {
-  background: #e7f8ef;
-  color: #00a870;
+  background: #eaf8ef;
+  color: #0f9860;
 }
 .rest {
   background: #f4f4f5;
@@ -175,20 +199,26 @@ onMounted(loadShops)
 }
 .desc {
   min-height: 22px;
-  color: #303133;
+  color: var(--app-text);
 }
 .meta {
   margin: 6px 0;
-  color: #606266;
+  color: var(--app-muted);
   font-size: 13px;
 }
 @media (max-width: 700px) {
+  .page {
+    min-width: 0;
+  }
   .header {
     display: block;
   }
   .actions {
     justify-content: flex-start;
     margin-top: 12px;
+  }
+  .shop-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

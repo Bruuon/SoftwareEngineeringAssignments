@@ -31,7 +31,7 @@
           <el-tag :type="row.status === 1 ? 'success' : 'info'">{{ row.status === 1 ? '起售' : '停售' }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="200">
+      <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDialog(row)">修改</el-button>
           <el-button link type="primary" @click="toggleStatus(row)">{{ row.status === 1 ? '停售' : '起售' }}</el-button>
@@ -208,12 +208,28 @@ onMounted(loadShops)
   justify-content: space-between;
   align-items: center;
   background: #fff;
-  padding: 16px;
-  border-radius: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
 }
-.left { display: flex; align-items: center; }
+.left { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .actions { display: flex; align-items: center; gap: 8px; }
-.empty { margin-top: 16px; padding: 32px; text-align: center; color: #909399; background: #fff; border-radius: 8px; }
+.empty { margin-top: 16px; padding: 34px; text-align: center; color: var(--app-muted); background: #fff; border-radius: var(--app-radius); box-shadow: var(--app-shadow); }
 .dish-rows { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.dish-row { display: flex; align-items: center; }
+.dish-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 820px) {
+  .toolbar {
+    display: block;
+  }
+
+  .left :deep(.el-select) {
+    width: 100% !important;
+  }
+
+  .actions {
+    margin-top: 12px;
+  }
+}
 </style>

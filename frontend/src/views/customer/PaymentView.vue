@@ -243,28 +243,23 @@ onMounted(loadPage)
 
 <style scoped>
 .page {
-  min-height: 100vh;
-  background: #f6f7f9;
-  padding: 24px;
+  min-height: 100%;
 }
 .header {
-  max-width: 1200px;
-  margin: 0 auto 24px;
+  margin: 0 0 22px;
   display: flex;
   justify-content: space-between;
   gap: 16px;
 }
 .header h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
 }
 .header p {
   margin: 8px 0 0;
-  color: #606266;
+  color: var(--app-muted);
 }
 .content {
-  max-width: 1200px;
-  margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr 320px;
   gap: 16px;
@@ -310,21 +305,23 @@ h2 {
 }
 .meta {
   margin: 6px 0 0;
-  color: #606266;
+  color: var(--app-muted);
   font-size: 13px;
 }
 .state {
-  padding: 24px;
+  padding: 34px;
   text-align: center;
-  color: #606266;
+  color: var(--app-muted);
+  background: #fff;
+  border-radius: var(--app-radius);
 }
 .error {
   color: #f56c6c;
 }
 .default-tag {
   display: inline-block;
-  background: #e7f8ef;
-  color: #00a870;
+  background: #eaf8ef;
+  color: #0f9860;
   font-size: 12px;
   padding: 2px 8px;
   border-radius: 999px;
@@ -336,14 +333,14 @@ h2 {
 .amount-row {
   display: flex;
   justify-content: space-between;
-  color: #606266;
+  color: var(--app-muted);
   margin-bottom: 8px;
 }
 .coupon-block { margin-bottom: 12px; }
 .coupon-block h3 { margin: 0 0 8px; font-size: 14px; }
 .coupon-options { display: flex; flex-direction: column; gap: 6px; }
 .coupon-option { display: flex; gap: 8px; align-items: center; }
-.ok { color: #67c23a; }
+.ok { color: #0f9860; }
 .error { color: #f56c6c; }
 .total {
   display: flex;
@@ -352,7 +349,7 @@ h2 {
   margin: 16px 0;
 }
 .total strong {
-  color: #f56c6c;
+  color: #e07900;
   font-size: 20px;
 }
 @media (max-width: 860px) {

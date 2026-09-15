@@ -35,7 +35,7 @@
       </el-table-column>
       <el-table-column label="状态" width="120">
         <template #default="{ row }">
-          <el-tag :type="statusTagType(row.status)">{{ statusText(row.status) }}</el-tag>
+          <el-tag :type="getOrderStatusTagType(row.status)">{{ getOrderStatusText(row.status) }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column prop="createdAt" label="下单时间" width="180" />
@@ -56,6 +56,7 @@ import { ElMessage } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { getMerchantShopList } from '@/api/shop'
+import { getOrderStatusTagType, getOrderStatusText } from '@/utils/orderStatus'
 
 const shops = ref([])
 const shopId = ref(null)
@@ -94,9 +95,6 @@ const loadOrders = async () => {
     loading.value = false
   }
 }
-
-const statusText = (s) => ['', '待付款', '待派送', '已派送', '已完成', '已取消'][s] ?? '未知'
-const statusTagType = (s) => ['', 'warning', 'primary', 'info', 'success', 'danger'][s] ?? 'info'
 
 const handleDispatch = async (row) => {
   await request.post(`/merchant/orders/${row.id}/dispatch`)

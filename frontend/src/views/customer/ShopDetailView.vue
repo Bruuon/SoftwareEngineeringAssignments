@@ -66,8 +66,13 @@
         <div v-if="products.length === 0" class="state">暂无商品</div>
         <el-card v-for="product in products" :key="product.id" class="product-card">
           <div class="product-image">
-            <span v-if="!product.image">商品</span>
-            <img v-else :src="product.image" :alt="product.name" />
+            <span v-if="!visibleImages[product.id]">商品</span>
+            <img
+              v-else
+              :src="normalizeImagePath(product.image)"
+              :alt="product.name || '商品图片'"
+              @error="hideProductImage(product.id)"
+            />
           </div>
           <div class="product-info">
             <h2>{{ product.name }}</h2>
@@ -117,6 +122,14 @@ const claimable = ref([])
 const claiming = ref(false)
 const claimNotice = ref('')
 const activeCategoryId = ref(null)
+const visibleImages = ref({})
+
+const setProducts = (records) => {
+  products.value = records || []
+  visibleImages.value = Object.fromEntries(
+    products.value.map((product) => [product.id, Boolean(product.image)]),
+  )
+}
 
 // 平台通用 + 本店专属；加载失败不影响点菜
 const loadClaimable = async () => {
@@ -158,7 +171,7 @@ const loadProducts = async (categoryId) => {
     ? { categoryId, page: 1, pageSize: 50 }
     : { page: 1, pageSize: 50 }
   const page = await getProducts(shopId, params)
-  products.value = page?.records || []
+  setProducts(page?.records || [])
 }
 
 const loadPage = async () => {
@@ -175,7 +188,7 @@ const loadPage = async () => {
   } catch (error) {
     errorMessage.value = error?.message || '商品加载失败'
     categories.value = []
-    products.value = []
+    setProducts([])
   } finally {
     loading.value = false
   }
@@ -239,29 +252,39 @@ const addButtonText = (product) => {
   return '加入购物车'
 }
 
+const normalizeImagePath = (path) => {
+  if (!path) return ''
+  if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) return path
+  return `/${path}`
+}
+
+const hideProductImage = (productId) => {
+  visibleImages.value = {
+    ...visibleImages.value,
+    [productId]: false,
+  }
+}
+
 onMounted(loadPage)
 </script>
 
 <style scoped>
 .page {
-  min-height: 100vh;
-  background: #f6f7f9;
-  padding: 24px;
+  min-height: 100%;
 }
 .header {
-  max-width: 1200px;
-  margin: 0 auto 24px;
+  margin: 0 0 22px;
   display: flex;
   justify-content: space-between;
   gap: 16px;
 }
 .header h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
 }
 .header p {
   margin: 8px 0 0;
-  color: #606266;
+  color: var(--app-muted);
 }
 .actions {
   display: flex;
@@ -271,34 +294,40 @@ onMounted(loadPage)
   justify-content: flex-end;
 }
 .state {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 24px;
+  padding: 34px;
   text-align: center;
-  color: #606266;
+  color: var(--app-muted);
+  background: #fff;
+  border-radius: var(--app-radius);
 }
 .error,
 .warn {
   color: #f56c6c;
 }
 .content {
-  max-width: 1200px;
-  margin: 0 auto;
   display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 16px;
+  grid-template-columns: 190px 1fr;
+  gap: 18px;
 }
 .categories {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  position: sticky;
+  top: 84px;
+  align-self: start;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: var(--app-shadow);
 }
 .categories h2 {
   margin: 0 0 8px;
   font-size: 16px;
 }
 .muted {
-  color: #909399;
+  color: var(--app-muted);
 }
 .products {
   display: grid;
@@ -322,10 +351,10 @@ onMounted(loadPage)
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border: 1px dashed #f56c6c;
-  border-radius: 8px;
-  background: #fff5f5;
-  color: #f56c6c;
+  border: 1px dashed #f0a33a;
+  border-radius: 10px;
+  background: #fff8e8;
+  color: #d87800;
 }
 .coupon-chip .coupon-name {
   color: #303133;
@@ -336,16 +365,17 @@ onMounted(loadPage)
 }
 .product-card :deep(.el-card__body) {
   display: grid;
-  grid-template-columns: 120px 1fr;
+  grid-template-columns: 132px 1fr;
   gap: 16px;
 }
 .product-image {
-  height: 120px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #e8f3ff, #f5f9ff);
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fff0bd, #fff8e4);
   display: grid;
   place-items: center;
-  color: #409eff;
+  color: #d99500;
   font-weight: 700;
   overflow: hidden;
 }
@@ -360,16 +390,16 @@ onMounted(loadPage)
 }
 .desc,
 .meta {
-  color: #606266;
+  color: var(--app-muted);
 }
 .price {
-  color: #f56c6c;
-  font-weight: 700;
+  color: #e07900;
+  font-weight: 800;
+  font-size: 18px;
 }
 .notice {
-  max-width: 1200px;
   margin: 16px auto 0;
-  color: #409eff;
+  color: #d87800;
 }
 @media (max-width: 760px) {
   .header,
@@ -382,6 +412,7 @@ onMounted(loadPage)
   }
   .categories {
     margin-bottom: 16px;
+    position: static;
   }
   .product-card :deep(.el-card__body) {
     grid-template-columns: 1fr;
