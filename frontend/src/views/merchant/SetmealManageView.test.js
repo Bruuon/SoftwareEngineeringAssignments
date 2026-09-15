@@ -12,6 +12,8 @@ import {
   updateSetmeal,
 } from '../../api/setmeal'
 
+const { messageError } = vi.hoisted(() => ({ messageError: vi.fn() }))
+
 vi.mock('../../api/shop', () => ({
   getMerchantShopList: vi.fn(),
 }))
@@ -29,7 +31,7 @@ vi.mock('../../api/setmeal', () => ({
 }))
 
 vi.mock('element-plus', () => ({
-  ElMessage: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
+  ElMessage: { success: vi.fn(), error: messageError, warning: vi.fn() },
   ElMessageBox: { confirm: vi.fn().mockResolvedValue(true) },
 }))
 
@@ -144,8 +146,20 @@ describe('SetmealManageView', () => {
     await flushPromises()
 
     expect(getMerchantShopList).toHaveBeenCalled()
-    expect(getSetmeals).toHaveBeenCalledWith(800001, expect.objectContaining({ page: 1 }))
     expect(getCategories).toHaveBeenCalledWith(800001, 2)
+    expect(getProducts).toHaveBeenCalledWith(800001, { page: 1, pageSize: 100 })
+    expect(getSetmeals).toHaveBeenCalledWith(800001, { page: 1, pageSize: 10 })
+    expect(getProducts).not.toHaveBeenCalledWith(800001, expect.objectContaining({ pageSize: 200 }))
+    expect(getCategories).toHaveBeenCalledWith(800001, 2)
+  })
+
+  it('shows the real helper request error instead of silently falling back to empty data', async () => {
+    getProducts.mockRejectedValue(new Error('pageSize 必须在 1 到 100 之间，实际为 200'))
+
+    mountView()
+    await flushPromises()
+
+    expect(messageError).toHaveBeenCalledWith('pageSize 必须在 1 到 100 之间，实际为 200')
   })
 
   it('shows setmeal name, price, category, status and dish count', async () => {
