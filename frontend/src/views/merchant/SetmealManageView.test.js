@@ -148,7 +148,7 @@ describe('SetmealManageView', () => {
     expect(getMerchantShopList).toHaveBeenCalled()
     expect(getCategories).toHaveBeenCalledWith(800001, 2)
     expect(getProducts).toHaveBeenCalledWith(800001, { page: 1, pageSize: 100 })
-    expect(getSetmeals).toHaveBeenCalledWith(800001, { page: 1, pageSize: 10 })
+    expect(getSetmeals).toHaveBeenCalledWith(800001, { page: 1, pageSize: 50 })
     expect(getProducts).not.toHaveBeenCalledWith(800001, expect.objectContaining({ pageSize: 200 }))
     expect(getCategories).toHaveBeenCalledWith(800001, 2)
   })

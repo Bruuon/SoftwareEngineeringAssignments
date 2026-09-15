@@ -132,7 +132,7 @@ const loadSetmeals = async () => {
   if (!shopId.value) return
   loading.value = true
   try {
-    const result = await getSetmeals(shopId.value, { page: 1, pageSize: 10 })
+    const result = await getSetmeals(shopId.value, { page: 1, pageSize: 50 })
     setmeals.value = result?.records || []
   } catch (e) {
     ElMessage.error(e.message || '加载套餐失败')
