@@ -130,4 +130,15 @@ describe('OrderDetailView', () => {
 
     expect(routerMocks.push).toHaveBeenCalledWith('/customer/orders')
   })
+
+  it('shows delivery fee and payable amount', async () => {
+    getOrderDetail.mockResolvedValue({ ...orderDetail, deliveryFee: 3, discountAmount: 0, payableAmount: 39 })
+
+    const wrapper = await mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('配送费')
+    expect(wrapper.text()).toContain('3.00')
+    expect(wrapper.text()).toContain('39.00')
+  })
 })

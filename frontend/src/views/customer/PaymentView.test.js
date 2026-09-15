@@ -276,4 +276,39 @@ describe('PaymentView', () => {
 
     expect(wrapper.text()).toContain('下单失败')
   })
+
+  it('shows delivery fee row', async () => {
+    getAddresses.mockResolvedValue(addresses)
+    getCartItems.mockResolvedValue([{ ...cartGroups[0], minOrderAmount: 20, deliveryFee: 3 }])
+
+    const wrapper = await mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('配送费')
+    expect(wrapper.text()).toContain('3.00')
+  })
+
+  it('adds delivery fee into payable amount', async () => {
+    getAddresses.mockResolvedValue(addresses)
+    getCartItems.mockResolvedValue([{ ...cartGroups[0], minOrderAmount: 20, deliveryFee: 3 }])
+
+    const wrapper = await mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('39.00')
+  })
+
+  it('does not submit below min order amount', async () => {
+    getAddresses.mockResolvedValue(addresses)
+    getCartItems.mockResolvedValue([{ ...cartGroups[0], minOrderAmount: 50, deliveryFee: 3 }])
+
+    const wrapper = await mountView()
+    await flushPromises()
+    await submitButton(wrapper).trigger('click')
+    await flushPromises()
+
+    expect(createOrder).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('未达起送价')
+    expect(wrapper.text()).toContain('14.00')
+  })
 })
