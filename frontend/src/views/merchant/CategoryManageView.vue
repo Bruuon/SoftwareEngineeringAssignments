@@ -33,7 +33,7 @@
       </el-table-column>
     </el-table>
 
-    <el-dialog v-model="dialogVisible" :title="editId ? '修改分类' : '新增分类'" width="500px">
+    <el-dialog v-model="dialogVisible" :title="editId ? '修改分类' : '新增分类'" width="500px" align-center>
       <el-form :model="form" label-width="80px">
         <el-form-item label="分类名称">
           <el-input v-model="form.name" />
@@ -117,7 +117,7 @@ const handleSubmit = async () => {
   if (!form.name.trim()) return ElMessage.warning('请输入分类名称')
   try {
     if (editId.value) {
-      await request.patch(`/merchant/categories/${editId.value}`, form)
+      await request.patch(`/merchant/shops/${shopId.value}/categories/${editId.value}`, form)
       ElMessage.success('修改成功')
     } else {
       await request.post(`/merchant/shops/${shopId.value}/categories`, form)
@@ -132,9 +132,13 @@ const handleSubmit = async () => {
 
 const handleDelete = async (row) => {
   await ElMessageBox.confirm(`确定删除分类「${row.name}」？`, '提示')
-  await request.delete(`/merchant/categories/${row.id}`)
-  ElMessage.success('删除成功')
-  loadCategories()
+  try {
+    await request.delete(`/merchant/shops/${shopId.value}/categories/${row.id}`)
+    ElMessage.success('删除成功')
+    loadCategories()
+  } catch (e) {
+    ElMessage.error(e.message || '删除失败')
+  }
 }
 
 onMounted(loadShops)
