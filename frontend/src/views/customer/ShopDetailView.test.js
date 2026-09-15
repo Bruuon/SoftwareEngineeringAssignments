@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ShopDetailView from './ShopDetailView.vue'
 import { addCartItem } from '../../api/cart'
 import { getCategories, getProducts } from '../../api/customerShop'
+import { getSetmeals } from '../../api/setmeal'
 
 vi.mock('../../api/customerShop', () => ({
   getCategories: vi.fn(),
@@ -13,6 +14,29 @@ vi.mock('../../api/customerShop', () => ({
 vi.mock('../../api/cart', () => ({
   addCartItem: vi.fn(),
 }))
+
+vi.mock('../../api/setmeal', () => ({
+  getSetmeals: vi.fn(),
+}))
+
+const setmealPage = {
+  records: [
+    {
+      id: 700001,
+      shopId: 900001,
+      categoryId: 900002,
+      name: '双人套餐',
+      price: 39.9,
+      description: '两荤一素配例汤',
+      status: 1,
+      dishes: [
+        { dishId: 900001, dishName: '招牌牛肉饭', dishPrice: 18, copies: 2 },
+        { dishId: 900002, dishName: '例汤', dishPrice: 5, copies: 1 },
+      ],
+    },
+  ],
+  total: 1,
+}
 
 vi.mock('vue-router', () => ({
   useRoute: () => ({
@@ -67,6 +91,7 @@ function mountView() {
 describe('ShopDetailView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    getSetmeals.mockResolvedValue({ records: [], total: 0 })
   })
 
   it('loads dish categories on mount', async () => {
@@ -179,5 +204,74 @@ describe('ShopDetailView', () => {
     await wrapper.findAll('button').find((button) => button.text().includes('加入购物车')).trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('加入购物车成功')
+  })
+
+  it('loads setmeals on mount', async () => {
+    getCategories.mockResolvedValue(categories)
+    getProducts.mockResolvedValue(productPage)
+
+    mountView()
+    await flushPromises()
+
+    expect(getSetmeals).toHaveBeenCalledWith(900001, expect.objectContaining({ page: 1 }))
+  })
+
+  it('shows setmeal name, price and dishes', async () => {
+    getCategories.mockResolvedValue(categories)
+    getProducts.mockResolvedValue(productPage)
+    getSetmeals.mockResolvedValue(setmealPage)
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('本店套餐')
+    expect(wrapper.text()).toContain('双人套餐')
+    expect(wrapper.text()).toContain('39.90')
+    expect(wrapper.text()).toContain('招牌牛肉饭 ×2')
+    expect(wrapper.text()).toContain('例汤 ×1')
+  })
+
+  it('hides setmeal section when the shop has none', async () => {
+    getCategories.mockResolvedValue(categories)
+    getProducts.mockResolvedValue(productPage)
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).not.toContain('本店套餐')
+  })
+
+  it('adds a setmeal to cart with setmealId', async () => {
+    getCategories.mockResolvedValue(categories)
+    getProducts.mockResolvedValue(productPage)
+    getSetmeals.mockResolvedValue(setmealPage)
+    addCartItem.mockResolvedValue({})
+
+    const wrapper = mountView()
+    await flushPromises()
+    const button = wrapper.findAll('button').find((item) => item.text().includes('套餐加入购物车'))
+    expect(button).toBeTruthy()
+    if (!button) return
+    await button.trigger('click')
+    await flushPromises()
+
+    expect(addCartItem).toHaveBeenCalledWith({
+      itemType: 2,
+      productId: null,
+      setmealId: 700001,
+      quantity: 1,
+      dishFlavor: null,
+    })
+  })
+
+  it('keeps products visible when setmeals fail to load', async () => {
+    getCategories.mockResolvedValue(categories)
+    getProducts.mockResolvedValue(productPage)
+    getSetmeals.mockRejectedValue(new Error('套餐加载失败'))
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('招牌牛肉饭')
   })
 })
