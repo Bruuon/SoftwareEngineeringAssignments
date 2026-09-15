@@ -407,4 +407,61 @@ class AddressBookServiceImplTest {
         verify(addressBookMapper).update(any(), captor.capture());
         return captor.getValue().getTargetSql();
     }
+
+        @Test
+    @DisplayName("新增地址手机号格式不正确抛 ParamException")
+    void create_invalidPhone_throwsParamException() {
+        AddressBookDTO dto = new AddressBookDTO();
+        dto.setConsignee("张三");
+        dto.setPhone("abc");
+        dto.setRegion("北京");
+        dto.setAddressDetail("朝阳区");
+
+        assertThrows(ParamException.class, () -> addressBookService.create(dto));
+        verify(addressBookMapper, never()).insert(any());
+    }
+
+    @Test
+    @DisplayName("新增地址手机号以 0 开头抛 ParamException")
+    void create_phoneStartsWithZero_throwsParamException() {
+        AddressBookDTO dto = new AddressBookDTO();
+        dto.setConsignee("张三");
+        dto.setPhone("01234567890");
+        dto.setRegion("北京");
+        dto.setAddressDetail("朝阳区");
+
+        assertThrows(ParamException.class, () -> addressBookService.create(dto));
+        verify(addressBookMapper, never()).insert(any());
+    }
+
+    @Test
+    @DisplayName("新增地址手机号第二位为 2 抛 ParamException")
+    void create_phoneSecondDigitTwo_throwsParamException() {
+        AddressBookDTO dto = new AddressBookDTO();
+        dto.setConsignee("张三");
+        dto.setPhone("12345678901");
+        dto.setRegion("北京");
+        dto.setAddressDetail("朝阳区");
+
+        assertThrows(ParamException.class, () -> addressBookService.create(dto));
+        verify(addressBookMapper, never()).insert(any());
+    }
+
+    @Test
+    @DisplayName("修改地址手机号格式不正确抛 ParamException")
+    void update_invalidPhone_throwsParamException() {
+        AddressBookDTO dto = new AddressBookDTO();
+        dto.setConsignee("张三");
+        dto.setPhone("abc");
+        dto.setRegion("北京");
+        dto.setAddressDetail("朝阳区");
+
+        AddressBook address = new AddressBook();
+        address.setId(1L);
+        address.setUserId(1L);
+        when(addressBookMapper.selectById(1L)).thenReturn(address);
+
+        assertThrows(ParamException.class, () -> addressBookService.update(1L, dto));
+        verify(addressBookMapper, never()).updateById(any());
+    }
 }

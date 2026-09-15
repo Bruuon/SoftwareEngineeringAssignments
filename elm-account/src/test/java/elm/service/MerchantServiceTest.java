@@ -345,4 +345,31 @@ public class MerchantServiceTest {
         assertThrows(ParamException.class, () -> merchantService.enableMerchant(1L));
         verify(merchantMapper, never()).updateById(any());
     }
+
+        @Test
+    @DisplayName("商家注册手机号格式不正确抛 ParamException")
+    void register_invalidPhoneFormat_throwsParamException() {
+        MerchantRegisterDTO dto = new MerchantRegisterDTO();
+        dto.setPassword("123456");
+        dto.setMerchantName("测试商家");
+        dto.setPhone("abc");
+        dto.setContactName("张三");
+
+        assertThrows(ParamException.class, () -> merchantService.register(dto));
+        verify(merchantMapper, never()).insert(any());
+        verify(merchantMapper, never()).selectOne(any());
+    }
+
+    @Test
+    @DisplayName("商家注册手机号以 0 开头抛 ParamException")
+    void register_phoneStartsWithZero_throwsParamException() {
+        MerchantRegisterDTO dto = new MerchantRegisterDTO();
+        dto.setPassword("123456");
+        dto.setMerchantName("测试商家");
+        dto.setPhone("01234567890");
+        dto.setContactName("张三");
+
+        assertThrows(ParamException.class, () -> merchantService.register(dto));
+        verify(merchantMapper, never()).insert(any());
+    }
 }
