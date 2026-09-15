@@ -55,7 +55,7 @@
     <property name="java.vm.version" value="17.0.8+9-LTS-211"/>
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="61.0"/>
-    <property name="DB_PASSWORD" value="Ml424242"/>
+    <property name="DB_PASSWORD" value="***"/>
   </properties>
   <testcase name="split_merchantPaysAllAtCap" classname="elm.coupon.policy.CostSharePolicyTest" time="0.002"/>
   <testcase name="split_merchantPaysAllBelowCap" classname="elm.coupon.policy.CostSharePolicyTest" time="0.001"/>

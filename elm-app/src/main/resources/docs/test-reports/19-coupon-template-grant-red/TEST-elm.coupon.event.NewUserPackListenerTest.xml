@@ -55,7 +55,7 @@
     <property name="java.vm.version" value="17.0.8+9-LTS-211"/>
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="61.0"/>
-    <property name="DB_PASSWORD" value="Ml424242"/>
+    <property name="DB_PASSWORD" value="***"/>
   </properties>
   <testcase name="onUserRegistered_continuesWhenOneFails" classname="elm.coupon.event.NewUserPackListenerTest" time="1.128">
     <failure message="Unexpected exception thrown: java.lang.UnsupportedOperationException: 待实现" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.UnsupportedOperationException: 待实现

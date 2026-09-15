@@ -55,7 +55,7 @@
     <property name="java.vm.version" value="17.0.8+9-LTS-211"/>
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="61.0"/>
-    <property name="DB_PASSWORD" value="Ml424242"/>
+    <property name="DB_PASSWORD" value="***"/>
   </properties>
   <testcase name="reviewShop_passesStatusAndReason" classname="elm.controller.AdminControllerSliceTest" time="0.054"/>
   <testcase name="enableMerchant_returns403WhenNotAdmin" classname="elm.controller.AdminControllerSliceTest" time="0.022"/>

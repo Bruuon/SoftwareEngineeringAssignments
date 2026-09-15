@@ -57,7 +57,7 @@
     <property name="java.vm.version" value="17.0.8+9-LTS-211"/>
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="61.0"/>
-    <property name="DB_PASSWORD" value="Ml424242"/>
+    <property name="DB_PASSWORD" value="***"/>
   </properties>
   <testcase name="updateShop_returns403WhenCustomer" classname="elm.controller.ShopControllerSliceTest" time="0.32"/>
   <testcase name="updateShop_returns200" classname="elm.controller.ShopControllerSliceTest" time="0.033"/>
