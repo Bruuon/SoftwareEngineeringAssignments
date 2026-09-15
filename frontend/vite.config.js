@@ -28,9 +28,5 @@ export default defineConfig({
     // 机器有负载时挂载能超过默认的 5 秒。放宽到 15 秒，避免随机红灯。
     testTimeout: 15000,
     hookTimeout: 15000,
-    pool: 'threads',
-    isolate: false,
-    maxWorkers: 1,
-    minWorkers: 1,
   },
 })
