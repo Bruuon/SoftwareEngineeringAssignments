@@ -16,6 +16,7 @@ import elm.entity.Setmeal;
 import elm.mapper.CategoryMapper;
 import elm.mapper.DishMapper;
 import elm.mapper.SetmealMapper;
+import elm.dto.UpdateCategoryDTO;
 import elm.service.impl.CategoryServiceImpl;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
@@ -40,6 +41,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
 
 @ExtendWith(MockitoExtension.class)
 class CategoryServiceTest {
@@ -434,4 +436,137 @@ class CategoryServiceTest {
         assertEquals("该分类已关联套餐，无法删除", ex.getMessage());
         verify(categoryMapper, never()).deleteById(any());
     }
+
+    @Test
+@DisplayName("修改分类成功")
+void updateCategory_success() {
+    Category category = new Category();
+    category.setId(1L);
+    category.setShopId(10L);
+    category.setType(1);
+    category.setName("旧名称");
+    category.setSort(1);
+    category.setIsDeleted(0);
+
+    UpdateCategoryDTO dto = new UpdateCategoryDTO();
+    dto.setName("新名称");
+    dto.setSort(2);
+
+    when(categoryMapper.selectById(1L)).thenReturn(category);
+    when(categoryMapper.updateById(any(Category.class))).thenReturn(1);
+
+    Result<CategoryResponseDTO> result = categoryService.updateCategory(1L, 1L, dto);
+
+    assertEquals(Integer.valueOf(1), result.getCode());
+    assertEquals("新名称", result.getData().getName());
+    assertEquals(Integer.valueOf(2), result.getData().getSort());
+
+    verify(shopService).assertOwnedBy(10L, 1L);
+    verify(categoryMapper).updateById(any(Category.class));
+}
+
+@Test
+@DisplayName("修改分类：分类不存在抛 NotFoundException")
+void updateCategory_notFound_throwsNotFoundException() {
+    UpdateCategoryDTO dto = new UpdateCategoryDTO();
+    dto.setName("新名称");
+
+    when(categoryMapper.selectById(1L)).thenReturn(null);
+
+    assertThrows(NotFoundException.class,
+            () -> categoryService.updateCategory(1L, 1L, dto));
+    verify(categoryMapper, never()).updateById(any());
+}
+
+@Test
+@DisplayName("修改分类：越权抛 ForbiddenException")
+void updateCategory_notOwned_throwsForbiddenException() {
+    Category category = new Category();
+    category.setId(1L);
+    category.setShopId(10L);
+    category.setIsDeleted(0);
+
+    UpdateCategoryDTO dto = new UpdateCategoryDTO();
+    dto.setName("新名称");
+
+    when(categoryMapper.selectById(1L)).thenReturn(category);
+    doThrow(new ForbiddenException("无权操作该店铺"))
+            .when(shopService).assertOwnedBy(10L, 1L);
+
+    assertThrows(ForbiddenException.class,
+            () -> categoryService.updateCategory(1L, 1L, dto));
+    verify(categoryMapper, never()).updateById(any());
+}
+
+@Test
+@DisplayName("修改分类：名称为空抛 ParamException")
+void updateCategory_blankName_throwsParamException() {
+    UpdateCategoryDTO dto = new UpdateCategoryDTO();
+    dto.setName("   ");
+
+    assertThrows(ParamException.class,
+            () -> categoryService.updateCategory(1L, 1L, dto));
+    verify(categoryMapper, never()).updateById(any());
+}
+
+@Test
+@DisplayName("修改分类：名称传 null 不更新名称")
+void updateCategory_nullName_doesNotUpdateName() {
+    Category category = new Category();
+    category.setId(1L);
+    category.setShopId(10L);
+    category.setName("旧名称");
+    category.setSort(1);
+    category.setIsDeleted(0);
+
+    UpdateCategoryDTO dto = new UpdateCategoryDTO();
+    dto.setSort(2);
+
+    when(categoryMapper.selectById(1L)).thenReturn(category);
+    when(categoryMapper.updateById(any(Category.class))).thenReturn(1);
+
+    Result<CategoryResponseDTO> result = categoryService.updateCategory(1L, 1L, dto);
+
+    assertEquals("旧名称", result.getData().getName());
+    assertEquals(Integer.valueOf(2), result.getData().getSort());
+}
+
+@Test
+@DisplayName("修改分类：更新失败抛 BusinessException")
+void updateCategory_updateFails_throwsBusinessException() {
+    Category category = new Category();
+    category.setId(1L);
+    category.setShopId(10L);
+    category.setIsDeleted(0);
+
+    UpdateCategoryDTO dto = new UpdateCategoryDTO();
+    dto.setName("新名称");
+
+    when(categoryMapper.selectById(1L)).thenReturn(category);
+    when(categoryMapper.updateById(any(Category.class))).thenReturn(0);
+
+    BusinessException ex = assertThrows(BusinessException.class,
+            () -> categoryService.updateCategory(1L, 1L, dto));
+    assertEquals("分类修改失败", ex.getMessage());
+}
+
+@Test
+@DisplayName("修改分类：名称冲突抛 DuplicateException")
+void updateCategory_nameConflicts_throwsDuplicateException() {
+    Category category = new Category();
+    category.setId(1L);
+    category.setShopId(10L);
+    category.setIsDeleted(0);
+
+    UpdateCategoryDTO dto = new UpdateCategoryDTO();
+    dto.setName("新名称");
+
+    when(categoryMapper.selectById(1L)).thenReturn(category);
+    when(categoryMapper.updateById(any(Category.class)))
+            .thenThrow(new DuplicateKeyException("duplicate"));
+
+    DuplicateException ex = assertThrows(DuplicateException.class,
+            () -> categoryService.updateCategory(1L, 1L, dto));
+    assertEquals("分类名称已存在", ex.getMessage());
+}
 }
