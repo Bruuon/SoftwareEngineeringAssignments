@@ -118,7 +118,7 @@ const onShopChange = async () => {
   try {
     const [cats, products] = await Promise.all([
       getCategories(shopId.value, 2),
-      getProducts(shopId.value, { page: 1, pageSize: 200 }),
+      getProducts(shopId.value, { page: 1, pageSize: 100 }),
     ])
     categories.value = cats || []
     dishOptions.value = products?.records || []
@@ -132,7 +132,7 @@ const loadSetmeals = async () => {
   if (!shopId.value) return
   loading.value = true
   try {
-    const result = await getSetmeals(shopId.value, { page: 1, pageSize: 50 })
+    const result = await getSetmeals(shopId.value, { page: 1, pageSize: 10 })
     setmeals.value = result?.records || []
   } catch (e) {
     ElMessage.error(e.message || '加载套餐失败')
