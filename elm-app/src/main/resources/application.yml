@@ -32,3 +32,7 @@ elm:
   upload:
     directory: ${UPLOAD_DIR:uploads/images}
     max-size: 5242880
+  coupon:
+    new-user-pack:
+      # 注册即发的新人红包模板 id（seed.sql 里的 900002 新人无门槛 5 元），逗号分隔，留空则不发
+      template-ids: 900002

@@ -1,0 +1,1191 @@
+[33mcommit 9c829ca3b6142a114b6351d5b044152619d7159e[m[33m ([m[1;36mHEAD -> [m[1;32mmaster[m[33m)[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 18:49:01 2026 +0800
+
+    test: 阶段二后半程红灯——商家店铺红包、店铺页领券、模板列表按店过滤（后端切片+单测、前端契约与页面）
+    补齐 Admin/Shop/ShopBrowse/MerchantOrder/User 控制器切片测试；套餐页 pageSize 上限、无门槛券隐藏门槛
+    含 ShopOwnershipPort 端口与 Service 新签名的编译占位；红灯报告 42/43/44 与前端 09/10/11-red
+
+[33mcommit 5a721733ba815be5c1f55f5029d7b3eba0291e77[m
+Merge: ec4cc33 9eb9c04
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 17:02:30 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+
+[33mcommit 9eb9c045346c006196841f3af3c8dd7770d5af6e[m[33m ([m[1;31morigin/master[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Tue Sep 15 16:44:04 2026 +0800
+
+    修复了不能修改套餐的bug
+
+[33mcommit ec4cc33b38e42d33380086cce8f49cc025ddfee3[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 16:28:22 2026 +0800
+
+    feat(frontend): 顾客端店铺详情展示套餐并可加入购物车
+
+[33mcommit 502298ecd461a967f008216e9ee8f4095c4fbe8d[m
+Merge: d321ae1 624cea9
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 16:26:36 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+
+[33mcommit d321ae108db48d16ae5dea8e2143055a3da914a0[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 16:24:28 2026 +0800
+
+    test(frontend): 顾客端店铺详情展示套餐并可加购红灯
+
+[33mcommit 624cea95d0ffa7a746bc9dc52d0d5ab5b0cee7c1[m
+Merge: 83ac88a 3560396
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Tue Sep 15 16:22:32 2026 +0800
+
+    Merge branch 'master' of
+    https://gitee.com/previous-roll-weaving_0/eleme-lite
+
+[33mcommit 83ac88a95abd048db406b72e73b2543a2d3b45d5[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Tue Sep 15 16:21:42 2026 +0800
+
+    M3: 补充分类管理测试用例
+
+[33mcommit 35603965a68599dcfa0ac07bf0363811078ae4f1[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 16:21:11 2026 +0800
+
+    feat(frontend): 商家端套餐管理页
+
+[33mcommit 09f94713c6e34663284c2d20985c85ceeed34e26[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Tue Sep 15 16:13:13 2026 +0800
+
+    试图修复分类模块bug
+
+[33mcommit bf364792e51c990e526b2bda25351863e22ad124[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 16:13:08 2026 +0800
+
+    feat: 红包前端（我的红包/领券中心/结算选券/运营模板页）+ 后端模板列表接口
+
+[33mcommit 604829d9ebde6d681c1c62ec6febc08192e75f2b[m
+Merge: 6620f4f c0cbbb5
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 16:10:11 2026 +0800
+
+    merge: 合并手机号校验，保留起送价/配送费字段；补 stub 方法与 placeholder 使测试通过
+
+[33mcommit 6620f4fd326bf9beb5ca662d837bc88549bacbb5[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 16:02:47 2026 +0800
+
+    test(frontend): 商家端套餐管理页红灯
+
+[33mcommit c0cbbb56b02da67a5b29793b21ec8d77a1fcc590[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Tue Sep 15 15:32:55 2026 +0800
+
+    成功添加，并美化了顾客注册页面
+
+[33mcommit b32fca3eac20c6d98c0c29b099b7ff3ec0f28e63[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Tue Sep 15 15:30:55 2026 +0800
+
+    添加手机号校验
+
+[33mcommit f52bdb64156ba6f2b5da1dee289b87521971072f[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Tue Sep 15 14:57:14 2026 +0800
+
+    fix: 店铺联系电话加 11 位手机号格式校验
+
+[33mcommit d4542e1c1903d1c7ba98bbb5f46130822b0249dd[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 13:23:20 2026 +0800
+
+    test: 红包前端红灯（我的红包/领券中心/结算选券/运营模板页）+ 后端模板列表接口红灯
+
+[33mcommit 368b05882f29c1f43a927d72db3997a0ab78c49d[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 13:11:24 2026 +0800
+
+    feat(frontend): 起送价/配送费——商家可设置，购物车/结算/订单详情展示并拦截未达起送价
+
+[33mcommit 4783e3e7a44316a716f86b5c9ae3a4f8e75cad5f[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 13:05:00 2026 +0800
+
+    test(frontend): 起送价/配送费红灯——商家店铺表单、购物车、结算页、订单详情
+
+[33mcommit 1f1b2ed3a49bda442f63efb7379ee5c01d9b440f[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 12:38:15 2026 +0800
+
+    test: 补 NewcomerRecallJob 单测，红包模块方法覆盖 100%
+
+[33mcommit 93a1357b7e9313cc305fabe08a4ae9573e87d902[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 01:15:08 2026 +0800
+
+    chore: 接入 JaCoCo，各模块出报告，elm-app 汇总；排除数据类只统计有逻辑的代码
+
+[33mcommit d08d7e43a7b9a988eb4df8be8f7e6ce8c3d5c414[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 01:06:54 2026 +0800
+
+    feat: CR-4 任务制膨胀——膨胀策略化，随机/任务二选一，任务增幅可配
+
+[33mcommit 3ec950bceb7f0aca13ae5ce115575378c247b97d[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 00:58:40 2026 +0800
+
+    test: CR-4 任务制膨胀红灯（膨胀策略、任务规则配置、同任务只用一次），25 条
+
+[33mcommit 16c5325899028ff773c1144ebfb82cf2b3fe1f1a[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 00:34:37 2026 +0800
+
+    feat: CR-2 免配送费券——新增一个策略类，评估按作用对象封顶，放开类型 CHECK 约束
+
+[33mcommit 5cae2d579891c3340a4ff2e823649883233217d8[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 15 00:08:09 2026 +0800
+
+    test: CR-2 免配送费券红灯（新策略、按作用对象封顶、交易模块零改动），8 条
+
+[33mcommit 9c76b898f1d240e941773f23baf1bc7aee3dd5cd[m
+Merge: 62176a6 a65dda6
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 23:54:44 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+
+[33mcommit 62176a6083c3a48525af71fa4a4918f9a8d00810[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 23:53:01 2026 +0800
+
+    feat: 店铺起送价与配送费——下单校验、应付含运费、红包不抵运费、购物车与列表带出
+
+[33mcommit a65dda6da079ed9ddbffefb33dbe30bc9aefb740[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 23:43:51 2026 +0800
+
+    fix: 店铺审核后重置营业状态，待审核店铺不能操作营业状态
+
+[33mcommit ce4094c19b6e8a3d253511cb1904a4c9a31f499e[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 23:40:27 2026 +0800
+
+    试图修复店铺审核未通过但仍可修改营业状态的bug，试图修复待审核状态店铺可异常开店的bug
+
+[33mcommit 34d23c8720f31ab15b59e04ae3ecaee27506889e[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 23:38:30 2026 +0800
+
+    test: 店铺起送价与配送费红灯（配置、下单校验、应付计算、红包不抵运费），9 条
+
+[33mcommit d12329145f5e14861c4bad61bb6197bb78667216[m
+Merge: 4a806e3 8cf3828
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 23:18:19 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+
+[33mcommit 4a806e30dedf72c86f2c779652dea2e69279e022[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 23:17:11 2026 +0800
+
+    feat: CR-6 新人红包过期召回——端口隔离、幂等键防重、定时与手动触发
+
+[33mcommit 8cf3828181b6034097c4f3192026ab81b9825a41[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 23:11:37 2026 +0800
+
+    feat: 商家端套餐管理菜单，菜品管理下拉框分类
+
+[33mcommit f204315c94e179518c58fc533e48713dd37edeb7[m
+Merge: e531d46 1a156c4
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 23:08:40 2026 +0800
+
+    merge: 合并远程更新
+
+[33mcommit e531d466eb55b9e887548e4bafb86fefb04c25a5[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 23:05:49 2026 +0800
+
+    fix: ProductControllerTest 补 delete 方法导入
+
+[33mcommit 1a156c4be71b2652f7678fa9d3b2ba5ecb72d304[m
+Merge: 4c625f6 3de5f4e
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 23:04:14 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+
+[33mcommit 4c625f63cbdc6ba1ef1ac30bdf73d33bcae52380[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 23:04:01 2026 +0800
+
+    test: CR-6 新人红包过期召回红灯（端口隔离、幂等键防重、定时与手动触发），15 条；顺带补 ProductControllerTest 漏掉的 import
+
+[33mcommit 3de5f4e13bbee1db74ff240cd7de9c3e5e6a932f[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 23:02:17 2026 +0800
+
+    feat: 商家被拒后重新提交，审核填拒绝原因，登录提示拒绝原因已实现
+
+[33mcommit f71a13f5f13ab7951f0c4854ac00c91a734c23d4[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 22:58:47 2026 +0800
+
+    feat: 套餐管理页面骨架
+
+[33mcommit 53553f20e25684a4e39e8997d24450b9028bd6a0[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 22:56:34 2026 +0800
+
+    feat: 商家被拒后可重新提交，登录提示拒绝原因
+
+[33mcommit a555e39a3b33856b2a56e9af833f2c065dc022f9[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 22:55:59 2026 +0800
+
+    merge: 合并远程更新
+
+[33mcommit 221396d2198dfd8bdb3c606d52f0fed13d338d2d[m
+Merge: 0c1c486 fed1e2e
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 22:46:32 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+
+[33mcommit 0c1c48637299e0ee1b63fcad6483956dd04d83b2[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 22:46:10 2026 +0800
+
+    feat: 套餐 CRUD（商家管理、按角色列表、详情带菜品），31 条测试转绿
+
+[33mcommit fed1e2e665a8fbeec88d65776e691319fcd414c4[m
+Merge: 75e9a70 8c635bb
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 22:29:23 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+    # Please enter a commit message to explain why this merge is necessary,
+    # especially if it merges an updated upstream into a topic branch.
+    #
+    # Lines starting with '#' will be ignored, and an empty message aborts
+    # the commit.
+
+[33mcommit 75e9a70667c018b8ded44e2514d716e0e6d05e1a[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 22:26:17 2026 +0800
+
+    成功修复
+
+[33mcommit 698578b73dfd10d74321c2396892aea0bc9f157a[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 22:24:27 2026 +0800
+
+    试图修复删除菜品成功，但是菜品仍然存在的神秘bug
+
+[33mcommit 91d6a416f6d5ce46243608c6cf5b792660c5c5fd[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 22:19:27 2026 +0800
+
+    test: 套餐 CRUD 红灯测试（商家管理、按角色列表、详情带菜品），31 条
+
+[33mcommit 8c635bbc3164d9500cf62b04a11e02c947eb1466[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 22:07:18 2026 +0800
+
+    feat: CR-1 红包费用分摊——出资策略落地，核销流水按商家封顶拆分
+
+[33mcommit 06c6c902f32a32575eaf7d4ec1d24af22dd77ed8[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 22:00:00 2026 +0800
+
+    test: CR-1 红包费用分摊红灯（出资策略、核销流水拆分），8 条
+
+[33mcommit 1041c2a657be970b4a120ca2bd58e56a93bb3695[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 21:45:34 2026 +0800
+
+    feat: 红包膨胀（服务端定额、上限截断、只增不减、有效期只缩不延、幂等与并发），23 条测试转绿
+
+[33mcommit 4ebacf1dc8a135935eda1e9bd71fab6d53e83f9a[m
+Merge: 907aea4 a8e0180
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 21:32:40 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+
+[33mcommit 907aea4166c975645fca3bb5bf8f1c67715c22cf[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 21:32:32 2026 +0800
+
+    test: 红包膨胀红灯测试（面额/上限/次数/有效期/幂等/并发，23 条）
+
+[33mcommit a8e0180ffc0b6d31598f508b7e09c01723eb3ff4[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 21:23:06 2026 +0800
+
+    feat: 商品列表按角色区分，商家看全部，顾客只看起售的代码修改
+
+[33mcommit d3c8bb5cc7d150478a6155293beba151d300eba4[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 21:14:00 2026 +0800
+
+    feat: 商品列表按角色区分，商家看全部，顾客只看起售
+
+[33mcommit 373be0d6e7cd0730c16174e4b7b164646ebae450[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 20:35:06 2026 +0800
+
+    feat: 顾客侧店铺详情接口
+
+[33mcommit 393c0f8f26ac782e513585cf98c4d358f6348825[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 20:23:27 2026 +0800
+
+    feat: 管理员停用/启用商家账号
+
+[33mcommit 4196109910f671616a729738d96bf7af076e8e66[m
+Merge: 1009486 6482599
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 14 20:14:48 2026 +0800
+
+    Merge remote-tracking branch 'origin/master' into release/customer-merchant-integration
+
+[33mcommit 100948694686e528437b15d4e0efca6746c84476[m
+Merge: 8628e5e 09b2d4f
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 14 20:09:27 2026 +0800
+
+    Merge branch 'feature/customer-order-flow'
+
+[33mcommit 6482599aadb952c74f45be6671b0154d4cfd4553[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 20:09:16 2026 +0800
+
+    test: 商家账号治理测试用例
+
+[33mcommit 09b2d4febf543faf215bbf875d3a5117ae6361f5[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 14 19:49:36 2026 +0800
+
+    feat(frontend): 实现地址结算与订单页面
+
+[33mcommit 39dcc1f6d033797a3cea684196aacbdbb64376e3[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 14 19:18:42 2026 +0800
+
+    test(frontend): 定义地址结算与订单页面行为
+
+[33mcommit 462fca83652b5cf2239b1950c38398883893ba7e[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 18:34:31 2026 +0800
+
+    添加了全局样式，让显示框居中并改成圆角，添加了中文按钮
+
+[33mcommit 8628e5e46b6a4b73cafb8ff774d2837371c5d8ea[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 18:08:43 2026 +0800
+
+    在统一登录页添加了跳转至管理员登录页的入口。刚刚的商家入驻界面有两个按钮功能重复，已删去一个
+
+[33mcommit a9f276a661aa4f6b5ae88978cd93ccbe5fc5b465[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 18:01:15 2026 +0800
+
+    修改了商家入驻界面，更加美观了！
+
+[33mcommit 4d8536d6b378aeebacbec288db16f2fe822009e2[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 14 17:41:13 2026 +0800
+
+    feat(frontend): 实现店铺浏览与购物车页面
+
+[33mcommit 7ffb591170b18f01545df955badb1f52cd250d44[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 17:41:01 2026 +0800
+
+    feat: 管理端登录、布局、商家审核、店铺审核页面
+
+[33mcommit 2abf9b0e72167654e9c500750a2e7a37f7c1af68[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 17:32:31 2026 +0800
+
+    feat: 实现管理员登陆
+
+[33mcommit 2eefdffebbfa3cf919240ba983aef1b4f5f29843[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 17:32:04 2026 +0800
+
+    修改了代码
+
+[33mcommit aa3d2a1814af2cf96e6ad752ead093bd0ff8b5a6[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 17:27:33 2026 +0800
+
+    test: 完善管理员登录测试和商家、店铺全量查询测试
+
+[33mcommit 88b98fd5b395fc9c6f4e4f9d77df2f3e6b89a3fb[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 14 17:17:26 2026 +0800
+
+    test(frontend): 定义店铺浏览与购物车页面行为
+
+[33mcommit e41c49f70c2c26eeedee6d21ed29458dbf20ea08[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 14 17:05:49 2026 +0800
+
+    feat(frontend): 实现顾客下单API封装
+
+[33mcommit 10ca8f83c34e9800e424b9f02bb6fc6ec4b4530a[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 17:04:41 2026 +0800
+
+    feat: 商家端页面接入真实接口
+
+[33mcommit b832c41adb418beb68243969981fb70aad9975ba[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 14 16:52:24 2026 +0800
+
+    test(frontend): 定义顾客下单API契约
+
+[33mcommit b4747577d4dd4f23aec4268133b47768aff7c1e5[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 16:56:14 2026 +0800
+
+    修改了代码
+
+[33mcommit f9c1a1fc9a6bf7be9b0effa0866fe7a0f0aa8f01[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 16:55:11 2026 +0800
+
+    feat: 商家侧订单列表、派送完善测试
+
+[33mcommit ebe85171157231c897d72fdb5539a280fca0a24f[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 16:26:18 2026 +0800
+
+    feat: 前端布局和路由调整，接入真实登录接口,美化了界面
+
+[33mcommit a2a6661c0b78873b35223e87a21e4595f4a1545e[m
+Merge: 22f8477 eb2cc6e
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 16:14:30 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+
+[33mcommit 22f847713cabc4313708243815ab7a0936efb630[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 16:14:20 2026 +0800
+
+    feat: 注册乐观锁拦截器、有效期截断到秒，红包集成测试转绿
+
+[33mcommit 01b3e05335ce8c5a1da53be284c0ffad221777c1[m
+Merge: 3558074 05eb3d4
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 16:02:19 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+    
+    # Conflicts:
+    #       elm-shop/src/main/java/elm/dto/ShopListItemDTO.java
+    #       elm-shop/src/main/java/elm/service/ShopService.java
+    #       elm-shop/src/main/java/elm/service/impl/ShopServiceImpl.java
+
+[33mcommit eb2cc6ecebe749fcd43931cee4f167b1cf12b710[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 14 15:38:57 2026 +0800
+
+    chore(database): 增加了数据库的测试数据seed
+
+[33mcommit 35580747c1633f692d0f6302562af0b0386a3e1c[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 15:51:28 2026 +0800
+
+    test: 红包集成测试（领取/幂等/并发不超发/带券下单/惰性过期）
+
+[33mcommit 38164c670f4e3d0437041c41e207a9770b109b39[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 15:51:24 2026 +0800
+
+    chore: 为顾客侧店铺列表红灯测试补编译占位（ShopListItemDTO、listAvailableShops）
+
+[33mcommit 05eb3d409de2cee787b1fbe934f6eadc57853eda[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 15:40:16 2026 +0800
+
+    feat: 前端引入左右布局，商家端页面调整
+
+[33mcommit 24890ed3753e957c83521e2758c2b03617df8198[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 15:36:42 2026 +0800
+
+    feat: 实现顾客侧店铺列表接口
+
+[33mcommit f527874361d825203053c5a2859c63055c10959d[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 15:34:13 2026 +0800
+
+    test: 完善了顾客侧店铺列表接口测试用例
+
+[33mcommit bf4f381cb9a49a1a1005e16c85f008fce0d6ed84[m
+Merge: 0501c95 41d6386
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 15:34:16 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+
+[33mcommit 0501c95e5aedce8a96e2cc675559d39cf3c22952[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 14 15:33:39 2026 +0800
+
+    feat: 红包模板/领取/我的红包接口与查询服务
+
+[33mcommit 41d63866f3c06099b0171691d3ceddc0d7f76d31[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 15:17:51 2026 +0800
+
+    test:新增顾客侧店铺列表接口测试用例
+
+[33mcommit 21125de4078b009e41819f33a0dacda616d9dc98[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 14 14:04:52 2026 +0800
+
+    feat: 合并前端项目到 master
+
+[33mcommit f6c4923010111e96ae1b8105554355ff355317e5[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Sun Sep 13 22:42:49 2026 +0800
+
+    test: 红包模板/领取/我的红包接口与查询服务红灯测试
+
+[33mcommit bc6c0e42e943b19d64fd0a3b386d693310554179[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Sun Sep 13 22:32:54 2026 +0800
+
+    feat: 红包优惠引擎与下单集成
+
+[33mcommit 5568c2f3b655b8e627daf4f65b7453dd2ba9e1f3[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Sun Sep 13 22:18:57 2026 +0800
+
+    test: 红包优惠引擎（策略模式）、下单集成与降级开关红灯测试
+
+[33mcommit 5fe783498f981d28c5f618d1945156bf29494389[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Sun Sep 13 22:06:37 2026 +0800
+
+    feat: 红包模板管理、原子发放与新人红包，39 条测试转绿
+
+[33mcommit 435f671c8b7fb8a98b23962744c9f3c28411de14[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Sun Sep 13 21:58:07 2026 +0800
+
+    test: 红包模块骨架与模板/发放/新人红包红灯测试
+
+[33mcommit 414d12879e96d6c849f4abfd263352f8bb8f86ae[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Sun Sep 13 21:22:15 2026 +0800
+
+    feat: 集成测试转绿，surefire 纳入 *IT，回滚用例改为代理注入故障
+
+[33mcommit 2ef4ad3c46db25d7d77b00df6bc28bb4edef157a[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Sun Sep 13 20:57:32 2026 +0800
+
+    test: 补充购物车与订单集成测试（真实 MySQL、事务回滚、库存扣减、数据隔离）
+
+[33mcommit 6c5a0065b9bef95ec28177ca970907f9a51d1155[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Sun Sep 13 20:14:08 2026 +0800
+
+    chore: 按业务边界拆分为 Maven 多模块，185 个文件纯移动，354 条测试前后一致
+
+[33mcommit dad4a20ed28983e007bf3d52cb66724a06f5ba7d[m
+Merge: efc5dd6 92a9820
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Fri Sep 11 20:01:23 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+
+[33mcommit efc5dd6dc3704856d3b1e259187e8173037424af[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Fri Sep 11 19:59:05 2026 +0800
+
+    feat: 购物车接口对齐新版 SRS，加购支持指定份数
+
+[33mcommit 92a982071d71a76ed268dd80109c5e2412f556f0[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Fri Sep 11 19:59:05 2026 +0800
+
+    feat: 购物车接口对齐新版 SRS，加购支持指定份数
+
+[33mcommit 4a6db73e5c861256bb2f0395c15a098c2cb8b2c0[m
+Merge: 07e54f7 7f8a9ec
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Fri Sep 11 19:52:03 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+
+[33mcommit 07e54f702a7b6f423b1c87219c8f5c3e7cf37f50[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Fri Sep 11 19:51:53 2026 +0800
+
+    test: 购物车与订单接口对齐新版 SRS（cart-items、productId、quantity、addressId）
+
+[33mcommit 7f8a9ec2e32dac028fa10099ebd7ddebe99fac93[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Fri Sep 11 19:15:25 2026 +0800
+
+    修改了代码
+
+[33mcommit 7a2792799e50a6ae8be10491b5720577e7531a8c[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Fri Sep 11 19:13:13 2026 +0800
+
+    修改了测试让其符合sql
+
+[33mcommit 8eb7724cd4aed96c1d782fda850ce67aedccd47f[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Fri Sep 11 19:08:45 2026 +0800
+
+    feat: 注册分页拦截器与 CORS 过滤器，预检请求绕过登录校验
+
+[33mcommit 3edd8eca6774fdb64c27a8d0829c94e9c0e12995[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Fri Sep 11 19:08:35 2026 +0800
+
+    test: 补充分页插件与 CORS 配置测试
+
+[33mcommit 0aa11e707fb48f1183f4b6bf62a7df7ed273f5c6[m[33m ([m[1;31morigin/feature/m4-setmeal[m[33m)[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Fri Sep 11 17:05:43 2026 +0800
+
+    实现：完成套餐基础查询
+
+[33mcommit 472980ccf410883a66c1bfcfd903263f9bccecc7[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Fri Sep 11 17:00:54 2026 +0800
+
+    测试：定义套餐基础查询行为
+
+[33mcommit 0d6a8e3c1cbe00719a9db905d45fd9332b6051a4[m[33m ([m[1;31morigin/feature/pre-report-audit[m[33m)[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Wed Sep 9 01:23:07 2026 +0800
+
+    测试：补齐分类与商品接口层覆盖
+
+[33mcommit 47e21d35a52b4a5bf761260844035fa43e1f2706[m[33m ([m[1;31morigin/feature/m3-m4[m[33m)[m
+Merge: 99d2a1b 952e702
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Wed Sep 9 00:31:33 2026 +0800
+
+    Merge remote-tracking branch 'origin/master' into feature/m3-m4
+
+[33mcommit 952e70216fe95c699ff4fc14023d17119c123954[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Wed Sep 9 00:27:25 2026 +0800
+
+    feat: 实现订单与收货地址接口，分页统一为 PageResult
+
+[33mcommit 14c77c07acb07bffc45addf8212549ef660d5ed6[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Wed Sep 9 00:27:19 2026 +0800
+
+    test: 补充订单与收货地址接口切片测试
+
+[33mcommit 99d2a1b4e5a36d5ec420e45b4acffb0b59a81576[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Wed Sep 9 00:24:56 2026 +0800
+
+    实现：完成分类与商品新增修改流程
+
+[33mcommit 365e0c96cc1b2a8ee04f2c0c72e6b8f5df9166cd[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Wed Sep 9 00:21:23 2026 +0800
+
+    测试：定义分类与商品持久化行为
+
+[33mcommit ceb9aa48b151b7fbfaae7e442ba43f32405ee157[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Wed Sep 9 00:14:10 2026 +0800
+
+    feat: 实现收货地址服务，25 条单元测试转绿
+
+[33mcommit a24dec9393ab6446cb96c9935e6b86797859c109[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Wed Sep 9 00:13:54 2026 +0800
+
+    test: 补充收货地址服务单元测试
+
+[33mcommit 20a8aa45d659cdc8434215861369459db48011ec[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Wed Sep 9 00:02:31 2026 +0800
+
+    feat: 实现订单服务，31 条单元测试转绿
+
+[33mcommit a2556fc0cab8632189067fb3c01766152f3e9546[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 8 23:47:58 2026 +0800
+
+    feat: 店铺状态规则单一来源，购物车改为委托 ShopService
+
+[33mcommit 854064ce0862d3f60e52cb6d8c3f464a5225b288[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 8 23:46:09 2026 +0800
+
+    test: 补充 M6 订单单元测试，店铺可下单判定收敛到 ShopService
+
+[33mcommit 4239198afbcd4eb8b463f3bc8ec152bb427566a5[m
+Merge: bd117b1 746af68
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Tue Sep 8 22:55:53 2026 +0800
+
+    更新了测试，因为商家登录已经实现了，修复了shop的乱码问题，准备合并
+
+[33mcommit 746af68cf1526d0474161681ff2ba3979d919d59[m
+Merge: eef7402 ab6eb99
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 22:28:04 2026 +0800
+
+    合并：同步M0、M5、M6并保留M4商品实现
+
+[33mcommit ab6eb99ef96b2092c70d40e07ed6db087c3795ef[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 8 21:37:25 2026 +0800
+
+    feat: 实现购物车接口，切片测试转绿
+
+[33mcommit eef7402d22848bef44b2f28bcfdb3f94df6d6a1f[m
+Merge: f972579 95fd942
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 21:33:56 2026 +0800
+
+    将初步完成的m3和m4模块与主分支合并。Merge remote-tracking branch 'origin/master' into feature/m3-m4
+
+[33mcommit 2e54d0ef6241d5c49c27fd87fa2e9f2833e06907[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 8 21:32:00 2026 +0800
+
+    test: 补充 M5 购物车接口切片测试
+
+[33mcommit 526b6e2f56149bc5d89828c8af14bc17b5ba3010[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 8 21:25:37 2026 +0800
+
+    feat: 实现购物车服务，34 条单元测试转绿
+
+[33mcommit f9725791920d5650ba59841400da2552d806ea55[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 21:17:09 2026 +0800
+
+    添加验证商品查询参数与响应映射覆盖的测试
+
+[33mcommit 20cf16e1f4062ac37de93993bac2c38d6563108b[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 8 21:07:40 2026 +0800
+
+    feat: 注册登录校验过滤器，鉴权全链路生效
+
+[33mcommit 126ddbde6983d317d418bd1d22a176c7d2b100e2[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 20:20:46 2026 +0800
+
+    完成修改商品参数校验的代码
+
+[33mcommit 1f24ab4fbfcc9730f3917149e041a8c94915b0f7[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 20:13:21 2026 +0800
+
+    增加修改商品参数校验相关测试
+
+[33mcommit 6d021cfef1962403657848973b836910e65f6296[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 20:04:41 2026 +0800
+
+    完成商品口味参数校验的代码实现
+
+[33mcommit 20e78e8e50db1e68f0c09877c33c29f744535d08[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 20:00:27 2026 +0800
+
+    添加商品口味参数校验相关测试
+
+[33mcommit bd117b1e652022cfacd9a86594f3c39acfc43b19[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Tue Sep 8 19:47:07 2026 +0800
+
+    m2补充
+
+[33mcommit fc28aad95643bc9383e33ad2840c53c34511d9bf[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Tue Sep 8 19:46:26 2026 +0800
+
+    新增了一些m2文件，为了防止有重名的先提交
+
+[33mcommit 6adb1297bc8a4d6c700a9c75d9b2fe4e651c305e[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 19:36:04 2026 +0800
+
+    实现：完成新增商品参数校验
+
+[33mcommit de36c417dfdcb381994014cb1470416784374afd[m
+Merge: 704eac6 95fd942
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Tue Sep 8 19:15:16 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+    
+    # Conflicts:
+    #       src/main/resources/docs/test-reports/02-user-red/TEST-elm.controller.AuthControllerTest.xml
+
+[33mcommit 7182162961f130731d6b3219d33fe0b65fb552c8[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 18:03:51 2026 +0800
+
+    测试：定义新增商品参数校验行为
+
+[33mcommit c02c5c62b734a47b2618c223d291bb19594b2ac7[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 16:19:56 2026 +0800
+
+    实现：完成商品列表与详情查询
+
+[33mcommit ae244f4d4b60b488707d5efb2ed31577641a3a7a[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 15:42:34 2026 +0800
+
+    测试：定义商品分页列表与详情行为
+
+[33mcommit 9e22f03fe9b0e11bd9dbcab49c00fc47bce19809[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 14:53:49 2026 +0800
+
+    实现完成商品查询与原子库存扣减
+
+[33mcommit 2791e0a8ffe38cc7a676162707a6ecd10759bba9[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 14:47:41 2026 +0800
+
+    测试定义商品查询与库存扣减行为
+
+[33mcommit 95fd942995f680d65683df4c3b39b0c72cb8f482[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Tue Sep 8 14:37:25 2026 +0800
+
+    新增AuthController和UserResponseDTO，修改了一些文件让其更贴合SRS
+
+[33mcommit 15dc13a0f2d7b25318c514e20a9850333826851d[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 14:26:30 2026 +0800
+
+    实现查询店铺分类列表
+
+[33mcommit db10c89236238160a2db79bd8c4027cdec4df3c9[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Tue Sep 8 14:26:04 2026 +0800
+
+    更新和新增了红灯报告
+
+[33mcommit 8717f9fceaa2a64611ed669d05291e5dbbefd826[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Tue Sep 8 14:18:17 2026 +0800
+
+    测试定义分类列表查询行为
+
+[33mcommit 8efdc40388beaec998a7425bd565af4b3901edf5[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Tue Sep 8 14:16:10 2026 +0800
+
+    修改和新增了一些测试
+
+[33mcommit 704eac66f7f0c0532cd982b2c0aa471599b6bc0d[m
+Merge: 140ec97 6f0e295
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 7 23:31:19 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+    
+    # Conflicts:
+    #       src/main/resources/docs/test-reports/02-user-red/TEST-elm.service.AuthServiceTest.xml
+
+[33mcommit 140ec97292daacb9c8f3448a5bda76b802a4c49c[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 7 23:27:59 2026 +0800
+
+    chore: 将 docs 与 sql 移入 src/main/resources
+
+[33mcommit 6f0e2959fe94668a558f7630bd35186b59e7d972[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 7 22:29:18 2026 +0800
+
+    修改了代码
+
+[33mcommit abb448940fd801767b1e5098fc5be4e3f4be4d97[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 7 22:17:24 2026 +0800
+
+    修改pom，添加了一个依赖
+
+[33mcommit 5960b90d541f9bf9984f9757d5ff3ef1b5439e2d[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 7 22:15:43 2026 +0800
+
+     删除了废弃的LoginDTO
+
+[33mcommit e9cdc6135942994f58570d3ad96d9c5198492ea3[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 7 22:14:11 2026 +0800
+
+    添加SecurityConfig和MyMetaObjectHandler
+
+[33mcommit 4949e9189163f5e0491bdb8a0445b68f567fcf53[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 7 22:13:15 2026 +0800
+
+    添加AuthService实现统一登录认证
+
+[33mcommit 8fc7609b5fbdb3427124fa3a25f272c6c509cbde[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 7 22:09:35 2026 +0800
+
+    在docs中更新用户模块红灯测试报告
+
+[33mcommit 5b8bcc4853edef0c3730eddc622a7edc86559a6b[m
+Merge: 1d483a5 675de59
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 7 22:02:46 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+
+[33mcommit 675de59f27765830e5a4a9984690a5357f8f98d0[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Mon Sep 7 21:58:30 2026 +0800
+
+    修改了UserControlle、UserService测试用例,添加了AuthService测试用例
+
+[33mcommit 1d483a5f080e283cfa91c8439fcecc10a0714bc4[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 7 21:57:48 2026 +0800
+
+    test: 补充 M5 购物车服务单元测试
+
+[33mcommit 0ab71eff2f5dc910e36037b6695297802889e62a[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 7 21:34:19 2026 +0800
+
+    实现校验分类列表查询参数
+
+[33mcommit bd6d6e42c4975d4a162ede8f6f9d5e31cc4cdfa2[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 7 21:31:57 2026 +0800
+
+    定义分类列表参数行为测试
+
+[33mcommit 22d64a53e0f28d5cc33d8a98a67ede6fa9db20a7[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Mon Sep 7 21:14:27 2026 +0800
+
+    feat: 实现 common 层与登录过滤器
+
+[33mcommit f9bbe0d6f7b9f375ce1741e329ae84f87f8db7b0[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 7 21:09:41 2026 +0800
+
+    完善新增分类参数校验的实现
+
+[33mcommit 022c4011b0bf5337d092d35e871665754f5c024d[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 7 21:06:12 2026 +0800
+
+    补充新增分类参数边界场景测试
+
+[33mcommit c68af1e58e5bb8df3ad1e2b3a5a2293f92f97f04[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 7 20:58:31 2026 +0800
+
+    校验商品分类名称的实现
+
+[33mcommit c6c89be9fd16e0273db1cec729274839cae5901a[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 7 20:56:38 2026 +0800
+
+    测试：定义分类名称不能为空的行为
+
+[33mcommit 58015c68ab1b8a2c3bb651d74804fcc50b998763[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 7 20:44:02 2026 +0800
+
+    实现:校验商品分类类型
+
+[33mcommit 5c706e158a92e64215a1fb04ece4742e252d4bca[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 7 17:34:11 2026 +0800
+
+    定义新增分类的非法类型行为并测试
+
+[33mcommit 0c4ca53162e7850d4620ddad517bc71450421239[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Mon Sep 7 14:43:47 2026 +0800
+
+    修改了数据库里的一些字段与实际代码的冲突
+
+[33mcommit a88a5e00fe5642be2e3a484e5ec8fbbe903f2c40[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Sun Sep 6 23:26:58 2026 +0800
+
+    在docs中补充了用户模块红灯报告
+
+[33mcommit fc3b3678c80b9168ce5cfb3518fc6fa73fff1981[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Sun Sep 6 22:51:33 2026 +0800
+
+    添加UserController
+
+[33mcommit 473a24f3ec6618764a2011c228a7cb4f0e298fb9[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Sun Sep 6 22:50:09 2026 +0800
+
+    添加UserService
+
+[33mcommit e6a920617a961d13ba6b504d142307123150a8fc[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Sun Sep 6 22:49:30 2026 +0800
+
+    添加UserMapper
+
+[33mcommit 0222dc3dcb738d213a82b32c4f847d6c435d2eb1[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Sun Sep 6 22:49:16 2026 +0800
+
+    添加User实体类
+
+[33mcommit a4dd43e4ca3628caeac7425cd1ce898ed2022eef[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Sun Sep 6 21:07:30 2026 +0800
+
+    修改了用户模块DTO中的错误
+
+[33mcommit 4d4bfc6e10b57671fb7d929887c557b1330d610a[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Sun Sep 6 21:06:54 2026 +0800
+
+    完善了Result类和GlobalExceptionHandler全局异常处理器
+
+[33mcommit d0fdd0685b1d9647be6fc3fd8d8d33ba027b5406[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Sun Sep 6 21:02:26 2026 +0800
+
+    添加了UserService测试用例
+
+[33mcommit 922f91360afd852f0c4bf01e9c1b3998f0df2779[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Sun Sep 6 20:55:59 2026 +0800
+
+    修改了test中的语法错误
+
+[33mcommit 7416c4ff2aebf4e606aa1811458be1ebbddc3ae2[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Sun Sep 6 19:53:47 2026 +0800
+
+    增加项目启动类和数据库连接配置
+
+[33mcommit 8df612002142fd4a218bcd69abd6f862f6d8b5e0[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Sun Sep 6 18:06:20 2026 +0800
+
+    feat(db): 增加地址、购物车和订单表结构
+
+[33mcommit a36d09aa2a1f21d0a6a8c9141e9677adaa027b59[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Sun Sep 6 17:53:10 2026 +0800
+
+    加入了菜品分类和套餐等schema
+
+[33mcommit 836383d11669e4e6b005e8e991ef2ce49f1c1205[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Sun Sep 6 17:39:51 2026 +0800
+
+    添加用户模块DTO
+
+[33mcommit 244b331420592426345abe4ec01dc634a6715bc1[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Sun Sep 6 17:10:11 2026 +0800
+
+    添加UserController测试用例
+
+[33mcommit cd544235f84af99e98e080f37a6b6dafe744aa2c[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Sun Sep 6 16:55:41 2026 +0800
+
+    feat(db): add account merchant and shop schema
+
+[33mcommit d8d5b5362d79d16334b2ff9779fc8c660fbf82a2[m
+Author: Shiqi Zhang <3106044527@qq.com>
+Date:   Sat Sep 5 22:35:42 2026 +0800
+
+    初步定义数据库设计基准
+
+[33mcommit 7ab541f2d8368ba102374f2a234966c3a26ff277[m
+Merge: d43151e c27bc79
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Sat Sep 5 22:00:01 2026 +0800
+
+    Merge branch 'master' of https://gitee.com/previous-roll-weaving_0/eleme-lite
+    
+    # Conflicts:
+    #       src/test/java/elm/ResultTest.java
+
+[33mcommit d43151ede243ce0468079b01d65e52d9671e0ec4[m
+Author: Bruuon <MLandXXDD@163.com>
+Date:   Sat Sep 5 21:55:13 2026 +0800
+
+    test: 补充 common 层单元测试
+    
+    当前全部为失败状态，实现待补。
+
+[33mcommit c27bc79c21ceed7823667d2705c65a8bbb1bd022[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Sat Sep 5 21:14:14 2026 +0800
+
+    完善了pom文件，添加validation/aop依赖，test排除了JUnit4
+
+[33mcommit 9470d83fe3dd24bd35caa4c442a4bde710ac934e[m
+Author: liu-rui-liu <2645793160@qq.com>
+Date:   Sat Sep 5 18:03:20 2026 +0800
+
+    添加了一些测试文件和依赖
+
+[33mcommit 5f999de830e864c1e145c649727ba7cc982939a7[m
+Author: Rebecca <3106044527@qq.com>
+Date:   Thu Sep 3 13:53:26 2026 +0000
+
+    删除文件 docs/.keep
+
+[33mcommit dce489865c539ad6fd6070241f0a68d80af1257d[m
+Author: Rebecca <3106044527@qq.com>
+Date:   Thu Sep 3 13:53:03 2026 +0000
+
+    软件需求规格说明书SRS初版提交
+    
+    Signed-off-by: Rebecca <3106044527@qq.com>
+
+[33mcommit e12928708ac5dc46332cca414ca421d81cbd759a[m
+Author: Rebecca <3106044527@qq.com>
+Date:   Thu Sep 3 13:41:50 2026 +0000
+
+    新建 docs
+
+[33mcommit 1d471357fe473d228d998d13d71d6453eb69df87[m
+Author: Rebecca <3106044527@qq.com>
+Date:   Tue Sep 1 13:46:11 2026 +0000
+
+    Initial commit

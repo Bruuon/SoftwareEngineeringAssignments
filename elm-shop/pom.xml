@@ -19,6 +19,12 @@
             <artifactId>elm-common</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- 只为实现 coupon 声明的 ShopOwnershipPort；coupon 不依赖 shop，方向不成环 -->
+        <dependency>
+            <groupId>elm</groupId>
+            <artifactId>elm-coupon</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>

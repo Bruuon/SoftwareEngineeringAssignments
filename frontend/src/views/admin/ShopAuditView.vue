@@ -143,7 +143,7 @@ const loadShops = async () => {
 const handleAudit = async (row, status) => {
   const action = status === 1 ? '通过' : '拒绝'
   await ElMessageBox.confirm(`确定${action}「${row.shopName}」？`, '提示')
-  await request.post(`/admin/shops/${row.id}`, { status, reason: '' })
+  await request.post(`/admin/shops/${row.id}/review`, { status, reason: '' })
   ElMessage.success('审核成功')
   loadShops()
 }

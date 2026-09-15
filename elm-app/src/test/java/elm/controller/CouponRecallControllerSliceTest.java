@@ -49,6 +49,15 @@ class CouponRecallControllerSliceTest {
     }
 
     @Test
+    @DisplayName("未登录触发召回返回 403")
+    void trigger_returns403WhenAnonymous() throws Exception {
+        mockMvc.perform(post("/api/v1/coupon-recalls"))
+                .andExpect(status().isForbidden());
+
+        verify(recallService, never()).recallExpiredNewcomers();
+    }
+
+    @Test
     @DisplayName("非管理员 403，不触发")
     void trigger_returns403ForOthers() throws Exception {
         BaseContext.setCurrentUser(new LoginUser(2L, UserRole.CUSTOMER));

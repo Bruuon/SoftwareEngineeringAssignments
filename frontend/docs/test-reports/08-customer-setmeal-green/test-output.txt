@@ -1,0 +1,80 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend
+
+ ✓ src/api/order.test.js (3 tests) 24ms
+ ✓ src/utils/request.test.js (3 tests) 53ms
+ ✓ src/api/coupon.test.js (10 tests) 68ms
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/views/customer/OrderDetailView.test.js (5 tests) 1953ms
+   ✓ OrderDetailView (5)
+     ✓ loads order detail by route id on mount 1439ms
+ ✓ src/views/customer/OrderListView.test.js (5 tests) 954ms
+   ✓ OrderListView (5)
+     ✓ loads orders with the first page params on mount 494ms
+ ✓ src/views/customer/ShopListView.test.js (5 tests) 1052ms
+   ✓ ShopListView (5)
+     ✓ loads open shops on mount 548ms
+ ✓ src/views/merchant/ShopManageView.test.js (3 tests) 1278ms
+   ✓ ShopManageView (3)
+     ✓ shows min order amount and delivery fee fields in dialog 964ms
+ ✓ src/views/customer/CouponView.test.js (9 tests) 1477ms
+   ✓ CouponView (9)
+     ✓ loads unused coupons and claimable templates on mount 566ms
+     ✓ switches tab and reloads coupons 353ms
+ ✓ src/views/customer/AddressView.test.js (7 tests) 1541ms
+   ✓ AddressView (7)
+     ✓ loads addresses on mount 549ms
+     ✓ creates an address and reloads addresses after success 367ms
+ ✓ src/views/admin/CouponTemplateView.test.js (5 tests) 1879ms
+   ✓ CouponTemplateView (5)
+     ✓ lists templates on mount with amounts in yuan 959ms
+ ✓ src/views/merchant/SetmealManageView.test.js (8 tests) 1976ms
+   ✓ SetmealManageView (8)
+     ✓ loads setmeals of the first shop on mount 840ms
+     ✓ creates a setmeal with dishes 361ms
+ ✓ src/router/customerOrderRoutes.test.js (7 tests) 3158ms
+   ✓ customer order routes (7)
+     ✓ resolves /customer/address 2893ms
+ ✓ src/views/customer/PaymentView.test.js (16 tests) 3822ms
+   ✓ PaymentView (16)
+     ✓ loads addresses and cart items on mount 2403ms
+ ✓ src/views/customer/CartView.test.js (16 tests) 1275ms
+   ✓ CartView (16)
+     ✓ loads cart items on mount 427ms
+ ✓ src/api/address.test.js (6 tests) 45ms
+ ✓ src/api/setmeal.test.js (5 tests) 21ms
+ ✓ src/api/customerShop.test.js (4 tests) 21ms
+ ✓ tests/environment.test.js (1 test) 16ms
+ ✓ src/api/cart.test.js (5 tests) 20ms
+ ✓ src/views/customer/ShopDetailView.test.js (13 tests) 263ms
+
+ Test Files  20 passed (20)
+      Tests  136 passed (136)
+   Start at  16:26:32
+   Duration  33.51s (environment 77%, import 9%, transform 7%, tests 6%, worker 1%)
+
+Environment  jsdom was created 20 times · 251.13s total, 77% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+JUNIT report written to C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend/docs/test-reports/08-customer-setmeal-green/TEST-vitest.xml

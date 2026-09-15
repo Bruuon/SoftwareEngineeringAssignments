@@ -65,7 +65,7 @@ class CouponTemplateServiceImplTest {
     @Test
     @DisplayName("运营列表：不传状态则查全部，按 id 倒序")
     void list_returnsAllNewestFirst() {
-        templateService.list(null);
+        templateService.list(null, null);
 
         ArgumentCaptor<LambdaQueryWrapper<CouponTemplate>> captor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(templateMapper).selectList(captor.capture());
@@ -77,7 +77,7 @@ class CouponTemplateServiceImplTest {
     @Test
     @DisplayName("运营列表：传状态则按状态过滤")
     void list_filtersByStatus() {
-        templateService.list(TemplateStatus.ACTIVE);
+        templateService.list(TemplateStatus.ACTIVE, null);
 
         ArgumentCaptor<LambdaQueryWrapper<CouponTemplate>> captor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(templateMapper).selectList(captor.capture());
@@ -85,15 +85,39 @@ class CouponTemplateServiceImplTest {
     }
 
     @Test
+    @DisplayName("商家列表：只看自己店铺的专属券")
+    void list_filtersByShop() {
+        templateService.list(null, 900004L);
+
+        ArgumentCaptor<LambdaQueryWrapper<CouponTemplate>> captor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(templateMapper).selectList(captor.capture());
+        String sql = captor.getValue().getTargetSql().toLowerCase();
+        assertTrue(sql.contains("shop_id = ?"));
+        assertFalse(sql.contains("status"));
+    }
+
+    @Test
     @DisplayName("领券中心：只列生效中且剩余库存大于 0 的模板")
     void listClaimable_onlyActiveWithStock() {
-        templateService.listClaimable();
+        templateService.listClaimable(null);
 
         ArgumentCaptor<LambdaQueryWrapper<CouponTemplate>> captor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(templateMapper).selectList(captor.capture());
         String sql = captor.getValue().getTargetSql().toLowerCase();
         assertTrue(sql.contains("status = ?"));
         assertTrue(sql.contains("remaining_stock > ?"));
+        assertFalse(sql.contains("shop_id"));
+    }
+
+    @Test
+    @DisplayName("店铺详情页领券：平台通用券（shop_id 为空）加该店专属券")
+    void listClaimable_platformPlusShop() {
+        templateService.listClaimable(900004L);
+
+        ArgumentCaptor<LambdaQueryWrapper<CouponTemplate>> captor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(templateMapper).selectList(captor.capture());
+        String sql = captor.getValue().getTargetSql().toLowerCase();
+        assertTrue(sql.contains("shop_id is null or shop_id = ?"));
     }
 
     // ---------------- 创建：正常 ----------------

@@ -58,6 +58,9 @@ class CouponTemplateControllerSliceTest {
     @MockBean
     private CouponTemplateService templateService;
 
+    @MockBean
+    private elm.coupon.port.ShopOwnershipPort ownershipPort;
+
     @BeforeEach
     void loginAsAdmin() {
         BaseContext.setCurrentUser(new LoginUser(1L, UserRole.ADMIN));
@@ -100,14 +103,101 @@ class CouponTemplateControllerSliceTest {
     }
 
     @Test
-    @DisplayName("商家也不能配置平台红包")
-    void create_returns403ForMerchant() throws Exception {
+    @DisplayName("商家不能配置平台红包（不带 shopId）")
+    void create_returns403ForMerchantWithoutShop() throws Exception {
         BaseContext.setCurrentUser(new LoginUser(3L, UserRole.MERCHANT));
 
         mockMvc.perform(post("/api/v1/coupon-templates")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto())))
                 .andExpect(status().isForbidden());
+        verify(templateService, never()).create(any());
+    }
+
+    @Test
+    @DisplayName("商家不能给别人的店配券")
+    void create_returns403ForMerchantOnOtherShop() throws Exception {
+        BaseContext.setCurrentUser(new LoginUser(3L, UserRole.MERCHANT));
+        when(ownershipPort.ownsShop(3L, 900004L)).thenReturn(false);
+        CreateTemplateDTO dto = dto();
+        dto.setShopId(900004L);
+
+        mockMvc.perform(post("/api/v1/coupon-templates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isForbidden());
+        verify(templateService, never()).create(any());
+    }
+
+    @Test
+    @DisplayName("商家给自己的店配专属券返回 201")
+    void create_returns201ForMerchantOwnShop() throws Exception {
+        BaseContext.setCurrentUser(new LoginUser(3L, UserRole.MERCHANT));
+        when(ownershipPort.ownsShop(3L, 900004L)).thenReturn(true);
+        CouponTemplate saved = new CouponTemplate();
+        saved.setId(21L);
+        when(templateService.create(any(CreateTemplateDTO.class))).thenReturn(saved);
+        CreateTemplateDTO dto = dto();
+        dto.setShopId(900004L);
+
+        mockMvc.perform(post("/api/v1/coupon-templates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.id").value(21));
+    }
+
+    @Test
+    @DisplayName("商家列表必须带自己的 shopId，否则 403")
+    void list_returns403ForMerchantWithoutShop() throws Exception {
+        BaseContext.setCurrentUser(new LoginUser(3L, UserRole.MERCHANT));
+
+        mockMvc.perform(get("/api/v1/coupon-templates"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("商家按自己的 shopId 列表返回 200")
+    void list_returns200ForMerchantOwnShop() throws Exception {
+        BaseContext.setCurrentUser(new LoginUser(3L, UserRole.MERCHANT));
+        when(ownershipPort.ownsShop(3L, 900004L)).thenReturn(true);
+        when(templateService.list(null, 900004L)).thenReturn(java.util.Collections.emptyList());
+
+        mockMvc.perform(get("/api/v1/coupon-templates").param("shopId", "900004"))
+                .andExpect(status().isOk());
+        verify(templateService).list(null, 900004L);
+    }
+
+    @Test
+    @DisplayName("商家上线自己店的券返回 200")
+    void changeStatus_returns200ForMerchantOwnTemplate() throws Exception {
+        BaseContext.setCurrentUser(new LoginUser(3L, UserRole.MERCHANT));
+        CouponTemplate t = new CouponTemplate();
+        t.setId(21L);
+        t.setShopId(900004L);
+        when(templateService.getById(21L)).thenReturn(t);
+        when(ownershipPort.ownsShop(3L, 900004L)).thenReturn(true);
+        doNothing().when(templateService).activate(21L);
+
+        mockMvc.perform(put("/api/v1/coupon-templates/21/status")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":1}"))
+                .andExpect(status().isOk());
+        verify(templateService).activate(21L);
+    }
+
+    @Test
+    @DisplayName("商家动不了平台券或别家的券")
+    void changeStatus_returns403ForMerchantOnOtherTemplate() throws Exception {
+        BaseContext.setCurrentUser(new LoginUser(3L, UserRole.MERCHANT));
+        CouponTemplate t = new CouponTemplate();
+        t.setId(11L);
+        t.setShopId(null);
+        when(templateService.getById(11L)).thenReturn(t);
+
+        mockMvc.perform(put("/api/v1/coupon-templates/11/status")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":1}"))
+                .andExpect(status().isForbidden());
+        verify(templateService, never()).activate(anyLong());
     }
 
     @Test
@@ -129,7 +219,7 @@ class CouponTemplateControllerSliceTest {
         CouponTemplate t = new CouponTemplate();
         t.setId(11L);
         t.setName("满 30 减 12");
-        when(templateService.list(TemplateStatus.ACTIVE)).thenReturn(java.util.Collections.singletonList(t));
+        when(templateService.list(TemplateStatus.ACTIVE, null)).thenReturn(java.util.Collections.singletonList(t));
 
         mockMvc.perform(get("/api/v1/coupon-templates").param("status", "1"))
                 .andExpect(status().isOk())
@@ -143,7 +233,7 @@ class CouponTemplateControllerSliceTest {
 
         mockMvc.perform(get("/api/v1/coupon-templates"))
                 .andExpect(status().isForbidden());
-        verify(templateService, never()).list(any());
+        verify(templateService, never()).list(any(), any());
     }
 
     @Test
@@ -153,11 +243,22 @@ class CouponTemplateControllerSliceTest {
         CouponTemplate t = new CouponTemplate();
         t.setId(12L);
         t.setName("新人无门槛 5 元");
-        when(templateService.listClaimable()).thenReturn(java.util.Collections.singletonList(t));
+        when(templateService.listClaimable(null)).thenReturn(java.util.Collections.singletonList(t));
 
         mockMvc.perform(get("/api/v1/coupon-templates/claimable"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[0].id").value(12));
+    }
+
+    @Test
+    @DisplayName("领券中心带 shopId 时透传给 Service")
+    void listClaimable_passesShopId() throws Exception {
+        BaseContext.setCurrentUser(new LoginUser(2L, UserRole.CUSTOMER));
+        when(templateService.listClaimable(900004L)).thenReturn(java.util.Collections.emptyList());
+
+        mockMvc.perform(get("/api/v1/coupon-templates/claimable").param("shopId", "900004"))
+                .andExpect(status().isOk());
+        verify(templateService).listClaimable(900004L);
     }
 
     @Test
@@ -223,6 +324,40 @@ class CouponTemplateControllerSliceTest {
                 .andExpect(status().isBadRequest());
 
         verify(templateService, never()).activate(anyLong());
+    }
+
+    @Test
+    @DisplayName("状态为空返回 400，不调用任何流转")
+    void changeStatus_returns400WhenStatusNull() throws Exception {
+        mockMvc.perform(put("/api/v1/coupon-templates/11/status")
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+
+        verify(templateService, never()).activate(anyLong());
+        verify(templateService, never()).pause(anyLong());
+        verify(templateService, never()).end(anyLong());
+    }
+
+    @Test
+    @DisplayName("未登录新建模板返回 403")
+    void create_returns403WhenAnonymous() throws Exception {
+        BaseContext.remove();
+
+        mockMvc.perform(post("/api/v1/coupon-templates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto())))
+                .andExpect(status().isForbidden());
+
+        verify(templateService, never()).create(any());
+    }
+
+    @Test
+    @DisplayName("未登录查模板列表返回 403")
+    void list_returns403WhenAnonymous() throws Exception {
+        BaseContext.remove();
+
+        mockMvc.perform(get("/api/v1/coupon-templates"))
+                .andExpect(status().isForbidden());
     }
 
     private CreateTemplateDTO dto() {

@@ -23,6 +23,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -58,6 +59,43 @@ public class AuthControllerTest {
                 .andExpect(jsonPath("$.msg").value("登录成功"))
                 .andExpect(jsonPath("$.data.id").value(1))
                 .andExpect(jsonPath("$.data.role").value("CUSTOMER"));
+    }
+
+    @Test
+    @DisplayName("Service 返回失败结果时不写 session")
+    void login_doesNotBindSessionWhenFailed() throws Exception {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("CUSTOMER");
+        dto.setAccount("13800138000");
+        dto.setPassword("123456");
+
+        when(authService.login(any(AuthLoginDTO.class)))
+                .thenReturn(Result.error("账号或密码错误"));
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0))
+                .andExpect(request().sessionAttributeDoesNotExist("loginUser"));
+    }
+
+    @Test
+    @DisplayName("Service 返回成功但没有用户数据时也不写 session")
+    void login_doesNotBindSessionWhenDataNull() throws Exception {
+        AuthLoginDTO dto = new AuthLoginDTO();
+        dto.setRole("CUSTOMER");
+        dto.setAccount("13800138000");
+        dto.setPassword("123456");
+
+        when(authService.login(any(AuthLoginDTO.class)))
+                .thenReturn(Result.success(null, "登录成功"));
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andExpect(request().sessionAttributeDoesNotExist("loginUser"));
     }
 
     @Test

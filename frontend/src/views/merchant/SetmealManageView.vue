@@ -46,7 +46,7 @@
           <el-input v-model="form.name" placeholder="请输入套餐名称" />
         </el-form-item>
         <el-form-item label="分类">
-          <el-select v-model="form.categoryId" placeholder="请选择套餐分类" style="width: 100%;">
+          <el-select v-model="form.categoryId" placeholder="请选择套餐分类" no-data-text="该店尚无套餐分类，请先在分类管理中新建（类型选：套餐分类）" style="width: 100%;">
             <el-option v-for="c in categories" :key="c.id" :label="c.name" :value="c.id" />
           </el-select>
         </el-form-item>
@@ -59,7 +59,7 @@
         <el-form-item label="菜品">
           <div class="dish-rows">
             <div v-for="(line, index) in form.dishes" :key="index" class="dish-row">
-              <el-select v-model="line.dishId" data-role="dish" placeholder="选择菜品" style="width: 220px;">
+              <el-select v-model="line.dishId" data-role="dish" placeholder="选择菜品" no-data-text="该店尚无菜品，请先在菜品管理中新建" style="width: 220px;">
                 <el-option v-for="d in dishOptions" :key="d.id" :label="`${d.name}（¥${d.price}）`" :value="d.id" />
               </el-select>
               <el-input-number v-model="line.copies" data-role="copies" :min="1" style="margin-left: 8px;" />
@@ -112,7 +112,7 @@ const loadShops = async () => {
   }
 }
 
-// 套餐分类是 type=2；菜品下拉一次拉全，店铺菜品数量有限
+// 套餐分类是 type=2；菜品下拉按后端上限（100）拉一页，店铺菜品数量有限
 const onShopChange = async () => {
   if (!shopId.value) return
   try {

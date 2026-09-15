@@ -8,6 +8,7 @@ vi.mock('../layouts/CustomerLayout.vue', () => ({ default: { template: '<router-
 vi.mock('../layouts/MerchantLayout.vue', () => ({ default: { template: '<router-view />' } }))
 vi.mock('../layouts/AdminLayout.vue', () => ({ default: { template: '<router-view />' } }))
 vi.mock('../views/admin/CouponTemplateView.vue', () => ({ default: { template: '<div>coupon templates</div>' } }))
+vi.mock('../views/merchant/ShopCouponView.vue', () => ({ default: { template: '<div>shop coupons</div>' } }))
 
 import router from './index'
 
@@ -60,5 +61,14 @@ describe('customer order routes', () => {
     const current = router.currentRoute.value
     expect(current.path).toBe('/admin/coupon-templates')
     expect(current.matched.at(0)?.path).toBe('/admin')
+  })
+
+  it('resolves /merchant/coupons', async () => {
+    await router.push('/merchant/coupons')
+    await flushPromises()
+
+    const current = router.currentRoute.value
+    expect(current.path).toBe('/merchant/coupons')
+    expect(current.matched.at(0)?.path).toBe('/merchant')
   })
 })

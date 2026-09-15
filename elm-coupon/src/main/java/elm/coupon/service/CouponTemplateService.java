@@ -16,11 +16,11 @@ public interface CouponTemplateService {
 
     CouponTemplate getById(Long id);
 
-    /** 运营列表，status 为空则全部；新建在前 */
-    List<CouponTemplate> list(Integer status);
+    /** 列表，status / shopId 为空则不按其过滤；新建在前。商家端传自己的 shopId */
+    List<CouponTemplate> list(Integer status, Long shopId);
 
-    /** 顾客领券中心：生效中且有余量的模板 */
-    List<CouponTemplate> listClaimable();
+    /** 顾客领券中心：生效中且有余量的模板。传 shopId 则只要平台通用券 + 该店专属券 */
+    List<CouponTemplate> listClaimable(Long shopId);
 
     /** 草稿 / 已暂停 → 生效中 */
     void activate(Long id);

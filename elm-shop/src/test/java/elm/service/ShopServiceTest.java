@@ -40,6 +40,9 @@ public class ShopServiceTest {
     @Mock
     private ShopMapper shopMapper;
 
+    @Mock
+    private elm.mapper.ShopAuditMapper shopAuditMapper;
+
     @InjectMocks
     private ShopServiceImpl shopService;
 
@@ -700,7 +703,7 @@ public class ShopServiceTest {
         // ==================== 修改店铺后重新审核 ====================
 
     @Test
-    @DisplayName("待审核店铺修改信息不改变审核状态")
+    @DisplayName("CR-7 待审核店铺改名直接生效，不产生变更审核记录")
     void updateShop_pendingAudit_keepsAuditStatus() {
         Shop shop = new Shop();
         shop.setId(1L);
@@ -720,13 +723,44 @@ public class ShopServiceTest {
 
         verify(shopMapper).updateById(argThat(s ->
                 s.getAuditStatus() == 0 &&
-                s.getBusinessStatus() == 0
+                s.getBusinessStatus() == 0 &&
+                s.getShopName().equals("新名")
         ));
+        verify(shopAuditMapper, never()).insert(any());
     }
 
     @Test
-    @DisplayName("已通过店铺改名称重置为待审核")
-    void updateShop_approvedNameChanged_resetsToPending() {
+    @DisplayName("CR-7 已通过店铺改名：写变更审核记录，shops 表保持旧值")
+    void updateShop_approvedNameChanged_createsAuditRecord() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setMerchantId(1L);
+        shop.setShopName("旧名");
+        shop.setAddress("旧地址");
+        shop.setAuditStatus(1);
+        shop.setBusinessStatus(1);
+
+        when(shopMapper.selectById(1L)).thenReturn(shop);
+        
+        ShopUpdateDTO dto = new ShopUpdateDTO();
+        dto.setShopName("新名");
+
+        shopService.updateShop(dto, 1L, 1L);
+
+        verify(shopAuditMapper).insert(argThat(a ->
+                a.getShopId().equals(1L) &&
+                a.getMerchantId().equals(1L) &&
+                "新名".equals(a.getNewShopName()) &&
+                a.getStatus() == 0
+        ));
+        verify(shopMapper, never()).updateById(any());
+        assertEquals("旧名", shop.getShopName());
+        assertEquals(1, shop.getAuditStatus());
+    }
+
+    @Test
+    @DisplayName("CR-7 已通过店铺同时改名和改配送费：名称进审核，配送费直接生效")
+    void updateShop_approvedNameAndFee_splitsAuditAndDirect() {
         Shop shop = new Shop();
         shop.setId(1L);
         shop.setMerchantId(1L);
@@ -740,18 +774,41 @@ public class ShopServiceTest {
 
         ShopUpdateDTO dto = new ShopUpdateDTO();
         dto.setShopName("新名");
+        dto.setDeliveryFee(new java.math.BigDecimal("4.00"));
 
         shopService.updateShop(dto, 1L, 1L);
 
+        verify(shopAuditMapper).insert(argThat(a -> "新名".equals(a.getNewShopName())));
         verify(shopMapper).updateById(argThat(s ->
-                s.getAuditStatus() == 0 &&
-                s.getBusinessStatus() == 0 &&
-                s.getShopName().equals("新名")
+                s.getShopName().equals("旧名") &&
+                s.getAuditStatus() == 1 &&
+                new java.math.BigDecimal("4.00").compareTo(s.getDeliveryFee()) == 0
         ));
     }
 
     @Test
-    @DisplayName("已通过店铺只改电话不重置审核状态")
+    @DisplayName("CR-7 已有待审核的变更申请时再改名报 409")
+    void updateShop_pendingChangeExists_rejects() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setMerchantId(1L);
+        shop.setShopName("旧名");
+        shop.setAuditStatus(1);
+        shop.setBusinessStatus(1);
+
+        when(shopMapper.selectById(1L)).thenReturn(shop);
+        when(shopAuditMapper.selectOne(any())).thenReturn(new elm.entity.ShopAudit());
+
+        ShopUpdateDTO dto = new ShopUpdateDTO();
+        dto.setShopName("新名");
+
+        assertThrows(BusinessException.class, () -> shopService.updateShop(dto, 1L, 1L));
+        verify(shopAuditMapper, never()).insert(any());
+        verify(shopMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("已通过店铺只改电话：直接生效，不进审核")
     void updateShop_approvedPhoneOnly_keepsAuditStatus() {
         Shop shop = new Shop();
         shop.setId(1L);
@@ -775,10 +832,11 @@ public class ShopServiceTest {
                 s.getBusinessStatus() == 1 &&
                 s.getPhone().equals("13900139001")
         ));
+        verify(shopAuditMapper, never()).insert(any());
     }
 
     @Test
-    @DisplayName("已拒绝店铺修改信息重置为待审核")
+    @DisplayName("已拒绝店铺修改即重新提交：直接改并重置为待审核（SRS 允许修改后重提）")
     void updateShop_rejected_resetsToPending() {
         Shop shop = new Shop();
         shop.setId(1L);
@@ -801,6 +859,7 @@ public class ShopServiceTest {
                 s.getBusinessStatus() == 0 &&
                 s.getRejectReason() == null
         ));
+        verify(shopAuditMapper, never()).insert(any());
     }
 
         @Test

@@ -61,13 +61,25 @@ describe('coupon api contracts', () => {
   it('lists claimable templates', () => {
     getClaimableTemplates()
 
-    expect(request.get).toHaveBeenCalledWith('/coupon-templates/claimable')
+    expect(request.get).toHaveBeenCalledWith('/coupon-templates/claimable', { params: { shopId: undefined } })
+  })
+
+  it('lists claimable templates for a shop', () => {
+    getClaimableTemplates(900004)
+
+    expect(request.get).toHaveBeenCalledWith('/coupon-templates/claimable', { params: { shopId: 900004 } })
   })
 
   it('lists templates for admin with optional status', () => {
     getCouponTemplates(1)
 
     expect(request.get).toHaveBeenCalledWith('/coupon-templates', { params: { status: 1 } })
+  })
+
+  it('lists templates of a merchant shop', () => {
+    getCouponTemplates(null, 900004)
+
+    expect(request.get).toHaveBeenCalledWith('/coupon-templates', { params: { status: null, shopId: 900004 } })
   })
 
   it('creates a template', () => {

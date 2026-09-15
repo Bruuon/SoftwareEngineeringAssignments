@@ -93,7 +93,7 @@ const handleAudit = async (row, status) => {
     }
   )
   try {
-    await request.post(`/admin/merchants/${row.id}`, { status, reason: '' })
+    await request.post(`/admin/merchants/${row.id}/review`, { status, reason: '' })
     ElMessage.success('审核通过')
     loadMerchants()
   } catch (e) {
@@ -109,7 +109,7 @@ const openRejectDialog = (row) => {
 
 const confirmReject = async () => {
   try {
-    await request.post(`/admin/merchants/${currentRow.value.id}`, {
+    await request.post(`/admin/merchants/${currentRow.value.id}/review`, {
       status: 2,
       reason: rejectReason.value.trim()
     })

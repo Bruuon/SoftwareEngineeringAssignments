@@ -1,0 +1,333 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] eleme-lite                                                         [pom]
+[INFO] elm-common                                                         [jar]
+[INFO] elm-account                                                        [jar]
+[INFO] elm-coupon                                                         [jar]
+[INFO] elm-shop                                                           [jar]
+[INFO] elm-trade                                                          [jar]
+[INFO] elm-app                                                            [jar]
+[INFO] 
+[INFO] ---------------------------< elm:eleme-lite >---------------------------
+[INFO] Building eleme-lite 1.0-SNAPSHOT                                   [1/7]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.1.0:clean (default-clean) @ eleme-lite ---
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ eleme-lite ---
+[INFO] argLine set to -javaagent:C:\\Users\\hongwei.jia\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=C:\\Users\\hongwei.jia\\Desktop\\ReggieProgress\\eleme-lite\\target\\jacoco.exec,excludes=**/entity/**:**/dto/**:**/vo/**:**/model/**:**/constant/**:**/config/**:**/mapper/**:**/*Application.class:**/common/exception/**
+[INFO] 
+[INFO] --- jacoco:0.8.11:report (report) @ eleme-lite ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] ---------------------------< elm:elm-common >---------------------------
+[INFO] Building elm-common 1.0-SNAPSHOT                                   [2/7]
+[INFO]   from elm-common\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.1.0:clean (default-clean) @ elm-common ---
+[INFO] Deleting C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-common\target
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ elm-common ---
+[INFO] argLine set to -javaagent:C:\\Users\\hongwei.jia\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=C:\\Users\\hongwei.jia\\Desktop\\ReggieProgress\\eleme-lite\\elm-common\\target\\jacoco.exec,excludes=**/entity/**:**/dto/**:**/vo/**:**/model/**:**/constant/**:**/config/**:**/mapper/**:**/*Application.class:**/common/exception/**
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ elm-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-common\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-common\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ elm-common ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 19 source files to C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-common\target\classes
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ elm-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-common\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ elm-common ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 5 source files to C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-common\target\test-classes
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ elm-common ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running elm.common.BaseContextTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.377 s - in elm.common.BaseContextTest
+[INFO] Running elm.common.GlobalExceptionHandlerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.5 s - in elm.common.GlobalExceptionHandlerTest
+[INFO] Running elm.common.PageQueryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s - in elm.common.PageQueryTest
+[INFO] Running elm.common.ResultTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.924 s - in elm.common.ResultTest
+[INFO] Running elm.filter.LoginCheckFilterTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.628 s - in elm.filter.LoginCheckFilterTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.11:report (report) @ elm-common ---
+[INFO] Loading execution data file C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-common\target\jacoco.exec
+[INFO] Analyzed bundle 'elm-common' with 11 classes
+[INFO] 
+[INFO] --------------------------< elm:elm-account >---------------------------
+[INFO] Building elm-account 1.0-SNAPSHOT                                  [3/7]
+[INFO]   from elm-account\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.1.0:clean (default-clean) @ elm-account ---
+[INFO] Deleting C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-account\target
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ elm-account ---
+[INFO] argLine set to -javaagent:C:\\Users\\hongwei.jia\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=C:\\Users\\hongwei.jia\\Desktop\\ReggieProgress\\eleme-lite\\elm-account\\target\\jacoco.exec,excludes=**/entity/**:**/dto/**:**/vo/**:**/model/**:**/constant/**:**/config/**:**/mapper/**:**/*Application.class:**/common/exception/**
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ elm-account ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-account\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-account\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ elm-account ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 27 source files to C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-account\target\classes
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ elm-account ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-account\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ elm-account ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 4 source files to C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-account\target\test-classes
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ elm-account ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running elm.service.AddressBookServiceImplTest
+20:11:17.470 [main] DEBUG org.apache.ibatis.logging.LogFactory - Logging initialized using 'class org.apache.ibatis.logging.slf4j.Slf4jImpl' adapter.
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.85 s - in elm.service.AddressBookServiceImplTest
+[INFO] Running elm.service.AuthServiceTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.329 s - in elm.service.AuthServiceTest
+[INFO] Running elm.service.MerchantServiceTest
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.489 s - in elm.service.MerchantServiceTest
+[INFO] Running elm.service.UserServiceTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.134 s - in elm.service.UserServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 92, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.11:report (report) @ elm-account ---
+[INFO] Loading execution data file C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-account\target\jacoco.exec
+[INFO] Analyzed bundle 'elm-account' with 8 classes
+[INFO] 
+[INFO] ---------------------------< elm:elm-coupon >---------------------------
+[INFO] Building elm-coupon 1.0-SNAPSHOT                                   [4/7]
+[INFO]   from elm-coupon\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.1.0:clean (default-clean) @ elm-coupon ---
+[INFO] Deleting C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-coupon\target
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ elm-coupon ---
+[INFO] argLine set to -javaagent:C:\\Users\\hongwei.jia\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=C:\\Users\\hongwei.jia\\Desktop\\ReggieProgress\\eleme-lite\\elm-coupon\\target\\jacoco.exec,excludes=**/entity/**:**/dto/**:**/vo/**:**/model/**:**/constant/**:**/config/**:**/mapper/**:**/*Application.class:**/common/exception/**
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ elm-coupon ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-coupon\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-coupon\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ elm-coupon ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 59 source files to C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-coupon\target\classes
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ elm-coupon ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-coupon\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ elm-coupon ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 11 source files to C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-coupon\target\test-classes
+[INFO] /C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/elm-coupon/src/test/java/elm/coupon/service/CouponTemplateServiceImplTest.java: C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-coupon\src\test\java\elm\coupon\service\CouponTemplateServiceImplTest.java使用了未经检查或不安全的操作。
+[INFO] /C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/elm-coupon/src/test/java/elm/coupon/service/CouponTemplateServiceImplTest.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ elm-coupon ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running elm.coupon.event.NewUserPackListenerTest
+20:11:58.873 [main] WARN elm.coupon.event.NewUserPackListener - 新人红包发放失败 userId=7 templateId=12 reason=已抢完
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.882 s - in elm.coupon.event.NewUserPackListenerTest
+[INFO] Running elm.coupon.inflate.InflateStrategyTest
+20:11:59.074 [main] DEBUG org.apache.ibatis.logging.LogFactory - Logging initialized using 'class org.apache.ibatis.logging.slf4j.Slf4jImpl' adapter.
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.443 s - in elm.coupon.inflate.InflateStrategyTest
+[INFO] Running elm.coupon.job.NewcomerRecallJobTest
+20:12:01.506 [main] INFO elm.coupon.job.NewcomerRecallJob - 新人红包过期召回完成，本次召回 2 人
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s - in elm.coupon.job.NewcomerRecallJobTest
+[INFO] Running elm.coupon.policy.CostSharePolicyTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s - in elm.coupon.policy.CostSharePolicyTest
+[INFO] Running elm.coupon.rule.CouponRuleTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.121 s - in elm.coupon.rule.CouponRuleTest
+[INFO] Running elm.coupon.service.CouponGrantServiceImplTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.056 s - in elm.coupon.service.CouponGrantServiceImplTest
+[INFO] Running elm.coupon.service.CouponInflateServiceImplTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.389 s - in elm.coupon.service.CouponInflateServiceImplTest
+[INFO] Running elm.coupon.service.CouponQueryServiceImplTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.144 s - in elm.coupon.service.CouponQueryServiceImplTest
+[INFO] Running elm.coupon.service.CouponRecallServiceImplTest
+20:12:03.513 [main] WARN elm.coupon.service.impl.CouponRecallServiceImpl - 回归红包发放失败 userId=7 reason=已抢完
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.186 s - in elm.coupon.service.CouponRecallServiceImplTest
+[INFO] Running elm.coupon.service.CouponTemplateServiceImplTest
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.471 s - in elm.coupon.service.CouponTemplateServiceImplTest
+[INFO] Running elm.coupon.service.CouponUsageServiceImplTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.441 s - in elm.coupon.service.CouponUsageServiceImplTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 134, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.11:report (report) @ elm-coupon ---
+[INFO] Loading execution data file C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-coupon\target\jacoco.exec
+[INFO] Analyzed bundle 'elm-coupon' with 27 classes
+[INFO] 
+[INFO] ----------------------------< elm:elm-shop >----------------------------
+[INFO] Building elm-shop 1.0-SNAPSHOT                                     [5/7]
+[INFO]   from elm-shop\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.1.0:clean (default-clean) @ elm-shop ---
+[INFO] Deleting C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-shop\target
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ elm-shop ---
+[INFO] argLine set to -javaagent:C:\\Users\\hongwei.jia\\.m2\\repository\\org\\jacoco\\org.jacoco.agent\\0.8.11\\org.jacoco.agent-0.8.11-runtime.jar=destfile=C:\\Users\\hongwei.jia\\Desktop\\ReggieProgress\\eleme-lite\\elm-shop\\target\\jacoco.exec,excludes=**/entity/**:**/dto/**:**/vo/**:**/model/**:**/constant/**:**/config/**:**/mapper/**:**/*Application.class:**/common/exception/**
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ elm-shop ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-shop\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-shop\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ elm-shop ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 47 source files to C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-shop\target\classes
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ elm-shop ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-shop\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ elm-shop ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 8 source files to C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-shop\target\test-classes
+[INFO] /C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/elm-shop/src/test/java/elm/service/ShopOwnershipAdapterTest.java: C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-shop\src\test\java\elm\service\ShopOwnershipAdapterTest.java使用了未经检查或不安全的操作。
+[INFO] /C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/elm-shop/src/test/java/elm/service/ShopOwnershipAdapterTest.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ elm-shop ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running elm.service.CategoryServiceTest
+20:12:44.889 [main] DEBUG org.apache.ibatis.logging.LogFactory - Logging initialized using 'class org.apache.ibatis.logging.slf4j.Slf4jImpl' adapter.
+[INFO] Tests run: 40, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.443 s - in elm.service.CategoryServiceTest
+[INFO] Running elm.service.DishServiceTest
+[INFO] Tests run: 74, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.735 s - in elm.service.DishServiceTest
+[INFO] Running elm.service.SetmealManageServiceTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.423 s - in elm.service.SetmealManageServiceTest
+[INFO] Running elm.service.SetmealServiceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s - in elm.service.SetmealServiceTest
+[INFO] Running elm.service.ShopAuditServiceTest
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.308 s - in elm.service.ShopAuditServiceTest
+[INFO] Running elm.service.ShopDeliveryConfigTest
+[ERROR] Tests run: 4, Failures: 0, Errors: 3, Skipped: 0, Time elapsed: 0.072 s <<< FAILURE! - in elm.service.ShopDeliveryConfigTest
+[ERROR] updateShop_rejectsNegativeFees  Time elapsed: 0.051 s  <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "elm.mapper.ShopAuditMapper.selectOne(com.baomidou.mybatisplus.core.conditions.Wrapper)" because "this.shopAuditMapper" is null
+	at elm.service.ShopDeliveryConfigTest.updateShop_rejectsNegativeFees(ShopDeliveryConfigTest.java:107)
+
+[ERROR] updateShop_keepsFeesWhenAbsent  Time elapsed: 0.002 s  <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "elm.mapper.ShopAuditMapper.selectOne(com.baomidou.mybatisplus.core.conditions.Wrapper)" because "this.shopAuditMapper" is null
+	at elm.service.ShopDeliveryConfigTest.updateShop_keepsFeesWhenAbsent(ShopDeliveryConfigTest.java:85)
+
+[ERROR] updateShop_appliesFees  Time elapsed: 0.003 s  <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "elm.mapper.ShopAuditMapper.selectOne(com.baomidou.mybatisplus.core.conditions.Wrapper)" because "this.shopAuditMapper" is null
+	at elm.service.ShopDeliveryConfigTest.updateShop_appliesFees(ShopDeliveryConfigTest.java:71)
+
+[INFO] Running elm.service.ShopOwnershipAdapterTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s - in elm.service.ShopOwnershipAdapterTest
+[INFO] Running elm.service.ShopServiceTest
+[ERROR] Tests run: 47, Failures: 0, Errors: 4, Skipped: 0, Time elapsed: 0.261 s <<< FAILURE! - in elm.service.ShopServiceTest
+[ERROR] updateShop_pendingAudit_keepsAuditStatus  Time elapsed: 0.006 s  <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "elm.mapper.ShopAuditMapper.selectOne(com.baomidou.mybatisplus.core.conditions.Wrapper)" because "this.shopAuditMapper" is null
+	at elm.service.ShopServiceTest.updateShop_pendingAudit_keepsAuditStatus(ShopServiceTest.java:719)
+
+[ERROR] updateShop_approvedPhoneOnly_keepsAuditStatus  Time elapsed: 0.008 s  <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "elm.mapper.ShopAuditMapper.selectOne(com.baomidou.mybatisplus.core.conditions.Wrapper)" because "this.shopAuditMapper" is null
+	at elm.service.ShopServiceTest.updateShop_approvedPhoneOnly_keepsAuditStatus(ShopServiceTest.java:771)
+
+[ERROR] updateShop_rejected_resetsToPending  Time elapsed: 0.003 s  <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "elm.mapper.ShopAuditMapper.selectOne(com.baomidou.mybatisplus.core.conditions.Wrapper)" because "this.shopAuditMapper" is null
+	at elm.service.ShopServiceTest.updateShop_rejected_resetsToPending(ShopServiceTest.java:797)
+
+[ERROR] updateShop_approvedNameChanged_resetsToPending  Time elapsed: 0.006 s  <<< ERROR!
+java.lang.NullPointerException: Cannot invoke "elm.mapper.ShopAuditMapper.selectOne(com.baomidou.mybatisplus.core.conditions.Wrapper)" because "this.shopAuditMapper" is null
+	at elm.service.ShopServiceTest.updateShop_approvedNameChanged_resetsToPending(ShopServiceTest.java:744)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Errors: 
+[ERROR]   ShopDeliveryConfigTest.updateShop_appliesFees:71 ? NullPointer Cannot invoke "...
+[ERROR]   ShopDeliveryConfigTest.updateShop_keepsFeesWhenAbsent:85 ? NullPointer Cannot ...
+[ERROR]   ShopDeliveryConfigTest.updateShop_rejectsNegativeFees:107 ? NullPointer Cannot...
+[ERROR]   ShopServiceTest.updateShop_approvedNameChanged_resetsToPending:744 ? NullPointer
+[ERROR]   ShopServiceTest.updateShop_approvedPhoneOnly_keepsAuditStatus:771 ? NullPointer
+[ERROR]   ShopServiceTest.updateShop_pendingAudit_keepsAuditStatus:719 ? NullPointer Can...
+[ERROR]   ShopServiceTest.updateShop_rejected_resetsToPending:797 ? NullPointer Cannot i...
+[INFO] 
+[ERROR] Tests run: 202, Failures: 0, Errors: 7, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for eleme-lite 1.0-SNAPSHOT:
+[INFO] 
+[INFO] eleme-lite ......................................... SUCCESS [  4.149 s]
+[INFO] elm-common ......................................... SUCCESS [ 57.500 s]
+[INFO] elm-account ........................................ SUCCESS [ 38.042 s]
+[INFO] elm-coupon ......................................... SUCCESS [ 37.516 s]
+[INFO] elm-shop ........................................... FAILURE [ 50.025 s]
+[INFO] elm-trade .......................................... SKIPPED
+[INFO] elm-app ............................................ SKIPPED
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  03:11 min
+[INFO] Finished at: 2026-09-15T20:12:56+08:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:2.22.2:test (default-test) on project elm-shop: There are test failures.
+[ERROR] 
+[ERROR] Please refer to C:\Users\hongwei.jia\Desktop\ReggieProgress\eleme-lite\elm-shop\target\surefire-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :elm-shop

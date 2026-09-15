@@ -269,4 +269,12 @@ describe('SetmealManageView', () => {
     expect(getSetmeals).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain('请先创建店铺')
   })
+
+  it('loads dish options within the backend page size limit', async () => {
+    mountView()
+    await flushPromises()
+
+    const params = getProducts.mock.calls[0][1]
+    expect(params.pageSize).toBeLessThanOrEqual(100)
+  })
 })
