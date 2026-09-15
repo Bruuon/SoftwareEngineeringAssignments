@@ -112,13 +112,13 @@ const loadShops = async () => {
   }
 }
 
-// 套餐分类是 type=2；菜品下拉一次拉全，店铺菜品数量有限
+// 套餐分类是 type=2；菜品下拉按后端上限（100）拉一页，店铺菜品数量有限
 const onShopChange = async () => {
   if (!shopId.value) return
   try {
     const [cats, products] = await Promise.all([
       getCategories(shopId.value, 2),
-      getProducts(shopId.value, { page: 1, pageSize: 200 }),
+      getProducts(shopId.value, { page: 1, pageSize: 100 }),
     ])
     categories.value = cats || []
     dishOptions.value = products?.records || []

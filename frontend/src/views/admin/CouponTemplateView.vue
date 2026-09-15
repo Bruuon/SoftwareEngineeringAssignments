@@ -64,7 +64,7 @@
         <el-form-item v-if="form.type === 4" label="品类 ID">
           <el-input-number v-model="form.categoryId" :min="1" />
         </el-form-item>
-        <el-form-item label="门槛">
+        <el-form-item v-if="form.type !== 1" label="门槛">
           <el-input-number v-model="form.threshold" :min="0" :precision="2" />
         </el-form-item>
         <el-form-item label="总库存">
@@ -166,6 +166,8 @@ const handleSubmit = async () => {
   if (!form.name.trim()) return ElMessage.warning('请输入模板名称')
   const payload = { ...form }
   if (form.type === 3 || form.type === 5) payload.faceValue = 0
+  // 无门槛券的门槛恒为 0，切换类型前填过的值不带出去
+  if (form.type === 1) payload.threshold = 0
   if (form.type !== 3) {
     delete payload.discountRate
     delete payload.maxDiscount

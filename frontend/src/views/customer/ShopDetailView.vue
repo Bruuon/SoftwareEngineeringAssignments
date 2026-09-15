@@ -29,6 +29,21 @@
       </aside>
 
       <main class="products">
+        <section v-if="claimable.length > 0" class="coupons">
+          <h2>本店可领红包</h2>
+          <div class="coupon-row">
+            <div v-for="t in claimable" :key="t.id" class="coupon-chip">
+              <strong v-if="t.type === 5">免配送费</strong>
+              <strong v-else-if="t.type === 3">{{ t.discountRate }} 折</strong>
+              <strong v-else>￥{{ fenToYuan(t.faceValue) }}</strong>
+              <span class="coupon-name">{{ t.name }}</span>
+              <span class="meta">{{ Number(t.threshold) > 0 ? `满 ${fenToYuan(t.threshold)} 可用` : '无门槛' }}</span>
+              <el-button size="small" type="danger" :disabled="claiming" @click="claim(t)">领取</el-button>
+            </div>
+          </div>
+          <p v-if="claimNotice" class="meta">{{ claimNotice }}</p>
+        </section>
+
         <section v-if="setmeals.length > 0" class="setmeals">
           <h2>本店套餐</h2>
           <el-card v-for="setmeal in setmeals" :key="setmeal.id" class="product-card">
@@ -85,6 +100,8 @@ import { useRoute } from 'vue-router'
 import { addCartItem } from '../../api/cart'
 import { getCategories, getProducts } from '../../api/customerShop'
 import { getSetmeals } from '../../api/setmeal'
+import { claimCoupon, getClaimableTemplates } from '../../api/coupon'
+import { fenToYuan, newRequestId } from '../../utils/coupon'
 
 const route = useRoute()
 const router = getCurrentInstance()?.proxy?.$router
@@ -96,7 +113,35 @@ const notice = ref('')
 const categories = ref([])
 const products = ref([])
 const setmeals = ref([])
+const claimable = ref([])
+const claiming = ref(false)
+const claimNotice = ref('')
 const activeCategoryId = ref(null)
+
+// 平台通用 + 本店专属；加载失败不影响点菜
+const loadClaimable = async () => {
+  try {
+    claimable.value = (await getClaimableTemplates(shopId)) || []
+  } catch {
+    claimable.value = []
+  }
+}
+
+const claim = async (template) => {
+  claimNotice.value = ''
+  claiming.value = true
+  try {
+    await claimCoupon(template.id, newRequestId())
+    claimNotice.value = `「${template.name}」领取成功，结算时可选用`
+    ElMessage.success('领取成功')
+    await loadClaimable()
+  } catch (error) {
+    claimNotice.value = error?.message || '领取失败'
+    ElMessage.error(claimNotice.value)
+  } finally {
+    claiming.value = false
+  }
+}
 
 // 套餐加载失败不影响点菜，单独兜底
 const loadSetmeals = async () => {
@@ -124,6 +169,7 @@ const loadPage = async () => {
       getCategories(shopId, 1),
       loadProducts(),
       loadSetmeals(),
+      loadClaimable(),
     ])
     categories.value = categoryList || []
   } catch (error) {
@@ -261,6 +307,28 @@ onMounted(loadPage)
 .setmeals {
   display: grid;
   gap: 16px;
+}
+.coupons h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.coupon-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.coupon-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px dashed #f56c6c;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #f56c6c;
+}
+.coupon-chip .coupon-name {
+  color: #303133;
 }
 .setmeals h2 {
   margin: 0;

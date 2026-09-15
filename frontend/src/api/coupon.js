@@ -8,10 +8,10 @@ export const claimCoupon = (templateId, requestId) => request.post('/coupons/cla
 export const inflateCoupon = (code, requestId, taskType) =>
   request.post(`/coupons/${code}/inflations`, { requestId, taskType })
 export const getCouponOptions = (shopId) => request.get('/orders/coupon-options', { params: { shopId } })
-export const getClaimableTemplates = () => request.get('/coupon-templates/claimable')
+export const getClaimableTemplates = (shopId) => request.get('/coupon-templates/claimable', { params: { shopId } })
 
-// 运营侧
-export const getCouponTemplates = (status) => request.get('/coupon-templates', { params: { status } })
+// 运营侧（管理员不传 shopId 看全部；商家必须传自己的 shopId）
+export const getCouponTemplates = (status, shopId) => request.get('/coupon-templates', { params: { status, shopId } })
 export const createCouponTemplate = (data) => request.post('/coupon-templates', data)
 export const changeTemplateStatus = (id, status) => request.put(`/coupon-templates/${id}/status`, { status })
 export const triggerCouponRecall = () => request.post('/coupon-recalls')

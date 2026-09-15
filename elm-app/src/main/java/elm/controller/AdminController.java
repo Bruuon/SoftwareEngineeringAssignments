@@ -38,9 +38,12 @@ public class AdminController {
 
     /**
      * 管理员审核商家
-     * POST /api/v1/admin/merchants/{merchantId}
+     * POST /api/v1/admin/merchants/{merchantId}/review
+     *
+     * 审核是状态变更而非创建资源，用动作型子资源表达意图，
+     * 不对资源本身 POST。
      */
-    @PostMapping("/merchants/{merchantId}")
+    @PostMapping("/merchants/{merchantId}/review")
     public ResponseEntity<Result<Object>> auditMerchant(
             @PathVariable Long merchantId,
             @RequestBody AdminReviewDTO dto) {
@@ -83,9 +86,9 @@ public class AdminController {
 
     /**
      * 管理员审核店铺
-     * POST /api/v1/admin/shops/{shopId}
+     * POST /api/v1/admin/shops/{shopId}/review
      */
-    @PostMapping("/shops/{shopId}")
+    @PostMapping("/shops/{shopId}/review")
     public ResponseEntity<Result<Object>> auditShop(
             @PathVariable Long shopId,
             @RequestBody AdminReviewDTO dto) {

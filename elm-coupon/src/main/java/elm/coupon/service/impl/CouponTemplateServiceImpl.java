@@ -35,18 +35,21 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
     private CouponTemplateMapper templateMapper;
 
     @Override
-    public List<CouponTemplate> list(Integer status) {
+    public List<CouponTemplate> list(Integer status, Long shopId) {
         LambdaQueryWrapper<CouponTemplate> wrapper = new LambdaQueryWrapper<CouponTemplate>()
                 .eq(status != null, CouponTemplate::getStatus, status)
+                .eq(shopId != null, CouponTemplate::getShopId, shopId)
                 .orderByDesc(CouponTemplate::getId);
         return templateMapper.selectList(wrapper);
     }
 
     @Override
-    public List<CouponTemplate> listClaimable() {
+    public List<CouponTemplate> listClaimable(Long shopId) {
         LambdaQueryWrapper<CouponTemplate> wrapper = new LambdaQueryWrapper<CouponTemplate>()
                 .eq(CouponTemplate::getStatus, TemplateStatus.ACTIVE)
                 .gt(CouponTemplate::getRemainingStock, 0)
+                // 店铺页只展示"平台通用 + 本店专属"，别家的专属券不露出
+                .and(shopId != null, w -> w.isNull(CouponTemplate::getShopId).or().eq(CouponTemplate::getShopId, shopId))
                 .orderByDesc(CouponTemplate::getId);
         return templateMapper.selectList(wrapper);
     }
