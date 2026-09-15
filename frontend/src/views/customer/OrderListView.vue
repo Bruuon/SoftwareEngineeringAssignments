@@ -18,7 +18,7 @@
           <div>
             <div class="title-row">
               <strong>{{ order.orderNo }}</strong>
-              <span class="status">{{ order.statusText || order.status }}</span>
+              <span class="status">{{ statusText(order) }}</span>
             </div>
             <p>{{ order.shopName }}</p>
             <p class="meta">收货人：{{ order.consignee }}</p>
@@ -38,6 +38,7 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getOrders } from '../../api/order'
+import { getOrderStatusText } from '../../utils/orderStatus'
 
 const router = useRouter()
 const loading = ref(false)
@@ -63,6 +64,8 @@ const goDetail = (id) => {
 }
 
 const formatMoney = (value) => Number(value || 0).toFixed(2)
+
+const statusText = (order) => order.statusText || getOrderStatusText(order.status)
 
 onMounted(loadOrders)
 </script>

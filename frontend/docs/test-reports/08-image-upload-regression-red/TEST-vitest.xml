@@ -1,0 +1,565 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="25" failures="0" errors="0" time="0.8298503">
+    <testsuite name="src/api/merchantProduct.test.js" timestamp="2026-09-14T16:38:31.618Z" hostname="上道卷织" tests="5" failures="0" errors="0" skipped="0" time="0.0121377">
+        <testcase classname="src/api/merchantProduct.test.js" name="merchant product api contracts &gt; gets products for a shop with query params" time="0.0042923">
+        </testcase>
+        <testcase classname="src/api/merchantProduct.test.js" name="merchant product api contracts &gt; creates a product for a shop" time="0.0007963">
+        </testcase>
+        <testcase classname="src/api/merchantProduct.test.js" name="merchant product api contracts &gt; updates a product by product id" time="0.0006562">
+        </testcase>
+        <testcase classname="src/api/merchantProduct.test.js" name="merchant product api contracts &gt; gets dish categories for a shop" time="0.0004812">
+        </testcase>
+        <testcase classname="src/api/merchantProduct.test.js" name="merchant product api contracts &gt; uploads an image with FormData file field" time="0.0033487">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/merchant/DishManageView.test.js" timestamp="2026-09-14T16:38:31.623Z" hostname="上道卷织" tests="20" failures="0" errors="0" skipped="0" time="0.8177126">
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; loads current merchant shops, categories and paged products" time="0.1422697">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; shows product name, category, price, stock, status, image and actions" time="0.0491415">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; opens create dialog with product fields, image address choices and preview" time="0.094123">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; validates required fields, positive price and non-negative integer stock before creating" time="0.0376747">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; creates a product, closes dialog and reloads products after success" time="0.0508002">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; shows backend error and prevents duplicate create submit" time="0.0330236">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; fills the form when editing an existing product" time="0.0286044">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; updates a product and reloads products after success" time="0.0304073">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; does not edit products from another shop" time="0.0146498">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; shows empty, load failure and pagination states" time="0.0205509">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; has a local image picker as the primary image interaction" time="0.0238234">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; rejects invalid image type before uploading" time="0.0253086">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; rejects oversized image before uploading" time="0.0262331">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; shows uploading state and prevents duplicate upload" time="0.0236141">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; writes uploaded URL into form image and shows preview" time="0.0270322">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; uses the unwrapped uploaded URL string for preview and saving without reading url property" time="0.0505489">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; only shows preview placeholder after image load failure and clears it after replacing the image" time="0.0341213">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; shows backend error when upload fails" time="0.024152">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; submits uploaded image URL when creating and updating products" time="0.0496366">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView &gt; allows saving without uploading a new image" time="0.0281083">
+            <system-err>
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve directive: loading 
+  at &lt;DishManageView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+    </testsuite>
+</testsuites>

@@ -80,10 +80,34 @@
         <el-form-item label="库存">
           <el-input-number v-model="form.stock" :min="0" />
         </el-form-item>
+        <el-form-item label="菜品图片">
+          <div class="image-uploader">
+            <div class="image-preview">
+              <span v-if="!form.image || previewBroken">图片预览</span>
+              <img
+                v-else
+                :src="normalizeImagePath(form.image)"
+                alt="菜品图片预览"
+                @error="previewBroken = true"
+              />
+            </div>
+            <el-upload
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+              :auto-upload="false"
+              :show-file-list="false"
+              :disabled="uploading"
+              @change="handleImageChange"
+            >
+              <el-button type="primary" :disabled="uploading">选择图片</el-button>
+            </el-upload>
+            <span v-if="uploading" class="uploading">正在上传</span>
+            <div v-if="uploadError" class="upload-error">{{ uploadError }}</div>
+          </div>
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
+        <el-button type="primary" :disabled="uploading" @click="handleSubmit">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -95,6 +119,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { getMerchantShopList } from '@/api/shop'
+import { uploadImage } from '@/api/merchantProduct'
 
 const shops = ref([])
 const shopId = ref(null)
@@ -105,7 +130,10 @@ const dishes = ref([])
 const loading = ref(false)
 const dialogVisible = ref(false)
 const editId = ref(null)
-const form = reactive({ name: '', categoryId: null, price: 0, stock: 0 })
+const uploading = ref(false)
+const uploadError = ref('')
+const previewBroken = ref(false)
+const form = reactive({ name: '', categoryId: null, price: 0, stock: 0, image: '' })
 
 const categoryName = (id) => {
   const c = categories.value.find(item => item.id === id)
@@ -168,17 +196,22 @@ const openDialog = (row) => {
     form.categoryId = row.categoryId
     form.price = row.price
     form.stock = row.stock
+    form.image = row.image || ''
   } else {
     editId.value = null
     form.name = ''
     form.categoryId = null
     form.price = 0
     form.stock = 0
+    form.image = ''
   }
+  uploadError.value = ''
+  previewBroken.value = false
   dialogVisible.value = true
 }
 
 const handleSubmit = async () => {
+  if (uploading.value) return
   if (!form.name.trim()) return ElMessage.warning('请输入菜品名称')
   if (!form.categoryId) return ElMessage.warning('请选择分类')
   if (form.price <= 0) return ElMessage.warning('价格必须大于0')
@@ -189,7 +222,8 @@ const handleSubmit = async () => {
         categoryId: form.categoryId,
         name: form.name,
         price: form.price,
-        stock: form.stock
+        stock: form.stock,
+        image: form.image || null
       })
       ElMessage.success('修改成功')
     } else {
@@ -198,6 +232,7 @@ const handleSubmit = async () => {
         name: form.name,
         price: form.price,
         stock: form.stock,
+        image: form.image || null,
         status: 0
       })
       ElMessage.success('新建成功')
@@ -207,6 +242,45 @@ const handleSubmit = async () => {
   } catch (e) {
     ElMessage.error(e.message || '操作失败')
   }
+}
+
+const handleImageChange = async (uploadFile) => {
+  const file = uploadFile?.raw || uploadFile
+  uploadError.value = ''
+  if (uploading.value || !file) return
+  if (!isAllowedImage(file)) {
+    uploadError.value = '只能选择 jpg、jpeg、png、webp 图片'
+    return
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    uploadError.value = '图片大小不能超过5MB'
+    return
+  }
+
+  uploading.value = true
+  try {
+    const imageUrl = await uploadImage(file)
+    form.image = imageUrl
+    previewBroken.value = false
+  } catch (e) {
+    uploadError.value = e.message || '图片上传失败'
+  } finally {
+    uploading.value = false
+  }
+}
+
+const isAllowedImage = (file) => {
+  const type = String(file.type || '').toLowerCase()
+  const name = String(file.name || '').toLowerCase()
+  const validType = ['image/jpeg', 'image/png', 'image/webp'].includes(type)
+  const validExtension = /\.(jpg|jpeg|png|webp)$/.test(name)
+  return validType && validExtension
+}
+
+const normalizeImagePath = (path) => {
+  if (!path) return ''
+  if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) return path
+  return `/${path}`
 }
 
 const toggleStatus = async (row) => {
@@ -251,5 +325,31 @@ onMounted(loadShops)
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.image-uploader {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.uploading {
+  color: #409eff;
+}
+.upload-error {
+  color: #f56c6c;
+}
+.image-preview {
+  width: 160px;
+  height: 120px;
+  border-radius: 6px;
+  background: #f5f9ff;
+  color: #909399;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 </style>

@@ -1,0 +1,10 @@
+Red:
+- Added DishManageView image upload tests.
+- Targeted run failed before implementation: 4 failed, 0 passed.
+
+Green:
+- Added uploadImage(file) API using FormData field "file" and POST /files/images.
+- Added local image selection, validation, upload progress, preview, error display, and image payload support to the main merchant dish form.
+- Targeted test: npm test -- DishManageView.test.js => 4 passed.
+- Full test: npm test => 21 files passed, 135 tests passed.
+- Build: npm run build => passed.

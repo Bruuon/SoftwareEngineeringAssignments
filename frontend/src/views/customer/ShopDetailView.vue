@@ -66,8 +66,13 @@
         <div v-if="products.length === 0" class="state">暂无商品</div>
         <el-card v-for="product in products" :key="product.id" class="product-card">
           <div class="product-image">
-            <span v-if="!product.image">商品</span>
-            <img v-else :src="product.image" :alt="product.name" />
+            <span v-if="!visibleImages[product.id]">商品</span>
+            <img
+              v-else
+              :src="normalizeImagePath(product.image)"
+              :alt="product.name || '商品图片'"
+              @error="hideProductImage(product.id)"
+            />
           </div>
           <div class="product-info">
             <h2>{{ product.name }}</h2>
@@ -117,6 +122,14 @@ const claimable = ref([])
 const claiming = ref(false)
 const claimNotice = ref('')
 const activeCategoryId = ref(null)
+const visibleImages = ref({})
+
+const setProducts = (records) => {
+  products.value = records || []
+  visibleImages.value = Object.fromEntries(
+    products.value.map((product) => [product.id, Boolean(product.image)]),
+  )
+}
 
 // 平台通用 + 本店专属；加载失败不影响点菜
 const loadClaimable = async () => {
@@ -158,7 +171,7 @@ const loadProducts = async (categoryId) => {
     ? { categoryId, page: 1, pageSize: 50 }
     : { page: 1, pageSize: 50 }
   const page = await getProducts(shopId, params)
-  products.value = page?.records || []
+  setProducts(page?.records || [])
 }
 
 const loadPage = async () => {
@@ -175,7 +188,7 @@ const loadPage = async () => {
   } catch (error) {
     errorMessage.value = error?.message || '商品加载失败'
     categories.value = []
-    products.value = []
+    setProducts([])
   } finally {
     loading.value = false
   }
@@ -237,6 +250,19 @@ const addButtonText = (product) => {
   if (product.stock <= 0) return '已售罄'
   if (product.status !== 1) return '已下架'
   return '加入购物车'
+}
+
+const normalizeImagePath = (path) => {
+  if (!path) return ''
+  if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) return path
+  return `/${path}`
+}
+
+const hideProductImage = (productId) => {
+  visibleImages.value = {
+    ...visibleImages.value,
+    [productId]: false,
+  }
 }
 
 onMounted(loadPage)
