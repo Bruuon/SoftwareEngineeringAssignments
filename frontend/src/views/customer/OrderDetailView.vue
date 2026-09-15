@@ -20,7 +20,7 @@
           <span>店铺</span>
           <strong>{{ order.shopName }}</strong>
           <span>状态</span>
-          <strong>{{ order.statusText || order.status }}</strong>
+          <strong>{{ statusText(order) }}</strong>
           <span>创建时间</span>
           <strong>{{ order.createdAt }}</strong>
           <span>备注</span>
@@ -75,6 +75,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getOrderDetail } from '../../api/order'
+import { getOrderStatusText } from '../../utils/orderStatus'
 
 const route = useRoute()
 const router = useRouter()
@@ -100,6 +101,8 @@ const goList = () => {
 }
 
 const formatMoney = (value) => Number(value || 0).toFixed(2)
+
+const statusText = (order) => order.statusText || getOrderStatusText(order.status)
 
 onMounted(loadOrder)
 </script>
