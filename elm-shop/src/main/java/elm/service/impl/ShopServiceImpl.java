@@ -12,6 +12,8 @@ import elm.dto.ShopListItemDTO;
 import elm.dto.ShopResponseDTO;
 import elm.dto.ShopUpdateDTO;
 import elm.entity.Shop;
+import elm.entity.ShopAudit;
+import elm.mapper.ShopAuditMapper;
 import elm.mapper.ShopMapper;
 import elm.service.ShopService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +28,9 @@ public class ShopServiceImpl implements ShopService {
     @Autowired
     private ShopMapper shopMapper;
 
+    @Autowired
+    private ShopAuditMapper shopAuditMapper;
+
     // ===== 核心功能 =====
 
     @Override
@@ -37,7 +42,6 @@ public class ShopServiceImpl implements ShopService {
             throw new ParamException("店铺名称不能为空");
         }
 
-        // 校验电话格式
         validatePhone(dto.getPhone());
 
         Shop shop = new Shop();
@@ -53,9 +57,6 @@ public class ShopServiceImpl implements ShopService {
         return shop.getId();
     }
 
-    /**
-     * 校验联系电话格式：必须是 11 位手机号
-     */
     private void validatePhone(String phone) {
         if (phone == null || phone.trim().isEmpty()) {
             return;
@@ -66,62 +67,48 @@ public class ShopServiceImpl implements ShopService {
         }
     }
 
-
-        @Override
+    /**
+     * 商家修改店铺信息 —— 改为写入审核表，不直接修改 shops 表。
+     *
+     * 商家提交修改后，新数据暂存在 shop_audit 表中（status=0），
+     * shops 表保持旧数据。管理员审核通过后，才把新数据同步到 shops 表。
+     */
+    @Override
     public void updateShop(ShopUpdateDTO dto, Long shopId, Long merchantId) {
-        Shop shop = getOwnedShop(shopId, merchantId);
+        // 1. 校验店铺归属
+        getOwnedShop(shopId, merchantId);
 
-        boolean nameOrAddressChanged = false;
-
-        if (dto.getShopName() != null && !dto.getShopName().trim().isEmpty()
-                && !dto.getShopName().trim().equals(shop.getShopName())) {
-            shop.setShopName(dto.getShopName().trim());
-            nameOrAddressChanged = true;
-        }
-        if (dto.getAddress() != null && !dto.getAddress().trim().isEmpty()
-                && !dto.getAddress().trim().equals(shop.getAddress())) {
-            shop.setAddress(dto.getAddress().trim());
-            nameOrAddressChanged = true;
-        }
-
+        // 2. 参数校验
         if (dto.getPhone() != null && !dto.getPhone().trim().isEmpty()) {
-            validatePhone(dto.getPhone());   // 校验电话格式
-            shop.setPhone(dto.getPhone().trim());
+            validatePhone(dto.getPhone());
+        }
+        if (dto.getMinOrderAmount() != null && dto.getMinOrderAmount().signum() < 0) {
+            throw new ParamException("起送价不能为负");
+        }
+        if (dto.getDeliveryFee() != null && dto.getDeliveryFee().signum() < 0) {
+            throw new ParamException("配送费不能为负");
         }
 
-        if (dto.getPhone() != null && !dto.getPhone().trim().isEmpty()) {
-            shop.setPhone(dto.getPhone().trim());
-        }
-        // 起送价与配送费：0 合法（不设），负数不行
-        if (dto.getMinOrderAmount() != null) {
-            if (dto.getMinOrderAmount().signum() < 0) {
-                throw new ParamException("起送价不能为负");
-            }
-            shop.setMinOrderAmount(dto.getMinOrderAmount());
-        }
-        if (dto.getDeliveryFee() != null) {
-            if (dto.getDeliveryFee().signum() < 0) {
-                throw new ParamException("配送费不能为负");
-            }
-            shop.setDeliveryFee(dto.getDeliveryFee());
+        // 3. 检查是否已有待审核的修改申请
+        ShopAudit existAudit = shopAuditMapper.selectOne(
+                new LambdaQueryWrapper<ShopAudit>()
+                        .eq(ShopAudit::getShopId, shopId)
+                        .eq(ShopAudit::getStatus, 0)
+        );
+        if (existAudit != null) {
+            throw new BusinessException("该店铺有正在审核中的修改申请，请等待审核");
         }
 
-        Integer auditStatus = shop.getAuditStatus();
-        if (auditStatus != null && auditStatus == 0) {
-            // 待审核中：不改状态，管理员看到的就是最新版本
-        } else if (auditStatus != null && auditStatus == 1 && nameOrAddressChanged) {
-            // 已通过 + 改了名称/地址 → 重置为待审核
-            shop.setAuditStatus(0);
-            shop.setBusinessStatus(0);
-            shop.setRejectReason(null);
-        } else if (auditStatus != null && auditStatus == 2) {
-            // 已拒绝 → 修改即视为重新提交，重置为待审核
-            shop.setAuditStatus(0);
-            shop.setBusinessStatus(0);
-            shop.setRejectReason(null);
-        }
+        // 4. 写入审核表，不直接修改 shops 表
+        ShopAudit audit = new ShopAudit();
+        audit.setShopId(shopId);
+        audit.setMerchantId(merchantId);
+        audit.setNewShopName(dto.getShopName());
+        audit.setNewAddress(dto.getAddress());
+        audit.setNewPhone(dto.getPhone());
+        audit.setStatus(0);
 
-        shopMapper.updateById(shop);
+        shopAuditMapper.insert(audit);
     }
 
     @Override
@@ -181,7 +168,7 @@ public class ShopServiceImpl implements ShopService {
                 .collect(Collectors.toList());
     }
 
-        @Override
+    @Override
     public void auditShop(Long shopId, Integer status, String reason) {
         if (shopId == null) {
             throw new ParamException("店铺ID不能为空");
@@ -201,8 +188,6 @@ public class ShopServiceImpl implements ShopService {
 
         shop.setAuditStatus(status);
         shop.setReviewedAt(java.time.LocalDateTime.now());
-
-        // 两种情况都重置为休息中，营业状态由商家在审核通过后手动开启
         shop.setBusinessStatus(0);
 
         if (status == 2) {
@@ -235,7 +220,6 @@ public class ShopServiceImpl implements ShopService {
 
         return new PageResult<>(records, pageObj.getTotal(), p, ps);
     }
-
 
     // ===== M3/M4/M5/M6 依赖方法 =====
 
@@ -276,14 +260,6 @@ public class ShopServiceImpl implements ShopService {
         return shopMapper.selectById(shopId);
     }
 
-    /**
-     * 店铺能否被下单，是全平台唯一的判定入口——购物车、订单、商品都走这里，
-     * 规则变更只改本方法。
-     *
-     * 抛 BusinessException 而不是 ForbiddenException：403 表达的是「你没有权限」，
-     * 是关于人的；店铺打烊换谁来都不接单，是资源当前状态与请求冲突，语义上属于 409。
-     * assertOwnedBy 那种「这家店不是你的」才是真正的 403。
-     */
     @Override
     public void assertShopAvailable(Long shopId) {
         Shop shop = getById(shopId);
@@ -293,10 +269,6 @@ public class ShopServiceImpl implements ShopService {
         }
     }
 
-    /**
-     * 与 assertShopAvailable 同一套规则，只是返回布尔值。
-     * 购物车列表要逐店标记能否结算，一家店打烊不该让整个接口失败。
-     */
     @Override
     public boolean isAvailable(Long shopId) {
         if (shopId == null) {
@@ -306,7 +278,6 @@ public class ShopServiceImpl implements ShopService {
         return shop != null && unavailableReason(shop) == null;
     }
 
-    /** 不可下单的原因，可下单时返回 null。规则的唯一定义处 */
     private String unavailableReason(Shop shop) {
         if (shop.getBusinessStatus() == 3) {
             return "该店铺已关店，不可下单";
@@ -331,7 +302,6 @@ public class ShopServiceImpl implements ShopService {
         Shop shop = getById(shopId);
         return shop.getShopName();
     }
-
 
     // ===== 私有方法 =====
 
@@ -364,7 +334,7 @@ public class ShopServiceImpl implements ShopService {
         return dto;
     }
 
-        @Override
+    @Override
     public ShopListItemDTO getCustomerShopDetail(Long shopId) {
         if (shopId == null) {
             throw new ParamException("店铺ID不能为空");
@@ -375,7 +345,6 @@ public class ShopServiceImpl implements ShopService {
             throw new NotFoundException("店铺不存在");
         }
 
-        // 与列表可见规则一致：审核通过、平台启用、未关店
         if (shop.getAuditStatus() == null || shop.getAuditStatus() != 1) {
             throw new NotFoundException("店铺不存在");
         }
@@ -388,6 +357,4 @@ public class ShopServiceImpl implements ShopService {
 
         return toListItemDTO(shop);
     }
-
-
 }
