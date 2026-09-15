@@ -1,0 +1,157 @@
+
+> eleme-lite-frontend@0.1.0 test:coverage
+> vitest run --coverage --coverage.all --coverage.include="src/**"
+
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.0.0 [39m[90mC:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+ [32m✓[39m src/api/cart.test.js [2m([22m[2m5 tests[22m[2m)[22m[32m 145[2mms[22m[39m
+ [32m✓[39m src/utils/request.test.js [2m([22m[2m3 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m src/views/customer/OrderDetailView.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 1575[2mms[22m[39m
+   [32m✓[39m OrderDetailView [2m(5)[22m
+     [33m[2m✓[22m[39m loads order detail by route id on mount[33m 1346[2mms[22m[39m
+ [32m✓[39m src/views/customer/OrderListView.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 673[2mms[22m[39m
+   [32m✓[39m OrderListView [2m(5)[22m
+     [33m[2m✓[22m[39m loads orders with the first page params on mount[33m 346[2mms[22m[39m
+[90mstderr[2m | src/views/customer/ShopListView.test.js[2m > [22m[2mShopListView[2m > [22m[2mnavigates to shop detail when entering a shop
+[22m[39m[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+[90mstderr[2m | src/views/customer/ShopListView.test.js[2m > [22m[2mShopListView[2m > [22m[2mnavigates to shop detail when entering a shop
+[22m[39m[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+[90mstderr[2m | src/views/customer/ShopListView.test.js[2m > [22m[2mShopListView[2m > [22m[2mnavigates to shop detail when entering a shop
+[22m[39m[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ [32m✓[39m src/views/customer/CartView.test.js [2m([22m[2m16 tests[22m[2m)[22m[33m 1481[2mms[22m[39m
+   [32m✓[39m CartView [2m(16)[22m
+     [33m[2m✓[22m[39m loads cart items on mount[33m 337[2mms[22m[39m
+     [33m[2m✓[22m[39m updates item quantity[33m 326[2mms[22m[39m
+ [32m✓[39m src/views/merchant/ShopManageView.test.js [2m([22m[2m3 tests[22m[2m)[22m[33m 1368[2mms[22m[39m
+   [32m✓[39m ShopManageView [2m(3)[22m
+     [33m[2m✓[22m[39m shows min order amount and delivery fee fields in dialog[33m 886[2mms[22m[39m
+ [32m✓[39m src/views/customer/CouponView.test.js [2m([22m[2m9 tests[22m[2m)[22m[33m 1462[2mms[22m[39m
+   [32m✓[39m CouponView [2m(9)[22m
+     [33m[2m✓[22m[39m loads unused coupons and claimable templates on mount[33m 386[2mms[22m[39m
+     [33m[2m✓[22m[39m switches tab and reloads coupons[33m 433[2mms[22m[39m
+ [32m✓[39m src/views/customer/AddressView.test.js [2m([22m[2m7 tests[22m[2m)[22m[33m 1537[2mms[22m[39m
+   [32m✓[39m AddressView [2m(7)[22m
+     [33m[2m✓[22m[39m loads addresses on mount[33m 437[2mms[22m[39m
+     [33m[2m✓[22m[39m creates an address and reloads addresses after success[33m 313[2mms[22m[39m
+ [32m✓[39m src/views/merchant/ShopCouponView.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 1584[2mms[22m[39m
+   [32m✓[39m ShopCouponView [2m(5)[22m
+     [33m[2m✓[22m[39m loads templates of the first shop on mount[33m 628[2mms[22m[39m
+     [33m[2m✓[22m[39m creates a shop coupon bound to the selected shop[33m 515[2mms[22m[39m
+ [32m✓[39m src/views/customer/ShopListView.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 868[2mms[22m[39m
+   [32m✓[39m ShopListView [2m(5)[22m
+     [33m[2m✓[22m[39m loads open shops on mount[33m 445[2mms[22m[39m
+ [32m✓[39m src/views/customer/PaymentView.test.js [2m([22m[2m16 tests[22m[2m)[22m[33m 4589[2mms[22m[39m
+   [32m✓[39m PaymentView [2m(16)[22m
+     [33m[2m✓[22m[39m loads addresses and cart items on mount[33m 2649[2mms[22m[39m
+ [32m✓[39m src/views/merchant/SetmealManageView.test.js [2m([22m[2m9 tests[22m[2m)[22m[33m 2316[2mms[22m[39m
+   [32m✓[39m SetmealManageView [2m(9)[22m
+     [33m[2m✓[22m[39m loads setmeals of the first shop on mount[33m 701[2mms[22m[39m
+     [33m[2m✓[22m[39m creates a setmeal with dishes[33m 443[2mms[22m[39m
+ [32m✓[39m src/views/admin/CouponTemplateView.test.js [2m([22m[2m7 tests[22m[2m)[22m[33m 2585[2mms[22m[39m
+   [32m✓[39m CouponTemplateView [2m(7)[22m
+     [33m[2m✓[22m[39m lists templates on mount with amounts in yuan[33m 755[2mms[22m[39m
+     [33m[2m✓[22m[39m activates a draft template[33m 475[2mms[22m[39m
+     [33m[2m✓[22m[39m pauses and ends an active template[33m 434[2mms[22m[39m
+     [33m[2m✓[22m[39m creates a template with amounts in yuan[33m 457[2mms[22m[39m
+ [32m✓[39m src/router/customerOrderRoutes.test.js [2m([22m[2m8 tests[22m[2m)[22m[33m 2874[2mms[22m[39m
+   [32m✓[39m customer order routes [2m(8)[22m
+     [33m[2m✓[22m[39m resolves /customer/address[33m 2600[2mms[22m[39m
+ [32m✓[39m src/api/customerShop.test.js [2m([22m[2m4 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/api/setmeal.test.js [2m([22m[2m5 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/api/address.test.js [2m([22m[2m6 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m tests/environment.test.js [2m([22m[2m1 test[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/api/order.test.js [2m([22m[2m3 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m src/api/coupon.test.js [2m([22m[2m12 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/views/customer/ShopDetailView.test.js [2m([22m[2m18 tests[22m[2m)[22m[33m 535[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m21 passed[39m[22m[90m (21)[39m
+[2m      Tests [22m [1m[32m152 passed[39m[22m[90m (152)[39m
+[2m   Start at [22m 19:55:16
+[2m   Duration [22m 51.77s[2m (environment 74%, import 13%, transform 6%, tests 5%, worker 2%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 21 times[39m[2m · 343.25s total, 74% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   51.85 |    48.18 |   47.74 |   52.68 |                   
+ src               |       0 |      100 |     100 |       0 |                   
+  App.vue          |       0 |      100 |     100 |       0 | 2                 
+  main.js          |       0 |      100 |     100 |       0 | 10                
+ src/api           |   74.41 |      100 |   74.41 |   77.55 |                   
+  .gitkeep         |       0 |        0 |       0 |       0 |                   
+  address.js       |     100 |      100 |     100 |     100 |                   
+  auth.js          |       0 |      100 |       0 |       0 | 3                 
+  cart.js          |     100 |      100 |     100 |     100 |                   
+  coupon.js        |     100 |      100 |     100 |     100 |                   
+  customerShop.js  |     100 |      100 |     100 |     100 |                   
+  merchant.js      |       0 |      100 |       0 |       0 | 3                 
+  order.js         |     100 |      100 |     100 |     100 |                   
+  setmeal.js       |     100 |      100 |     100 |     100 |                   
+  shop.js          |       0 |      100 |       0 |       0 | 4-11              
+  user.js          |       0 |      100 |       0 |       0 | 3-5               
+ src/assets        |       0 |        0 |       0 |       0 |                   
+  .gitkeep         |       0 |        0 |       0 |       0 |                   
+  global.css       |       0 |        0 |       0 |       0 |                   
+ src/components    |       0 |        0 |       0 |       0 |                   
+  .gitkeep         |       0 |        0 |       0 |       0 |                   
+ src/layouts       |       0 |        0 |       0 |       0 |                   
+  .gitkeep         |       0 |        0 |       0 |       0 |                   
+  AdminLayout.vue  |       0 |        0 |       0 |       0 | 2-71              
+  ...merLayout.vue |       0 |        0 |       0 |       0 | 2-76              
+  ...antLayout.vue |       0 |        0 |       0 |       0 | 2-81              
+ src/router        |   47.61 |      100 |    42.1 |   47.61 |                   
+  index.js         |   47.61 |      100 |    42.1 |   47.61 | 22-23,39-43,49-57 
+ src/utils         |   85.71 |    66.66 |      75 |   84.61 |                   
+  coupon.js        |     100 |       75 |     100 |     100 | 3                 
+  request.js       |      80 |     62.5 |      50 |      80 | 29-30             
+ src/views/admin   |   27.56 |     25.5 |    28.3 |   26.55 |                   
+  ...anageView.vue |       0 |        0 |       0 |       0 | 2-101             
+  ...nHomeView.vue |       0 |        0 |       0 |       0 |                   
+  ...LoginView.vue |       0 |        0 |       0 |       0 | 2-91              
+  ...plateView.vue |   78.99 |    61.76 |   70.31 |   85.55 | ...54,189,200,209 
+  ...AuditView.vue |       0 |        0 |       0 |       0 | 2-124             
+  ...AuditView.vue |       0 |        0 |       0 |       0 | 2-217             
+ src/views/auth    |       0 |        0 |       0 |       0 |                   
+  LoginView.vue    |       0 |        0 |       0 |       0 | 2-123             
+  ...isterView.vue |       0 |        0 |       0 |       0 | 2-121             
+  RegisterView.vue |       0 |        0 |       0 |       0 | 2-112             
+ ...views/customer |   88.72 |    78.19 |   82.98 |   90.99 |                   
+  AddressView.vue  |   94.23 |    84.72 |    90.9 |   95.45 | 134,159,173,187   
+  CartView.vue     |   96.42 |    81.39 |   94.73 |     100 | 28-36,86-112,119  
+  CouponView.vue   |   86.66 |    70.58 |   78.12 |   88.31 | ...11,121-122,151 
+  ...rHomeView.vue |       0 |        0 |       0 |       0 | 2-45              
+  ...etailView.vue |     100 |    91.66 |     100 |     100 | 23,41-44,91       
+  ...rListView.vue |   96.96 |    83.33 |   88.88 |     100 | 21,52-65          
+  PaymentView.vue  |   86.91 |    87.17 |   86.48 |   88.54 | ...15-216,219-220 
+  ...etailView.vue |   91.73 |    74.69 |   93.33 |   93.69 | ...78,190,229-230 
+  ShopListView.vue |    87.8 |       80 |   73.33 |     100 | 29-79             
+ ...views/merchant |   43.79 |    39.82 |   44.81 |      45 |                   
+  ...anageView.vue |       0 |        0 |       0 |       0 | 2-144             
+  ...anageView.vue |       0 |        0 |       0 |       0 | 2-234             
+  ...tHomeView.vue |       0 |        0 |       0 |       0 | 2-45              
+  ...anageView.vue |       0 |        0 |       0 |       0 | 2-113             
+  ...anageView.vue |    88.8 |    72.22 |   91.37 |   92.72 | ...38,177,187,198 
+  ...ouponView.vue |    78.7 |    67.41 |   73.07 |   88.23 | ...30,142,168,179 
+  ...anageView.vue |   72.81 |     60.6 |   73.17 |   74.15 | ...65-171,176-181 
+-------------------|---------|----------|---------|---------|-------------------
