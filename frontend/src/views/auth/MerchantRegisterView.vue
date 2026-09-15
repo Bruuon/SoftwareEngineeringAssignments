@@ -15,14 +15,14 @@
               <span class="logo-text">商家入驻</span>
             </div>
 
-            <el-form :model="form" label-width="0" class="register-form">
-              <el-form-item>
-                <el-input v-model="form.phone" placeholder="请输入手机号" size="large">
+            <el-form :model="form" :rules="rules" ref="formRef" label-width="0" class="register-form">
+              <el-form-item prop="phone">
+                <el-input v-model="form.phone" placeholder="请输入 11 位手机号" size="large">
                   <template #prefix><el-icon><Phone /></el-icon></template>
                 </el-input>
               </el-form-item>
 
-              <el-form-item>
+              <el-form-item prop="password">
                 <el-input
                   v-model="form.password"
                   type="password"
@@ -34,13 +34,13 @@
                 </el-input>
               </el-form-item>
 
-              <el-form-item>
+              <el-form-item prop="merchantName">
                 <el-input v-model="form.merchantName" placeholder="请输入商家名称" size="large">
                   <template #prefix><el-icon><Shop /></el-icon></template>
                 </el-input>
               </el-form-item>
 
-              <el-form-item>
+              <el-form-item prop="contactName">
                 <el-input v-model="form.contactName" placeholder="请输入联系人姓名" size="large">
                   <template #prefix><el-icon><User /></el-icon></template>
                 </el-input>
@@ -70,6 +70,7 @@ import request from '@/utils/request'
 
 const router = useRouter()
 const loading = ref(false)
+const formRef = ref(null)
 
 const form = reactive({
   phone: '',
@@ -78,11 +79,36 @@ const form = reactive({
   contactName: ''
 })
 
+const rules = {
+  phone: [
+    { required: true, message: '请输入手机号', trigger: 'blur' },
+    {
+      validator: (rule, value, callback) => {
+        if (!value) return callback()
+        const ok = /^1[3-9]\d{9}$/.test(value.trim())
+        ok ? callback() : callback(new Error('请输入 11 位手机号'))
+      },
+      trigger: 'blur'
+    }
+  ],
+  password: [
+    { required: true, message: '请输入密码', trigger: 'blur' },
+    { min: 6, max: 20, message: '密码长度必须在 6-20 位之间', trigger: 'blur' }
+  ],
+  merchantName: [
+    { required: true, message: '请输入商家名称', trigger: 'blur' }
+  ],
+  contactName: [
+    { required: true, message: '请输入联系人姓名', trigger: 'blur' }
+  ]
+}
+
 const handleSubmit = async () => {
-  if (!form.phone.trim()) return ElMessage.warning('请输入手机号')
-  if (!form.password || form.password.length < 6) return ElMessage.warning('密码至少6位')
-  if (!form.merchantName.trim()) return ElMessage.warning('请输入商家名称')
-  if (!form.contactName.trim()) return ElMessage.warning('请输入联系人姓名')
+  try {
+    await formRef.value.validate()
+  } catch {
+    return
+  }
 
   loading.value = true
   try {

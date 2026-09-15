@@ -48,15 +48,15 @@
     </el-table>
 
     <el-dialog v-model="dialogVisible" :title="editId ? '修改店铺' : '创建店铺'" width="500px">
-      <el-form :model="form" label-width="80px">
-        <el-form-item label="店铺名称">
+      <el-form :model="form" :rules="rules" ref="formRef" label-width="80px">
+        <el-form-item label="店铺名称" prop="shopName">
           <el-input v-model="form.shopName" />
         </el-form-item>
-        <el-form-item label="地址">
+        <el-form-item label="地址" prop="address">
           <el-input v-model="form.address" />
         </el-form-item>
-        <el-form-item label="联系电话">
-          <el-input v-model="form.phone" />
+        <el-form-item label="联系电话" prop="phone">
+          <el-input v-model="form.phone" placeholder="请输入 11 位手机号" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -76,7 +76,24 @@ const shops = ref([])
 const loading = ref(false)
 const dialogVisible = ref(false)
 const editId = ref(null)
+const formRef = ref(null)
 const form = reactive({ shopName: '', address: '', phone: '' })
+
+const rules = {
+  shopName: [{ required: true, message: '请输入店铺名称', trigger: 'blur' }],
+  address: [{ required: true, message: '请输入地址', trigger: 'blur' }],
+  phone: [
+    { required: true, message: '请输入联系电话', trigger: 'blur' },
+    {
+      validator: (rule, value, callback) => {
+        if (!value) return callback()
+        const ok = /^1[3-9]\d{9}$/.test(value.trim())
+        ok ? callback() : callback(new Error('请输入 11 位手机号'))
+      },
+      trigger: 'blur'
+    }
+  ]
+}
 
 const auditText = (s) => ['待审核', '已通过', '已拒绝'][s] ?? '未知'
 const auditTagType = (s) => ['warning', 'success', 'danger'][s] ?? 'info'
@@ -107,10 +124,16 @@ const openDialog = (row) => {
     form.phone = ''
   }
   dialogVisible.value = true
+  formRef.value?.clearValidate()
 }
 
 const handleSubmit = async () => {
-  if (!form.shopName.trim()) return ElMessage.warning('请输入店铺名称')
+  try {
+    await formRef.value.validate()
+  } catch {
+    return
+  }
+
   try {
     if (editId.value) {
       await updateShop(editId.value, form)
