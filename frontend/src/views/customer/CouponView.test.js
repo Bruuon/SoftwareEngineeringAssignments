@@ -56,6 +56,7 @@ async function mountView() {
       stubs: {
         ElButton: {
           props: ['disabled'],
+          emits: ['click'],
           template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
         },
         ElCard: { template: '<section><slot /></section>' },

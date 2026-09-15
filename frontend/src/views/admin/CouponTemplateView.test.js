@@ -43,7 +43,7 @@ const RowScope = {
     return { row: this.row }
   },
   render() {
-    return h('div', this.$slots.default())
+    return h('div', { 'data-row': this.row.id }, this.$slots.default())
   },
 }
 
@@ -73,6 +73,7 @@ async function mountView() {
         ElTag: { template: '<span><slot /></span>' },
         ElButton: {
           props: ['disabled'],
+          emits: ['click'],
           template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
         },
         ElDialog: { template: '<div><slot /><slot name="footer" /></div>' },
@@ -156,13 +157,16 @@ describe('CouponTemplateView', () => {
 
     const wrapper = await mountView()
     await flushPromises()
-    const pause = button(wrapper, '暂停')
-    const end = button(wrapper, '结束')
+    const activeRow = () => wrapper.find('[data-row="12"]')
+    const pause = activeRow().findAll('button').find((item) => item.text().includes('暂停'))
     expect(pause).toBeTruthy()
-    expect(end).toBeTruthy()
-    if (!pause || !end) return
+    if (!pause) return
     await pause.trigger('click')
     await flushPromises()
+    // 状态变更后列表重新加载，按钮要重新查找
+    const end = activeRow().findAll('button').find((item) => item.text().includes('结束'))
+    expect(end).toBeTruthy()
+    if (!end) return
     await end.trigger('click')
     await flushPromises()
 

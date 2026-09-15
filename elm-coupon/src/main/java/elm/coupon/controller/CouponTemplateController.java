@@ -20,12 +20,17 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 红包模板（运营后台）。
  *
  *   POST /api/v1/coupon-templates              新建（草稿）
+ *   GET  /api/v1/coupon-templates?status=      运营列表
+ *   GET  /api/v1/coupon-templates/claimable    领券中心（任意登录用户）
  *   GET  /api/v1/coupon-templates/{id}         详情
  *   PUT  /api/v1/coupon-templates/{id}/status  上线 / 暂停 / 结束
  *
@@ -43,6 +48,18 @@ public class CouponTemplateController {
     public ResponseEntity<Result<CouponTemplate>> create(@RequestBody CreateTemplateDTO dto) {
         requireAdmin();
         return ResponseEntity.status(HttpStatus.CREATED).body(Result.success(templateService.create(dto)));
+    }
+
+    @GetMapping
+    public ResponseEntity<Result<List<CouponTemplate>>> list(@RequestParam(required = false) Integer status) {
+        requireAdmin();
+        return ResponseEntity.ok(Result.success(templateService.list(status)));
+    }
+
+    /** 顾客能看到的只有"生效中且有余量"，不做角色限制 */
+    @GetMapping("/claimable")
+    public ResponseEntity<Result<List<CouponTemplate>>> listClaimable() {
+        return ResponseEntity.ok(Result.success(templateService.listClaimable()));
     }
 
     @GetMapping("/{id}")

@@ -7,6 +7,7 @@ vi.mock('../views/auth/MerchantRegisterView.vue', () => ({ default: { template: 
 vi.mock('../layouts/CustomerLayout.vue', () => ({ default: { template: '<router-view />' } }))
 vi.mock('../layouts/MerchantLayout.vue', () => ({ default: { template: '<router-view />' } }))
 vi.mock('../layouts/AdminLayout.vue', () => ({ default: { template: '<router-view />' } }))
+vi.mock('../views/admin/CouponTemplateView.vue', () => ({ default: { template: '<div>coupon templates</div>' } }))
 
 import router from './index'
 
