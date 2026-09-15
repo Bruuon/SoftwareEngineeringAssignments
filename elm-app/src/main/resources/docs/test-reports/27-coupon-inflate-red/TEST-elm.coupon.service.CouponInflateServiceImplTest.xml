@@ -56,7 +56,7 @@
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="61.0"/>
     <property name="maven.test.failure.ignore" value="true"/>
-    <property name="DB_PASSWORD" value="Ml424242"/>
+    <property name="DB_PASSWORD" value="***"/>
   </properties>
   <testcase name="inflate_rejectsMissing" classname="elm.coupon.service.CouponInflateServiceImplTest" time="0.05">
     <failure message="Unexpected exception type thrown ==&gt; expected: &lt;elm.common.exception.NotFoundException&gt; but was: &lt;java.lang.UnsupportedOperationException&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==> expected: <elm.common.exception.NotFoundException> but was: <java.lang.UnsupportedOperationException>

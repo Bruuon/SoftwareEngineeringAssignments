@@ -76,10 +76,11 @@ const handleLogout = () => {
 .admin-layout {
   display: flex;
   min-height: 100vh;
+  background: var(--app-bg);
 }
 .sidebar {
-  width: 200px;
-  background: #2b2f3a;
+  width: 216px;
+  background: #202634;
   color: #fff;
   display: flex;
   flex-direction: column;
@@ -89,39 +90,42 @@ const handleLogout = () => {
   height: 100vh;
 }
 .logo {
-  padding: 20px 16px;
+  padding: 22px 18px;
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 18px;
   font-weight: bold;
-  border-bottom: 1px solid #3a3f4b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 .logo-icon {
   font-size: 24px;
 }
 .menu {
   flex: 1;
-  padding: 12px 0;
+  padding: 14px 10px;
+  overflow-y: auto;
 }
 .menu-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 20px;
-  color: #c0c4cc;
+  gap: 11px;
+  padding: 12px 14px;
+  color: #c8ced8;
   text-decoration: none;
   font-size: 14px;
+  border-radius: 10px;
   transition: all 0.2s;
 }
 .menu-item:hover {
-  background: #3a3f4b;
+  background: #303746;
   color: #fff;
 }
 .menu-item.active {
-  background: #ffc200;
+  background: #ffc928;
   color: #2b2f3a;
   font-weight: bold;
+  box-shadow: 0 8px 18px rgba(246, 177, 0, 0.2);
 }
 .icon {
   font-size: 16px;
@@ -130,18 +134,18 @@ const handleLogout = () => {
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: #f6f7f9;
+  background: var(--app-bg);
   min-width: 0;
   min-height: 100vh;
 }
 .topbar {
-  height: 60px;
+  min-height: 66px;
   background: #fff;
-  border-bottom: 1px solid #e8e8e8;
+  border-bottom: 1px solid var(--app-border);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 24px;
+  padding: 0 28px;
   flex-shrink: 0;
   position: sticky;
   top: 0;
@@ -149,7 +153,8 @@ const handleLogout = () => {
 }
 .topbar h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
+  color: var(--app-text);
 }
 .user-area {
   display: flex;
@@ -159,10 +164,57 @@ const handleLogout = () => {
 }
 .content {
   flex: 1;
-  padding: 24px;
+  width: 100%;
+  max-width: 1260px;
+  padding: 28px;
+  margin: 0 auto;
   overflow-y: auto;
 }
 :deep(.el-card) {
-  border-radius: 8px;
+  border-radius: var(--app-radius);
+}
+
+@media (max-width: 768px) {
+  .admin-layout {
+    display: block;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: auto;
+    z-index: 20;
+  }
+
+  .logo {
+    padding: 14px 16px 10px;
+  }
+
+  .menu {
+    display: flex;
+    gap: 8px;
+    padding: 0 12px 12px;
+    overflow-x: auto;
+  }
+
+  .menu-item {
+    flex: 0 0 auto;
+    padding: 9px 12px;
+    white-space: nowrap;
+  }
+
+  .topbar {
+    min-height: 58px;
+    padding: 0 16px;
+  }
+
+  .topbar h2 {
+    font-size: 18px;
+  }
+
+  .content {
+    padding: 16px;
+  }
 }
 </style>

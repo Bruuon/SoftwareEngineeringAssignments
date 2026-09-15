@@ -15,16 +15,16 @@ git 历史里成对的 `test:` / `feat:` 提交就是测试早于业务代码的
 
 ## 二、测试统计
 
-**后端 54 个测试类、754 条用例，0 失败 0 错误 0 跳过，全量耗时约 6 分钟。**
+**后端 58 个测试类、796 条用例，0 失败 0 错误 0 跳过，全量耗时约 6 分钟。**
 
 | 模块 | 测试类 | 用例 | 覆盖内容 |
 | --- | --- | --- | --- |
 | elm-common | 5 | 24 | 统一返回、分页参数、全局异常、登录过滤器、上下文 |
 | elm-account | 4 | 92 | 注册登录、个人信息、商家入驻与审核治理、收货地址 |
-| elm-shop | 7 | 191 | 分类、菜品与口味、套餐、店铺状态与配送配置 |
+| elm-shop | 8 | 204 | 分类、菜品与口味、套餐、店铺状态与配送配置、店铺变更审核 |
 | elm-trade | 3 | 94 | 购物车、订单创建与查询、商家接单派送 |
 | elm-coupon | 11 | 134 | 模板、发放、优惠规则、膨胀策略、出资分摊、过期召回 |
-| elm-app | 24 | 219 | Controller 切片测试 + 真库集成测试 |
+| elm-app | 27 | 248 | Controller 切片测试 + 真库集成测试 |
 
 **前端 21 个测试文件、152 条用例，全部通过**（Vitest + @vue/test-utils，`npm run test`）。
 
@@ -34,21 +34,22 @@ git 历史里成对的 `test:` / `feat:` 提交就是测试早于业务代码的
 
 JaCoCo 聚合报告 `elm-app/target/site/jacoco-aggregate/index.html`。统计范围已排除实体、DTO、VO、常量、配置、Mapper 接口等无逻辑代码，只算真正有分支的业务代码：
 
-| 指标 | 覆盖率 |
-| --- | --- |
-| 指令 | 95.8% |
-| 行 | 96.3% |
-| 分支 | 83.7% |
+| 口径（作业《八、客观量化验收标准》） | 行 | 分支 | 方法 | 目标 |
+| --- | --- | --- | --- | --- |
+| 核心业务接口（Controller 层） | **100%** (238/238) | **100%** (108/108) | **100%** (86/86) | 100% ✅ |
+| 关键业务方法（ServiceImpl 层） | 96.5% (1744/1808) | 83.8% | 98.9% | ≥90% ✅ |
+| 后端整体 | 96.5% (2261/2342) | 83.7% | 97.0% | >95% ✅ |
 
-**核心接口层：16 个 Controller 中 15 个行覆盖 100%**，仅 `CouponTemplateController` 为 97.0%。Service 层核心类：`MerchantServiceImpl` 100%、`DishServiceImpl` 97.6%、`OrderServiceImpl` 95.1%、`CartServiceImpl` 94.7%、`SetmealServiceImpl` 94.4%、`ShopServiceImpl` 89.1%，红包模块方法覆盖 100%。
+复核命令：`python3 docs/tools/acceptance-metrics.py`（只读 JaCoCo 与 surefire 原始报告，不做加权）。
+
+**17 个 Controller 的行覆盖与分支覆盖全部 100%**——异常、权限、空值等边界分支逐条覆盖，作业要求的"边界场景全覆盖"已达成。Service 层核心类：`MerchantServiceImpl` 100%、`DishServiceImpl` 97.6%、`OrderServiceImpl` 95.1%、`CartServiceImpl` 94.7%、`SetmealServiceImpl` 94.4%、`ShopServiceImpl` 89.1%，红包模块方法覆盖 100%。
 
 ## 四、已知缺口
 
-| 类 | 行覆盖 | 说明 |
-| --- | --- | --- |
-| `ShopServiceImpl` | 89.1% | 店铺状态流转的少数异常组合分支未穷举 |
-| `CouponTemplateController` | 97.0% | 模板列表的一条筛选分支未覆盖 |
-| `TaskRules` / `PageResult` | 44.4% / 50.0% | 供扩展预留、当前无人调用的重载方法 |
+| 类 | 说明 |
+| --- | --- |
+| Service 层分支 83.8% | 参数组合的少数异常路径未穷举，行覆盖已 96.5% |
+| `TaskRules` / `PageResult` | 供扩展预留、当前无人调用的重载方法 |
 
 分支覆盖 83.7% 低于行覆盖，缺口集中在上述 Service 的参数组合分支。前端管理端与登录注册相关的几个视图仍以手工验收为主，没有组件测试。
 

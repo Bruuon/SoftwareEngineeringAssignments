@@ -195,32 +195,27 @@ onMounted(loadAddresses)
 
 <style scoped>
 .page {
-  min-height: 100vh;
-  background: #f6f7f9;
-  padding: 24px;
+  min-height: 100%;
 }
 .header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
-  max-width: 1200px;
-  margin: 0 auto 24px;
+  margin: 0 0 22px;
 }
 .header h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
 }
 .header p {
   margin: 8px 0 0;
-  color: #606266;
+  color: var(--app-muted);
 }
 .content {
-  max-width: 1200px;
-  margin: 0 auto;
   display: grid;
   grid-template-columns: 360px 1fr;
-  gap: 16px;
+  gap: 18px;
 }
 .form-card h2 {
   margin: 0 0 16px;
@@ -232,9 +227,11 @@ onMounted(loadAddresses)
   gap: 16px;
 }
 .state {
-  padding: 24px;
+  padding: 34px;
   text-align: center;
-  color: #606266;
+  color: var(--app-muted);
+  background: #fff;
+  border-radius: var(--app-radius);
 }
 .error,
 .validation {
@@ -256,7 +253,7 @@ onMounted(loadAddresses)
 }
 .address-main p {
   margin: 10px 0 0;
-  color: #606266;
+  color: var(--app-muted);
 }
 .tag,
 .default-tag {
@@ -265,12 +262,12 @@ onMounted(loadAddresses)
   border-radius: 999px;
 }
 .tag {
-  background: #eef5ff;
-  color: #409eff;
+  background: #fff3cf;
+  color: #c47a00;
 }
 .default-tag {
-  background: #e7f8ef;
-  color: #00a870;
+  background: #eaf8ef;
+  color: #0f9860;
 }
 .address-actions {
   display: flex;
@@ -280,6 +277,10 @@ onMounted(loadAddresses)
   align-content: flex-start;
 }
 @media (max-width: 820px) {
+  .header {
+    display: block;
+  }
+
   .content,
   .address-main {
     display: block;

@@ -55,7 +55,7 @@
     <property name="java.vm.version" value="17.0.8+9-LTS-211"/>
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="61.0"/>
-    <property name="DB_PASSWORD" value="Ml424242"/>
+    <property name="DB_PASSWORD" value="***"/>
   </properties>
   <testcase name="register_成功_返回成功结果" classname="elm.service.UserServiceTest" time="0.029"/>
   <testcase name="updateCurrentUser_空昵称_不更新昵称" classname="elm.service.UserServiceTest" time="0.003"/>

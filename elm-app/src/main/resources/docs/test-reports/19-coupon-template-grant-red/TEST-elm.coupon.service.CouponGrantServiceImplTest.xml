@@ -55,7 +55,7 @@
     <property name="java.vm.version" value="17.0.8+9-LTS-211"/>
     <property name="sun.io.unicode.encoding" value="UnicodeLittle"/>
     <property name="java.class.version" value="61.0"/>
-    <property name="DB_PASSWORD" value="Ml424242"/>
+    <property name="DB_PASSWORD" value="***"/>
   </properties>
   <testcase name="claim_rejectsInactiveTemplate" classname="elm.coupon.service.CouponGrantServiceImplTest" time="0.296">
     <failure message="状态 0 不该允许领取 ==&gt; Unexpected exception type thrown ==&gt; expected: &lt;elm.common.exception.BusinessException&gt; but was: &lt;java.lang.UnsupportedOperationException&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: 状态 0 不该允许领取 ==> Unexpected exception type thrown ==> expected: <elm.common.exception.BusinessException> but was: <java.lang.UnsupportedOperationException>
