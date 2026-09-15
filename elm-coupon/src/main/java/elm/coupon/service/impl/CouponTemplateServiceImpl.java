@@ -32,6 +32,16 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
     private CouponTemplateMapper templateMapper;
 
     @Override
+    public java.util.List<CouponTemplate> list(Integer status) {
+        throw new UnsupportedOperationException("待实现");
+    }
+
+    @Override
+    public java.util.List<CouponTemplate> listClaimable() {
+        throw new UnsupportedOperationException("待实现");
+    }
+
+    @Override
     public CouponTemplate create(CreateTemplateDTO dto) {
         validate(dto);
 

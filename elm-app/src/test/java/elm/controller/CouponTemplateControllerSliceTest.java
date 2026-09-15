@@ -124,6 +124,43 @@ class CouponTemplateControllerSliceTest {
     }
 
     @Test
+    @DisplayName("管理员列表返回 200，status 参数透传给 Service")
+    void list_returns200() throws Exception {
+        CouponTemplate t = new CouponTemplate();
+        t.setId(11L);
+        t.setName("满 30 减 12");
+        when(templateService.list(TemplateStatus.ACTIVE)).thenReturn(java.util.Collections.singletonList(t));
+
+        mockMvc.perform(get("/api/v1/coupon-templates").param("status", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].name").value("满 30 减 12"));
+    }
+
+    @Test
+    @DisplayName("顾客查运营列表返回 403")
+    void list_returns403ForCustomer() throws Exception {
+        BaseContext.setCurrentUser(new LoginUser(2L, UserRole.CUSTOMER));
+
+        mockMvc.perform(get("/api/v1/coupon-templates"))
+                .andExpect(status().isForbidden());
+        verify(templateService, never()).list(any());
+    }
+
+    @Test
+    @DisplayName("顾客查领券中心返回 200")
+    void listClaimable_returns200ForCustomer() throws Exception {
+        BaseContext.setCurrentUser(new LoginUser(2L, UserRole.CUSTOMER));
+        CouponTemplate t = new CouponTemplate();
+        t.setId(12L);
+        t.setName("新人无门槛 5 元");
+        when(templateService.listClaimable()).thenReturn(java.util.Collections.singletonList(t));
+
+        mockMvc.perform(get("/api/v1/coupon-templates/claimable"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].id").value(12));
+    }
+
+    @Test
     @DisplayName("查询模板返回 200")
     void get_returns200() throws Exception {
         CouponTemplate t = new CouponTemplate();

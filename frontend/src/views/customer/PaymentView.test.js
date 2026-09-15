@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getAddresses } from '../../api/address'
 import { getCartItems } from '../../api/cart'
 import { createOrder } from '../../api/order'
+import { getCouponOptions } from '../../api/coupon'
 
 const routerMocks = vi.hoisted(() => ({
   push: vi.fn(),
@@ -32,6 +33,15 @@ vi.mock('../../api/cart', () => ({
 vi.mock('../../api/order', () => ({
   createOrder: vi.fn(),
 }))
+
+vi.mock('../../api/coupon', () => ({
+  getCouponOptions: vi.fn(),
+}))
+
+const couponOptions = [
+  { code: 'CPN1', templateName: '满30减12', type: 2, faceValue: 12, usable: true, discount: 12, reason: null, target: 'ITEMS' },
+  { code: 'CPN2', templateName: '满50减20', type: 2, faceValue: 20, usable: false, discount: 0, reason: '还差 14 元', target: 'ITEMS' },
+]
 
 const addresses = [
   {
@@ -112,9 +122,9 @@ async function mountView() {
           template: '<input :placeholder="placeholder" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
         },
         ElRadio: {
-          props: ['label', 'modelValue'],
+          props: ['label', 'modelValue', 'disabled'],
           emits: ['update:modelValue'],
-          template: '<label><input type="radio" :value="label" :checked="modelValue === label" @change="$emit(\'update:modelValue\', label)" /><slot /></label>',
+          template: '<label><input type="radio" :value="label" :disabled="disabled" :checked="modelValue === label" @change="$emit(\'update:modelValue\', label)" /><slot /></label>',
         },
         ElRadioGroup: {
           props: ['modelValue'],
@@ -142,6 +152,7 @@ describe('PaymentView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     routerMocks.route.params.shopId = '900001'
+    getCouponOptions.mockResolvedValue([])
   })
 
   it('loads addresses and cart items on mount', async () => {
@@ -233,10 +244,14 @@ describe('PaymentView', () => {
     getCartItems.mockResolvedValue(cartGroups)
     createOrder.mockResolvedValue({ id: 990001 })
 
+    getCouponOptions.mockResolvedValue(couponOptions)
+
     const wrapper = await mountView()
     await flushPromises()
     await setInput(wrapper, '订单备注', '少放辣')
-    await setInput(wrapper, '优惠券码', 'COUPON10')
+    const couponRadio = wrapper.find('input[type="radio"][value="CPN1"]')
+    expect(couponRadio.exists()).toBe(true)
+    if (couponRadio.exists()) await couponRadio.trigger('change')
     await submitButton(wrapper).trigger('click')
     await flushPromises()
 
@@ -245,7 +260,7 @@ describe('PaymentView', () => {
       shopId: 900001,
       addressId: 900101,
       remark: '少放辣',
-      couponCode: 'COUPON10',
+      couponCode: 'CPN1',
     })
     expect(payload).not.toHaveProperty('addressBookId')
     expect(routerMocks.push).toHaveBeenCalledWith('/customer/orders/990001')
@@ -310,5 +325,59 @@ describe('PaymentView', () => {
     expect(createOrder).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain('未达起送价')
     expect(wrapper.text()).toContain('14.00')
+  })
+
+  it('loads coupon options for the shop on mount', async () => {
+    getAddresses.mockResolvedValue(addresses)
+    getCartItems.mockResolvedValue(cartGroups)
+
+    await mountView()
+    await flushPromises()
+
+    expect(getCouponOptions).toHaveBeenCalledWith(900001)
+  })
+
+  it('applies selected coupon discount to payable amount', async () => {
+    getAddresses.mockResolvedValue(addresses)
+    getCartItems.mockResolvedValue([{ ...cartGroups[0], minOrderAmount: 20, deliveryFee: 3 }])
+    getCouponOptions.mockResolvedValue(couponOptions)
+
+    const wrapper = await mountView()
+    await flushPromises()
+    const couponRadio = wrapper.find('input[type="radio"][value="CPN1"]')
+    expect(couponRadio.exists()).toBe(true)
+    if (!couponRadio.exists()) return
+    await couponRadio.trigger('change')
+
+    expect(wrapper.text()).toContain('满30减12')
+    expect(wrapper.text()).toContain('-￥12.00')
+    expect(wrapper.text()).toContain('27.00')
+  })
+
+  it('disables unusable coupon and shows the reason', async () => {
+    getAddresses.mockResolvedValue(addresses)
+    getCartItems.mockResolvedValue(cartGroups)
+    getCouponOptions.mockResolvedValue(couponOptions)
+
+    const wrapper = await mountView()
+    await flushPromises()
+    const couponRadio = wrapper.find('input[type="radio"][value="CPN2"]')
+    expect(couponRadio.exists()).toBe(true)
+    expect(couponRadio.attributes('disabled')).toBeDefined()
+    expect(wrapper.text()).toContain('还差 14 元')
+  })
+
+  it('submits without couponCode when no coupon selected', async () => {
+    getAddresses.mockResolvedValue(addresses)
+    getCartItems.mockResolvedValue(cartGroups)
+    getCouponOptions.mockResolvedValue(couponOptions)
+    createOrder.mockResolvedValue({ id: 990001 })
+
+    const wrapper = await mountView()
+    await flushPromises()
+    await submitButton(wrapper).trigger('click')
+    await flushPromises()
+
+    expect(createOrder.mock.calls[0][0].couponCode).toBeNull()
   })
 })

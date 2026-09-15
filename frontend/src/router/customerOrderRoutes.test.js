@@ -6,6 +6,7 @@ vi.mock('../views/auth/RegisterView.vue', () => ({ default: { template: '<div>re
 vi.mock('../views/auth/MerchantRegisterView.vue', () => ({ default: { template: '<div>merchant register</div>' } }))
 vi.mock('../layouts/CustomerLayout.vue', () => ({ default: { template: '<router-view />' } }))
 vi.mock('../layouts/MerchantLayout.vue', () => ({ default: { template: '<router-view />' } }))
+vi.mock('../layouts/AdminLayout.vue', () => ({ default: { template: '<router-view />' } }))
 
 import router from './index'
 
@@ -45,5 +46,18 @@ describe('customer order routes', () => {
   it('resolves /customer/orders/:id', async () => {
     await expectCustomerRoute('/customer/orders/990001', '/customer/orders/:id')
     expect(router.currentRoute.value.params.id).toBe('990001')
+  })
+
+  it('resolves /customer/coupons', async () => {
+    await expectCustomerRoute('/customer/coupons', '/customer/coupons')
+  })
+
+  it('resolves /admin/coupon-templates', async () => {
+    await router.push('/admin/coupon-templates')
+    await flushPromises()
+
+    const current = router.currentRoute.value
+    expect(current.path).toBe('/admin/coupon-templates')
+    expect(current.matched.at(0)?.path).toBe('/admin')
   })
 })

@@ -29,6 +29,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
 
 /**
  * 模板管理单元测试。
@@ -45,6 +53,48 @@ class CouponTemplateServiceImplTest {
 
     @InjectMocks
     private CouponTemplateServiceImpl templateService;
+
+    @BeforeAll
+    static void initTableInfo() {
+        MapperBuilderAssistant assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "");
+        TableInfoHelper.initTableInfo(assistant, CouponTemplate.class);
+    }
+
+    // ---------------- 列表 ----------------
+
+    @Test
+    @DisplayName("运营列表：不传状态则查全部，按 id 倒序")
+    void list_returnsAllNewestFirst() {
+        templateService.list(null);
+
+        ArgumentCaptor<LambdaQueryWrapper<CouponTemplate>> captor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(templateMapper).selectList(captor.capture());
+        String sql = captor.getValue().getTargetSql().toLowerCase();
+        assertFalse(sql.contains("status"));
+        assertTrue(sql.contains("order by id desc"));
+    }
+
+    @Test
+    @DisplayName("运营列表：传状态则按状态过滤")
+    void list_filtersByStatus() {
+        templateService.list(TemplateStatus.ACTIVE);
+
+        ArgumentCaptor<LambdaQueryWrapper<CouponTemplate>> captor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(templateMapper).selectList(captor.capture());
+        assertTrue(captor.getValue().getTargetSql().toLowerCase().contains("status = ?"));
+    }
+
+    @Test
+    @DisplayName("领券中心：只列生效中且剩余库存大于 0 的模板")
+    void listClaimable_onlyActiveWithStock() {
+        templateService.listClaimable();
+
+        ArgumentCaptor<LambdaQueryWrapper<CouponTemplate>> captor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
+        verify(templateMapper).selectList(captor.capture());
+        String sql = captor.getValue().getTargetSql().toLowerCase();
+        assertTrue(sql.contains("status = ?"));
+        assertTrue(sql.contains("remaining_stock > ?"));
+    }
 
     // ---------------- 创建：正常 ----------------
 
