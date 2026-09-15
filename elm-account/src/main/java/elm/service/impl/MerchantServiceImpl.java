@@ -33,6 +33,9 @@ public class MerchantServiceImpl implements MerchantService {
         if (dto.getPhone() == null || dto.getPhone().trim().isEmpty()) {
             throw new ParamException("手机号不能为空");
         }
+        if (!dto.getPhone().trim().matches("^1[3-9]\\d{9}$")) {
+            throw new ParamException("手机号格式不正确，应为 11 位手机号");
+        }
         if (dto.getPassword() == null || dto.getPassword().length() < 6 || dto.getPassword().length() > 20) {
             throw new ParamException("密码长度必须在6-20位之间");
         }

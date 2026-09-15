@@ -64,9 +64,13 @@ function mountView() {
         ElTable,
         ElTableColumn,
         ElTag: { template: '<span><slot /></span>' },
-        ElButton: { template: '<button @click="$emit(\'click\')"><slot /></button>' },
+        ElButton: { emits: ['click'], template: '<button @click="$emit(\'click\')"><slot /></button>' },
         ElDialog: { template: '<div><slot /><slot name="footer" /></div>' },
-        ElForm: { template: '<form @submit.prevent><slot /></form>' },
+        // 页面会调 formRef.validate / clearValidate，stub 要有这两个方法
+        ElForm: {
+          template: '<form @submit.prevent><slot /></form>',
+          methods: { validate: () => Promise.resolve(true), clearValidate: () => {} },
+        },
         ElFormItem: {
           props: ['label'],
           template: '<label :data-label="label"><slot /></label>',

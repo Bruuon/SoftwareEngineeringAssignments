@@ -16,7 +16,7 @@
             <el-input v-model="form.consignee" placeholder="收货人" />
           </el-form-item>
           <el-form-item>
-            <el-input v-model="form.phone" placeholder="手机号" />
+            <el-input v-model="form.phone" placeholder="请输入 11 位手机号" />
           </el-form-item>
           <el-form-item>
             <el-input v-model="form.region" placeholder="所在地区" />
@@ -128,7 +128,11 @@ const resetForm = () => {
 const validateForm = () => {
   const messages = []
   if (!form.consignee.trim()) messages.push('请填写收货人')
-  if (!form.phone.trim()) messages.push('请填写手机号')
+  if (!form.phone.trim()) {
+    messages.push('请填写手机号')
+  } else if (!/^1[3-9]\d{9}$/.test(form.phone.trim())) {
+    messages.push('请输入 11 位手机号')
+  }
   if (!form.addressDetail.trim()) messages.push('请填写详细地址')
   validationMessages.value = messages
   return messages.length === 0

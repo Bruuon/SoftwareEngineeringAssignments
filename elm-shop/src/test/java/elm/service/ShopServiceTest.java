@@ -66,8 +66,7 @@ public class ShopServiceTest {
         ShopCreateDTO dto = new ShopCreateDTO();
         dto.setShopName("TestShop");
         dto.setAddress("Beijing Chaoyang");
-        dto.setPhone("010-88888888");
-
+        dto.setPhone("13900139000");
         when(shopMapper.insert(any())).thenAnswer(invocation -> {
             Shop shop = invocation.getArgument(0);
             shop.setId(1L);
@@ -759,7 +758,7 @@ public class ShopServiceTest {
         shop.setMerchantId(1L);
         shop.setShopName("旧名");
         shop.setAddress("旧地址");
-        shop.setPhone("010-1111");
+        shop.setPhone("13900139000");
         shop.setAuditStatus(1);
         shop.setBusinessStatus(1);
 
@@ -767,14 +766,14 @@ public class ShopServiceTest {
         when(shopMapper.updateById(any())).thenReturn(1);
 
         ShopUpdateDTO dto = new ShopUpdateDTO();
-        dto.setPhone("010-2222");
+        dto.setPhone("13900139001");
 
         shopService.updateShop(dto, 1L, 1L);
 
         verify(shopMapper).updateById(argThat(s ->
                 s.getAuditStatus() == 1 &&
                 s.getBusinessStatus() == 1 &&
-                s.getPhone().equals("010-2222")
+                s.getPhone().equals("13900139001")
         ));
     }
 
@@ -793,7 +792,7 @@ public class ShopServiceTest {
         when(shopMapper.updateById(any())).thenReturn(1);
 
         ShopUpdateDTO dto = new ShopUpdateDTO();
-        dto.setPhone("010-3333");
+        dto.setPhone("13900139002");
 
         shopService.updateShop(dto, 1L, 1L);
 
@@ -802,6 +801,53 @@ public class ShopServiceTest {
                 s.getBusinessStatus() == 0 &&
                 s.getRejectReason() == null
         ));
+    }
+
+        @Test
+    @DisplayName("创建店铺电话格式不正确抛 ParamException")
+    void createShop_invalidPhone_throwsParamException() {
+        ShopCreateDTO dto = new ShopCreateDTO();
+        dto.setShopName("测试店铺");
+        dto.setPhone("abc");
+
+        assertThrows(ParamException.class, () -> shopService.createShop(dto, 1L));
+        verify(shopMapper, never()).insert(any());
+    }
+
+    @Test
+    @DisplayName("创建店铺手机号合法")
+    void createShop_validMobilePhone_success() {
+        ShopCreateDTO dto = new ShopCreateDTO();
+        dto.setShopName("测试店铺");
+        dto.setPhone("13900139000");
+
+        when(shopMapper.insert(any())).thenAnswer(inv -> {
+            Shop s = inv.getArgument(0);
+            s.setId(1L);
+            return 1;
+        });
+
+        assertDoesNotThrow(() -> shopService.createShop(dto, 1L));
+    }
+
+    
+
+    @Test
+    @DisplayName("修改店铺电话格式不正确抛 ParamException")
+    void updateShop_invalidPhone_throwsParamException() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setMerchantId(1L);
+        shop.setAuditStatus(1);
+        shop.setBusinessStatus(1);
+
+        when(shopMapper.selectById(1L)).thenReturn(shop);
+
+        ShopUpdateDTO dto = new ShopUpdateDTO();
+        dto.setPhone("abc");
+
+        assertThrows(ParamException.class, () -> shopService.updateShop(dto, 1L, 1L));
+        verify(shopMapper, never()).updateById(any());
     }
     
 }

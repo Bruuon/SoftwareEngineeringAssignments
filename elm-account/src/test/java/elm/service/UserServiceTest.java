@@ -244,4 +244,30 @@ public class UserServiceTest {
             user.getNickname().equals("测试用户")
         ));
     }
+
+        @Test
+    @DisplayName("注册手机号格式不正确抛出 ParamException")
+    void register_手机号格式不正确_抛出ParamException() {
+        RegisterDTO dto = new RegisterDTO();
+        dto.setPhone("abc");
+        dto.setPassword("123456");
+        dto.setNickname("测试用户");
+
+        assertThrows(ParamException.class, () -> userService.register(dto));
+        verify(userMapper, never()).insert(any());
+        verify(userMapper, never()).selectOne(any());
+    }
+
+    @Test
+    @DisplayName("注册手机号第二位为 2 抛出 ParamException")
+    void register_手机号第二位为2_抛出ParamException() {
+        RegisterDTO dto = new RegisterDTO();
+        dto.setPhone("12345678901");
+        dto.setPassword("123456");
+        dto.setNickname("测试用户");
+
+        assertThrows(ParamException.class, () -> userService.register(dto));
+        verify(userMapper, never()).insert(any());
+        verify(userMapper, never()).selectOne(any());
+    }
 }

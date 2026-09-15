@@ -37,6 +37,9 @@ public class ShopServiceImpl implements ShopService {
             throw new ParamException("店铺名称不能为空");
         }
 
+        // 校验电话格式
+        validatePhone(dto.getPhone());
+
         Shop shop = new Shop();
         shop.setMerchantId(merchantId);
         shop.setShopName(dto.getShopName().trim());
@@ -49,6 +52,20 @@ public class ShopServiceImpl implements ShopService {
         shopMapper.insert(shop);
         return shop.getId();
     }
+
+    /**
+     * 校验联系电话格式：必须是 11 位手机号
+     */
+    private void validatePhone(String phone) {
+        if (phone == null || phone.trim().isEmpty()) {
+            return;
+        }
+        String trimmed = phone.trim();
+        if (!trimmed.matches("^1[3-9]\\d{9}$")) {
+            throw new ParamException("联系电话格式不正确，应为 11 位手机号");
+        }
+    }
+
 
         @Override
     public void updateShop(ShopUpdateDTO dto, Long shopId, Long merchantId) {
@@ -66,6 +83,12 @@ public class ShopServiceImpl implements ShopService {
             shop.setAddress(dto.getAddress().trim());
             nameOrAddressChanged = true;
         }
+
+        if (dto.getPhone() != null && !dto.getPhone().trim().isEmpty()) {
+            validatePhone(dto.getPhone());   // 校验电话格式
+            shop.setPhone(dto.getPhone().trim());
+        }
+
         if (dto.getPhone() != null && !dto.getPhone().trim().isEmpty()) {
             shop.setPhone(dto.getPhone().trim());
         }
@@ -365,4 +388,6 @@ public class ShopServiceImpl implements ShopService {
 
         return toListItemDTO(shop);
     }
+
+
 }

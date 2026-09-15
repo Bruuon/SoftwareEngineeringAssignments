@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 public class AddressBookServiceImpl implements AddressBookService {
 
     /** 中国大陆手机号：1 开头共 11 位 */
-    private static final Pattern PHONE = Pattern.compile("^1\\d{10}$");
+    private static final Pattern PHONE = Pattern.compile("^1[3-9]\\d{9}$");
 
     private static final int DEFAULT_YES = 1;
     private static final int DEFAULT_NO = 0;
