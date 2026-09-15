@@ -1,0 +1,73 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend
+
+ ✓ src/api/customerShop.test.js (4 tests) 25ms
+ ✓ src/api/cart.test.js (5 tests) 24ms
+ ✓ src/api/coupon.test.js (10 tests) 35ms
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/views/customer/ShopListView.test.js (5 tests) 612ms
+   ✓ ShopListView (5)
+     ✓ loads open shops on mount 302ms
+ ✓ src/views/customer/OrderDetailView.test.js (5 tests) 980ms
+   ✓ OrderDetailView (5)
+     ✓ loads order detail by route id on mount 760ms
+ ✓ src/views/customer/OrderListView.test.js (5 tests) 569ms
+   ✓ OrderListView (5)
+     ✓ loads orders with the first page params on mount 367ms
+ ✓ src/utils/request.test.js (3 tests) 123ms
+ ✓ src/views/merchant/ShopManageView.test.js (3 tests) 928ms
+   ✓ ShopManageView (3)
+     ✓ shows min order amount and delivery fee fields in dialog 650ms
+ ✓ src/views/customer/CartView.test.js (16 tests) 1114ms
+   ✓ CartView (16)
+     ✓ loads cart items on mount 370ms
+ ✓ src/views/customer/CouponView.test.js (9 tests) 990ms
+   ✓ CouponView (9)
+     ✓ loads unused coupons and claimable templates on mount 378ms
+ ✓ src/views/customer/AddressView.test.js (7 tests) 1096ms
+   ✓ AddressView (7)
+     ✓ loads addresses on mount 418ms
+ ✓ src/views/admin/CouponTemplateView.test.js (5 tests) 1325ms
+   ✓ CouponTemplateView (5)
+     ✓ lists templates on mount with amounts in yuan 623ms
+ ✓ src/views/customer/PaymentView.test.js (16 tests) 2126ms
+   ✓ PaymentView (16)
+     ✓ loads addresses and cart items on mount 1089ms
+ ✓ src/router/customerOrderRoutes.test.js (7 tests) 1516ms
+   ✓ customer order routes (7)
+     ✓ resolves /customer/address 1339ms
+ ✓ src/api/address.test.js (6 tests) 16ms
+ ✓ tests/environment.test.js (1 test) 15ms
+ ✓ src/api/order.test.js (3 tests) 12ms
+ ✓ src/views/customer/ShopDetailView.test.js (8 tests) 227ms
+
+ Test Files  18 passed (18)
+      Tests  118 passed (118)
+   Start at  15:35:12
+   Duration  23.06s (environment 79%, import 9%, transform 6%, tests 5%, worker 1%)
+
+Environment  jsdom was created 18 times · 177.29s total, 79% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+JUNIT report written to C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend/docs/test-reports/06-coupon-green/TEST-vitest.xml

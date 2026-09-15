@@ -23,6 +23,10 @@
           <span class="icon">📍</span>
           <span>收货地址</span>
         </router-link>
+        <router-link to="/customer/coupons" class="menu-item" active-class="active">
+          <span class="icon">🧧</span>
+          <span>我的红包</span>
+        </router-link>
       </nav>
     </aside>
 
@@ -55,7 +59,8 @@ const pageTitle = computed(() => {
     '/customer/shops': '浏览店铺',
     '/customer/cart': '购物车',
     '/customer/orders': '我的订单',
-    '/customer/address': '收货地址'
+    '/customer/address': '收货地址',
+    '/customer/coupons': '我的红包'
   }
   return map[route.path] || '顾客端'
 })

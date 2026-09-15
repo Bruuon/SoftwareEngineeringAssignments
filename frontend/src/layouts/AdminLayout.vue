@@ -19,6 +19,10 @@
           <span class="icon">⚙️</span>
           <span>账号治理</span>
         </router-link>
+        <router-link to="/admin/coupon-templates" class="menu-item" active-class="active">
+          <span class="icon">🧧</span>
+          <span>红包模板</span>
+        </router-link>
       </nav>
     </aside>
 
@@ -50,7 +54,8 @@ const pageTitle = computed(() => {
   const map = {
     '/admin/merchants': '商家审核',
     '/admin/shops': '店铺审核',
-    '/admin/accounts': '账号治理'
+    '/admin/accounts': '账号治理',
+    '/admin/coupon-templates': '红包模板'
   }
   return map[route.path] || '管理端'
 })

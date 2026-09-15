@@ -61,14 +61,45 @@
           <el-form-item>
             <el-input v-model="remark" placeholder="订单备注" />
           </el-form-item>
-          <el-form-item>
-            <el-input v-model="couponCode" placeholder="优惠券码" />
-          </el-form-item>
         </el-form>
+        <div class="coupon-block">
+          <h3>红包</h3>
+          <p v-if="couponOptions.length === 0" class="meta">暂无可用红包</p>
+          <div v-else class="coupon-options">
+            <el-radio v-model="couponCode" :label="NO_COUPON" class="coupon-option">不使用红包</el-radio>
+            <el-radio
+              v-for="option in couponOptions"
+              :key="option.code"
+              v-model="couponCode"
+              :label="option.code"
+              :disabled="!option.usable"
+              class="coupon-option"
+            >
+              <strong>{{ option.templateName }}</strong>
+              <span v-if="option.usable" class="ok">
+                {{ option.target === 'DELIVERY' ? '免配送费' : `-￥${formatMoney(option.discount)}` }}
+              </span>
+              <span v-else class="error">{{ option.reason }}</span>
+            </el-radio>
+          </div>
+        </div>
+        <div class="amount-row">
+          <span>商品金额</span>
+          <span>￥{{ formatMoney(currentCart?.totalAmount) }}</span>
+        </div>
+        <div class="amount-row">
+          <span>配送费</span>
+          <span>￥{{ formatMoney(currentCart?.deliveryFee) }}</span>
+        </div>
+        <div v-if="selectedCoupon" class="amount-row">
+          <span>红包优惠</span>
+          <span class="ok">-￥{{ formatMoney(selectedCoupon.discount) }}</span>
+        </div>
         <div class="total">
           <span>应付金额</span>
-          <strong>￥{{ formatMoney(currentCart?.totalAmount) }}</strong>
+          <strong>￥{{ formatMoney(payableAmount) }}</strong>
         </div>
+        <div v-if="shortAmount > 0" class="state error">未达起送价，还差 ￥{{ formatMoney(shortAmount) }}</div>
         <div v-if="submitError" class="state error">{{ submitError }}</div>
         <el-button
           type="primary"
@@ -88,6 +119,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { getAddresses } from '../../api/address'
 import { getCartItems } from '../../api/cart'
 import { createOrder } from '../../api/order'
+import { getCouponOptions } from '../../api/coupon'
 
 const route = useRoute()
 const router = useRouter()
@@ -101,14 +133,35 @@ const addresses = ref([])
 const cartGroups = ref([])
 const selectedAddressId = ref(null)
 const remark = ref('')
-const couponCode = ref('')
+const NO_COUPON = ''
+const couponCode = ref(NO_COUPON)
+const couponOptions = ref([])
 
 const currentCart = computed(() =>
   cartGroups.value.find((group) => Number(group.shopId) === shopId.value),
 )
 
+// 距起送价还差多少，<= 0 表示已达到
+const shortAmount = computed(() =>
+  Number(currentCart.value?.minOrderAmount || 0) - Number(currentCart.value?.totalAmount || 0),
+)
+
+const selectedCoupon = computed(() =>
+  couponOptions.value.find((option) => option.code === couponCode.value && option.usable) || null,
+)
+
+// 实付 = 商品 − 红包 + 配送费；免配送费券的 discount 就是配送费本身，公式不变
+const payableAmount = computed(() =>
+  Math.max(
+    0,
+    Number(currentCart.value?.totalAmount || 0)
+      - Number(selectedCoupon.value?.discount || 0)
+      + Number(currentCart.value?.deliveryFee || 0),
+  ),
+)
+
 const canSubmit = computed(() =>
-  Boolean(selectedAddressId.value && currentCart.value && currentCart.value.orderable),
+  Boolean(selectedAddressId.value && currentCart.value && currentCart.value.orderable && shortAmount.value <= 0),
 )
 
 const isDefault = (address) => address.isDefault === 1 || address.isDefault === true
@@ -127,12 +180,22 @@ const loadPage = async () => {
     addresses.value = addressList || []
     cartGroups.value = groups || []
     selectInitialAddress()
+    await loadCouponOptions()
   } catch (error) {
     loadError.value = error?.message || '确认订单加载失败'
     addresses.value = []
     cartGroups.value = []
   } finally {
     loading.value = false
+  }
+}
+
+// 红包加载失败不阻塞下单，只是没得选
+const loadCouponOptions = async () => {
+  try {
+    couponOptions.value = (await getCouponOptions(shopId.value)) || []
+  } catch {
+    couponOptions.value = []
   }
 }
 
@@ -152,6 +215,10 @@ const handleSubmit = async () => {
     submitError.value = currentCart.value?.unorderableReason || '购物车不可提交'
     return
   }
+  if (shortAmount.value > 0) {
+    submitError.value = `未达起送价，还差 ￥${formatMoney(shortAmount.value)}`
+    return
+  }
 
   submitting.value = true
   try {
@@ -159,7 +226,7 @@ const handleSubmit = async () => {
       shopId: shopId.value,
       addressId: selectedAddressId.value,
       remark: normalizeText(remark.value),
-      couponCode: normalizeText(couponCode.value),
+      couponCode: selectedCoupon.value ? selectedCoupon.value.code : null,
     })
     router.push(`/customer/orders/${order.id}`)
   } catch (error) {
@@ -266,6 +333,18 @@ h2 {
   position: sticky;
   top: 16px;
 }
+.amount-row {
+  display: flex;
+  justify-content: space-between;
+  color: #606266;
+  margin-bottom: 8px;
+}
+.coupon-block { margin-bottom: 12px; }
+.coupon-block h3 { margin: 0 0 8px; font-size: 14px; }
+.coupon-options { display: flex; flex-direction: column; gap: 6px; }
+.coupon-option { display: flex; gap: 8px; align-items: center; }
+.ok { color: #67c23a; }
+.error { color: #f56c6c; }
 .total {
   display: flex;
   justify-content: space-between;

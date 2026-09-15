@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="88" failures="9" errors="0" time="11.346874">
+    <testsuite name="src/api/address.test.js" timestamp="2026-09-15T04:58:16.961Z" hostname="JHW_X1C" tests="6" failures="0" errors="0" skipped="0" time="0.0795092">
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; creates an address" time="0.0349975">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; gets address list" time="0.0067476">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; gets address detail" time="0.0056579">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; updates an address" time="0.0061244">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; deletes an address" time="0.0016278">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; sets default address" time="0.0043904">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/cart.test.js" timestamp="2026-09-15T04:58:16.969Z" hostname="JHW_X1C" tests="5" failures="0" errors="0" skipped="0" time="0.0922504">
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; adds a cart item to /cart-items" time="0.0378886">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; gets cart items from /cart-items" time="0.0049978">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; updates cart item quantity" time="0.0064628">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; deletes one cart item" time="0.0118734">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; clears cart items by shop id" time="0.0068728">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/customerShop.test.js" timestamp="2026-09-15T04:58:16.972Z" hostname="JHW_X1C" tests="4" failures="0" errors="0" skipped="0" time="0.0943215">
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets shops with query params" time="0.0455111">
+        </testcase>
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets categories by shop id and type" time="0.0066955">
+        </testcase>
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets products by shop id with query params" time="0.0129576">
+        </testcase>
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets product detail by product id" time="0.0058828">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/order.test.js" timestamp="2026-09-15T04:58:16.975Z" hostname="JHW_X1C" tests="3" failures="0" errors="0" skipped="0" time="0.105209">
+        <testcase classname="src/api/order.test.js" name="order api contracts &gt; creates an order with addressId" time="0.0568382">
+        </testcase>
+        <testcase classname="src/api/order.test.js" name="order api contracts &gt; gets orders with query params" time="0.014906">
+        </testcase>
+        <testcase classname="src/api/order.test.js" name="order api contracts &gt; gets order detail" time="0.0062321">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/router/customerOrderRoutes.test.js" timestamp="2026-09-15T04:58:16.976Z" hostname="JHW_X1C" tests="5" failures="0" errors="0" skipped="0" time="0.4726799">
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/address" time="0.4059148">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/cart" time="0.0162693">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/checkout/:shopId" time="0.0166017">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/orders" time="0.0149503">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/orders/:id" time="0.01565">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/utils/request.test.js" timestamp="2026-09-15T04:58:16.979Z" hostname="JHW_X1C" tests="3" failures="0" errors="0" skipped="0" time="0.1105312">
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; returns data when the backend result is successful" time="0.0438103">
+        </testcase>
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; throws the backend message when the business result fails" time="0.0462256">
+        </testcase>
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; returns null for a 204 response" time="0.0080831">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/AddressView.test.js" timestamp="2026-09-15T04:58:16.981Z" hostname="JHW_X1C" tests="7" failures="0" errors="0" skipped="0" time="1.3295321">
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; loads addresses on mount" time="0.5140809">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; shows address list" time="0.1326768">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; shows empty and failure states" time="0.1662088">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; creates an address and reloads addresses after success" time="0.2852218">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; sets default address and reloads addresses after success" time="0.0761162">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; deletes an address and reloads addresses after success" time="0.081975">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; validates required fields before creating an address" time="0.0599077">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/CartView.test.js" timestamp="2026-09-15T04:58:16.985Z" hostname="JHW_X1C" tests="16" failures="2" errors="0" skipped="0" time="1.390775">
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; loads cart items on mount" time="0.409889">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows cart shop, product, quantity and total amount" time="0.0898571">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; updates item quantity" time="0.2824128">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; deletes one item" time="0.1052527">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; clears a shop cart" time="0.0741527">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; reloads cart after update, delete or clear succeeds" time="0.1161258">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows empty cart message" time="0.0178904">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows an error message when loading cart fails" time="0.0144121">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows unorderable reason when shop cannot receive orders" time="0.0247415">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows checkout action for an orderable shop cart" time="0.0289025">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; navigates to checkout for the selected shop" time="0.0301867">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; does not allow checkout for an unorderable shop cart" time="0.0262455">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; does not show checkout action for an empty cart" time="0.0217831">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows delivery fee and min order amount" time="0.0593773">
+            <failure message="expected &apos;我的购物车按店铺管理已选商品返回演示轻食店可下单清空商品招牌牛肉饭单价：￥…&apos; to contain &apos;配送费&apos;" type="AssertionError">
+AssertionError: expected &apos;我的购物车按店铺管理已选商品返回演示轻食店可下单清空商品招牌牛肉饭单价：￥…&apos; to contain &apos;配送费&apos;
+
+Expected: &quot;配送费&quot;
+Received: &quot;我的购物车按店铺管理已选商品返回演示轻食店可下单清空商品招牌牛肉饭单价：￥18.00小计：￥36.00数量：2删除总金额：￥36.00 去结算&quot;
+
+ ❯ src/views/customer/CartView.test.js:256:28
+            </failure>
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; does not allow checkout below min order amount" time="0.0478628">
+            <failure message="expected undefined to be defined" type="AssertionError">
+AssertionError: expected undefined to be defined
+ ❯ src/views/customer/CartView.test.js:270:51
+            </failure>
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; allows checkout when reaching min order amount" time="0.023261">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/OrderDetailView.test.js" timestamp="2026-09-15T04:58:16.995Z" hostname="JHW_X1C" tests="5" failures="1" errors="0" skipped="0" time="1.6124023">
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; loads order detail by route id on mount" time="1.1803326">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; shows order, address, amount and detail items" time="0.0739342">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; shows failure message when order detail cannot load" time="0.0311385">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; returns to order list" time="0.1901496">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; shows delivery fee and payable amount" time="0.1212173">
+            <failure message="expected &apos;订单详情ORD202609140001返回订单列表订单信息订单号ORD20…&apos; to contain &apos;配送费&apos;" type="AssertionError">
+AssertionError: expected &apos;订单详情ORD202609140001返回订单列表订单信息订单号ORD20…&apos; to contain &apos;配送费&apos;
+
+Expected: &quot;配送费&quot;
+Received: &quot;订单详情ORD202609140001返回订单列表订单信息订单号ORD202609140001店铺演示轻食店状态已完成创建时间2026-09-14 18:30:00备注无收货地址张三 13900000001 上海市浦东新区 世纪大道100号商品明细招牌牛肉饭￥18.00×2￥36.00商品金额￥36.00优惠金额￥0.00实付金额￥39.00&quot;
+
+ ❯ src/views/customer/OrderDetailView.test.js:140:28
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/OrderListView.test.js" timestamp="2026-09-15T04:58:17.000Z" hostname="JHW_X1C" tests="5" failures="0" errors="0" skipped="0" time="0.7404765">
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; loads orders with the first page params on mount" time="0.3593372">
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; shows order number, shop, status, amount, consignee and created time" time="0.0698051">
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; navigates to order detail when an order is clicked" time="0.1711085">
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; shows empty order state" time="0.0838662">
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; shows failure message when orders cannot load" time="0.0363624">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/PaymentView.test.js" timestamp="2026-09-15T04:58:17.003Z" hostname="JHW_X1C" tests="12" failures="3" errors="0" skipped="0" time="3.2215266">
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; loads addresses and cart items on mount" time="2.1271894">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; selects the default address when submitting" time="0.3222092">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; shows current shop cart items and amount only" time="0.1619555">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; does not submit without an address" time="0.0753481">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; does not submit without a matching cart group" time="0.0771471">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; does not submit an unorderable cart group" time="0.0640866">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; creates an order with shopId, addressId, remark and couponCode, then navigates to detail" time="0.1133358">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; prevents duplicate submit while order creation is pending" time="0.0801526">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; shows an error message when order creation fails" time="0.0470145">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; shows delivery fee row" time="0.0612251">
+            <failure message="expected &apos;确认订单确认收货地址和本店铺购物车商品返回购物车收货地址地址管理张三139…&apos; to contain &apos;配送费&apos;" type="AssertionError">
+AssertionError: expected &apos;确认订单确认收货地址和本店铺购物车商品返回购物车收货地址地址管理张三139…&apos; to contain &apos;配送费&apos;
+
+Expected: &quot;配送费&quot;
+Received: &quot;确认订单确认收货地址和本店铺购物车商品返回购物车收货地址地址管理张三13900000001上海市浦东新区 世纪大道100号默认李四13900000002杭州市西湖区 文三路200号商品明细演示轻食店招牌牛肉饭￥18.00×2￥36.00订单信息应付金额￥36.00 提交订单&quot;
+
+ ❯ src/views/customer/PaymentView.test.js:287:28
+            </failure>
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; adds delivery fee into payable amount" time="0.0331893">
+            <failure message="expected &apos;确认订单确认收货地址和本店铺购物车商品返回购物车收货地址地址管理张三139…&apos; to contain &apos;39.00&apos;" type="AssertionError">
+AssertionError: expected &apos;确认订单确认收货地址和本店铺购物车商品返回购物车收货地址地址管理张三139…&apos; to contain &apos;39.00&apos;
+
+Expected: &quot;39.00&quot;
+Received: &quot;确认订单确认收货地址和本店铺购物车商品返回购物车收货地址地址管理张三13900000001上海市浦东新区 世纪大道100号默认李四13900000002杭州市西湖区 文三路200号商品明细演示轻食店招牌牛肉饭￥18.00×2￥36.00订单信息应付金额￥36.00 提交订单&quot;
+
+ ❯ src/views/customer/PaymentView.test.js:298:28
+            </failure>
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; does not submit below min order amount" time="0.0298976">
+            <failure message="expected &quot;vi.fn()&quot; to not be called at all, but actually been called 1 times[90m
+
+Received:
+
+[1m  1st vi.fn() call:
+
+[22m    Array [
+      Object {
+        &quot;addressId&quot;: 900101,
+        &quot;couponCode&quot;: null,
+        &quot;remark&quot;: null,
+        &quot;shopId&quot;: 900001,
+      },
+    ]
+[39m[90m
+
+Number of calls: [1m1[22m
+[39m" type="AssertionError">
+AssertionError: expected &quot;vi.fn()&quot; to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      Object {
+        &quot;addressId&quot;: 900101,
+        &quot;couponCode&quot;: null,
+        &quot;remark&quot;: null,
+        &quot;shopId&quot;: 900001,
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/views/customer/PaymentView.test.js:310:29
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/ShopDetailView.test.js" timestamp="2026-09-15T04:58:17.024Z" hostname="JHW_X1C" tests="8" failures="0" errors="0" skipped="0" time="0.2707434">
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; loads dish categories on mount" time="0.0781535">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; loads products on mount" time="0.0161487">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows category names" time="0.0092435">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows product name, price and stock" time="0.0081756">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; reloads products with categoryId when a category is clicked" time="0.0431293">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; adds an available product to cart" time="0.0441257">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; does not allow adding products without stock or not on sale" time="0.0112194">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows add cart success and failure messages" time="0.056965">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/ShopListView.test.js" timestamp="2026-09-15T04:58:17.029Z" hostname="JHW_X1C" tests="5" failures="0" errors="0" skipped="0" time="0.7694145">
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; loads open shops on mount" time="0.3747795">
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; shows shop information and enter action" time="0.0732073">
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; navigates to shop detail when entering a shop" time="0.2041617">
+            <system-err>
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ShopListView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ShopListView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ShopListView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; shows an empty message when there are no shops" time="0.0511423">
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; shows an error message and stops loading when loading shops fails" time="0.0496064">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/merchant/ShopManageView.test.js" timestamp="2026-09-15T04:58:17.034Z" hostname="JHW_X1C" tests="3" failures="3" errors="0" skipped="0" time="1.0301852">
+        <testcase classname="src/views/merchant/ShopManageView.test.js" name="ShopManageView &gt; shows min order amount and delivery fee fields in dialog" time="0.7810358">
+            <failure message="expected false to be true // Object.is equality" type="AssertionError">
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/views/merchant/ShopManageView.test.js:112:68
+            </failure>
+        </testcase>
+        <testcase classname="src/views/merchant/ShopManageView.test.js" name="ShopManageView &gt; prefills fee fields when editing" time="0.1449603">
+            <failure message="expected false to be true // Object.is equality" type="AssertionError">
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ fieldInput src/views/merchant/ShopManageView.test.js:91:26
+ ❯ src/views/merchant/ShopManageView.test.js:121:12
+            </failure>
+        </testcase>
+        <testcase classname="src/views/merchant/ShopManageView.test.js" name="ShopManageView &gt; submits min order amount and delivery fee on update" time="0.0890918">
+            <failure message="expected false to be true // Object.is equality" type="AssertionError">
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ fieldInput src/views/merchant/ShopManageView.test.js:91:26
+ ❯ src/views/merchant/ShopManageView.test.js:131:11
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/environment.test.js" timestamp="2026-09-15T04:58:17.042Z" hostname="JHW_X1C" tests="1" failures="0" errors="0" skipped="0" time="0.0273172">
+        <testcase classname="tests/environment.test.js" name="frontend test environment &gt; provides a browser-like DOM environment" time="0.0138228">
+        </testcase>
+    </testsuite>
+</testsuites>

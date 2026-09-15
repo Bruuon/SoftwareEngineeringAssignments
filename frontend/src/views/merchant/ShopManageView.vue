@@ -58,6 +58,12 @@
         <el-form-item label="联系电话" prop="phone">
           <el-input v-model="form.phone" placeholder="请输入 11 位手机号" />
         </el-form-item>
+        <el-form-item label="起送价">
+          <el-input-number v-model="form.minOrderAmount" :min="0" :precision="2" :step="1" />
+        </el-form-item>
+        <el-form-item label="配送费">
+          <el-input-number v-model="form.deliveryFee" :min="0" :precision="2" :step="1" />
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
@@ -77,7 +83,7 @@ const loading = ref(false)
 const dialogVisible = ref(false)
 const editId = ref(null)
 const formRef = ref(null)
-const form = reactive({ shopName: '', address: '', phone: '' })
+const form = reactive({ shopName: '', address: '', phone: '', minOrderAmount: 0, deliveryFee: 0 })
 
 const rules = {
   shopName: [{ required: true, message: '请输入店铺名称', trigger: 'blur' }],
@@ -117,11 +123,15 @@ const openDialog = (row) => {
     form.shopName = row.shopName
     form.address = row.address
     form.phone = row.phone
+    form.minOrderAmount = Number(row.minOrderAmount ?? 0)
+    form.deliveryFee = Number(row.deliveryFee ?? 0)
   } else {
     editId.value = null
     form.shopName = ''
     form.address = ''
     form.phone = ''
+    form.minOrderAmount = 0
+    form.deliveryFee = 0
   }
   dialogVisible.value = true
   formRef.value?.clearValidate()
@@ -136,10 +146,11 @@ const handleSubmit = async () => {
 
   try {
     if (editId.value) {
-      await updateShop(editId.value, form)
+      await updateShop(editId.value, { ...form })
       ElMessage.success('修改成功')
     } else {
-      await createShop(form)
+      // 创建接口不收费用字段，审核通过后再在"修改"里设置
+      await createShop({ shopName: form.shopName, address: form.address, phone: form.phone })
       ElMessage.success('创建成功，等待审核')
     }
     dialogVisible.value = false

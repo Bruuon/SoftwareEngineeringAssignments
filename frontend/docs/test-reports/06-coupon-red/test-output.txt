@@ -1,0 +1,586 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend
+
+ ✓ src/api/customerShop.test.js (4 tests) 73ms
+ ✓ src/api/cart.test.js (5 tests) 74ms
+ ❯ src/api/coupon.test.js (10 tests | 10 failed) 301ms
+   ❯ coupon api contracts (10)
+     × lists my coupons by tab 133ms
+     × claims a template with requestId 19ms
+     × inflates a coupon by code 14ms
+     × inflates a coupon with task type 13ms
+     × loads coupon options for a shop order 12ms
+     × lists claimable templates 11ms
+     × lists templates for admin with optional status 14ms
+     × creates a template 13ms
+     × changes template status 13ms
+     × triggers newcomer recall 9ms
+ ✓ src/utils/request.test.js (3 tests) 97ms
+ ❯ src/views/admin/CouponTemplateView.test.js (5 tests | 5 failed) 637ms
+   ❯ CouponTemplateView (5)
+     × lists templates on mount with amounts in yuan 259ms
+     × activates a draft template 179ms
+     × pauses and ends an active template 48ms
+     × creates a template with amounts in yuan 63ms
+     × triggers newcomer recall and shows the count 55ms
+ ❯ src/views/customer/CouponView.test.js (9 tests | 8 failed) 939ms
+   ❯ CouponView (9)
+     × loads unused coupons and claimable templates on mount 236ms
+     × shows coupon name, face value, threshold and expiry 88ms
+     × switches tab and reloads coupons 205ms
+     × shows claimable templates with face value in yuan 52ms
+     × claims a template and reloads coupons 52ms
+     × shows error message when claim fails 122ms
+     × inflates an inflatable coupon and shows the new value 50ms
+     ✓ does not show inflate action for a non-inflatable coupon 34ms
+     × shows empty message when no coupons 52ms
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/views/customer/OrderListView.test.js (5 tests) 1242ms
+   ✓ OrderListView (5)
+     ✓ loads orders with the first page params on mount 731ms
+ ✓ src/views/customer/ShopListView.test.js (5 tests) 1433ms
+   ✓ ShopListView (5)
+     ✓ loads open shops on mount 703ms
+     ✓ navigates to shop detail when entering a shop 396ms
+ ✓ src/views/customer/OrderDetailView.test.js (5 tests) 5129ms
+   ✓ OrderDetailView (5)
+     ✓ loads order detail by route id on mount 4343ms
+ ✓ src/views/merchant/ShopManageView.test.js (3 tests) 1946ms
+   ✓ ShopManageView (3)
+     ✓ shows min order amount and delivery fee fields in dialog 1354ms
+     ✓ submits min order amount and delivery fee on update 334ms
+ ✓ src/views/customer/CartView.test.js (16 tests) 2395ms
+   ✓ CartView (16)
+     ✓ loads cart items on mount 801ms
+     ✓ updates item quantity 369ms
+ ✓ src/views/customer/AddressView.test.js (7 tests) 2429ms
+   ✓ AddressView (7)
+     ✓ loads addresses on mount 992ms
+     ✓ creates an address and reloads addresses after success 437ms
+ ❯ src/router/customerOrderRoutes.test.js (7 tests | 2 failed) 3871ms
+   ❯ customer order routes (7)
+     ✓ resolves /customer/address 3477ms
+     ✓ resolves /customer/cart 83ms
+     ✓ resolves /customer/checkout/:shopId 149ms
+     ✓ resolves /customer/orders 39ms
+     ✓ resolves /customer/orders/:id 35ms
+     × resolves /customer/coupons 61ms
+     × resolves /admin/coupon-templates 12ms
+ ❯ src/views/customer/PaymentView.test.js (16 tests | 4 failed) 4436ms
+   ❯ PaymentView (16)
+     ✓ loads addresses and cart items on mount 2211ms
+     ✓ selects the default address when submitting 393ms
+     ✓ shows current shop cart items and amount only 126ms
+     ✓ does not submit without an address 370ms
+     ✓ does not submit without a matching cart group 200ms
+     ✓ does not submit an unorderable cart group 176ms
+     × creates an order with shopId, addressId, remark and couponCode, then navigates to detail 147ms
+     ✓ prevents duplicate submit while order creation is pending 88ms
+     ✓ shows an error message when order creation fails 128ms
+     ✓ shows delivery fee row 142ms
+     ✓ adds delivery fee into payable amount 76ms
+     ✓ does not submit below min order amount 64ms
+     × loads coupon options for the shop on mount 71ms
+     × applies selected coupon discount to payable amount 82ms
+     × disables unusable coupon and shows the reason 68ms
+     ✓ submits without couponCode when no coupon selected 75ms
+ ✓ src/api/address.test.js (6 tests) 46ms
+ ✓ src/api/order.test.js (3 tests) 31ms
+ ✓ tests/environment.test.js (1 test) 26ms
+ ✓ src/views/customer/ShopDetailView.test.js (8 tests) 523ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 29 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/coupon.test.js > coupon api contracts > lists my coupons by tab
+Error: 待实现
+ ❯ Module.todo src/api/coupon.js:3:28
+      1| // 红包接口（红灯占位，待实现）
+      2| // 约定：/coupons、/orders/coupon-options 返回的金额是元；/coupon-templates 系列返回的模…
+      3| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      4|
+      5| export const getMyCoupons = todo
+ ❯ src/api/coupon.test.js:32:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/29]⎯
+
+ FAIL  src/api/coupon.test.js > coupon api contracts > claims a template with requestId
+Error: 待实现
+ ❯ Module.todo src/api/coupon.js:3:28
+      1| // 红包接口（红灯占位，待实现）
+      2| // 约定：/coupons、/orders/coupon-options 返回的金额是元；/coupon-templates 系列返回的模…
+      3| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      4|
+      5| export const getMyCoupons = todo
+ ❯ src/api/coupon.test.js:38:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/29]⎯
+
+ FAIL  src/api/coupon.test.js > coupon api contracts > inflates a coupon by code
+Error: 待实现
+ ❯ Module.todo src/api/coupon.js:3:28
+      1| // 红包接口（红灯占位，待实现）
+      2| // 约定：/coupons、/orders/coupon-options 返回的金额是元；/coupon-templates 系列返回的模…
+      3| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      4|
+      5| export const getMyCoupons = todo
+ ❯ src/api/coupon.test.js:44:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/29]⎯
+
+ FAIL  src/api/coupon.test.js > coupon api contracts > inflates a coupon with task type
+Error: 待实现
+ ❯ Module.todo src/api/coupon.js:3:28
+      1| // 红包接口（红灯占位，待实现）
+      2| // 约定：/coupons、/orders/coupon-options 返回的金额是元；/coupon-templates 系列返回的模…
+      3| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      4|
+      5| export const getMyCoupons = todo
+ ❯ src/api/coupon.test.js:50:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/29]⎯
+
+ FAIL  src/api/coupon.test.js > coupon api contracts > loads coupon options for a shop order
+Error: 待实现
+ ❯ Module.todo src/api/coupon.js:3:28
+      1| // 红包接口（红灯占位，待实现）
+      2| // 约定：/coupons、/orders/coupon-options 返回的金额是元；/coupon-templates 系列返回的模…
+      3| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      4|
+      5| export const getMyCoupons = todo
+ ❯ src/api/coupon.test.js:56:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/29]⎯
+
+ FAIL  src/api/coupon.test.js > coupon api contracts > lists claimable templates
+Error: 待实现
+ ❯ Module.todo src/api/coupon.js:3:28
+      1| // 红包接口（红灯占位，待实现）
+      2| // 约定：/coupons、/orders/coupon-options 返回的金额是元；/coupon-templates 系列返回的模…
+      3| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      4|
+      5| export const getMyCoupons = todo
+ ❯ src/api/coupon.test.js:62:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/29]⎯
+
+ FAIL  src/api/coupon.test.js > coupon api contracts > lists templates for admin with optional status
+Error: 待实现
+ ❯ Module.todo src/api/coupon.js:3:28
+      1| // 红包接口（红灯占位，待实现）
+      2| // 约定：/coupons、/orders/coupon-options 返回的金额是元；/coupon-templates 系列返回的模…
+      3| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      4|
+      5| export const getMyCoupons = todo
+ ❯ src/api/coupon.test.js:68:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/29]⎯
+
+ FAIL  src/api/coupon.test.js > coupon api contracts > creates a template
+Error: 待实现
+ ❯ Module.todo src/api/coupon.js:3:28
+      1| // 红包接口（红灯占位，待实现）
+      2| // 约定：/coupons、/orders/coupon-options 返回的金额是元；/coupon-templates 系列返回的模…
+      3| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      4|
+      5| export const getMyCoupons = todo
+ ❯ src/api/coupon.test.js:76:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/29]⎯
+
+ FAIL  src/api/coupon.test.js > coupon api contracts > changes template status
+Error: 待实现
+ ❯ Module.todo src/api/coupon.js:3:28
+      1| // 红包接口（红灯占位，待实现）
+      2| // 约定：/coupons、/orders/coupon-options 返回的金额是元；/coupon-templates 系列返回的模…
+      3| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      4|
+      5| export const getMyCoupons = todo
+ ❯ src/api/coupon.test.js:82:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/29]⎯
+
+ FAIL  src/api/coupon.test.js > coupon api contracts > triggers newcomer recall
+Error: 待实现
+ ❯ Module.todo src/api/coupon.js:3:28
+      1| // 红包接口（红灯占位，待实现）
+      2| // 约定：/coupons、/orders/coupon-options 返回的金额是元；/coupon-templates 系列返回的模…
+      3| const todo = () => { throw new Error('待实现') }
+       |                            ^
+      4|
+      5| export const getMyCoupons = todo
+ ❯ src/api/coupon.test.js:88:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/29]⎯
+
+ FAIL  src/router/customerOrderRoutes.test.js > customer order routes > resolves /customer/coupons
+AssertionError: expected '/login' to be '/customer/coupons' // Object.is equality
+
+Expected: "/customer/coupons"
+Received: "/login"
+
+ ❯ expectCustomerRoute src/router/customerOrderRoutes.test.js:18:24
+     16|
+     17|   const current = router.currentRoute.value
+     18|   expect(current.path).toBe(path)
+       |                        ^
+     19|   expect(current.matched.at(0)?.path).toBe('/customer')
+     20|   expect(current.matched.at(-1)?.path).toBe(leafPath)
+ ❯ src/router/customerOrderRoutes.test.js:52:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/29]⎯
+
+ FAIL  src/router/customerOrderRoutes.test.js > customer order routes > resolves /admin/coupon-templates
+AssertionError: expected '/login' to be '/admin/coupon-templates' // Object.is equality
+
+Expected: "/admin/coupon-templates"
+Received: "/login"
+
+ ❯ src/router/customerOrderRoutes.test.js:60:26
+     58|
+     59|     const current = router.currentRoute.value
+     60|     expect(current.path).toBe('/admin/coupon-templates')
+       |                          ^
+     61|     expect(current.matched.at(0)?.path).toBe('/admin')
+     62|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/29]⎯
+
+ FAIL  src/views/admin/CouponTemplateView.test.js > CouponTemplateView > lists templates on mount with amounts in yuan
+AssertionError: expected "vi.fn()" to be called at least once
+ ❯ src/views/admin/CouponTemplateView.test.js:133:32
+    131|     await flushPromises()
+    132|
+    133|     expect(getCouponTemplates).toHaveBeenCalled()
+       |                                ^
+    134|     expect(wrapper.text()).toContain('满 30 减 12')
+    135|     expect(wrapper.text()).toContain('12.00')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/29]⎯
+
+ FAIL  src/views/admin/CouponTemplateView.test.js > CouponTemplateView > activates a draft template
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/views/admin/CouponTemplateView.test.js:146:22
+    144|     await flushPromises()
+    145|     const activate = button(wrapper, '上线')
+    146|     expect(activate).toBeTruthy()
+       |                      ^
+    147|     if (!activate) return
+    148|     await activate.trigger('click')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/29]⎯
+
+ FAIL  src/views/admin/CouponTemplateView.test.js > CouponTemplateView > pauses and ends an active template
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/views/admin/CouponTemplateView.test.js:161:19
+    159|     const pause = button(wrapper, '暂停')
+    160|     const end = button(wrapper, '结束')
+    161|     expect(pause).toBeTruthy()
+       |                   ^
+    162|     expect(end).toBeTruthy()
+    163|     if (!pause || !end) return
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/29]⎯
+
+ FAIL  src/views/admin/CouponTemplateView.test.js > CouponTemplateView > creates a template with amounts in yuan
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/views/admin/CouponTemplateView.test.js:179:18
+    177|     await flushPromises()
+    178|     const open = button(wrapper, '新建模板')
+    179|     expect(open).toBeTruthy()
+       |                  ^
+    180|     if (!open) return
+    181|     await open.trigger('click')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/29]⎯
+
+ FAIL  src/views/admin/CouponTemplateView.test.js > CouponTemplateView > triggers newcomer recall and shows the count
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/views/admin/CouponTemplateView.test.js:211:20
+    209|     await flushPromises()
+    210|     const recall = button(wrapper, '召回')
+    211|     expect(recall).toBeTruthy()
+       |                    ^
+    212|     if (!recall) return
+    213|     await recall.trigger('click')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/29]⎯
+
+ FAIL  src/views/customer/CouponView.test.js > CouponView > loads unused coupons and claimable templates on mount
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'unused' ]
+
+Number of calls: 0
+
+ ❯ src/views/customer/CouponView.test.js:94:26
+     92|     await flushPromises()
+     93|
+     94|     expect(getMyCoupons).toHaveBeenCalledWith('unused')
+       |                          ^
+     95|     expect(getClaimableTemplates).toHaveBeenCalled()
+     96|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/29]⎯
+
+ FAIL  src/views/customer/CouponView.test.js > CouponView > shows coupon name, face value, threshold and expiry
+AssertionError: expected '待实现' to contain '满30减12'
+
+Expected: "满30减12"
+Received: "待实现"
+
+ ❯ src/views/customer/CouponView.test.js:102:28
+    100|     await flushPromises()
+    101|
+    102|     expect(wrapper.text()).toContain('满30减12')
+       |                            ^
+    103|     expect(wrapper.text()).toContain('12.00')
+    104|     expect(wrapper.text()).toContain('30.00')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/29]⎯
+
+ FAIL  src/views/customer/CouponView.test.js > CouponView > switches tab and reloads coupons
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/views/customer/CouponView.test.js:112:32
+    110|     await flushPromises()
+    111|     const usedRadio = wrapper.find('input[type="radio"][value="used"]')
+    112|     expect(usedRadio.exists()).toBe(true)
+       |                                ^
+    113|     if (!usedRadio.exists()) return
+    114|     await usedRadio.trigger('change')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/29]⎯
+
+ FAIL  src/views/customer/CouponView.test.js > CouponView > shows claimable templates with face value in yuan
+AssertionError: expected '待实现' to contain '新人无门槛 5 元'
+
+Expected: "新人无门槛 5 元"
+Received: "待实现"
+
+ ❯ src/views/customer/CouponView.test.js:124:28
+    122|     await flushPromises()
+    123|
+    124|     expect(wrapper.text()).toContain('新人无门槛 5 元')
+       |                            ^
+    125|     expect(wrapper.text()).toContain('5.00')
+    126|     expect(wrapper.text()).not.toContain('500.00')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/29]⎯
+
+ FAIL  src/views/customer/CouponView.test.js > CouponView > claims a template and reloads coupons
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/views/customer/CouponView.test.js:136:25
+    134|     getMyCoupons.mockClear()
+    135|     const claimButton = button(wrapper, '领取')
+    136|     expect(claimButton).toBeTruthy()
+       |                         ^
+    137|     if (!claimButton) return
+    138|     await claimButton.trigger('click')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/29]⎯
+
+ FAIL  src/views/customer/CouponView.test.js > CouponView > shows error message when claim fails
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/views/customer/CouponView.test.js:151:25
+    149|     await flushPromises()
+    150|     const claimButton = button(wrapper, '领取')
+    151|     expect(claimButton).toBeTruthy()
+       |                         ^
+    152|     if (!claimButton) return
+    153|     await claimButton.trigger('click')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/29]⎯
+
+ FAIL  src/views/customer/CouponView.test.js > CouponView > inflates an inflatable coupon and shows the new value
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ src/views/customer/CouponView.test.js:166:27
+    164|     await flushPromises()
+    165|     const inflateButton = button(wrapper, '膨胀')
+    166|     expect(inflateButton).toBeTruthy()
+       |                           ^
+    167|     if (!inflateButton) return
+    168|     await inflateButton.trigger('click')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/29]⎯
+
+ FAIL  src/views/customer/CouponView.test.js > CouponView > shows empty message when no coupons
+AssertionError: expected '待实现' to contain '暂无红包'
+
+Expected: "暂无红包"
+Received: "待实现"
+
+ ❯ src/views/customer/CouponView.test.js:188:28
+    186|     await flushPromises()
+    187|
+    188|     expect(wrapper.text()).toContain('暂无红包')
+       |                            ^
+    189|   })
+    190| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/29]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > creates an order with shopId, addressId, remark and couponCode, then navigates to detail
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/views/customer/PaymentView.test.js:253:34
+    251|     await setInput(wrapper, '订单备注', '少放辣')
+    252|     const couponRadio = wrapper.find('input[type="radio"][value="CPN1"…
+    253|     expect(couponRadio.exists()).toBe(true)
+       |                                  ^
+    254|     if (couponRadio.exists()) await couponRadio.trigger('change')
+    255|     await submitButton(wrapper).trigger('click')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/29]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > loads coupon options for the shop on mount
+AssertionError: expected "vi.fn()" to be called with arguments: [ 900001 ]
+
+Number of calls: 0
+
+ ❯ src/views/customer/PaymentView.test.js:337:30
+    335|     await flushPromises()
+    336|
+    337|     expect(getCouponOptions).toHaveBeenCalledWith(900001)
+       |                              ^
+    338|   })
+    339|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/29]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > applies selected coupon discount to payable amount
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/views/customer/PaymentView.test.js:348:34
+    346|     await flushPromises()
+    347|     const couponRadio = wrapper.find('input[type="radio"][value="CPN1"…
+    348|     expect(couponRadio.exists()).toBe(true)
+       |                                  ^
+    349|     if (!couponRadio.exists()) return
+    350|     await couponRadio.trigger('change')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/29]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > disables unusable coupon and shows the reason
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/views/customer/PaymentView.test.js:365:34
+    363|     await flushPromises()
+    364|     const couponRadio = wrapper.find('input[type="radio"][value="CPN2"…
+    365|     expect(couponRadio.exists()).toBe(true)
+       |                                  ^
+    366|     expect(couponRadio.attributes('disabled')).toBeDefined()
+    367|     expect(wrapper.text()).toContain('还差 14 元')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/29]⎯
+
+
+ Test Files  5 failed | 13 passed (18)
+      Tests  29 failed | 89 passed (118)
+   Start at  13:19:17
+   Duration  41.68s (environment 72%, import 11%, transform 10%, tests 6%, worker 1%)
+
+Environment  jsdom was created 18 times · 301.46s total, 72% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+JUNIT report written to C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend/docs/test-reports/06-coupon-red/TEST-vitest.xml

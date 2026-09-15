@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="131" failures="0" errors="0" time="19.1926512">
+    <testsuite name="src/api/address.test.js" timestamp="2026-09-15T08:17:05.971Z" hostname="JHW_X1C" tests="6" failures="0" errors="0" skipped="0" time="0.0237429">
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; creates an address" time="0.0113563">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; gets address list" time="0.0009915">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; gets address detail" time="0.0013353">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; updates an address" time="0.0016642">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; deletes an address" time="0.0012515">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; sets default address" time="0.0007972">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/cart.test.js" timestamp="2026-09-15T08:17:05.991Z" hostname="JHW_X1C" tests="5" failures="0" errors="0" skipped="0" time="0.0218385">
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; adds a cart item to /cart-items" time="0.0109444">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; gets cart items from /cart-items" time="0.0008985">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; updates cart item quantity" time="0.001015">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; deletes one cart item" time="0.0007387">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; clears cart items by shop id" time="0.0016495">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/coupon.test.js" timestamp="2026-09-15T08:17:05.996Z" hostname="JHW_X1C" tests="10" failures="0" errors="0" skipped="0" time="0.0348162">
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; lists my coupons by tab" time="0.0084777">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; claims a template with requestId" time="0.0011111">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; inflates a coupon by code" time="0.0038019">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; inflates a coupon with task type" time="0.0047886">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; loads coupon options for a shop order" time="0.0040555">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; lists claimable templates" time="0.0036866">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; lists templates for admin with optional status" time="0.0006789">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; creates a template" time="0.0005295">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; changes template status" time="0.0006816">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; triggers newcomer recall" time="0.0008611">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/customerShop.test.js" timestamp="2026-09-15T08:17:06.003Z" hostname="JHW_X1C" tests="4" failures="0" errors="0" skipped="0" time="0.0223356">
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets shops with query params" time="0.0105852">
+        </testcase>
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets categories by shop id and type" time="0.0017602">
+        </testcase>
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets products by shop id with query params" time="0.0011098">
+        </testcase>
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets product detail by product id" time="0.0018651">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/order.test.js" timestamp="2026-09-15T08:17:06.007Z" hostname="JHW_X1C" tests="3" failures="0" errors="0" skipped="0" time="0.0226733">
+        <testcase classname="src/api/order.test.js" name="order api contracts &gt; creates an order with addressId" time="0.0121717">
+        </testcase>
+        <testcase classname="src/api/order.test.js" name="order api contracts &gt; gets orders with query params" time="0.0023049">
+        </testcase>
+        <testcase classname="src/api/order.test.js" name="order api contracts &gt; gets order detail" time="0.0014424">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/setmeal.test.js" timestamp="2026-09-15T08:17:06.011Z" hostname="JHW_X1C" tests="5" failures="0" errors="0" skipped="0" time="0.0803279">
+        <testcase classname="src/api/setmeal.test.js" name="setmeal api contracts &gt; lists setmeals of a shop with paging" time="0.0499771">
+        </testcase>
+        <testcase classname="src/api/setmeal.test.js" name="setmeal api contracts &gt; gets setmeal detail" time="0.0055563">
+        </testcase>
+        <testcase classname="src/api/setmeal.test.js" name="setmeal api contracts &gt; creates a setmeal under merchant shop" time="0.0064504">
+        </testcase>
+        <testcase classname="src/api/setmeal.test.js" name="setmeal api contracts &gt; updates a setmeal with patch" time="0.0041573">
+        </testcase>
+        <testcase classname="src/api/setmeal.test.js" name="setmeal api contracts &gt; deletes a setmeal" time="0.0032645">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/router/customerOrderRoutes.test.js" timestamp="2026-09-15T08:17:06.015Z" hostname="JHW_X1C" tests="7" failures="0" errors="0" skipped="0" time="2.010171">
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/address" time="1.809574">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/cart" time="0.0489945">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/checkout/:shopId" time="0.0601388">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/orders" time="0.0285474">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/orders/:id" time="0.0238442">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/coupons" time="0.0271952">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /admin/coupon-templates" time="0.0055017">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/utils/request.test.js" timestamp="2026-09-15T08:17:06.019Z" hostname="JHW_X1C" tests="3" failures="0" errors="0" skipped="0" time="0.0455937">
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; returns data when the backend result is successful" time="0.0108754">
+        </testcase>
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; throws the backend message when the business result fails" time="0.0205127">
+        </testcase>
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; returns null for a 204 response" time="0.0066121">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/admin/CouponTemplateView.test.js" timestamp="2026-09-15T08:17:06.022Z" hostname="JHW_X1C" tests="5" failures="0" errors="0" skipped="0" time="1.7953742">
+        <testcase classname="src/views/admin/CouponTemplateView.test.js" name="CouponTemplateView &gt; lists templates on mount with amounts in yuan" time="0.8060221">
+        </testcase>
+        <testcase classname="src/views/admin/CouponTemplateView.test.js" name="CouponTemplateView &gt; activates a draft template" time="0.4439588">
+        </testcase>
+        <testcase classname="src/views/admin/CouponTemplateView.test.js" name="CouponTemplateView &gt; pauses and ends an active template" time="0.2078397">
+        </testcase>
+        <testcase classname="src/views/admin/CouponTemplateView.test.js" name="CouponTemplateView &gt; creates a template with amounts in yuan" time="0.1861389">
+        </testcase>
+        <testcase classname="src/views/admin/CouponTemplateView.test.js" name="CouponTemplateView &gt; triggers newcomer recall and shows the count" time="0.143445">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/AddressView.test.js" timestamp="2026-09-15T08:17:06.025Z" hostname="JHW_X1C" tests="7" failures="0" errors="0" skipped="0" time="1.490724">
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; loads addresses on mount" time="0.6395582">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; shows address list" time="0.138709">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; shows empty and failure states" time="0.1458966">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; creates an address and reloads addresses after success" time="0.3232917">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; sets default address and reloads addresses after success" time="0.0807835">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; deletes an address and reloads addresses after success" time="0.09176">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; validates required fields before creating an address" time="0.0624288">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/CartView.test.js" timestamp="2026-09-15T08:17:06.029Z" hostname="JHW_X1C" tests="16" failures="0" errors="0" skipped="0" time="1.4823722">
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; loads cart items on mount" time="0.430888">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows cart shop, product, quantity and total amount" time="0.0633407">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; updates item quantity" time="0.2854071">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; deletes one item" time="0.1327808">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; clears a shop cart" time="0.0929454">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; reloads cart after update, delete or clear succeeds" time="0.1325943">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows empty cart message" time="0.0277014">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows an error message when loading cart fails" time="0.0292317">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows unorderable reason when shop cannot receive orders" time="0.0474812">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows checkout action for an orderable shop cart" time="0.0416022">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; navigates to checkout for the selected shop" time="0.0321189">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; does not allow checkout for an unorderable shop cart" time="0.0307317">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; does not show checkout action for an empty cart" time="0.0094842">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows delivery fee and min order amount" time="0.0496543">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; does not allow checkout below min order amount" time="0.0347717">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; allows checkout when reaching min order amount" time="0.0298707">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/CouponView.test.js" timestamp="2026-09-15T08:17:06.039Z" hostname="JHW_X1C" tests="9" failures="0" errors="0" skipped="0" time="1.3674425">
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; loads unused coupons and claimable templates on mount" time="0.5308032">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; shows coupon name, face value, threshold and expiry" time="0.113731">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; switches tab and reloads coupons" time="0.2372951">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; shows claimable templates with face value in yuan" time="0.094368">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; claims a template and reloads coupons" time="0.1221386">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; shows error message when claim fails" time="0.0546233">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; inflates an inflatable coupon and shows the new value" time="0.0990488">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; does not show inflate action for a non-inflatable coupon" time="0.053455">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; shows empty message when no coupons" time="0.0494744">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/OrderDetailView.test.js" timestamp="2026-09-15T08:17:06.045Z" hostname="JHW_X1C" tests="5" failures="0" errors="0" skipped="0" time="1.995675">
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; loads order detail by route id on mount" time="1.632258">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; shows order, address, amount and detail items" time="0.0684471">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; shows failure message when order detail cannot load" time="0.0393927">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; returns to order list" time="0.1315707">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; shows delivery fee and payable amount" time="0.0801457">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/OrderListView.test.js" timestamp="2026-09-15T08:17:06.049Z" hostname="JHW_X1C" tests="5" failures="0" errors="0" skipped="0" time="0.7675293">
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; loads orders with the first page params on mount" time="0.4042629">
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; shows order number, shop, status, amount, consignee and created time" time="0.0783667">
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; navigates to order detail when an order is clicked" time="0.2185341">
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; shows empty order state" time="0.0281528">
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; shows failure message when orders cannot load" time="0.0306272">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/PaymentView.test.js" timestamp="2026-09-15T08:17:06.052Z" hostname="JHW_X1C" tests="16" failures="0" errors="0" skipped="0" time="3.6982459">
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; loads addresses and cart items on mount" time="2.3608183">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; selects the default address when submitting" time="0.3061638">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; shows current shop cart items and amount only" time="0.1070989">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; does not submit without an address" time="0.1083202">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; does not submit without a matching cart group" time="0.0786151">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; does not submit an unorderable cart group" time="0.0696689">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; creates an order with shopId, addressId, remark and couponCode, then navigates to detail" time="0.1825583">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; prevents duplicate submit while order creation is pending" time="0.0756437">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; shows an error message when order creation fails" time="0.048342">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; shows delivery fee row" time="0.0765367">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; adds delivery fee into payable amount" time="0.027793">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; does not submit below min order amount" time="0.0504411">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; loads coupon options for the shop on mount" time="0.0558914">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; applies selected coupon discount to payable amount" time="0.0585487">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; disables unusable coupon and shows the reason" time="0.0421166">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; submits without couponCode when no coupon selected" time="0.0377288">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/ShopDetailView.test.js" timestamp="2026-09-15T08:17:06.062Z" hostname="JHW_X1C" tests="8" failures="0" errors="0" skipped="0" time="0.2351896">
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; loads dish categories on mount" time="0.0653238">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; loads products on mount" time="0.0090789">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows category names" time="0.0082372">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows product name, price and stock" time="0.0100373">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; reloads products with categoryId when a category is clicked" time="0.0272934">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; adds an available product to cart" time="0.0458548">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; does not allow adding products without stock or not on sale" time="0.0119871">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows add cart success and failure messages" time="0.0543264">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/ShopListView.test.js" timestamp="2026-09-15T08:17:06.066Z" hostname="JHW_X1C" tests="5" failures="0" errors="0" skipped="0" time="1.0466893">
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; loads open shops on mount" time="0.6052225">
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; shows shop information and enter action" time="0.0774179">
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; navigates to shop detail when entering a shop" time="0.2649058">
+            <system-err>
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ShopListView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ShopListView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ShopListView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; shows an empty message when there are no shops" time="0.0425993">
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; shows an error message and stops loading when loading shops fails" time="0.0406585">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/merchant/SetmealManageView.test.js" timestamp="2026-09-15T08:17:06.071Z" hostname="JHW_X1C" tests="8" failures="0" errors="0" skipped="0" time="1.8416312">
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; loads setmeals of the first shop on mount" time="0.8209195">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; shows setmeal name, price, category, status and dish count" time="0.1579049">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; creates a setmeal with dishes" time="0.4072498">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; does not create a setmeal without dishes" time="0.13728">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; prefills the dialog when editing and patches on submit" time="0.122483">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; toggles sale status" time="0.0849354">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; deletes a setmeal after confirm" time="0.0660708">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; shows empty message when the merchant has no shop" time="0.0356996">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/merchant/ShopManageView.test.js" timestamp="2026-09-15T08:17:06.076Z" hostname="JHW_X1C" tests="3" failures="0" errors="0" skipped="0" time="1.1895855">
+        <testcase classname="src/views/merchant/ShopManageView.test.js" name="ShopManageView &gt; shows min order amount and delivery fee fields in dialog" time="0.8149319">
+        </testcase>
+        <testcase classname="src/views/merchant/ShopManageView.test.js" name="ShopManageView &gt; prefills fee fields when editing" time="0.1773114">
+        </testcase>
+        <testcase classname="src/views/merchant/ShopManageView.test.js" name="ShopManageView &gt; submits min order amount and delivery fee on update" time="0.1886611">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/environment.test.js" timestamp="2026-09-15T08:17:06.078Z" hostname="JHW_X1C" tests="1" failures="0" errors="0" skipped="0" time="0.0206934">
+        <testcase classname="tests/environment.test.js" name="frontend test environment &gt; provides a browser-like DOM environment" time="0.0143946">
+        </testcase>
+    </testsuite>
+</testsuites>

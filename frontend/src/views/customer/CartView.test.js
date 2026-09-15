@@ -246,4 +246,41 @@ describe('CartView', () => {
 
     expect(wrapper.findAll('button').some((button) => button.text().includes('去结算'))).toBe(false)
   })
+
+  it('shows delivery fee and min order amount', async () => {
+    getCartItems.mockResolvedValue([{ ...cartGroups[0], minOrderAmount: 20, deliveryFee: 3 }])
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('配送费')
+    expect(wrapper.text()).toContain('3.00')
+    expect(wrapper.text()).toContain('起送')
+    expect(wrapper.text()).toContain('20.00')
+  })
+
+  it('does not allow checkout below min order amount', async () => {
+    getCartItems.mockResolvedValue([{ ...cartGroups[0], minOrderAmount: 50, deliveryFee: 3 }])
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    const checkoutButton = wrapper.findAll('button').find((button) => button.text().includes('去结算'))
+    expect(checkoutButton).toBeTruthy()
+    expect(checkoutButton.attributes('disabled')).toBeDefined()
+    expect(wrapper.text()).toContain('还差')
+    expect(wrapper.text()).toContain('14.00')
+  })
+
+  it('allows checkout when reaching min order amount', async () => {
+    getCartItems.mockResolvedValue([{ ...cartGroups[0], minOrderAmount: 36, deliveryFee: 3 }])
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    const checkoutButton = wrapper.findAll('button').find((button) => button.text().includes('去结算'))
+    expect(checkoutButton).toBeTruthy()
+    expect(checkoutButton.attributes('disabled')).toBeUndefined()
+    expect(wrapper.text()).not.toContain('还差')
+  })
 })

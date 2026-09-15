@@ -133,7 +133,7 @@ describe('AddressView', () => {
     getAddresses.mockClear()
 
     await setInput(wrapper, '收货人', '王五')
-    await setInput(wrapper, '手机号', '13900000003')
+    await setInput(wrapper, '请输入 11 位手机号', '13900000003')
     await setInput(wrapper, '所在地区', '深圳市南山区')
     await setInput(wrapper, '详细地址', '科技园300号')
     await setInput(wrapper, '标签', '学校')

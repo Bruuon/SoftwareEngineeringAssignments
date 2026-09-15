@@ -7,7 +7,10 @@ import elm.coupon.constant.CouponType;
 import elm.coupon.constant.InflateMode;
 import elm.coupon.support.TaskRules;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import elm.coupon.constant.TemplateStatus;
 import elm.coupon.constant.ValidMode;
@@ -30,6 +33,23 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
 
     @Autowired
     private CouponTemplateMapper templateMapper;
+
+    @Override
+    public List<CouponTemplate> list(Integer status) {
+        LambdaQueryWrapper<CouponTemplate> wrapper = new LambdaQueryWrapper<CouponTemplate>()
+                .eq(status != null, CouponTemplate::getStatus, status)
+                .orderByDesc(CouponTemplate::getId);
+        return templateMapper.selectList(wrapper);
+    }
+
+    @Override
+    public List<CouponTemplate> listClaimable() {
+        LambdaQueryWrapper<CouponTemplate> wrapper = new LambdaQueryWrapper<CouponTemplate>()
+                .eq(CouponTemplate::getStatus, TemplateStatus.ACTIVE)
+                .gt(CouponTemplate::getRemainingStock, 0)
+                .orderByDesc(CouponTemplate::getId);
+        return templateMapper.selectList(wrapper);
+    }
 
     @Override
     public CouponTemplate create(CreateTemplateDTO dto) {

@@ -1,0 +1,65 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend
+
+ ✓ tests/environment.test.js (1 test) 55ms
+ ✓ src/api/address.test.js (6 tests) 60ms
+ ✓ src/api/order.test.js (3 tests) 62ms
+ ✓ src/api/customerShop.test.js (4 tests) 66ms
+ ✓ src/api/cart.test.js (5 tests) 77ms
+ ✓ src/utils/request.test.js (3 tests) 70ms
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/views/customer/OrderDetailView.test.js (5 tests) 1604ms
+   ✓ OrderDetailView (5)
+     ✓ loads order detail by route id on mount 1171ms
+ ✓ src/views/customer/OrderListView.test.js (5 tests) 774ms
+   ✓ OrderListView (5)
+     ✓ loads orders with the first page params on mount 348ms
+ ✓ src/views/customer/ShopListView.test.js (5 tests) 931ms
+   ✓ ShopListView (5)
+     ✓ loads open shops on mount 395ms
+     ✓ navigates to shop detail when entering a shop 307ms
+ ✓ src/views/merchant/ShopManageView.test.js (3 tests) 1159ms
+   ✓ ShopManageView (3)
+     ✓ shows min order amount and delivery fee fields in dialog 805ms
+ ✓ src/views/customer/CartView.test.js (16 tests) 1258ms
+   ✓ CartView (16)
+     ✓ loads cart items on mount 386ms
+     ✓ updates item quantity 307ms
+ ✓ src/views/customer/AddressView.test.js (7 tests) 1275ms
+   ✓ AddressView (7)
+     ✓ loads addresses on mount 512ms
+ ✓ src/views/customer/PaymentView.test.js (12 tests) 2322ms
+   ✓ PaymentView (12)
+     ✓ loads addresses and cart items on mount 1371ms
+     ✓ selects the default address when submitting 347ms
+ ✓ src/views/customer/ShopDetailView.test.js (8 tests) 519ms
+ ✓ src/router/customerOrderRoutes.test.js (5 tests) 776ms
+   ✓ customer order routes (5)
+     ✓ resolves /customer/address 680ms
+
+ Test Files  15 passed (15)
+      Tests  88 passed (88)
+   Start at  13:06:42
+   Duration  32.67s (environment 78%, import 12%, transform 5%, tests 4%, worker 1%)
+
+JUNIT report written to C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend/docs/test-reports/05-delivery-fee-green/TEST-vitest.xml

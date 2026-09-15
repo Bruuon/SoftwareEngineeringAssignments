@@ -25,7 +25,8 @@ const routes = [
       { path: 'checkout/:shopId', component: () => import('../views/customer/PaymentView.vue') },
       { path: 'orders', component: () => import('../views/customer/OrderListView.vue') },
       { path: 'orders/:id', component: () => import('../views/customer/OrderDetailView.vue') },
-      { path: 'address', component: () => import('../views/customer/AddressView.vue') }
+      { path: 'address', component: () => import('../views/customer/AddressView.vue') },
+      { path: 'coupons', component: () => import('../views/customer/CouponView.vue') }
     ]
   },
 
@@ -52,7 +53,8 @@ const routes = [
       { path: '', redirect: '/admin/merchants' },
       { path: 'merchants', component: () => import('../views/admin/MerchantAuditView.vue') },
       { path: 'shops', component: () => import('../views/admin/ShopAuditView.vue') },
-      { path: 'accounts', component: () => import('../views/admin/AccountManageView.vue') }
+      { path: 'accounts', component: () => import('../views/admin/AccountManageView.vue') },
+      { path: 'coupon-templates', component: () => import('../views/admin/CouponTemplateView.vue') }
     ]
   },
 

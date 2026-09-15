@@ -1,0 +1,261 @@
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:9:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.0.0 C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend
+
+ ✓ tests/environment.test.js (1 test) 27ms
+ ✓ src/api/address.test.js (6 tests) 80ms
+ ✓ src/api/customerShop.test.js (4 tests) 94ms
+ ✓ src/api/cart.test.js (5 tests) 92ms
+ ✓ src/api/order.test.js (3 tests) 105ms
+ ✓ src/utils/request.test.js (3 tests) 111ms
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/views/customer/OrderListView.test.js (5 tests) 740ms
+   ✓ OrderListView (5)
+     ✓ loads orders with the first page params on mount 359ms
+ ❯ src/views/customer/OrderDetailView.test.js (5 tests | 1 failed) 1612ms
+   ❯ OrderDetailView (5)
+     ✓ loads order detail by route id on mount 1180ms
+     ✓ shows order, address, amount and detail items 74ms
+     ✓ shows failure message when order detail cannot load 31ms
+     ✓ returns to order list 190ms
+     × shows delivery fee and payable amount 121ms
+ ✓ src/views/customer/ShopListView.test.js (5 tests) 769ms
+   ✓ ShopListView (5)
+     ✓ loads open shops on mount 375ms
+ ❯ src/views/merchant/ShopManageView.test.js (3 tests | 3 failed) 1030ms
+   ❯ ShopManageView (3)
+     × shows min order amount and delivery fee fields in dialog 781ms
+     × prefills fee fields when editing 145ms
+     × submits min order amount and delivery fee on update 89ms
+ ✓ src/views/customer/AddressView.test.js (7 tests) 1330ms
+   ✓ AddressView (7)
+     ✓ loads addresses on mount 514ms
+ ❯ src/views/customer/CartView.test.js (16 tests | 2 failed) 1391ms
+   ❯ CartView (16)
+     ✓ loads cart items on mount 410ms
+     ✓ shows cart shop, product, quantity and total amount 90ms
+     ✓ updates item quantity 282ms
+     ✓ deletes one item 105ms
+     ✓ clears a shop cart 74ms
+     ✓ reloads cart after update, delete or clear succeeds 116ms
+     ✓ shows empty cart message 18ms
+     ✓ shows an error message when loading cart fails 14ms
+     ✓ shows unorderable reason when shop cannot receive orders 25ms
+     ✓ shows checkout action for an orderable shop cart 29ms
+     ✓ navigates to checkout for the selected shop 30ms
+     ✓ does not allow checkout for an unorderable shop cart 26ms
+     ✓ does not show checkout action for an empty cart 22ms
+     × shows delivery fee and min order amount 59ms
+     × does not allow checkout below min order amount 48ms
+     ✓ allows checkout when reaching min order amount 23ms
+ ❯ src/views/customer/PaymentView.test.js (12 tests | 3 failed) 3222ms
+   ❯ PaymentView (12)
+     ✓ loads addresses and cart items on mount 2127ms
+     ✓ selects the default address when submitting 322ms
+     ✓ shows current shop cart items and amount only 162ms
+     ✓ does not submit without an address 75ms
+     ✓ does not submit without a matching cart group 77ms
+     ✓ does not submit an unorderable cart group 64ms
+     ✓ creates an order with shopId, addressId, remark and couponCode, then navigates to detail 113ms
+     ✓ prevents duplicate submit while order creation is pending 80ms
+     ✓ shows an error message when order creation fails 47ms
+     × shows delivery fee row 61ms
+     × adds delivery fee into payable amount 33ms
+     × does not submit below min order amount 30ms
+ ✓ src/views/customer/ShopDetailView.test.js (8 tests) 271ms
+ ✓ src/router/customerOrderRoutes.test.js (5 tests) 473ms
+   ✓ customer order routes (5)
+     ✓ resolves /customer/address 406ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/views/customer/CartView.test.js > CartView > shows delivery fee and min order amount
+AssertionError: expected '我的购物车按店铺管理已选商品返回演示轻食店可下单清空商品招牌牛肉饭单价：￥…' to contain '配送费'
+
+Expected: "配送费"
+Received: "我的购物车按店铺管理已选商品返回演示轻食店可下单清空商品招牌牛肉饭单价：￥18.00小计：￥36.00数量：2删除总金额：￥36.00 去结算"
+
+ ❯ src/views/customer/CartView.test.js:256:28
+    254|     await flushPromises()
+    255|
+    256|     expect(wrapper.text()).toContain('配送费')
+       |                            ^
+    257|     expect(wrapper.text()).toContain('3.00')
+    258|     expect(wrapper.text()).toContain('起送')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  src/views/customer/CartView.test.js > CartView > does not allow checkout below min order amount
+AssertionError: expected undefined to be defined
+ ❯ src/views/customer/CartView.test.js:270:51
+    268|     const checkoutButton = wrapper.findAll('button').find((button) => …
+    269|     expect(checkoutButton).toBeTruthy()
+    270|     expect(checkoutButton.attributes('disabled')).toBeDefined()
+       |                                                   ^
+    271|     expect(wrapper.text()).toContain('还差')
+    272|     expect(wrapper.text()).toContain('14.00')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  src/views/customer/OrderDetailView.test.js > OrderDetailView > shows delivery fee and payable amount
+AssertionError: expected '订单详情ORD202609140001返回订单列表订单信息订单号ORD20…' to contain '配送费'
+
+Expected: "配送费"
+Received: "订单详情ORD202609140001返回订单列表订单信息订单号ORD202609140001店铺演示轻食店状态已完成创建时间2026-09-14 18:30:00备注无收货地址张三 13900000001 上海市浦东新区 世纪大道100号商品明细招牌牛肉饭￥18.00×2￥36.00商品金额￥36.00优惠金额￥0.00实付金额￥39.00"
+
+ ❯ src/views/customer/OrderDetailView.test.js:140:28
+    138|     await flushPromises()
+    139|
+    140|     expect(wrapper.text()).toContain('配送费')
+       |                            ^
+    141|     expect(wrapper.text()).toContain('3.00')
+    142|     expect(wrapper.text()).toContain('39.00')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > shows delivery fee row
+AssertionError: expected '确认订单确认收货地址和本店铺购物车商品返回购物车收货地址地址管理张三139…' to contain '配送费'
+
+Expected: "配送费"
+Received: "确认订单确认收货地址和本店铺购物车商品返回购物车收货地址地址管理张三13900000001上海市浦东新区 世纪大道100号默认李四13900000002杭州市西湖区 文三路200号商品明细演示轻食店招牌牛肉饭￥18.00×2￥36.00订单信息应付金额￥36.00 提交订单"
+
+ ❯ src/views/customer/PaymentView.test.js:287:28
+    285|     await flushPromises()
+    286|
+    287|     expect(wrapper.text()).toContain('配送费')
+       |                            ^
+    288|     expect(wrapper.text()).toContain('3.00')
+    289|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > adds delivery fee into payable amount
+AssertionError: expected '确认订单确认收货地址和本店铺购物车商品返回购物车收货地址地址管理张三139…' to contain '39.00'
+
+Expected: "39.00"
+Received: "确认订单确认收货地址和本店铺购物车商品返回购物车收货地址地址管理张三13900000001上海市浦东新区 世纪大道100号默认李四13900000002杭州市西湖区 文三路200号商品明细演示轻食店招牌牛肉饭￥18.00×2￥36.00订单信息应付金额￥36.00 提交订单"
+
+ ❯ src/views/customer/PaymentView.test.js:298:28
+    296|     await flushPromises()
+    297|
+    298|     expect(wrapper.text()).toContain('39.00')
+       |                            ^
+    299|   })
+    300|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  src/views/customer/PaymentView.test.js > PaymentView > does not submit below min order amount
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array [
+      Object {
+        "addressId": 900101,
+        "couponCode": null,
+        "remark": null,
+        "shopId": 900001,
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ src/views/customer/PaymentView.test.js:310:29
+    308|     await flushPromises()
+    309|
+    310|     expect(createOrder).not.toHaveBeenCalled()
+       |                             ^
+    311|     expect(wrapper.text()).toContain('未达起送价')
+    312|     expect(wrapper.text()).toContain('14.00')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  src/views/merchant/ShopManageView.test.js > ShopManageView > shows min order amount and delivery fee fields in dialog
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/views/merchant/ShopManageView.test.js:112:68
+    110|     await button(wrapper, '创建店铺').trigger('click')
+    111|
+    112|     expect(wrapper.find('label[data-label="起送价"] input').exists()).toB…
+       |                                                                    ^
+    113|     expect(wrapper.find('label[data-label="配送费"] input').exists()).toB…
+    114|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  src/views/merchant/ShopManageView.test.js > ShopManageView > prefills fee fields when editing
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ fieldInput src/views/merchant/ShopManageView.test.js:91:26
+     89| function fieldInput(wrapper, label) {
+     90|   const input = wrapper.find(`label[data-label="${label}"] input`)
+     91|   expect(input.exists()).toBe(true)
+       |                          ^
+     92|   return input
+     93| }
+ ❯ src/views/merchant/ShopManageView.test.js:121:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  src/views/merchant/ShopManageView.test.js > ShopManageView > submits min order amount and delivery fee on update
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ fieldInput src/views/merchant/ShopManageView.test.js:91:26
+     89| function fieldInput(wrapper, label) {
+     90|   const input = wrapper.find(`label[data-label="${label}"] input`)
+     91|   expect(input.exists()).toBe(true)
+       |                          ^
+     92|   return input
+     93| }
+ ❯ src/views/merchant/ShopManageView.test.js:131:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  4 failed | 11 passed (15)
+      Tests  9 failed | 79 passed (88)
+   Start at  12:57:45
+   Duration  30.97s (environment 79%, import 12%, transform 5%, tests 4%, worker 1%)
+
+JUNIT report written to C:/Users/hongwei.jia/Desktop/ReggieProgress/eleme-lite/frontend/docs/test-reports/06-delivery-fee-red/TEST-vitest.xml

@@ -3,6 +3,8 @@ package elm.coupon.service;
 import elm.coupon.dto.CreateTemplateDTO;
 import elm.coupon.entity.CouponTemplate;
 
+import java.util.List;
+
 /**
  * 模板管理。运营自助配置，不需要改代码。
  * 状态机：草稿 → 生效中 ⇄ 已暂停 → 已结束。
@@ -13,6 +15,12 @@ public interface CouponTemplateService {
     CouponTemplate create(CreateTemplateDTO dto);
 
     CouponTemplate getById(Long id);
+
+    /** 运营列表，status 为空则全部；新建在前 */
+    List<CouponTemplate> list(Integer status);
+
+    /** 顾客领券中心：生效中且有余量的模板 */
+    List<CouponTemplate> listClaimable();
 
     /** 草稿 / 已暂停 → 生效中 */
     void activate(Long id);
