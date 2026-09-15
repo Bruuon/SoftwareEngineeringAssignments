@@ -81,7 +81,16 @@
           <el-input-number v-model="form.stock" :min="0" />
         </el-form-item>
         <el-form-item label="菜品图片">
-          <div class="upload-panel">
+          <div class="image-uploader">
+            <div class="image-preview">
+              <span v-if="!form.image || previewBroken">图片预览</span>
+              <img
+                v-else
+                :src="normalizeImagePath(form.image)"
+                alt="菜品图片预览"
+                @error="previewBroken = true"
+              />
+            </div>
             <el-upload
               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
               :auto-upload="false"
@@ -92,16 +101,7 @@
               <el-button type="primary" :disabled="uploading">选择图片</el-button>
             </el-upload>
             <span v-if="uploading" class="uploading">正在上传</span>
-          </div>
-          <div v-if="uploadError" class="upload-error">{{ uploadError }}</div>
-          <div class="image-preview">
-            <span v-if="!form.image || previewBroken">图片预览</span>
-            <img
-              v-else
-              :src="normalizeImagePath(form.image)"
-              alt="菜品图片预览"
-              @error="previewBroken = true"
-            />
+            <div v-if="uploadError" class="upload-error">{{ uploadError }}</div>
           </div>
         </el-form-item>
       </el-form>
@@ -326,22 +326,20 @@ onMounted(loadShops)
   align-items: center;
   gap: 8px;
 }
-.upload-panel {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.image-uploader {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
 }
 .uploading {
   color: #409eff;
 }
 .upload-error {
-  margin-top: 8px;
   color: #f56c6c;
 }
 .image-preview {
   width: 160px;
   height: 120px;
-  margin-top: 12px;
   border-radius: 6px;
   background: #f5f9ff;
   color: #909399;
