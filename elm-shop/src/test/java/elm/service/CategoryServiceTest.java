@@ -1,43 +1,45 @@
 package elm.service;
 
-import elm.common.exception.ParamException;
-import elm.dto.CreateCategoryDTO;
-import elm.service.impl.CategoryServiceImpl;
-import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import elm.entity.Category;
-import elm.mapper.CategoryMapper;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import elm.common.Result;
 import elm.common.exception.BusinessException;
 import elm.common.exception.DuplicateException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
+import elm.common.exception.ParamException;
 import elm.dto.CategoryResponseDTO;
-import org.mockito.ArgumentCaptor;
-import org.springframework.dao.DuplicateKeyException;
-
-import com.baomidou.mybatisplus.core.MybatisConfiguration;
-import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import elm.dto.CreateCategoryDTO;
+import elm.entity.Category;
+import elm.entity.Dish;
+import elm.entity.Setmeal;
+import elm.mapper.CategoryMapper;
+import elm.mapper.DishMapper;
+import elm.mapper.SetmealMapper;
+import elm.service.impl.CategoryServiceImpl;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DuplicateKeyException;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CategoryServiceTest {
@@ -49,10 +51,18 @@ class CategoryServiceTest {
                 new MapperBuilderAssistant(configuration, "");
 
         TableInfoHelper.initTableInfo(assistant, Category.class);
+        TableInfoHelper.initTableInfo(assistant, Dish.class);
+        TableInfoHelper.initTableInfo(assistant, Setmeal.class);
     }
 
     @Mock
     private CategoryMapper categoryMapper;
+
+    @Mock
+    private DishMapper dishMapper;
+
+    @Mock
+    private SetmealMapper setmealMapper;
 
     @Mock
     private ShopService shopService;
@@ -68,118 +78,85 @@ class CategoryServiceTest {
         return dto;
     }
 
+    // ==================== 新增分类 ====================
+
     @Test
-    //调用新增分类方法时，如果分类类型非法，就应该抛出参数异常。
+    @DisplayName("新增分类：类型非法抛 ParamException")
     void create_shouldThrowParamException_whenTypeIsInvalid() {
-        // Given：准备被测试对象
-        CategoryServiceImpl categoryService = new CategoryServiceImpl();
-
-        Long merchantId = 1L;
-        Long shopId = 10L;
-
         CreateCategoryDTO dto = new CreateCategoryDTO();
         dto.setType(3);
         dto.setName("热销");
         dto.setSort(1);
 
-        // When + Then：调用新增方法，并断言应当抛出参数异常
-        assertThrows(
-                ParamException.class,
-                () -> categoryService.create(merchantId, shopId, dto)
-        );
+        assertThrows(ParamException.class,
+                () -> categoryService.create(1L, 10L, dto));
     }
 
     @Test
+    @DisplayName("新增分类：名称为空抛 ParamException")
     void create_shouldThrowParamException_whenNameIsBlank() {
-        // Given
-        CategoryServiceImpl categoryService = new CategoryServiceImpl();
-
-        Long merchantId = 1L;
-        Long shopId = 10L;
-
         CreateCategoryDTO dto = new CreateCategoryDTO();
         dto.setType(1);
         dto.setName("   ");
         dto.setSort(1);
 
-        // When + Then
-        ParamException exception = assertThrows(
-                ParamException.class,
-                () -> categoryService.create(merchantId, shopId, dto)
-        );
-
+        ParamException exception = assertThrows(ParamException.class,
+                () -> categoryService.create(1L, 10L, dto));
         assertEquals("分类名称不能为空", exception.getMessage());
     }
 
     @Test
+    @DisplayName("新增分类：DTO 为空抛 ParamException")
     void create_shouldThrowParamException_whenDtoIsNull() {
-        CategoryServiceImpl categoryService = new CategoryServiceImpl();
-
-        ParamException exception = assertThrows(
-                ParamException.class,
-                () -> categoryService.create(1L, 10L, null)
-        );
-
+        ParamException exception = assertThrows(ParamException.class,
+                () -> categoryService.create(1L, 10L, null));
         assertEquals("分类信息不能为空", exception.getMessage());
     }
 
     @Test
+    @DisplayName("新增分类：商家ID为空抛 ParamException")
     void create_shouldThrowParamException_whenMerchantIdIsNull() {
-        CategoryServiceImpl categoryService = new CategoryServiceImpl();
         CreateCategoryDTO dto = createValidDTO();
 
-        ParamException exception = assertThrows(
-                ParamException.class,
-                () -> categoryService.create(null, 10L, dto)
-        );
-
+        ParamException exception = assertThrows(ParamException.class,
+                () -> categoryService.create(null, 10L, dto));
         assertEquals("商家ID不能为空", exception.getMessage());
     }
 
     @Test
+    @DisplayName("新增分类：店铺ID为空抛 ParamException")
     void create_shouldThrowParamException_whenShopIdIsNull() {
-        CategoryServiceImpl categoryService = new CategoryServiceImpl();
         CreateCategoryDTO dto = createValidDTO();
 
-        ParamException exception = assertThrows(
-                ParamException.class,
-                () -> categoryService.create(1L, null, dto)
-        );
-
+        ParamException exception = assertThrows(ParamException.class,
+                () -> categoryService.create(1L, null, dto));
         assertEquals("店铺ID不能为空", exception.getMessage());
     }
 
     @Test
+    @DisplayName("新增分类：名称超过50字符抛 ParamException")
     void create_shouldThrowParamException_whenNameExceeds50Characters() {
-        CategoryServiceImpl categoryService = new CategoryServiceImpl();
         CreateCategoryDTO dto = createValidDTO();
-
         dto.setName(String.join("", Collections.nCopies(51, "a")));
 
-        ParamException exception = assertThrows(
-                ParamException.class,
-                () -> categoryService.create(1L, 10L, dto)
-        );
-
+        ParamException exception = assertThrows(ParamException.class,
+                () -> categoryService.create(1L, 10L, dto));
         assertEquals("分类名称长度不能超过50个字符", exception.getMessage());
     }
 
     @Test
+    @DisplayName("新增分类：排序值为负数抛 ParamException")
     void create_shouldThrowParamException_whenSortIsNegative() {
-        CategoryServiceImpl categoryService = new CategoryServiceImpl();
         CreateCategoryDTO dto = createValidDTO();
-
         dto.setSort(-1);
 
-        ParamException exception = assertThrows(
-                ParamException.class,
-                () -> categoryService.create(1L, 10L, dto)
-        );
-
+        ParamException exception = assertThrows(ParamException.class,
+                () -> categoryService.create(1L, 10L, dto));
         assertEquals("排序值不能小于0", exception.getMessage());
     }
 
     @Test
+    @DisplayName("新增分类成功")
     void create_shouldInsertCategoryAndReturnResponse_whenInputIsValid() {
         CreateCategoryDTO dto = createValidDTO();
         dto.setName("  热销  ");
@@ -216,103 +193,83 @@ class CategoryServiceTest {
     }
 
     @Test
+    @DisplayName("新增分类：店铺不存在抛 NotFoundException")
     void create_shouldThrowNotFoundException_whenShopDoesNotExist() {
         CreateCategoryDTO dto = createValidDTO();
         doThrow(new NotFoundException("店铺不存在"))
                 .when(shopService).assertOwnedBy(10L, 1L);
 
-        NotFoundException exception = assertThrows(
-                NotFoundException.class,
-                () -> categoryService.create(1L, 10L, dto)
-        );
-
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> categoryService.create(1L, 10L, dto));
         assertEquals("店铺不存在", exception.getMessage());
         verify(categoryMapper, never()).insert(any(Category.class));
     }
 
     @Test
+    @DisplayName("新增分类：越权抛 ForbiddenException")
     void create_shouldThrowForbiddenException_whenShopBelongsToOtherMerchant() {
         CreateCategoryDTO dto = createValidDTO();
         doThrow(new ForbiddenException("无权操作该店铺"))
                 .when(shopService).assertOwnedBy(10L, 1L);
 
-        ForbiddenException exception = assertThrows(
-                ForbiddenException.class,
-                () -> categoryService.create(1L, 10L, dto)
-        );
-
+        ForbiddenException exception = assertThrows(ForbiddenException.class,
+                () -> categoryService.create(1L, 10L, dto));
         assertEquals("无权操作该店铺", exception.getMessage());
         verify(categoryMapper, never()).insert(any(Category.class));
     }
 
     @Test
+    @DisplayName("新增分类：插入失败抛 BusinessException")
     void create_shouldThrowBusinessException_whenInsertFails() {
         CreateCategoryDTO dto = createValidDTO();
-
         when(categoryMapper.insert(any(Category.class))).thenReturn(0);
 
-        BusinessException exception = assertThrows(
-                BusinessException.class,
-                () -> categoryService.create(1L, 10L, dto)
-        );
-
+        BusinessException exception = assertThrows(BusinessException.class,
+                () -> categoryService.create(1L, 10L, dto));
         assertEquals("分类创建失败", exception.getMessage());
     }
 
     @Test
+    @DisplayName("新增分类：名称冲突抛 DuplicateException")
     void create_shouldThrowDuplicateException_whenNameConflicts() {
         CreateCategoryDTO dto = createValidDTO();
-
         when(categoryMapper.insert(any(Category.class)))
                 .thenThrow(new DuplicateKeyException("duplicate"));
 
-        DuplicateException exception = assertThrows(
-                DuplicateException.class,
-                () -> categoryService.create(1L, 10L, dto)
-        );
-
+        DuplicateException exception = assertThrows(DuplicateException.class,
+                () -> categoryService.create(1L, 10L, dto));
         assertEquals("分类名称已存在", exception.getMessage());
     }
 
+    // ==================== 查询分类 ====================
+
     @Test
+    @DisplayName("查询分类：店铺ID为空抛 ParamException")
     void listByShopId_shouldThrowParamException_whenShopIdIsNull() {
-        CategoryServiceImpl categoryService = new CategoryServiceImpl();
-
-        ParamException exception = assertThrows(
-                ParamException.class,
-                () -> categoryService.listByShopId(null, 1)
-        );
-
+        ParamException exception = assertThrows(ParamException.class,
+                () -> categoryService.listByShopId(null, 1));
         assertEquals("店铺ID不能为空", exception.getMessage());
     }
 
     @Test
+    @DisplayName("查询分类：类型为空抛 ParamException")
     void listByShopId_shouldThrowParamException_whenTypeIsNull() {
-        CategoryServiceImpl categoryService = new CategoryServiceImpl();
-
-        ParamException exception = assertThrows(
-                ParamException.class,
-                () -> categoryService.listByShopId(10L, null)
-        );
-
+        ParamException exception = assertThrows(ParamException.class,
+                () -> categoryService.listByShopId(10L, null));
         assertEquals("分类类型不能为空", exception.getMessage());
     }
 
     @Test
+    @DisplayName("查询分类：类型非法抛 ParamException")
     void listByShopId_shouldThrowParamException_whenTypeIsInvalid() {
-        CategoryServiceImpl categoryService = new CategoryServiceImpl();
-
-        ParamException exception = assertThrows(
-                ParamException.class,
-                () -> categoryService.listByShopId(10L, 3)
-        );
-
+        ParamException exception = assertThrows(ParamException.class,
+                () -> categoryService.listByShopId(10L, 3));
         assertEquals("分类类型只能为1或2", exception.getMessage());
     }
 
     @Test
+    @DisplayName("查询分类：有数据返回列表")
     void listByShopId_shouldReturnCategoryList_whenCategoriesExist() {
-        // Given：准备 Mapper 将要返回的数据库实体
         Category first = new Category();
         first.setId(1L);
         first.setShopId(10L);
@@ -329,14 +286,11 @@ class CategoryServiceTest {
 
         List<Category> categories = Arrays.asList(first, second);
 
-        when(categoryMapper.selectList(any()))
-                .thenReturn(categories);
+        when(categoryMapper.selectList(any())).thenReturn(categories);
 
-        // When：调用真实 Service
         Result<List<CategoryResponseDTO>> result =
                 categoryService.listByShopId(10L, 1);
 
-        // Then：检查返回结果
         assertEquals(Integer.valueOf(1), result.getCode());
         assertNotNull(result.getData());
         assertEquals(2, result.getData().size());
@@ -353,20 +307,131 @@ class CategoryServiceTest {
     }
 
     @Test
+    @DisplayName("查询分类：无数据返回空列表")
     void listByShopId_shouldReturnEmptyList_whenCategoriesDoNotExist() {
-        // Given
-        when(categoryMapper.selectList(any()))
-                .thenReturn(Collections.emptyList());
+        when(categoryMapper.selectList(any())).thenReturn(Collections.emptyList());
 
-        // When
         Result<List<CategoryResponseDTO>> result =
                 categoryService.listByShopId(10L, 1);
 
-        // Then
         assertEquals(Integer.valueOf(1), result.getCode());
         assertNotNull(result.getData());
         assertEquals(0, result.getData().size());
 
         verify(categoryMapper).selectList(any());
+    }
+
+    // ==================== 删除分类 ====================
+
+    @Test
+    @DisplayName("删除分类成功")
+    void deleteCategory_success() {
+        Category category = new Category();
+        category.setId(1L);
+        category.setShopId(10L);
+        category.setType(1);
+        category.setIsDeleted(0);
+
+        when(categoryMapper.selectById(1L)).thenReturn(category);
+        when(dishMapper.selectCount(any())).thenReturn(0);
+        when(setmealMapper.selectCount(any())).thenReturn(0);
+        when(categoryMapper.deleteById(1L)).thenReturn(1);
+
+        categoryService.deleteCategory(1L, 1L);
+
+        verify(shopService).assertOwnedBy(10L, 1L);
+        verify(categoryMapper).deleteById(1L);
+    }
+
+    @Test
+    @DisplayName("删除分类：商家ID为空抛 ParamException")
+    void deleteCategory_nullMerchantId_throwsParamException() {
+        assertThrows(ParamException.class,
+                () -> categoryService.deleteCategory(null, 1L));
+        verify(categoryMapper, never()).deleteById(any());
+    }
+
+    @Test
+    @DisplayName("删除分类：分类ID为空抛 ParamException")
+    void deleteCategory_nullCategoryId_throwsParamException() {
+        assertThrows(ParamException.class,
+                () -> categoryService.deleteCategory(1L, null));
+        verify(categoryMapper, never()).deleteById(any());
+    }
+
+    @Test
+    @DisplayName("删除分类：分类不存在抛 NotFoundException")
+    void deleteCategory_notFound_throwsNotFoundException() {
+        when(categoryMapper.selectById(1L)).thenReturn(null);
+
+        assertThrows(NotFoundException.class,
+                () -> categoryService.deleteCategory(1L, 1L));
+        verify(categoryMapper, never()).deleteById(any());
+    }
+
+    @Test
+    @DisplayName("删除分类：分类已逻辑删除抛 NotFoundException")
+    void deleteCategory_logicallyDeleted_throwsNotFoundException() {
+        Category category = new Category();
+        category.setId(1L);
+        category.setIsDeleted(1);
+
+        when(categoryMapper.selectById(1L)).thenReturn(category);
+
+        assertThrows(NotFoundException.class,
+                () -> categoryService.deleteCategory(1L, 1L));
+        verify(categoryMapper, never()).deleteById(any());
+    }
+
+    @Test
+    @DisplayName("删除分类：越权抛 ForbiddenException")
+    void deleteCategory_notOwned_throwsForbiddenException() {
+        Category category = new Category();
+        category.setId(1L);
+        category.setShopId(10L);
+        category.setIsDeleted(0);
+
+        when(categoryMapper.selectById(1L)).thenReturn(category);
+        doThrow(new ForbiddenException("无权操作该店铺"))
+                .when(shopService).assertOwnedBy(10L, 1L);
+
+        assertThrows(ForbiddenException.class,
+                () -> categoryService.deleteCategory(1L, 1L));
+        verify(categoryMapper, never()).deleteById(any());
+    }
+
+    @Test
+    @DisplayName("删除分类：已关联菜品抛 BusinessException")
+    void deleteCategory_hasDishes_throwsBusinessException() {
+        Category category = new Category();
+        category.setId(1L);
+        category.setShopId(10L);
+        category.setIsDeleted(0);
+
+        when(categoryMapper.selectById(1L)).thenReturn(category);
+        when(dishMapper.selectCount(any())).thenReturn(3);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> categoryService.deleteCategory(1L, 1L));
+        assertEquals("该分类已关联菜品，无法删除", ex.getMessage());
+        verify(categoryMapper, never()).deleteById(any());
+    }
+
+    @Test
+    @DisplayName("删除分类：已关联套餐抛 BusinessException")
+    void deleteCategory_hasSetmeals_throwsBusinessException() {
+        Category category = new Category();
+        category.setId(1L);
+        category.setShopId(10L);
+        category.setIsDeleted(0);
+
+        when(categoryMapper.selectById(1L)).thenReturn(category);
+        when(dishMapper.selectCount(any())).thenReturn(0);
+        when(setmealMapper.selectCount(any())).thenReturn(2);
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> categoryService.deleteCategory(1L, 1L));
+        assertEquals("该分类已关联套餐，无法删除", ex.getMessage());
+        verify(categoryMapper, never()).deleteById(any());
     }
 }
