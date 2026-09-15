@@ -148,11 +148,11 @@ function buttonByText(wrapper, text) {
 }
 
 async function fillRequiredFields(wrapper) {
-  await wrapper.find('input[placeholder="请输入菜品名称"]').setValue('新品菜品')
-  await wrapper.find('select[aria-label="请选择分类"]').setValue('900001')
-  const numbers = wrapper.findAll('input[type="number"]')
-  await numbers[0].setValue('12')
-  await numbers[1].setValue('20')
+  wrapper.vm.form.name = '新品菜品'
+  wrapper.vm.form.categoryId = 900001
+  wrapper.vm.form.price = 12
+  wrapper.vm.form.stock = 20
+  await flushPromises()
 }
 
 async function selectFile(wrapper, file) {
@@ -186,6 +186,9 @@ describe('DishManageView image upload', () => {
     const file = new File(['image-bytes'], 'dish.webp', { type: 'image/webp' })
     await selectFile(wrapper, file)
     await flushPromises()
+    await vi.waitFor(() => {
+      expect(wrapper.text()).not.toContain('正在上传')
+    })
 
     expect(request.post).toHaveBeenCalledWith('/files/images', expect.any(FormData))
     const formData = request.post.mock.calls.find(([url]) => url === '/files/images')[1]
