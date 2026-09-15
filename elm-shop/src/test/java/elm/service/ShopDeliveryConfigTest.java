@@ -48,6 +48,10 @@ class ShopDeliveryConfigTest {
     @Mock
     private ShopMapper shopMapper;
 
+    /** CR-7 后 updateShop 会查审核表；费用字段不走审核，这里只需让它有 mock */
+    @Mock
+    private elm.mapper.ShopAuditMapper shopAuditMapper;
+
     @InjectMocks
     private ShopServiceImpl shopService;
 
@@ -79,8 +83,9 @@ class ShopDeliveryConfigTest {
     @Test
     @DisplayName("没传的费用字段保持原值")
     void updateShop_keepsFeesWhenAbsent() {
+        // 改电话是直接落库的字段（改名会走 CR-7 审核，不落 shops）
         ShopUpdateDTO dto = new ShopUpdateDTO();
-        dto.setShopName("改个名");
+        dto.setPhone("13900139009");
 
         shopService.updateShop(dto, SHOP, MERCHANT);
 

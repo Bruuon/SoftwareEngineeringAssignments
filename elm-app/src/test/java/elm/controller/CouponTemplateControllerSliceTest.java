@@ -326,6 +326,40 @@ class CouponTemplateControllerSliceTest {
         verify(templateService, never()).activate(anyLong());
     }
 
+    @Test
+    @DisplayName("状态为空返回 400，不调用任何流转")
+    void changeStatus_returns400WhenStatusNull() throws Exception {
+        mockMvc.perform(put("/api/v1/coupon-templates/11/status")
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+
+        verify(templateService, never()).activate(anyLong());
+        verify(templateService, never()).pause(anyLong());
+        verify(templateService, never()).end(anyLong());
+    }
+
+    @Test
+    @DisplayName("未登录新建模板返回 403")
+    void create_returns403WhenAnonymous() throws Exception {
+        BaseContext.remove();
+
+        mockMvc.perform(post("/api/v1/coupon-templates")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto())))
+                .andExpect(status().isForbidden());
+
+        verify(templateService, never()).create(any());
+    }
+
+    @Test
+    @DisplayName("未登录查模板列表返回 403")
+    void list_returns403WhenAnonymous() throws Exception {
+        BaseContext.remove();
+
+        mockMvc.perform(get("/api/v1/coupon-templates"))
+                .andExpect(status().isForbidden());
+    }
+
     private CreateTemplateDTO dto() {
         CreateTemplateDTO dto = new CreateTemplateDTO();
         dto.setName("满 30 减 12");

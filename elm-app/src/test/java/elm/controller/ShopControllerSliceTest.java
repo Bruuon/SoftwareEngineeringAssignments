@@ -201,6 +201,48 @@ class ShopControllerSliceTest {
         verify(shopService, never()).openShop(anyLong(), anyLong());
     }
 
+    @Test
+    @DisplayName("修改店铺：未登录返回 403")
+    void updateShop_returns403WhenAnonymous() throws Exception {
+        mockMvc.perform(patch("/api/v1/merchant/shops/7")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        verify(shopService, never()).updateShop(any(), anyLong(), anyLong());
+    }
+
+    @Test
+    @DisplayName("店铺列表：顾客身份返回 403")
+    void getShopList_returns403WhenCustomer() throws Exception {
+        BaseContext.setCurrentUser(new LoginUser(1L, UserRole.CUSTOMER));
+
+        mockMvc.perform(get("/api/v1/merchant/shops"))
+                .andExpect(status().isForbidden());
+
+        verify(shopService, never()).getShopList(anyLong());
+    }
+
+    @Test
+    @DisplayName("临时闭店：顾客身份返回 403")
+    void closeShop_returns403WhenCustomer() throws Exception {
+        BaseContext.setCurrentUser(new LoginUser(1L, UserRole.CUSTOMER));
+
+        mockMvc.perform(post("/api/v1/merchant/shops/7/close"))
+                .andExpect(status().isForbidden());
+
+        verify(shopService, never()).closeShop(anyLong(), anyLong());
+    }
+
+    @Test
+    @DisplayName("恢复营业：未登录返回 403")
+    void openShop_returns403WhenAnonymous() throws Exception {
+        mockMvc.perform(post("/api/v1/merchant/shops/7/open"))
+                .andExpect(status().isForbidden());
+
+        verify(shopService, never()).openShop(anyLong(), anyLong());
+    }
+
     private ShopCreateDTO createDTO() {
         ShopCreateDTO dto = new ShopCreateDTO();
         dto.setShopName("测试小馆");

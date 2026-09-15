@@ -191,6 +191,29 @@ class SetmealControllerSliceTest {
         verify(setmealService, never()).deleteSetmeal(any(), any());
     }
 
+    @Test
+    @DisplayName("游客看列表：按顾客视角只要上架的")
+    void list_anonymousGetsOnSale() throws Exception {
+        when(setmealService.listSetmeals(eq(7L), eq(false), any(), any()))
+                .thenReturn(new PageResult<>(Collections.singletonList(response()), 1L, 1, 10));
+
+        mockMvc.perform(get("/api/v1/shops/7/setmeals"))
+                .andExpect(status().isOk());
+
+        verify(setmealService).listSetmeals(eq(7L), eq(false), any(), any());
+    }
+
+    @Test
+    @DisplayName("新增套餐：未登录返回 403")
+    void create_returns403WhenAnonymous() throws Exception {
+        mockMvc.perform(post("/api/v1/merchant/shops/7/setmeals")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        verify(setmealService, never()).createSetmeal(anyLong(), anyLong(), any());
+    }
+
     private SetmealResponseDTO response() {
         SetmealResponseDTO dto = new SetmealResponseDTO();
         dto.setId(200L);

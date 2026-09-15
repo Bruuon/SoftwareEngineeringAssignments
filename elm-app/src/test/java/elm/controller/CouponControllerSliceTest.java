@@ -269,6 +269,33 @@ class CouponControllerSliceTest {
 
     // ---------------- 夹具 ----------------
 
+    @Test
+    @DisplayName("requestId 是空白串时按缺失处理，服务端补一个")
+    void claim_generatesRequestIdWhenBlank() throws Exception {
+        when(grantService.claim(anyLong(), anyString())).thenReturn(coupon());
+        when(templateService.getById(11L)).thenReturn(template());
+
+        mockMvc.perform(post("/api/v1/coupons/claims")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"templateId\":11,\"requestId\":\"   \"}"))
+                .andExpect(status().isCreated());
+
+        ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
+        verify(grantService).claim(eq(11L), captor.capture());
+        assertFalse(captor.getValue().trim().isEmpty());
+    }
+
+    @Test
+    @DisplayName("膨胀的 requestId 是空白串同样返回 400，幂等键不代补")
+    void inflate_returns400WhenRequestIdBlank() throws Exception {
+        mockMvc.perform(post("/api/v1/coupons/ABC/inflations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"requestId\":\"   \"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(inflateService, never()).inflate(any(), any(), any());
+    }
+
     private Coupon coupon() {
         Coupon c = new Coupon();
         c.setId(500L);
