@@ -29,6 +29,25 @@
       </aside>
 
       <main class="products">
+        <section v-if="setmeals.length > 0" class="setmeals">
+          <h2>本店套餐</h2>
+          <el-card v-for="setmeal in setmeals" :key="setmeal.id" class="product-card">
+            <div class="product-image">
+              <span v-if="!setmeal.image">套餐</span>
+              <img v-else :src="setmeal.image" :alt="setmeal.name" />
+            </div>
+            <div class="product-info">
+              <h2>{{ setmeal.name }}</h2>
+              <p class="desc">{{ setmeal.description }}</p>
+              <p class="meta">
+                包含：<span v-for="(d, i) in setmeal.dishes || []" :key="d.dishId">{{ i > 0 ? '、' : '' }}{{ d.dishName }} ×{{ d.copies }}</span>
+              </p>
+              <p class="price">￥{{ formatMoney(setmeal.price) }}</p>
+              <el-button type="primary" @click="addSetmealToCart(setmeal)">套餐加入购物车</el-button>
+            </div>
+          </el-card>
+        </section>
+
         <div v-if="products.length === 0" class="state">暂无商品</div>
         <el-card v-for="product in products" :key="product.id" class="product-card">
           <div class="product-image">
@@ -65,6 +84,7 @@ import { ElMessage } from 'element-plus'
 import { useRoute } from 'vue-router'
 import { addCartItem } from '../../api/cart'
 import { getCategories, getProducts } from '../../api/customerShop'
+import { getSetmeals } from '../../api/setmeal'
 
 const route = useRoute()
 const router = getCurrentInstance()?.proxy?.$router
@@ -75,7 +95,18 @@ const errorMessage = ref('')
 const notice = ref('')
 const categories = ref([])
 const products = ref([])
+const setmeals = ref([])
 const activeCategoryId = ref(null)
+
+// 套餐加载失败不影响点菜，单独兜底
+const loadSetmeals = async () => {
+  try {
+    const page = await getSetmeals(shopId, { page: 1, pageSize: 50 })
+    setmeals.value = page?.records || []
+  } catch {
+    setmeals.value = []
+  }
+}
 
 const loadProducts = async (categoryId) => {
   const params = categoryId
@@ -92,6 +123,7 @@ const loadPage = async () => {
     const [categoryList] = await Promise.all([
       getCategories(shopId, 1),
       loadProducts(),
+      loadSetmeals(),
     ])
     categories.value = categoryList || []
   } catch (error) {
@@ -127,6 +159,25 @@ const addToCart = async (product) => {
       dishFlavor: null,
     })
     notice.value = `${notice.value} 加入购物车成功`.trim()
+    ElMessage.success('加入购物车成功')
+  } catch (error) {
+    notice.value = error?.message || '加购失败'
+    ElMessage.error(notice.value)
+  }
+}
+
+// 套餐没有独立库存，能否成单由后端按所含菜品库存判断
+const addSetmealToCart = async (setmeal) => {
+  notice.value = ''
+  try {
+    await addCartItem({
+      itemType: 2,
+      productId: null,
+      setmealId: setmeal.id,
+      quantity: 1,
+      dishFlavor: null,
+    })
+    notice.value = '加入购物车成功'
     ElMessage.success('加入购物车成功')
   } catch (error) {
     notice.value = error?.message || '加购失败'
@@ -206,6 +257,14 @@ onMounted(loadPage)
 .products {
   display: grid;
   gap: 16px;
+}
+.setmeals {
+  display: grid;
+  gap: 16px;
+}
+.setmeals h2 {
+  margin: 0;
+  font-size: 16px;
 }
 .product-card :deep(.el-card__body) {
   display: grid;
