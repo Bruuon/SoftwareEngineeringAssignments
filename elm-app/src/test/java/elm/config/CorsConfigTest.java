@@ -48,6 +48,18 @@ class CorsConfigTest {
     }
 
     @Test
+    @DisplayName("局域网内的前端地址按通配模式放行，响应回显具体 Origin")
+    void preflight_allowsLanOrigin() throws Exception {
+        String lanOrigin = "http://172.20.10.3:5173";
+        mockMvc.perform(options("/api/v1/orders")
+                        .header(HttpHeaders.ORIGIN, lanOrigin)
+                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, lanOrigin))
+                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS, "true"));
+    }
+
+    @Test
     @DisplayName("未登记的来源被拒绝")
     void preflight_rejectsUnknownOrigin() throws Exception {
         mockMvc.perform(options("/api/v1/orders")

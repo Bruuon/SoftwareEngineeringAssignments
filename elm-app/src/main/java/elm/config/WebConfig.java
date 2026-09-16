@@ -24,7 +24,7 @@ import java.util.List;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    /** 前端开发地址，逗号分隔。带凭证的 CORS 不允许 *，必须逐个列出 */
+    /** 前端开发地址，逗号分隔，支持 * 通配（如 http://192.168.*.*:5173）；带凭证时不能用单独的 * */
     @Value("${elm.cors.allowed-origins:http://localhost:5173,http://127.0.0.1:5173}")
     private List<String> allowedOrigins;
 
@@ -39,7 +39,9 @@ public class WebConfig implements WebMvcConfigurer {
     @Bean
     public FilterRegistrationBean<CorsFilter> corsFilter() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(allowedOrigins);
+        // 用模式而不是精确值：手机经局域网访问时 Origin 是 http://192.168.x.x:5173 这类地址，
+        // 精确列表列不完。setAllowedOriginPatterns 在带凭证时也允许通配，响应里回显具体 Origin
+        config.setAllowedOriginPatterns(allowedOrigins);
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(Arrays.asList("*"));
         // 登录态靠 Session Cookie，跨域必须允许携带凭证
