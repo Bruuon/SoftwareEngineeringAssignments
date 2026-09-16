@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ShopDetailView from './ShopDetailView.vue'
-import { addCartItem } from '../../api/cart'
+import { addCartItem, getCartItems } from '../../api/cart'
 import { getCategories, getProducts } from '../../api/customerShop'
 import { getSetmeals } from '../../api/setmeal'
 import { claimCoupon, getClaimableTemplates } from '../../api/coupon'
@@ -14,6 +14,7 @@ vi.mock('../../api/customerShop', () => ({
 
 vi.mock('../../api/cart', () => ({
   addCartItem: vi.fn(),
+  getCartItems: vi.fn(),
 }))
 
 vi.mock('../../api/setmeal', () => ({
@@ -105,6 +106,7 @@ describe('ShopDetailView', () => {
     vi.clearAllMocks()
     getSetmeals.mockResolvedValue({ records: [], total: 0 })
     getClaimableTemplates.mockResolvedValue([])
+    getCartItems.mockResolvedValue([])
   })
 
   it('loads dish categories on mount', async () => {
