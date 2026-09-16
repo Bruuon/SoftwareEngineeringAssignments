@@ -55,6 +55,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -330,6 +331,56 @@ class CouponUsageServiceImplTest {
 
         assertThrows(BusinessException.class, () -> usageService.use("c", order(5000), 60L));
         verify(logMapper, never()).insert(any());
+    }
+
+    // ---------------- CR-9 退券 ----------------
+
+    @Test
+    @DisplayName("CR-9 退券：被该订单核销的券退回未使用、清空订单号并写 RELEASE 流水")
+    void release_restoresUnusedAndWritesLog() {
+        CouponTemplate t = noThreshold(10L, 500);
+        givenTemplates(t);
+        Coupon used = coupon(1L, t);
+        used.setStatus(CouponStatus.USED);
+        used.setOrderId(60L);
+        when(couponMapper.selectOne(any())).thenReturn(used);
+
+        usageService.release(used.getCode(), 60L);
+
+        ArgumentCaptor<Coupon> captor = ArgumentCaptor.forClass(Coupon.class);
+        verify(couponMapper).updateById(captor.capture());
+        assertEquals(CouponStatus.UNUSED, captor.getValue().getStatus());
+        assertNull(captor.getValue().getOrderId());
+
+        ArgumentCaptor<CouponLog> logCaptor = ArgumentCaptor.forClass(CouponLog.class);
+        verify(logMapper).insert(logCaptor.capture());
+        assertEquals(CouponAction.RELEASE, logCaptor.getValue().getAction());
+        assertEquals(0L, logCaptor.getValue().getAmountBefore());
+        assertEquals(500L, logCaptor.getValue().getAmountAfter());
+        assertEquals("ORDER:60", logCaptor.getValue().getSource());
+    }
+
+    @Test
+    @DisplayName("CR-9 退券：券不是该订单核销的，拒绝")
+    void release_rejectsMismatchedOrder() {
+        CouponTemplate t = noThreshold(10L, 500);
+        givenTemplates(t);
+        Coupon used = coupon(1L, t);
+        used.setStatus(CouponStatus.USED);
+        used.setOrderId(61L);
+        when(couponMapper.selectOne(any())).thenReturn(used);
+
+        assertThrows(BusinessException.class, () -> usageService.release(used.getCode(), 60L));
+        verify(couponMapper, never()).updateById(any());
+        verify(logMapper, never()).insert(any());
+    }
+
+    @Test
+    @DisplayName("CR-9 退券：券不存在抛 404 语义")
+    void release_rejectsMissingCode() {
+        when(couponMapper.selectOne(any())).thenReturn(null);
+
+        assertThrows(NotFoundException.class, () -> usageService.release("nope", 60L));
     }
 
     // ---------------- 夹具 ----------------

@@ -33,4 +33,9 @@ public interface CouponUsageService {
      * @return 优惠额（分）
      */
     long use(String couponCode, OrderSnapshot order, Long orderId);
+
+    /**
+     * 订单取消时退券（CR-9）：券必须是被该订单核销的，退回未使用并写 RELEASE 流水。
+     */
+    void release(String couponCode, Long orderId);
 }

@@ -7,6 +7,8 @@ public final class CouponAction {
     public static final String INFLATE = "INFLATE";
     public static final String USE = "USE";
     public static final String EXPIRE = "EXPIRE";
+    /** 订单取消，券退回未使用（CR-9） */
+    public static final String RELEASE = "RELEASE";
 
     private CouponAction() {
     }

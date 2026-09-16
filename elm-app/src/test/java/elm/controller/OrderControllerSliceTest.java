@@ -313,6 +313,37 @@ class OrderControllerSliceTest {
     // ---------------- 订单详情 ----------------
 
     @Test
+    @DisplayName("CR-9 取消订单：POST /orders/{id}/cancel 返回 200 并把原因传给 Service")
+    void cancel_returns200() throws Exception {
+        mockMvc.perform(post("/api/v1/orders/60/cancel")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reason\":\"不想要了\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1));
+
+        verify(orderService).cancel(60L, "不想要了");
+    }
+
+    @Test
+    @DisplayName("CR-9 取消订单：不带请求体也能取消")
+    void cancel_acceptsEmptyBody() throws Exception {
+        mockMvc.perform(post("/api/v1/orders/60/cancel"))
+                .andExpect(status().isOk());
+
+        verify(orderService).cancel(60L, null);
+    }
+
+    @Test
+    @DisplayName("CR-9 取消订单：状态不允许返回 409")
+    void cancel_returns409WhenNotPending() throws Exception {
+        org.mockito.Mockito.doThrow(new BusinessException("只有待派送的订单可以取消"))
+                .when(orderService).cancel(anyLong(), any());
+
+        mockMvc.perform(post("/api/v1/orders/60/cancel"))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     @DisplayName("订单详情返回 200，data 中含明细数组")
     void get_returns200WithDetails() throws Exception {
         when(orderService.getDetail(anyLong())).thenReturn(detailVO());

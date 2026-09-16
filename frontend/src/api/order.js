@@ -5,3 +5,5 @@ export const createOrder = (data) => request.post('/orders', data)
 export const getOrders = (params) => request.get('/orders', { params })
 
 export const getOrderDetail = (id) => request.get(`/orders/${id}`)
+
+export const cancelOrder = (id, reason) => request.post(`/orders/${id}/cancel`, { reason })

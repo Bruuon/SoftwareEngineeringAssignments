@@ -119,6 +119,35 @@ public class CouponUsageServiceImpl implements CouponUsageService {
 
     @Override
     @Transactional
+    public void release(String couponCode, Long orderId) {
+        Coupon coupon = couponMapper.selectOne(new LambdaQueryWrapper<Coupon>().eq(Coupon::getCode, couponCode));
+        if (coupon == null) {
+            throw new NotFoundException("红包不存在");
+        }
+        // 只退这张订单核销的券：防止用别的订单号把已用券"洗"回来
+        if (coupon.getStatus() != CouponStatus.USED || !orderId.equals(coupon.getOrderId())) {
+            throw new BusinessException("红包不是由该订单核销的，不能退回");
+        }
+
+        coupon.setStatus(CouponStatus.UNUSED);
+        coupon.setOrderId(null);
+        if (couponMapper.updateById(coupon) == 0) {
+            throw new BusinessException("红包状态已变化，请刷新后重试");
+        }
+
+        CouponLog log = new CouponLog();
+        log.setCouponId(coupon.getId());
+        log.setCouponCode(coupon.getCode());
+        log.setUserId(coupon.getUserId());
+        log.setAction(CouponAction.RELEASE);
+        log.setAmountBefore(0L);
+        log.setAmountAfter(coupon.getFaceValue());
+        log.setSource("ORDER:" + orderId);
+        logMapper.insert(log);
+    }
+
+    @Override
+    @Transactional
     public long use(String couponCode, OrderSnapshot order, Long orderId) {
         CouponOption option = evaluate(couponCode, order);
         Coupon coupon = option.getCoupon();

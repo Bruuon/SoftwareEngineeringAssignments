@@ -43,6 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -168,6 +169,45 @@ public class OrderServiceImpl implements OrderService {
         cartService.clear(dto.getShopId());
 
         return toOrderVO(order);
+    }
+
+    /**
+     * 顾客取消订单（CR-9）。回补库存、退券、改状态在同一事务内，任一步失败整体回滚。
+     * 先改状态再回补：状态更新失败（并发被商家派送）时不该有任何库存被加回去。
+     */
+    @Override
+    @Transactional
+    public void cancel(Long orderId, String reason) {
+        Order order = orderMapper.selectById(orderId);
+        if (order == null) {
+            throw new NotFoundException("订单不存在");
+        }
+        if (!order.getUserId().equals(BaseContext.getCurrentId())) {
+            throw new ForbiddenException("无权取消他人的订单");
+        }
+        if (order.getStatus() == null || order.getStatus() != OrderStatus.PENDING_DISPATCH) {
+            throw new BusinessException("只有待派送的订单可以取消");
+        }
+
+        order.setStatus(OrderStatus.CANCELLED);
+        order.setCancelledAt(LocalDateTime.now());
+        order.setCancelReason(reason == null || reason.trim().isEmpty() ? null : reason.trim());
+        if (orderMapper.updateById(order) == 0) {
+            throw new BusinessException("订单状态已变化，请刷新后重试");
+        }
+
+        // 套餐下单时没扣库存，回补也只回补菜品行
+        List<OrderDetail> details = orderDetailMapper.selectList(
+                new LambdaQueryWrapper<OrderDetail>().eq(OrderDetail::getOrderId, orderId));
+        for (OrderDetail detail : details) {
+            if (ItemType.DISH == detail.getItemType()) {
+                dishService.restoreStock(detail.getDishId(), detail.getQuantity());
+            }
+        }
+
+        if (order.getCouponCode() != null && !order.getCouponCode().isEmpty()) {
+            couponUsageService.release(order.getCouponCode(), orderId);
+        }
     }
 
     @Override

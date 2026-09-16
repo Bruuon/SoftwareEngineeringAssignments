@@ -1,7 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getOrderDetail } from '../../api/order'
+import { ElMessageBox } from 'element-plus'
+import { cancelOrder, getOrderDetail } from '../../api/order'
 
 const routerMocks = vi.hoisted(() => ({
   push: vi.fn(),
@@ -19,7 +20,13 @@ vi.mock('vue-router', () => ({
   }),
 }))
 
+vi.mock('element-plus', () => ({
+  ElMessage: { success: vi.fn(), error: vi.fn() },
+  ElMessageBox: { confirm: vi.fn() },
+}))
+
 vi.mock('../../api/order', () => ({
+  cancelOrder: vi.fn(),
   getOrderDetail: vi.fn(),
 }))
 
@@ -65,6 +72,8 @@ async function mountView() {
     global: {
       stubs: {
         ElButton: {
+          // 不声明 emits 时原生 click 与 $emit 会各触发一次，处理函数被调两遍
+          emits: ['click'],
           template: '<button @click="$emit(\'click\')"><slot /></button>',
         },
         ElCard: { template: '<section><slot /></section>' },
@@ -139,6 +148,57 @@ describe('OrderDetailView', () => {
     await listButton(wrapper).trigger('click')
 
     expect(routerMocks.push).toHaveBeenCalledWith('/customer/orders')
+  })
+
+  it('cancels a pending-dispatch order after confirmation and reloads', async () => {
+    getOrderDetail.mockResolvedValue({ ...orderDetail, status: 2 })
+    cancelOrder.mockResolvedValue(null)
+    ElMessageBox.confirm.mockResolvedValue('confirm')
+
+    const wrapper = await mountView()
+    await flushPromises()
+    const cancelButton = wrapper.findAll('button').find((b) => b.text().includes('取消订单'))
+    expect(cancelButton).toBeTruthy()
+    const loadsBeforeCancel = getOrderDetail.mock.calls.length
+    await cancelButton.trigger('click')
+    await flushPromises()
+
+    expect(cancelOrder).toHaveBeenCalledWith(990001, null)
+    expect(getOrderDetail.mock.calls.length).toBe(loadsBeforeCancel + 1)
+  })
+
+  it('does not cancel when the confirmation is dismissed', async () => {
+    getOrderDetail.mockResolvedValue({ ...orderDetail, status: 2 })
+    ElMessageBox.confirm.mockRejectedValue('cancel')
+
+    const wrapper = await mountView()
+    await flushPromises()
+    await wrapper.findAll('button').find((b) => b.text().includes('取消订单')).trigger('click')
+    await flushPromises()
+
+    expect(cancelOrder).not.toHaveBeenCalled()
+  })
+
+  it('hides the cancel button once the order is dispatched', async () => {
+    getOrderDetail.mockResolvedValue({ ...orderDetail, status: 3 })
+
+    const wrapper = await mountView()
+    await flushPromises()
+
+    expect(wrapper.findAll('button').find((b) => b.text().includes('取消订单'))).toBeUndefined()
+  })
+
+  it('shows the backend message when cancellation is rejected', async () => {
+    getOrderDetail.mockResolvedValue({ ...orderDetail, status: 2 })
+    cancelOrder.mockRejectedValue(new Error('只有待派送的订单可以取消'))
+    ElMessageBox.confirm.mockResolvedValue('confirm')
+
+    const wrapper = await mountView()
+    await flushPromises()
+    await wrapper.findAll('button').find((b) => b.text().includes('取消订单')).trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('只有待派送的订单可以取消')
   })
 
   it('shows delivery fee and payable amount', async () => {

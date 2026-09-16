@@ -33,6 +33,9 @@ public interface DishService {
 
     void deductStock(Long dishId, int qty);
 
+    /** 取消订单时回补库存（CR-9） */
+    void restoreStock(Long dishId, int qty);
+
         /**
      * 商家删除菜品（逻辑删除）。
      * 只有菜品归属的商家能删。

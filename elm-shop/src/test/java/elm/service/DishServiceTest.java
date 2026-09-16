@@ -12,6 +12,7 @@ import elm.entity.Dish;
 import elm.mapper.CategoryMapper;
 import elm.mapper.DishMapper;
 import elm.service.impl.DishServiceImpl;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -48,6 +49,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -174,6 +176,31 @@ class DishServiceTest {
 
         assertEquals("商品ID不能为空", exception.getMessage());
         verify(dishMapper, never()).selectById(null);
+    }
+
+    @Test
+    @DisplayName("CR-9 取消订单回补库存")
+    void restoreStock_addsBack() {
+        when(dishMapper.restoreStock(1L, 2)).thenReturn(1);
+
+        assertDoesNotThrow(() -> dishService.restoreStock(1L, 2));
+
+        verify(dishMapper).restoreStock(1L, 2);
+    }
+
+    @Test
+    @DisplayName("CR-9 回补库存：菜品不存在时抛业务异常")
+    void restoreStock_rejectsMissingDish() {
+        when(dishMapper.restoreStock(1L, 2)).thenReturn(0);
+
+        assertThrows(BusinessException.class, () -> dishService.restoreStock(1L, 2));
+    }
+
+    @Test
+    @DisplayName("CR-9 回补库存：数量必须为正")
+    void restoreStock_rejectsNonPositive() {
+        assertThrows(ParamException.class, () -> dishService.restoreStock(1L, 0));
+        verify(dishMapper, never()).restoreStock(any(), anyInt());
     }
 
     @Test

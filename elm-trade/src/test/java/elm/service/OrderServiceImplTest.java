@@ -712,6 +712,101 @@ class OrderServiceImplTest {
         verify(orderDetailMapper, never()).selectList(any());
     }
 
+    // ---------------- CR-9 顾客取消订单 ----------------
+
+    @Test
+    @DisplayName("CR-9 取消：待派送订单置为已取消并记录时间与原因")
+    void cancel_movesPendingToCancelled() {
+        Order order = order(60L, CURRENT_USER);
+        when(orderMapper.selectById(60L)).thenReturn(order);
+        when(orderMapper.updateById(any())).thenReturn(1);
+        when(orderDetailMapper.selectList(any())).thenReturn(java.util.Collections.emptyList());
+
+        orderService.cancel(60L, "不想要了");
+
+        ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
+        verify(orderMapper).updateById(captor.capture());
+        assertEquals(OrderStatus.CANCELLED, captor.getValue().getStatus());
+        assertEquals("不想要了", captor.getValue().getCancelReason());
+        assertNotNull(captor.getValue().getCancelledAt());
+    }
+
+    @Test
+    @DisplayName("CR-9 取消：按明细回补菜品库存，套餐行跳过")
+    void cancel_restoresDishStock() {
+        Order order = order(60L, CURRENT_USER);
+        when(orderMapper.selectById(60L)).thenReturn(order);
+        when(orderMapper.updateById(any())).thenReturn(1);
+        OrderDetail setmealLine = new OrderDetail();
+        setmealLine.setItemType(ItemType.SETMEAL);
+        setmealLine.setSetmealId(SETMEAL_ID);
+        setmealLine.setQuantity(1);
+        when(orderDetailMapper.selectList(any())).thenReturn(Arrays.asList(detail(), setmealLine));
+
+        orderService.cancel(60L, null);
+
+        verify(dishService).restoreStock(DISH_ID, 3);
+        verify(dishService, times(1)).restoreStock(any(), anyInt());
+    }
+
+    @Test
+    @DisplayName("CR-9 取消：用了红包的订单退券")
+    void cancel_releasesCoupon() {
+        Order order = order(60L, CURRENT_USER);
+        order.setCouponCode("CODE1");
+        when(orderMapper.selectById(60L)).thenReturn(order);
+        when(orderMapper.updateById(any())).thenReturn(1);
+        when(orderDetailMapper.selectList(any())).thenReturn(java.util.Collections.emptyList());
+
+        orderService.cancel(60L, null);
+
+        verify(couponUsageService).release("CODE1", 60L);
+    }
+
+    @Test
+    @DisplayName("CR-9 取消：没用红包的订单不碰红包模块")
+    void cancel_skipsCouponWhenNone() {
+        Order order = order(60L, CURRENT_USER);
+        when(orderMapper.selectById(60L)).thenReturn(order);
+        when(orderMapper.updateById(any())).thenReturn(1);
+        when(orderDetailMapper.selectList(any())).thenReturn(java.util.Collections.emptyList());
+
+        orderService.cancel(60L, null);
+
+        verify(couponUsageService, never()).release(any(), any());
+    }
+
+    @Test
+    @DisplayName("CR-9 取消：已派送订单不可取消，库存与红包都不动")
+    void cancel_rejectsDispatched() {
+        Order order = order(60L, CURRENT_USER);
+        order.setStatus(OrderStatus.DISPATCHED);
+        order.setCouponCode("CODE1");
+        when(orderMapper.selectById(60L)).thenReturn(order);
+
+        assertThrows(BusinessException.class, () -> orderService.cancel(60L, null));
+        verify(orderMapper, never()).updateById(any());
+        verify(dishService, never()).restoreStock(any(), anyInt());
+        verify(couponUsageService, never()).release(any(), any());
+    }
+
+    @Test
+    @DisplayName("CR-9 取消：不能取消他人的订单")
+    void cancel_rejectsOtherUser() {
+        when(orderMapper.selectById(60L)).thenReturn(order(60L, OTHER_USER));
+
+        assertThrows(ForbiddenException.class, () -> orderService.cancel(60L, null));
+        verify(orderMapper, never()).updateById(any());
+    }
+
+    @Test
+    @DisplayName("CR-9 取消：订单不存在抛 404 语义")
+    void cancel_rejectsMissing() {
+        when(orderMapper.selectById(60L)).thenReturn(null);
+
+        assertThrows(NotFoundException.class, () -> orderService.cancel(60L, null));
+    }
+
     // ---------------- 测试夹具 ----------------
 
     private CreateOrderDTO orderDTO(Long shopId) {

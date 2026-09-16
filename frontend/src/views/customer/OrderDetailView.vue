@@ -5,8 +5,13 @@
         <h1>订单详情</h1>
         <p>{{ order?.orderNo || '查看订单明细' }}</p>
       </div>
-      <el-button @click="goList">返回订单列表</el-button>
+      <div class="header-actions">
+        <el-button v-if="canCancel" type="danger" plain :disabled="cancelling" @click="handleCancel">取消订单</el-button>
+        <el-button @click="goList">返回订单列表</el-button>
+      </div>
     </div>
+
+    <div v-if="cancelError" class="state error">{{ cancelError }}</div>
 
     <div v-if="loading" class="state">加载中</div>
     <div v-else-if="errorMessage" class="state error">{{ errorMessage }}</div>
@@ -72,9 +77,10 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getOrderDetail } from '../../api/order'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { cancelOrder, getOrderDetail } from '../../api/order'
 import { getOrderStatusText } from '../../utils/orderStatus'
 
 const route = useRoute()
@@ -82,6 +88,34 @@ const router = useRouter()
 const loading = ref(false)
 const errorMessage = ref('')
 const order = ref(null)
+const cancelling = ref(false)
+const cancelError = ref('')
+
+// 与后端一致：只有待派送（2）可取消
+const canCancel = computed(() => order.value?.status === 2)
+
+const handleCancel = async () => {
+  try {
+    await ElMessageBox.confirm('库存与红包会退回，确定取消这笔订单吗？', '取消订单', {
+      confirmButtonText: '确定取消',
+      cancelButtonText: '再想想',
+      type: 'warning',
+    })
+  } catch {
+    return // 用户点了"再想想"或关闭了弹窗
+  }
+  cancelError.value = ''
+  cancelling.value = true
+  try {
+    await cancelOrder(Number(route.params.id), null)
+    ElMessage.success('订单已取消')
+    await loadOrder()
+  } catch (error) {
+    cancelError.value = error?.message || '取消失败'
+  } finally {
+    cancelling.value = false
+  }
+}
 
 const loadOrder = async () => {
   loading.value = true
@@ -119,6 +153,11 @@ onMounted(loadOrder)
   display: flex;
   justify-content: space-between;
   gap: 16px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
 }
 .header h1 {
   margin: 0;

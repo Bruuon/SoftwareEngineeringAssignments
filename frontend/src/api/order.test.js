@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import request from '../utils/request'
-import { createOrder, getOrderDetail, getOrders } from './order'
+import { cancelOrder, createOrder, getOrderDetail, getOrders } from './order'
 
 vi.mock('../utils/request', () => ({
   default: {
@@ -38,6 +38,11 @@ describe('order api contracts', () => {
     getOrders(params)
 
     expect(request.get).toHaveBeenCalledWith('/orders', { params })
+  })
+
+  it('cancels an order with a reason', () => {
+    cancelOrder(5, '不想要了')
+    expect(request.post).toHaveBeenCalledWith('/orders/5/cancel', { reason: '不想要了' })
   })
 
   it('gets order detail', () => {

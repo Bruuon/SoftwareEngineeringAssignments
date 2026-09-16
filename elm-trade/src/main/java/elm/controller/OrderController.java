@@ -3,6 +3,7 @@ package elm.controller;
 import elm.common.PageResult;
 import elm.coupon.vo.CouponOptionVO;
 import elm.common.Result;
+import elm.dto.CancelOrderDTO;
 import elm.dto.CreateOrderDTO;
 import elm.dto.OrderQuery;
 import elm.service.OrderService;
@@ -59,6 +60,14 @@ public class OrderController {
     @GetMapping("/coupon-options")
     public ResponseEntity<Result<List<CouponOptionVO>>> couponOptions(@RequestParam Long shopId) {
         return ResponseEntity.ok(Result.success(orderService.couponOptions(shopId)));
+    }
+
+    /** 顾客取消订单（CR-9）。动作型子资源，请求体可省略 */
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<Result<Object>> cancel(@PathVariable Long id,
+                                                 @RequestBody(required = false) CancelOrderDTO dto) {
+        orderService.cancel(id, dto == null ? null : dto.getReason());
+        return ResponseEntity.ok(Result.success(null, "订单已取消"));
     }
 
     /** 订单详情，含明细。只能查自己的订单，越权由 Service 抛 403 */

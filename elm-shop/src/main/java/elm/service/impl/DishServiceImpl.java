@@ -370,6 +370,20 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
+    public void restoreStock(Long dishId, int qty) {
+        if (dishId == null) {
+            throw new ParamException("商品ID不能为空");
+        }
+        if (qty <= 0) {
+            throw new ParamException("回补数量必须大于0");
+        }
+        // 菜品被逻辑删除时不回补：已删除的菜品不再销售，库存无意义
+        if (dishMapper.restoreStock(dishId, qty) == 0) {
+            throw new BusinessException("商品不存在，库存未回补");
+        }
+    }
+
+    @Override
     public void deductStock(Long dishId, int qty) {
         if (dishId == null) {
             throw new ParamException("商品ID不能为空");

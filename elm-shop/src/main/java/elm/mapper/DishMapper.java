@@ -18,4 +18,13 @@ public interface DishMapper extends BaseMapper<Dish> {
             @Param("dishId") Long dishId,
             @Param("qty") int qty
     );
+
+    @Update("UPDATE dishes " +
+            "SET stock = stock + #{qty}, updated_at = CURRENT_TIMESTAMP " +
+            "WHERE id = #{dishId} " +
+            "AND is_deleted = 0")
+    int restoreStock(
+            @Param("dishId") Long dishId,
+            @Param("qty") int qty
+    );
 }
