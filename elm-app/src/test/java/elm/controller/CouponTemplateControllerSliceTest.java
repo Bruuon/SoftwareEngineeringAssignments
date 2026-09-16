@@ -14,6 +14,7 @@ import elm.coupon.controller.CouponTemplateController;
 import elm.coupon.dto.CreateTemplateDTO;
 import elm.coupon.entity.CouponTemplate;
 import elm.coupon.service.CouponTemplateService;
+import elm.coupon.vo.ClaimableCouponTemplateVO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -240,14 +241,22 @@ class CouponTemplateControllerSliceTest {
     @DisplayName("顾客查领券中心返回 200")
     void listClaimable_returns200ForCustomer() throws Exception {
         BaseContext.setCurrentUser(new LoginUser(2L, UserRole.CUSTOMER));
-        CouponTemplate t = new CouponTemplate();
+        ClaimableCouponTemplateVO t = new ClaimableCouponTemplateVO();
         t.setId(12L);
         t.setName("新人无门槛 5 元");
+        t.setClaimedCount(1);
+        t.setClaimLimit(1);
+        t.setClaimable(false);
+        t.setUnavailableReason("已达领取上限");
         when(templateService.listClaimable(null)).thenReturn(java.util.Collections.singletonList(t));
 
         mockMvc.perform(get("/api/v1/coupon-templates/claimable"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data[0].id").value(12));
+                .andExpect(jsonPath("$.data[0].id").value(12))
+                .andExpect(jsonPath("$.data[0].claimedCount").value(1))
+                .andExpect(jsonPath("$.data[0].claimLimit").value(1))
+                .andExpect(jsonPath("$.data[0].claimable").value(false))
+                .andExpect(jsonPath("$.data[0].unavailableReason").value("已达领取上限"));
     }
 
     @Test

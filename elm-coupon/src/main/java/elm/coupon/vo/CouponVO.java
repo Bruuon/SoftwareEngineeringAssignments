@@ -18,6 +18,8 @@ public class CouponVO {
 
     private String code;
 
+    private Long templateId;
+
     private String templateName;
 
     private Integer type;
@@ -61,6 +63,7 @@ public class CouponVO {
     public static CouponVO from(Coupon coupon, CouponTemplate template, LocalDateTime now) {
         CouponVO vo = new CouponVO();
         vo.setCode(coupon.getCode());
+        vo.setTemplateId(coupon.getTemplateId());
         vo.setTemplateName(template.getName());
         vo.setType(template.getType());
         vo.setFaceValue(Money.toYuan(coupon.getFaceValue()));

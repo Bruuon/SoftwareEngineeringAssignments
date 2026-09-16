@@ -3,6 +3,7 @@ package elm.coupon.service.impl;
 import elm.common.exception.BusinessException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
+import elm.common.BaseContext;
 import elm.coupon.constant.CouponType;
 import elm.coupon.constant.InflateMode;
 import elm.coupon.support.TaskRules;
@@ -12,13 +13,17 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import elm.coupon.constant.TemplateStatus;
 import elm.coupon.constant.ValidMode;
 import elm.coupon.dto.CreateTemplateDTO;
+import elm.coupon.entity.Coupon;
 import elm.coupon.entity.CouponTemplate;
+import elm.coupon.mapper.CouponMapper;
 import elm.coupon.mapper.CouponTemplateMapper;
 import elm.coupon.service.CouponTemplateService;
 import elm.coupon.support.Money;
+import elm.coupon.vo.ClaimableCouponTemplateVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -34,6 +39,9 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
     @Autowired
     private CouponTemplateMapper templateMapper;
 
+    @Autowired
+    private CouponMapper couponMapper;
+
     @Override
     public List<CouponTemplate> list(Integer status, Long shopId) {
         LambdaQueryWrapper<CouponTemplate> wrapper = new LambdaQueryWrapper<CouponTemplate>()
@@ -44,14 +52,30 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
     }
 
     @Override
-    public List<CouponTemplate> listClaimable(Long shopId) {
+    public List<ClaimableCouponTemplateVO> listClaimable(Long shopId) {
         LambdaQueryWrapper<CouponTemplate> wrapper = new LambdaQueryWrapper<CouponTemplate>()
                 .eq(CouponTemplate::getStatus, TemplateStatus.ACTIVE)
-                .gt(CouponTemplate::getRemainingStock, 0)
                 // 店铺页只展示"平台通用 + 本店专属"，别家的专属券不露出
                 .and(shopId != null, w -> w.isNull(CouponTemplate::getShopId).or().eq(CouponTemplate::getShopId, shopId))
                 .orderByDesc(CouponTemplate::getId);
-        return templateMapper.selectList(wrapper);
+        List<CouponTemplate> templates = templateMapper.selectList(wrapper);
+        if (templates == null) {
+            return java.util.Collections.emptyList();
+        }
+        Long userId = BaseContext.getCurrentId();
+        return templates.stream()
+                .map(template -> ClaimableCouponTemplateVO.from(template, claimedCount(userId, template.getId())))
+                .collect(Collectors.toList());
+    }
+
+    private int claimedCount(Long userId, Long templateId) {
+        if (userId == null || templateId == null) {
+            return 0;
+        }
+        return couponMapper.selectCount(
+                new LambdaQueryWrapper<Coupon>()
+                        .eq(Coupon::getUserId, userId)
+                        .eq(Coupon::getTemplateId, templateId));
     }
 
     @Override

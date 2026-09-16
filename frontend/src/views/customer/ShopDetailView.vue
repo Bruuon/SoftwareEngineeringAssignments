@@ -43,7 +43,7 @@
                 type="danger"
                 native-type="button"
                 :loading="isClaiming(t.id)"
-                :disabled="isClaiming(t.id) || isClaimed(t.id)"
+                :disabled="isClaiming(t.id) || !canClaimTemplate(t)"
                 :class="{ 'claim-pressing': isClaiming(t.id) }"
                 @click="claim(t, $event)"
               >
@@ -176,7 +176,6 @@ const products = ref([])
 const setmeals = ref([])
 const claimable = ref([])
 const claimingById = reactive({})
-const claimedTemplateIds = reactive({})
 const claimNotice = ref('')
 const activeCategoryId = ref(null)
 const visibleImages = ref({})
@@ -209,7 +208,7 @@ const loadClaimable = async () => {
 }
 
 const claim = async (template, event) => {
-  if (isClaiming(template.id) || isClaimed(template.id)) return
+  if (isClaiming(template.id) || !canClaimTemplate(template)) return
   claimNotice.value = ''
   claimingById[template.id] = true
   const cardEl = event?.currentTarget?.closest?.('.coupon-chip')
@@ -228,17 +227,23 @@ const claim = async (template, event) => {
 }
 
 const isClaiming = (id) => Boolean(claimingById[id])
-const isClaimed = (id) => Boolean(claimedTemplateIds[id])
 const claimButtonText = (template) => {
   if (isClaiming(template.id)) return '领取中…'
-  if (isClaimed(template.id)) return '已领取'
+  if (isClaimLimitReached(template)) return '已领取'
+  if (template.claimable === false) return template.unavailableReason || '不可领取'
   return '领取'
 }
 
 const applyClaimResult = (template) => {
-  claimedTemplateIds[template.id] = true
   template.remainingStock = Math.max(0, Number(template.remainingStock || 0) - 1)
+  template.claimedCount = Number(template.claimedCount || 0) + 1
+  template.claimable = template.claimedCount < claimLimit(template)
+  template.unavailableReason = template.claimable ? null : '已达领取上限'
 }
+
+const canClaimTemplate = (template) => template.claimable !== false && !isClaimLimitReached(template)
+const isClaimLimitReached = (template) => Number(template.claimedCount || 0) >= claimLimit(template)
+const claimLimit = (template) => Number(template.claimLimit ?? template.perUserLimit ?? 1)
 
 const playClaimAnimation = async (template, cardEl) => {
   await claimAnimationRef.value?.play({

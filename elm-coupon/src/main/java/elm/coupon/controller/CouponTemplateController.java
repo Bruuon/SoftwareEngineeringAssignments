@@ -12,6 +12,7 @@ import elm.coupon.dto.TemplateStatusDTO;
 import elm.coupon.entity.CouponTemplate;
 import elm.coupon.port.ShopOwnershipPort;
 import elm.coupon.service.CouponTemplateService;
+import elm.coupon.vo.ClaimableCouponTemplateVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -63,7 +64,7 @@ public class CouponTemplateController {
 
     /** 顾客能看到的只有"生效中且有余量"，不做角色限制；带 shopId 则是店铺页的"本店可领" */
     @GetMapping("/claimable")
-    public ResponseEntity<Result<List<CouponTemplate>>> listClaimable(@RequestParam(required = false) Long shopId) {
+    public ResponseEntity<Result<List<ClaimableCouponTemplateVO>>> listClaimable(@RequestParam(required = false) Long shopId) {
         return ResponseEntity.ok(Result.success(templateService.listClaimable(shopId)));
     }
 

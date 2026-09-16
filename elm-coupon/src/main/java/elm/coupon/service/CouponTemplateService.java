@@ -2,6 +2,7 @@ package elm.coupon.service;
 
 import elm.coupon.dto.CreateTemplateDTO;
 import elm.coupon.entity.CouponTemplate;
+import elm.coupon.vo.ClaimableCouponTemplateVO;
 
 import java.util.List;
 
@@ -20,7 +21,7 @@ public interface CouponTemplateService {
     List<CouponTemplate> list(Integer status, Long shopId);
 
     /** 顾客领券中心：生效中且有余量的模板。传 shopId 则只要平台通用券 + 该店专属券 */
-    List<CouponTemplate> listClaimable(Long shopId);
+    List<ClaimableCouponTemplateVO> listClaimable(Long shopId);
 
     /** 草稿 / 已暂停 → 生效中 */
     void activate(Long id);
