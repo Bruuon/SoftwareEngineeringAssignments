@@ -3,13 +3,20 @@ package elm.coupon.service;
 import elm.common.exception.BusinessException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
+import elm.common.BaseContext;
+import elm.common.LoginUser;
+import elm.common.UserRole;
 import elm.coupon.constant.CouponType;
 import elm.coupon.constant.TemplateStatus;
 import elm.coupon.constant.ValidMode;
 import elm.coupon.dto.CreateTemplateDTO;
+import elm.coupon.entity.Coupon;
 import elm.coupon.entity.CouponTemplate;
+import elm.coupon.mapper.CouponMapper;
 import elm.coupon.mapper.CouponTemplateMapper;
 import elm.coupon.service.impl.CouponTemplateServiceImpl;
+import elm.coupon.vo.ClaimableCouponTemplateVO;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,6 +29,8 @@ import org.mockito.quality.Strictness;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -51,6 +60,9 @@ class CouponTemplateServiceImplTest {
     @Mock
     private CouponTemplateMapper templateMapper;
 
+    @Mock
+    private CouponMapper couponMapper;
+
     @InjectMocks
     private CouponTemplateServiceImpl templateService;
 
@@ -58,6 +70,12 @@ class CouponTemplateServiceImplTest {
     static void initTableInfo() {
         MapperBuilderAssistant assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "");
         TableInfoHelper.initTableInfo(assistant, CouponTemplate.class);
+        TableInfoHelper.initTableInfo(assistant, Coupon.class);
+    }
+
+    @AfterEach
+    void cleanup() {
+        BaseContext.remove();
     }
 
     // ---------------- 列表 ----------------
@@ -97,15 +115,15 @@ class CouponTemplateServiceImplTest {
     }
 
     @Test
-    @DisplayName("领券中心：只列生效中且剩余库存大于 0 的模板")
-    void listClaimable_onlyActiveWithStock() {
+    @DisplayName("领券中心：列出生效中的模板，库存状态由 VO 表达")
+    void listClaimable_onlyActiveTemplates() {
         templateService.listClaimable(null);
 
         ArgumentCaptor<LambdaQueryWrapper<CouponTemplate>> captor = ArgumentCaptor.forClass(LambdaQueryWrapper.class);
         verify(templateMapper).selectList(captor.capture());
         String sql = captor.getValue().getTargetSql().toLowerCase();
         assertTrue(sql.contains("status = ?"));
-        assertTrue(sql.contains("remaining_stock > ?"));
+        assertFalse(sql.contains("remaining_stock > ?"));
         assertFalse(sql.contains("shop_id"));
     }
 
@@ -118,6 +136,67 @@ class CouponTemplateServiceImplTest {
         verify(templateMapper).selectList(captor.capture());
         String sql = captor.getValue().getTargetSql().toLowerCase();
         assertTrue(sql.contains("shop_id is null or shop_id = ?"));
+    }
+
+    @Test
+    @DisplayName("领券中心：按当前用户已领取数量返回可领状态")
+    void listClaimable_marksClaimableWhenUnderLimit() {
+        BaseContext.setCurrentUser(new LoginUser(7L, UserRole.CUSTOMER));
+        CouponTemplate template = activeTemplate(11L, 2);
+        when(templateMapper.selectList(any())).thenReturn(Collections.singletonList(template));
+        when(couponMapper.selectCount(any())).thenReturn(1);
+
+        List<ClaimableCouponTemplateVO> list = templateService.listClaimable(null);
+
+        assertEquals(1, list.get(0).getClaimedCount());
+        assertEquals(2, list.get(0).getClaimLimit());
+        assertTrue(list.get(0).getClaimable());
+        assertEquals(null, list.get(0).getUnavailableReason());
+    }
+
+    @Test
+    @DisplayName("领券中心：当前用户达到限领时返回已达上限")
+    void listClaimable_marksUnclaimableWhenAtLimit() {
+        BaseContext.setCurrentUser(new LoginUser(7L, UserRole.CUSTOMER));
+        CouponTemplate template = activeTemplate(11L, 2);
+        when(templateMapper.selectList(any())).thenReturn(Collections.singletonList(template));
+        when(couponMapper.selectCount(any())).thenReturn(2);
+
+        ClaimableCouponTemplateVO vo = templateService.listClaimable(null).get(0);
+
+        assertEquals(2, vo.getClaimedCount());
+        assertEquals(2, vo.getClaimLimit());
+        assertFalse(vo.getClaimable());
+        assertEquals("已达领取上限", vo.getUnavailableReason());
+    }
+
+    @Test
+    @DisplayName("领券中心：超过限领也保持不可领取")
+    void listClaimable_marksUnclaimableWhenOverLimit() {
+        BaseContext.setCurrentUser(new LoginUser(7L, UserRole.CUSTOMER));
+        CouponTemplate template = activeTemplate(11L, 1);
+        when(templateMapper.selectList(any())).thenReturn(Collections.singletonList(template));
+        when(couponMapper.selectCount(any())).thenReturn(2);
+
+        ClaimableCouponTemplateVO vo = templateService.listClaimable(null).get(0);
+
+        assertFalse(vo.getClaimable());
+        assertEquals("已达领取上限", vo.getUnavailableReason());
+    }
+
+    @Test
+    @DisplayName("领券中心：未达限领但无库存时返回已抢光")
+    void listClaimable_marksSoldOutWhenNoStock() {
+        BaseContext.setCurrentUser(new LoginUser(7L, UserRole.CUSTOMER));
+        CouponTemplate template = activeTemplate(11L, 2);
+        template.setRemainingStock(0);
+        when(templateMapper.selectList(any())).thenReturn(Collections.singletonList(template));
+        when(couponMapper.selectCount(any())).thenReturn(1);
+
+        ClaimableCouponTemplateVO vo = templateService.listClaimable(null).get(0);
+
+        assertFalse(vo.getClaimable());
+        assertEquals("已抢光", vo.getUnavailableReason());
     }
 
     // ---------------- 创建：正常 ----------------
@@ -454,6 +533,21 @@ class CouponTemplateServiceImplTest {
         CouponTemplate t = new CouponTemplate();
         t.setId(1L);
         t.setStatus(status);
+        return t;
+    }
+
+    private CouponTemplate activeTemplate(Long id, int perUserLimit) {
+        CouponTemplate t = new CouponTemplate();
+        t.setId(id);
+        t.setName("新人无门槛 5 元");
+        t.setType(CouponType.NO_THRESHOLD);
+        t.setFaceValue(500L);
+        t.setThreshold(0L);
+        t.setStatus(TemplateStatus.ACTIVE);
+        t.setRemainingStock(10);
+        t.setTotalStock(10);
+        t.setPerUserLimit(perUserLimit);
+        t.setInflatable(false);
         return t;
     }
 

@@ -47,7 +47,7 @@ const inflatableCoupon = {
 
 // 模板实体金额是分
 const templates = [
-  { id: 5, name: '新人无门槛 5 元', type: 1, faceValue: 500, threshold: 0, remainingStock: 10 },
+  { id: 5, name: '新人无门槛 5 元', type: 1, faceValue: 500, threshold: 0, remainingStock: 10, claimedCount: 0, claimLimit: 1, claimable: true },
 ]
 
 async function mountView() {
@@ -85,7 +85,7 @@ describe('CouponView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     getMyCoupons.mockResolvedValue(coupons)
-    getClaimableTemplates.mockResolvedValue(templates)
+    getClaimableTemplates.mockResolvedValue(templates.map((template) => ({ ...template })))
   })
 
   it('loads unused coupons and claimable templates on mount', async () => {
@@ -127,8 +127,17 @@ describe('CouponView', () => {
     expect(wrapper.text()).not.toContain('500.00')
   })
 
-  it('claims a template and reloads coupons', async () => {
-    claimCoupon.mockResolvedValue({ code: 'CPN9' })
+  it('claims a template and updates local coupon state without reloading the page', async () => {
+    claimCoupon.mockResolvedValue({
+      code: 'CPN9',
+      templateId: 5,
+      templateName: '新人无门槛 5 元',
+      type: 1,
+      faceValue: 5,
+      threshold: 0,
+      status: 1,
+      validTo: '2026-09-30T23:59:59',
+    })
 
     const wrapper = await mountView()
     await flushPromises()
@@ -140,7 +149,112 @@ describe('CouponView', () => {
     await flushPromises()
 
     expect(claimCoupon).toHaveBeenCalledWith(5, expect.any(String))
-    expect(getMyCoupons).toHaveBeenCalled()
+    expect(getMyCoupons).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('已领取')
+  })
+
+  it('shows claim action when claimed count is below the limit', async () => {
+    getClaimableTemplates.mockResolvedValue([
+      { ...templates[0], claimedCount: 1, claimLimit: 2, perUserLimit: 2, claimable: true },
+    ])
+
+    const wrapper = await mountView()
+    await flushPromises()
+
+    expect(button(wrapper, '领取')).toBeTruthy()
+    expect(button(wrapper, '已领取')).toBeUndefined()
+  })
+
+  it('shows claimed state when claimed count equals the limit', async () => {
+    getClaimableTemplates.mockResolvedValue([
+      { ...templates[0], claimedCount: 1, claimLimit: 1, claimable: false, unavailableReason: '已达领取上限' },
+    ])
+
+    const wrapper = await mountView()
+    await flushPromises()
+    const claimedButton = button(wrapper, '已领取')
+
+    expect(claimedButton).toBeTruthy()
+    expect(claimedButton.attributes('disabled')).toBeDefined()
+  })
+
+  it('shows claimed state when claimed count exceeds the limit', async () => {
+    getClaimableTemplates.mockResolvedValue([
+      { ...templates[0], claimedCount: 2, claimLimit: 1, claimable: false, unavailableReason: '已达领取上限' },
+    ])
+
+    const wrapper = await mountView()
+    await flushPromises()
+
+    expect(button(wrapper, '已领取')).toBeTruthy()
+  })
+
+  it('restores claimed state after remounting the page', async () => {
+    getClaimableTemplates.mockResolvedValue([
+      { ...templates[0], claimedCount: 1, claimLimit: 1, claimable: false, unavailableReason: '已达领取上限' },
+    ])
+
+    const wrapper = await mountView()
+    await flushPromises()
+    wrapper.unmount()
+    const remounted = await mountView()
+    await flushPromises()
+
+    expect(button(remounted, '已领取')).toBeTruthy()
+  })
+
+  it('does not call claim api when template is already claimed', async () => {
+    getClaimableTemplates.mockResolvedValue([
+      { ...templates[0], claimedCount: 1, claimLimit: 1, claimable: false, unavailableReason: '已达领取上限' },
+    ])
+
+    const wrapper = await mountView()
+    await flushPromises()
+    const claimedButton = button(wrapper, '已领取')
+    expect(claimedButton).toBeTruthy()
+    if (!claimedButton) return
+    await claimedButton.trigger('click')
+    await flushPromises()
+
+    expect(claimCoupon).not.toHaveBeenCalled()
+  })
+
+  it('keeps claimable when a successful claim remains below multi-claim limit', async () => {
+    getClaimableTemplates.mockResolvedValue([
+      { ...templates[0], claimedCount: 0, claimLimit: 2, perUserLimit: 2, claimable: true },
+    ])
+    claimCoupon.mockResolvedValue({ code: 'CPN9', templateId: 5, status: 1, templateName: '新人无门槛 5 元', type: 1, faceValue: 5, threshold: 0 })
+
+    const wrapper = await mountView()
+    await flushPromises()
+    const claimButton = button(wrapper, '领取')
+    expect(claimButton).toBeTruthy()
+    if (!claimButton) return
+    await claimButton.trigger('click')
+    await flushPromises()
+
+    expect(button(wrapper, '领取')).toBeTruthy()
+    expect(button(wrapper, '已领取')).toBeUndefined()
+  })
+
+  it('does not reuse claimed state across users because templates are reloaded', async () => {
+    getClaimableTemplates
+      .mockResolvedValueOnce([
+        { ...templates[0], claimedCount: 1, claimLimit: 1, claimable: false, unavailableReason: '已达领取上限' },
+      ])
+      .mockResolvedValueOnce([
+        { ...templates[0], claimedCount: 0, claimLimit: 1, claimable: true },
+      ])
+
+    const first = await mountView()
+    await flushPromises()
+    expect(button(first, '已领取')).toBeTruthy()
+    first.unmount()
+
+    const second = await mountView()
+    await flushPromises()
+    expect(button(second, '领取')).toBeTruthy()
+    expect(button(second, '已领取')).toBeUndefined()
   })
 
   it('shows error message when claim fails', async () => {

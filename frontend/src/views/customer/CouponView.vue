@@ -25,7 +25,7 @@
             type="primary"
             native-type="button"
             :loading="isClaiming(t.id)"
-            :disabled="isClaiming(t.id) || isClaimed(t.id)"
+            :disabled="isClaiming(t.id) || !canClaimTemplate(t)"
             :class="{ 'claim-pressing': isClaiming(t.id) }"
             @click="handleClaim(t, $event)"
           >
@@ -154,7 +154,6 @@ const loading = ref(false)
 const loadError = ref('')
 const claimError = ref('')
 const claimingById = reactive({})
-const claimedTemplateIds = reactive({})
 const inflatingByCode = reactive({})
 const inflateResult = ref(null)
 const inflateError = ref(null)
@@ -206,7 +205,7 @@ const loadTemplates = async () => {
 const claimAnimationRef = ref(null)
 
 const handleClaim = async (template, event) => {
-  if (isClaiming(template.id) || isClaimed(template.id)) return
+  if (isClaiming(template.id) || !canClaimTemplate(template)) return
   claimError.value = ''
   claimingById[template.id] = true
   const cardEl = event?.currentTarget?.closest?.('.coupon-item')
@@ -225,20 +224,30 @@ const handleClaim = async (template, event) => {
 }
 
 const isClaiming = (id) => Boolean(claimingById[id])
-const isClaimed = (id) => Boolean(claimedTemplateIds[id])
 const claimButtonText = (template) => {
   if (isClaiming(template.id)) return '领取中…'
-  if (isClaimed(template.id)) return '已领取'
+  if (isClaimLimitReached(template)) return '已领取'
+  if (template.claimable === false) return template.unavailableReason || '不可领取'
   return '领取'
 }
 
 const applyClaimResult = (template, result) => {
-  claimedTemplateIds[template.id] = true
   template.remainingStock = Math.max(0, Number(template.remainingStock || 0) - 1)
+  template.claimedCount = Number(template.claimedCount || 0) + 1
+  if (result?.templateId && Number(result.templateId) !== Number(template.id)) {
+    template.claimedCount = Number(template.claimedCount || 0)
+  }
+  const limit = claimLimit(template)
+  template.claimable = template.claimedCount < limit
+  template.unavailableReason = template.claimable ? null : '已达领取上限'
   if (result?.code && tab.value === 'unused' && !coupons.value.some((coupon) => coupon.code === result.code)) {
     coupons.value = [withDisplayStatus(result), ...coupons.value]
   }
 }
+
+const canClaimTemplate = (template) => template.claimable !== false && !isClaimLimitReached(template)
+const isClaimLimitReached = (template) => Number(template.claimedCount || 0) >= claimLimit(template)
+const claimLimit = (template) => Number(template.claimLimit ?? template.perUserLimit ?? 1)
 
 const playClaimAnimation = async (template, cardEl) => {
   const fromRect = cardEl?.getBoundingClientRect?.()

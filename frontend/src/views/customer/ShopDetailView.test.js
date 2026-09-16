@@ -32,6 +32,8 @@ const claimableTemplates = [
   { id: 900004, name: '川香小馆专属满 50 减 8', type: 2, faceValue: 800, threshold: 5000, shopId: 900001, remainingStock: 200 },
 ]
 
+const claimableTemplateCopies = () => claimableTemplates.map((template) => ({ ...template }))
+
 const setmealPage = {
   records: [
     {
@@ -303,7 +305,7 @@ describe('ShopDetailView', () => {
   it('shows claimable coupons with amounts in yuan', async () => {
     getCategories.mockResolvedValue(categories)
     getProducts.mockResolvedValue(productPage)
-    getClaimableTemplates.mockResolvedValue(claimableTemplates)
+    getClaimableTemplates.mockResolvedValue(claimableTemplateCopies())
 
     const wrapper = mountView()
     await flushPromises()
@@ -328,7 +330,7 @@ describe('ShopDetailView', () => {
   it('claims a coupon from the shop page', async () => {
     getCategories.mockResolvedValue(categories)
     getProducts.mockResolvedValue(productPage)
-    getClaimableTemplates.mockResolvedValue(claimableTemplates)
+    getClaimableTemplates.mockResolvedValue(claimableTemplateCopies())
     claimCoupon.mockResolvedValue({ code: 'CPN9' })
 
     const wrapper = mountView()
@@ -346,7 +348,7 @@ describe('ShopDetailView', () => {
   it('shows claim failure reason', async () => {
     getCategories.mockResolvedValue(categories)
     getProducts.mockResolvedValue(productPage)
-    getClaimableTemplates.mockResolvedValue(claimableTemplates)
+    getClaimableTemplates.mockResolvedValue(claimableTemplateCopies())
     claimCoupon.mockRejectedValue(new Error('已达领取上限'))
 
     const wrapper = mountView()
