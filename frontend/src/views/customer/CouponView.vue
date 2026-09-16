@@ -101,11 +101,15 @@ const inflating = ref(false)
 const inflateResult = ref(null)
 const inflateError = ref(null)
 
+// 后端 CouponVO.status 是整数（1 未使用 / 3 已使用 / 4 已过期），页面按字符串状态渲染
+const STATUS_NAMES = { 1: 'unused', 2: 'unused', 3: 'used', 4: 'expired' }
+const withDisplayStatus = (c) => ({ ...c, displayStatus: STATUS_NAMES[c.status] || tab.value })
+
 const loadCoupons = async () => {
   loading.value = true
   loadError.value = ''
   try {
-    coupons.value = (await getMyCoupons(tab.value)) || []
+    coupons.value = ((await getMyCoupons(tab.value)) || []).map(withDisplayStatus)
   } catch (error) {
     loadError.value = error?.message || '红包加载失败'
     coupons.value = []

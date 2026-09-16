@@ -25,7 +25,7 @@ const coupons = [
     faceValue: 12,
     threshold: 30,
     validTo: '2026-09-30T23:59:59',
-    displayStatus: 'unused',
+    status: 1,
     inflatable: false,
   },
 ]
@@ -37,7 +37,7 @@ const inflatableCoupon = {
   faceValue: 5,
   threshold: 0,
   validTo: '2026-09-30T23:59:59',
-  displayStatus: 'unused',
+  status: 1,
   inflatable: true,
   inflateMode: 1,
   inflateCount: 0,
@@ -171,6 +171,32 @@ describe('CouponView', () => {
 
     expect(inflateCoupon).toHaveBeenCalledWith('CPN2', expect.any(String))
     expect(wrapper.text()).toContain('8.00')
+  })
+
+  it('shows one inflate button per task for a task-mode coupon', async () => {
+    getMyCoupons.mockResolvedValue([
+      { ...inflatableCoupon, inflateMode: 2, inflateTaskRules: { BROWSE_SHOPS: 2, SHARE: 3 } },
+    ])
+    inflateCoupon.mockResolvedValue({ code: 'CPN2', before: 5, after: 7, delta: 2, remainingTimes: 2, reachedMax: false })
+
+    const wrapper = await mountView()
+    await flushPromises()
+    const taskButtons = wrapper.findAll('button').filter((b) => b.text().endsWith('膨胀'))
+    expect(taskButtons).toHaveLength(2)
+    await taskButtons[0].trigger('click')
+    await flushPromises()
+
+    expect(inflateCoupon).toHaveBeenCalledWith('CPN2', expect.any(String), 'BROWSE_SHOPS')
+  })
+
+  it('hides inflate action for a used coupon', async () => {
+    getMyCoupons.mockResolvedValue([{ ...inflatableCoupon, status: 3 }])
+
+    const wrapper = await mountView()
+    await flushPromises()
+
+    expect(button(wrapper, '膨胀')).toBeUndefined()
+    expect(wrapper.text()).toContain('已使用')
   })
 
   it('does not show inflate action for a non-inflatable coupon', async () => {
