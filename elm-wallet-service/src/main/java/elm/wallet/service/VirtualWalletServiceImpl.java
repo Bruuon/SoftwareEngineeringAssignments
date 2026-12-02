@@ -1,16 +1,27 @@
 package elm.wallet.service;
 
-import lombok.RequiredArgsConstructor;
+import elm.common.exception.*;
+import elm.wallet.domain.*;
 import elm.wallet.entity.WalletAccount;
 import elm.wallet.entity.WalletTransaction;
 import elm.wallet.mapper.WalletAccountMapper;
 import elm.wallet.mapper.WalletTransactionMapper;
-import java.math.BigDecimal;
-import java.time.Clock;
-import java.time.LocalDate;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.*;
+import java.util.Objects;
+import java.util.UUID;
+
+@Service
+@Transactional
 @RequiredArgsConstructor
 public class VirtualWalletServiceImpl {
+    private static final String PAYMENT = "ORDER_PAY_ESCROW";
     private final WalletAccountMapper accounts;
     private final WalletTransactionMapper ledger;
     private final WalletRuleServiceImpl rules;
@@ -18,42 +29,248 @@ public class VirtualWalletServiceImpl {
     private final Clock clock;
 
     public WalletAccount account(long owner, String role) {
-        throw new UnsupportedOperationException("TODO");
+        WalletAccount row = accounts.lockOwner(owner, role);
+        if (row == null) {
+            WalletAccount fresh = new WalletAccount();
+            fresh.setOwnerId(owner);
+            fresh.setOwnerType(role);
+            fresh.apply(new VirtualWallet());
+            try {
+                accounts.insert(fresh);
+            } catch (DuplicateKeyException concurrentOpen) {
+                // 同一开户请求由另一个实例先完成，下面重新读取并锁定唯一账户。
+            }
+            row = accounts.lockOwner(owner, role);
+        }
+        return row;
     }
 
     public WalletTransaction recharge(long owner, String role, BigDecimal amount, String requestNo) {
-        throw new UnsupportedOperationException("TODO");
+        WalletAccount row = account(owner, role);
+        String ref = reference(row, requestNo);
+        WalletTransaction previous = ledger.find(ref, "RECHARGE");
+        if (previous != null) {
+            checkAmount(previous, amount);
+            return previous;
+        }
+        VirtualWallet wallet = row.toDomain();
+        BigDecimal reward = wallet.recharge(amount, rules.rewards());
+        WalletTransaction tx = transaction(ref, "RECHARGE", null, row.getId(), amount);
+        tx.setPrincipalDelta(tx.getAmount());
+        tx.setBonusDelta(reward);
+        tx.setRemark(bank.collect(ref, tx.getAmount()));
+        save(row, wallet);
+        ledger.insert(tx);
+        return tx;
     }
 
     public WalletTransaction withdraw(long owner, String role, BigDecimal amount, String card, String requestNo) {
-        throw new UnsupportedOperationException("TODO");
+        if (card == null || card.isBlank()) {
+            throw new ParamException("请填写收款银行卡");
+        }
+        WalletAccount row = account(owner, role);
+        String ref = reference(row, requestNo);
+        WalletTransaction previous = ledger.find(ref, "WITHDRAW");
+        if (previous != null) {
+            checkAmount(previous, amount);
+            return previous;
+        }
+        VirtualWallet wallet = row.toDomain();
+        Withdrawal result = wallet.withdraw(amount, rules.fees());
+        WalletTransaction tx = transaction(ref, "WITHDRAW", row.getId(), null, amount);
+        tx.setFeeAmount(result.fee());
+        tx.setPrincipalDelta(tx.getAmount());
+        tx.setBonusDelta(result.bonusRecovered());
+        tx.setRemark(bank.transfer(ref, card, result.netAmount()));
+        save(row, wallet);
+        ledger.insert(tx);
+        return tx;
     }
 
     public void payOrderEscrow(String orderNo, long buyer, long merchant, BigDecimal amount) {
-        throw new UnsupportedOperationException("TODO");
+        WalletAccount from = account(buyer, "CUSTOMER");
+        WalletAccount to = account(merchant, "MERCHANT");
+        WalletTransaction previous = ledger.find(orderNo, PAYMENT);
+        if (previous != null) {
+            checkAmount(previous, amount);
+            if (!Objects.equals(previous.getFromWalletId(), from.getId())
+                    || !Objects.equals(previous.getToWalletId(), to.getId())) {
+                throw new BusinessException("订单付款方或收款方不匹配");
+            }
+            return;
+        }
+        VirtualWallet source = from.toDomain();
+        VirtualWallet destination = to.toDomain();
+        applyInterest(from, source, LocalDate.now(clock));
+        DebitAllocation allocation = source.debitForOrder(amount, LocalDateTime.now(clock));
+        destination.creditFrozen(amount);
+        WalletTransaction tx = transaction(orderNo, PAYMENT, from.getId(), to.getId(), amount);
+        tx.setStatus("FROZEN");
+        tx.setBonusDelta(allocation.bonusUsed());
+        tx.setPrincipalDelta(allocation.principalUsed());
+        tx.setOverdraftDelta(allocation.overdraftUsed());
+        save(from, source);
+        save(to, destination);
+        ledger.insert(tx);
     }
 
     public void settleOrderEscrow(String orderNo) {
-        throw new UnsupportedOperationException("TODO");
+        WalletTransaction pay = pending(orderNo, "SUCCESS");
+        if (pay == null) {
+            return;
+        }
+        WalletAccount seller = accounts.lockId(pay.getToWalletId());
+        VirtualWallet wallet = seller.toDomain();
+        wallet.unfreezeToPrincipal(pay.getAmount());
+        save(seller, wallet);
+        finish(pay, "SUCCESS", transaction(orderNo, "ORDER_SETTLE_UNFREEZE",
+                seller.getId(), seller.getId(), pay.getAmount()));
     }
 
     public void refundOrderEscrow(String orderNo) {
-        throw new UnsupportedOperationException("TODO");
+        WalletTransaction pay = pending(orderNo, "REFUNDED");
+        if (pay == null) {
+            return;
+        }
+        WalletAccount buyer = accounts.lockId(pay.getFromWalletId());
+        WalletAccount seller = accounts.lockId(pay.getToWalletId());
+        VirtualWallet source = seller.toDomain();
+        VirtualWallet destination = buyer.toDomain();
+        applyInterest(buyer, destination, LocalDate.now(clock));
+        source.deductFrozenForRefund(pay.getAmount());
+        destination.refundToBuyer(new DebitAllocation(pay.getBonusDelta(), pay.getPrincipalDelta(), pay.getOverdraftDelta()));
+        save(seller, source);
+        save(buyer, destination);
+        WalletTransaction refund = transaction(orderNo, "ORDER_REFUND", seller.getId(), buyer.getId(), pay.getAmount());
+        refund.setBonusDelta(pay.getBonusDelta());
+        refund.setPrincipalDelta(pay.getPrincipalDelta());
+        refund.setOverdraftDelta(pay.getOverdraftDelta());
+        finish(pay, "REFUNDED", refund);
+    }
+
+    private WalletTransaction pending(String orderNo, String target) {
+        WalletTransaction pay = ledger.find(orderNo, PAYMENT);
+        if (pay == null) {
+            throw new NotFoundException("订单付款流水不存在");
+        }
+        if (target.equals(pay.getStatus())) {
+            return null;
+        }
+        if (!"FROZEN".equals(pay.getStatus())) {
+            throw new BusinessException("该笔订单已结算或退回");
+        }
+        return pay;
+    }
+
+    private void finish(WalletTransaction original, String status, WalletTransaction movement) {
+        original.setStatus(status);
+        ledger.updateById(original);
+        ledger.insert(movement);
     }
 
     public void activateVip(long owner) {
-        throw new UnsupportedOperationException("TODO");
+        WalletAccount row = account(owner, "CUSTOMER");
+        if (!row.isVipFlag()) {
+            VirtualWallet wallet = row.toDomain();
+            wallet.activateVip(rules.credit().defaultLimit());
+            row.setVipFlag(true);
+            save(row, wallet);
+        }
     }
 
     public void adjustLimit(long walletId, BigDecimal limit) {
-        throw new UnsupportedOperationException("TODO");
+        WalletAccount row = requireWallet(walletId);
+        if (!"CUSTOMER".equals(row.getOwnerType())) {
+            throw new BusinessException("仅顾客可开通透支");
+        }
+        VirtualWallet wallet = row.toDomain();
+        wallet.adjustOverdraftLimit(limit);
+        row.setVipFlag(true);
+        save(row, wallet);
     }
 
     public void repay(long owner, BigDecimal amount, String requestNo) {
-        throw new UnsupportedOperationException("TODO");
+        WalletAccount row = account(owner, "CUSTOMER");
+        String ref = reference(row, requestNo);
+        WalletTransaction previous = ledger.find(ref, "OVERDRAFT_REPAY");
+        if (previous != null) {
+            checkAmount(previous, amount);
+            return;
+        }
+        VirtualWallet wallet = row.toDomain();
+        applyInterest(row, wallet, LocalDate.now(clock));
+        BigDecimal oldInterest = wallet.accruedInterest();
+        BigDecimal oldDebt = wallet.usedOverdraft();
+        wallet.repayOverdraft(amount);
+        WalletTransaction tx = transaction(ref, "OVERDRAFT_REPAY", null, row.getId(), amount);
+        tx.setFeeAmount(oldInterest.subtract(wallet.accruedInterest()));
+        tx.setOverdraftDelta(oldDebt.subtract(wallet.usedOverdraft()));
+        tx.setRemark(bank.collect(ref, tx.getAmount()));
+        save(row, wallet);
+        ledger.insert(tx);
     }
 
     public void accrue(long walletId, LocalDate today) {
-        throw new UnsupportedOperationException("TODO");
+        WalletAccount row = requireWallet(walletId);
+        VirtualWallet wallet = row.toDomain();
+        applyInterest(row, wallet, today);
+        save(row, wallet);
+    }
+
+    private void applyInterest(WalletAccount row, VirtualWallet wallet, LocalDate today) {
+        if (wallet.usedOverdraft().signum() == 0) {
+            return;
+        }
+        BigDecimal charge = wallet.accrueInterestIfOverdue(today, rules.credit());
+        if (charge.signum() > 0) {
+            WalletTransaction tx = transaction(row.getId() + "-" + today, "OVERDRAFT_INTEREST",
+                    row.getId(), null, charge);
+            tx.setFeeAmount(charge);
+            ledger.insert(tx);
+        }
+    }
+
+    private WalletAccount requireWallet(long id) {
+        WalletAccount row = accounts.lockId(id);
+        if (row == null) {
+            throw new NotFoundException("钱包不存在");
+        }
+        return row;
+    }
+
+    private void save(WalletAccount row, VirtualWallet wallet) {
+        row.apply(wallet);
+        accounts.updateById(row);
+    }
+
+    private static String reference(WalletAccount row, String requestNo) {
+        String key = requestNo == null || requestNo.isBlank() ? UUID.randomUUID().toString() : requestNo;
+        if (key.length() > 40) {
+            throw new ParamException("请求编号过长");
+        }
+        return row.getId() + "-" + key;
+    }
+
+    private static void checkAmount(WalletTransaction previous, BigDecimal amount) {
+        if (amount == null || previous.getAmount().compareTo(amount.setScale(2, RoundingMode.HALF_UP)) != 0) {
+            throw new BusinessException("重复的业务单号对应不同金额");
+        }
+    }
+
+    private WalletTransaction transaction(String ref, String type, Long from, Long to, BigDecimal amount) {
+        WalletTransaction tx = new WalletTransaction();
+        tx.setTxNo(UUID.randomUUID().toString());
+        tx.setBizNo(ref);
+        tx.setTxType(type);
+        tx.setFromWalletId(from);
+        tx.setToWalletId(to);
+        tx.setAmount(amount.setScale(2, RoundingMode.HALF_UP));
+        tx.setStatus("SUCCESS");
+        tx.setCreatedAt(LocalDateTime.now(clock));
+        tx.setFeeAmount(BigDecimal.ZERO);
+        tx.setBonusDelta(BigDecimal.ZERO);
+        tx.setPrincipalDelta(BigDecimal.ZERO);
+        tx.setOverdraftDelta(BigDecimal.ZERO);
+        return tx;
     }
 }

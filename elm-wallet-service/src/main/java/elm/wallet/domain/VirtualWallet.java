@@ -21,6 +21,28 @@ public class VirtualWallet {
     private LocalDateTime since;
     private LocalDate lastDate;
 
+    public VirtualWallet() {
+    }
+
+    public VirtualWallet(
+            BigDecimal principal,
+            BigDecimal bonus,
+            BigDecimal frozen,
+            BigDecimal limit,
+            BigDecimal debt,
+            BigDecimal interest,
+            LocalDateTime since,
+            LocalDate lastDate) {
+        this.principal = principal;
+        this.bonus = bonus;
+        this.frozen = frozen;
+        this.limit = limit;
+        this.debt = debt;
+        this.interest = interest;
+        this.since = since;
+        this.lastDate = lastDate;
+    }
+
     public BigDecimal recharge(BigDecimal amount, RechargeRewardPolicy policy) {
         BigDecimal deposit = positive(amount);
         BigDecimal reward = policy.reward(deposit);

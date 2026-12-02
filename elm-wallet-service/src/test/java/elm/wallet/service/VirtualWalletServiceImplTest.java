@@ -102,6 +102,51 @@ class VirtualWalletServiceImplTest {
         verify(ledger, times(1)).insert(any(WalletTransaction.class));
     }
 
+    @Test
+    void activatingVipTwicePreservesAdjustedLimit() {
+        when(accounts.lockOwner(7L, "CUSTOMER")).thenReturn(buyer);
+        when(accounts.lockId(101L)).thenReturn(buyer);
+        when(rules.credit()).thenReturn(new elm.wallet.domain.OverdraftPolicy(
+                new BigDecimal("500"), 7, new BigDecimal("0.0005")));
+        wallets.activateVip(7L);
+        assertThat(buyer.isVipFlag()).isTrue();
+        wallets.adjustLimit(101L, new BigDecimal("300"));
+        wallets.activateVip(7L);
+        assertThat(buyer.getOverdraftLimit()).isEqualByComparingTo("300");
+    }
+
+    @Test
+    void batchAccruesOnceAndBankRepaymentClearsDates() {
+        java.time.Clock fixed = Clock.fixed(java.time.Instant.parse("2026-11-11T12:00:00Z"),
+                java.time.ZoneOffset.UTC);
+        VirtualWalletServiceImpl service = new VirtualWalletServiceImpl(accounts, ledger, rules, bank, fixed);
+        when(accounts.borrowers()).thenReturn(java.util.List.of(101L));
+        when(accounts.lockId(101L)).thenReturn(buyer);
+        when(accounts.lockOwner(7L, "CUSTOMER")).thenReturn(buyer);
+        when(rules.credit()).thenReturn(new elm.wallet.domain.OverdraftPolicy(
+                new BigDecimal("500"), 7, new BigDecimal("0.0005")));
+        buyer.setUsedOverdraft(new BigDecimal("100"));
+        buyer.setOverdraftSince(java.time.LocalDateTime.of(2026, 11, 1, 12, 0));
+        WalletInterestJob job = new WalletInterestJob(accounts, service, fixed);
+        job.daily();
+        job.daily();
+        assertThat(buyer.getAccruedInterest()).isEqualByComparingTo("0.15");
+        service.repay(7L, new BigDecimal("100.15"), "repay1");
+        assertThat(buyer.getOverdraftSince()).isNull();
+        assertThat(buyer.getUsedOverdraft()).isEqualByComparingTo("0");
+        verify(bank).collect(anyString(), eq(new BigDecimal("100.15")));
+        verify(ledger, times(2)).insert(any(WalletTransaction.class));
+    }
+
+    @Test
+    void conflictingTerminalOperationsAreRejected() {
+        WalletTransaction payment = pending();
+        wallets.settleOrderEscrow("ord1");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> wallets.refundOrderEscrow("ord1"))
+                .isInstanceOf(elm.common.exception.BusinessException.class);
+        assertThat(payment.getStatus()).isEqualTo("SUCCESS");
+    }
+
     private WalletTransaction pending() {
         WalletTransaction payment = new WalletTransaction();
         payment.setBizNo("ord1");

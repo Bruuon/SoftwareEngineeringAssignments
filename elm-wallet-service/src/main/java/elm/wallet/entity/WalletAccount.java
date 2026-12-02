@@ -4,6 +4,9 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
+import com.baomidou.mybatisplus.annotation.FieldStrategy;
+import com.baomidou.mybatisplus.annotation.TableField;
+import elm.wallet.domain.VirtualWallet;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
@@ -22,6 +25,31 @@ public class WalletAccount {
     private BigDecimal usedOverdraft;
     private BigDecimal accruedInterest;
     private boolean vipFlag;
+    @TableField(updateStrategy = FieldStrategy.IGNORED)
     private LocalDateTime overdraftSince;
+    @TableField(updateStrategy = FieldStrategy.IGNORED)
     private LocalDate lastInterestDate;
+
+    public VirtualWallet toDomain() {
+        return new VirtualWallet(
+                principalBalance,
+                bonusBalance,
+                frozenBalance,
+                overdraftLimit,
+                usedOverdraft,
+                accruedInterest,
+                overdraftSince,
+                lastInterestDate);
+    }
+
+    public void apply(VirtualWallet wallet) {
+        principalBalance = wallet.principalBalance();
+        bonusBalance = wallet.bonusBalance();
+        frozenBalance = wallet.frozenBalance();
+        overdraftLimit = wallet.overdraftLimit();
+        usedOverdraft = wallet.usedOverdraft();
+        accruedInterest = wallet.accruedInterest();
+        overdraftSince = wallet.overdraftSince();
+        lastInterestDate = wallet.lastInterestDate();
+    }
 }
