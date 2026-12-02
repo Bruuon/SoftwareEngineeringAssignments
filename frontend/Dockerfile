@@ -1,8 +1,8 @@
 # 前端镜像：Node 构建出 dist，交给 Nginx 托管；/api 与 /uploads 反代到后端容器
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json* ./
-RUN npm config set registry https://registry.npmmirror.com && npm ci --no-audit --no-fund
+RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 

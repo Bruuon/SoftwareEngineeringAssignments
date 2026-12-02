@@ -1,0 +1,21 @@
+package elm.trade.config;
+
+import elm.api.client.AccountClient;
+import elm.api.client.CouponClient;
+import elm.api.client.ShopClient;
+
+import org.springframework.cloud.openfeign.EnableFeignClients;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.time.Clock;
+
+@Configuration
+@EnableFeignClients(clients = {AccountClient.class, ShopClient.class, CouponClient.class})
+public class TradeConfiguration {
+
+    @Bean
+    public Clock tradeClock() {
+        return Clock.systemDefaultZone();
+    }
+}

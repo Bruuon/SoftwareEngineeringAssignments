@@ -1,0 +1,10 @@
+server:
+  port: ${SERVER_PORT:8085}
+
+spring:
+  application:
+    name: elm-agent-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:localhost:8848}

@@ -1,5 +1,7 @@
 # TDD 测试报告
 
+本文记录原单体版本的测试及覆盖率。当前微服务的验证方式和结果见[微服务重构与代码质量说明](微服务重构与代码质量说明.md)。
+
 数据来源：2026-09-15 最近一次 `mvn clean test` 的完整输出（归档在 `docs/test-logs/2026-09-15-mvn-clean-test.txt`）、其 surefire 报告与 JaCoCo 聚合报告。
 
 ## 一、执行流程
@@ -58,7 +60,7 @@ JaCoCo 聚合报告 `elm-app/target/site/jacoco-aggregate/index.html`。统计�
 | 位置 | 内容 |
 | --- | --- |
 | `docs/test-logs/2026-09-15-mvn-clean-test.txt` | 最近一次全量 `mvn clean test` 的完整输出（测试日志） |
-| `elm-app/src/main/resources/docs/test-reports/` | 后端主线 50 个目录（编号 01–45 的红/绿灯 surefire XML） |
+| `docs/test-reports/backend-history/` | 后端主线 50 个目录（编号 01–45 的红/绿灯 surefire XML） |
 | `docs/test-reports/` | M3 分类、M4 商品模块的红/绿灯与回归记录 5 个目录（文本格式） |
 | `frontend/docs/test-reports/` | 前端 21 个目录（编号 01–11 的红/绿灯 Vitest 报告） |
 

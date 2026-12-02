@@ -1,16 +1,13 @@
 package elm.common;
 
-/**
- * 当前登录身份，存入 Session 与 BaseContext。
- */
+/** 当前登录身份，用于签发登录凭证和传递请求身份。 */
 public class LoginUser {
 
     private Long id;
 
     private UserRole role;
 
-    public LoginUser() {
-    }
+    public LoginUser() {}
 
     public LoginUser(Long id, UserRole role) {
         this.id = id;

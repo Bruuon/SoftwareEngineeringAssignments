@@ -1,13 +1,11 @@
 package elm.common;
 
 /**
- * 统一返回结果。
- * 响应体固定为 code / msg / data 三个字段，不再提供动态附加字段。
+ * 统一返回结果。 响应体固定为 code / msg / data 三个字段，不再提供动态附加字段。
  *
  * @param <T> data 的类型
  */
-public class Result<T> 
-{
+public class Result<T> {
 
     private Integer code;
 
@@ -15,23 +13,13 @@ public class Result<T>
 
     private T data;
 
-    /**
-     * 构造成功响应。
-     */
-    public static <T> Result<T> success(T data) 
-    {
-        Result<T> result = new Result<>();
-        result.setCode(ResultCode.SUCCESS);
-        result.setMsg("操作成功");
-        result.setData(data);
-        return result;
+    /** 构造成功响应。 */
+    public static <T> Result<T> success(T data) {
+        return success(data, "操作成功");
     }
 
-    /**
-     * 构造失败响应。
-     */
-    public static <T> Result<T> error(String msg) 
-    {
+    /** 构造失败响应。 */
+    public static <T> Result<T> error(String msg) {
         Result<T> result = new Result<>();
         result.setCode(ResultCode.FAIL);
         result.setMsg(msg);
@@ -39,44 +27,36 @@ public class Result<T>
         return result;
     }
 
-    /**
-     * 构造成功响应的重载。
-     */
+    /** 构造成功响应的重载。 */
     public static <T> Result<T> success(T data, String msg) {
-    Result<T> result = new Result<>();
-    result.setCode(ResultCode.SUCCESS);
-    result.setMsg(msg);
-    result.setData(data);
-    return result;
-}
+        Result<T> result = new Result<>();
+        result.setCode(ResultCode.SUCCESS);
+        result.setMsg(msg);
+        result.setData(data);
+        return result;
+    }
 
-    public Integer getCode() 
-    {
+    public Integer getCode() {
         return code;
     }
 
-    public void setCode(Integer code) 
-    {
+    public void setCode(Integer code) {
         this.code = code;
     }
 
-    public String getMsg() 
-    {
+    public String getMsg() {
         return msg;
     }
 
-    public void setMsg(String msg) 
-    {
+    public void setMsg(String msg) {
         this.msg = msg;
     }
 
-    public T getData() 
-    {
+    public T getData() {
         return data;
     }
 
-    public void setData(T data) 
-    {
+    public void setData(T data) {
         this.data = data;
     }
 }

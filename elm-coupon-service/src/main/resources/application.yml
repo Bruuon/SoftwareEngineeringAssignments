@@ -1,0 +1,31 @@
+server:
+  port: ${SERVER_PORT:8083}
+
+spring:
+  application:
+    name: elm-coupon-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:localhost:8848}
+  datasource:
+    url: "${DB_URL:jdbc:mysql://localhost:3306/elm_coupon?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}"
+    username: ${DB_USERNAME:elm_coupon}
+    password: ${DB_PASSWORD:}
+
+seata:
+  enabled: ${SEATA_ENABLED:true}
+  tx-service-group: elm_tx_group
+  service:
+    vgroup-mapping:
+      elm_tx_group: default
+    grouplist:
+      default: ${SEATA_ADDR:localhost:8091}
+
+rocketmq:
+  name-server: ${ROCKETMQ_NAMESRV_ADDR:localhost:9876}
+
+elm:
+  coupon:
+    new-user-pack:
+      template-ids: ${NEW_USER_COUPON_TEMPLATE_IDS:900002}

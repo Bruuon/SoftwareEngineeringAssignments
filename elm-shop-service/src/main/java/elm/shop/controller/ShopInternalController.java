@@ -1,0 +1,94 @@
+package elm.shop.controller;
+
+import elm.api.client.ShopClient;
+import elm.api.dto.ItemPriceSnapshotDTO;
+import elm.api.dto.ShopTradeSnapshotDTO;
+import elm.common.ItemType;
+import elm.common.exception.ParamException;
+import elm.shop.domain.ShopAvailability;
+import elm.shop.entity.Dish;
+import elm.shop.entity.Setmeal;
+import elm.shop.entity.Shop;
+import elm.shop.service.DishService;
+import elm.shop.service.SetmealService;
+import elm.shop.service.ShopOwnership;
+import elm.shop.service.ShopService;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequiredArgsConstructor
+public class ShopInternalController implements ShopClient {
+    private final ShopService shops;
+    private final DishService dishes;
+    private final SetmealService setmeals;
+    private final ShopOwnership ownership;
+
+    @Override
+    public ShopTradeSnapshotDTO shop(Long id) {
+        Shop shop = shops.getById(id);
+        return new ShopTradeSnapshotDTO(
+                shop.getShopName(),
+                shop.getMinOrderAmount(),
+                shop.getDeliveryFee(),
+                ShopAvailability.unavailableReason(shop));
+    }
+
+    @Override
+    public ItemPriceSnapshotDTO item(int itemType, Long id) {
+        // 已删除的商品返回空快照，交易服务仍须展示包含它的购物车。
+        if (itemType == ItemType.DISH) {
+            Dish dish = dishes.getById(id);
+            if (dish == null) {
+                return null;
+            }
+            return new ItemPriceSnapshotDTO(
+                    dish.getId(),
+                    dish.getShopId(),
+                    dish.getCategoryId(),
+                    dish.getName(),
+                    dish.getImage(),
+                    dish.getPrice(),
+                    dish.getStock(),
+                    dish.getStatus());
+        }
+        if (itemType == ItemType.SETMEAL) {
+            Setmeal setmeal = setmeals.getById(id);
+            if (setmeal == null) {
+                return null;
+            }
+            return new ItemPriceSnapshotDTO(
+                    setmeal.getId(),
+                    setmeal.getShopId(),
+                    setmeal.getCategoryId(),
+                    setmeal.getName(),
+                    setmeal.getImage(),
+                    setmeal.getPrice(),
+                    null,
+                    setmeal.getStatus());
+        }
+        throw new ParamException("商品类型无效");
+    }
+
+    @Override
+    public boolean ownsShop(Long merchantId, Long shopId) {
+        return ownership.ownsShop(merchantId, shopId);
+    }
+
+    @Override
+    public void assertOwnedBy(Long shopId, Long merchantId) {
+        shops.assertOwnedBy(shopId, merchantId);
+    }
+
+    @Override
+    public void deductStock(Long dishId, int quantity) {
+        dishes.deductStock(dishId, quantity);
+    }
+
+    @Override
+    public void restoreStock(Long dishId, int quantity) {
+        dishes.restoreStock(dishId, quantity);
+    }
+}

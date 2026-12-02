@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>2.4.5</version>
+        <version>2.6.13</version>
         <relativePath/>
     </parent>
 
@@ -15,93 +15,74 @@
     <version>1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>eleme-lite</name>
-    <description>
-        轻量级多商家外卖平台。按业务边界拆分为独立 Maven 模块的模块化单体：
-        模块之间只能通过对方暴露的 Service 接口交互，依赖方向由 Maven 强制，
-        运行期仍以单进程部署。拆为独立服务时只需为各模块补启动类并把跨模块接口换成远程调用。
-    </description>
+    <description>轻量级多商家外卖平台</description>
 
     <modules>
         <module>elm-common</module>
-        <module>elm-account</module>
-        <module>elm-shop</module>
-        <module>elm-trade</module>
-        <module>elm-coupon</module>
-        <module>elm-app</module>
+        <module>elm-api</module>
+        <module>elm-account-service</module>
+        <module>elm-shop-service</module>
+        <module>elm-coupon-service</module>
+        <module>elm-trade-service</module>
+        <module>elm-agent-service</module>
+        <module>elm-gateway</module>
     </modules>
 
     <properties>
-        <java.version>1.8</java.version>
+        <java.version>17</java.version>
+        <spring-cloud.version>2021.0.5</spring-cloud.version>
+        <spring-cloud-alibaba.version>2021.0.5.0</spring-cloud-alibaba.version>
         <mybatis-plus.version>3.4.2</mybatis-plus.version>
         <lombok.version>1.18.34</lombok.version>
-        <druid.version>1.1.23</druid.version>
-        <fastjson.version>1.2.76</fastjson.version>
-        <commons-lang.version>2.6</commons-lang.version>
         <jacoco.version>0.8.11</jacoco.version>
     </properties>
 
-    <!-- 版本在这里统一声明，子模块只写坐标不写版本 -->
     <dependencyManagement>
         <dependencies>
-        <dependency>
-            <groupId>elm</groupId>
-            <artifactId>elm-common</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>elm</groupId>
-            <artifactId>elm-account</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>elm</groupId>
-            <artifactId>elm-shop</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>elm</groupId>
-            <artifactId>elm-trade</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>elm</groupId>
-            <artifactId>elm-coupon</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-boot-starter</artifactId>
-            <version>${mybatis-plus.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <version>${lombok.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.alibaba</groupId>
-            <artifactId>druid-spring-boot-starter</artifactId>
-            <version>${druid.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.alibaba</groupId>
-            <artifactId>fastjson</artifactId>
-            <version>${fastjson.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>commons-lang</groupId>
-            <artifactId>commons-lang</artifactId>
-            <version>${commons-lang.version}</version>
-        </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-boot-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.nimbusds</groupId>
+                <artifactId>nimbus-jose-jwt</artifactId>
+                <version>9.37.4</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-spring-boot-starter</artifactId>
+                <version>2.2.2</version>
+            </dependency>
+            <dependency>
+                <groupId>elm</groupId>
+                <artifactId>elm-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>elm</groupId>
+                <artifactId>elm-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
     <build>
         <plugins>
-            <!-- 覆盖率：每个模块跑测试时挂 agent，test 阶段各自出 target/site/jacoco/index.html；
-                 全项目汇总见 elm-app 的 report-aggregate。
-                 只统计有逻辑的类：实体 / DTO / VO / 常量 / 配置 / Mapper 接口不算，数字才对得上
-                 作业要求的"核心接口 100%、关键业务方法 ≥ 90%"。 -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
@@ -142,8 +123,6 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <configuration>
-                        <!-- 集成测试以 IT 结尾以示区分，但仍由 mvn test 统一执行：
-                             作业要求「测试通过率 100% 方可提交」，集成层不能游离在外 -->
                         <includes>
                             <include>**/*Test.java</include>
                             <include>**/*IT.java</include>
