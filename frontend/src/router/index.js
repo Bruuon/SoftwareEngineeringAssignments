@@ -36,6 +36,7 @@ const routes = [
     path: '/merchant',
     component: MerchantLayout,
     children: [
+      { path: 'wallet', component: () => import('../views/merchant/MerchantWalletView.vue') },
       { path: '', redirect: '/merchant/shops' },
       { path: 'shops', component: () => import('../views/merchant/ShopManageView.vue') },
       { path: 'categories', component: () => import('../views/merchant/CategoryManageView.vue') },
@@ -52,6 +53,7 @@ const routes = [
     path: '/admin',
     component: AdminLayout,
     children: [
+      { path: 'wallet-rules', component: () => import('../views/admin/WalletRuleView.vue') },
       { path: '', redirect: '/admin/merchants' },
       { path: 'merchants', component: () => import('../views/admin/MerchantAuditView.vue') },
       { path: 'shops', component: () => import('../views/admin/ShopAuditView.vue') },

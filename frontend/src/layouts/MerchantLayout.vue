@@ -31,6 +31,10 @@
           <span class="icon">🧧</span>
           <span>店铺红包</span>
         </router-link>
+        <router-link to="/merchant/wallet" class="menu-item" active-class="active">
+          <span class="icon">💰</span>
+          <span>店铺钱包</span>
+        </router-link>
       </nav>
     </aside>
 
@@ -60,6 +64,7 @@ const router = useRouter()
 
 const pageTitle = computed(() => {
   const map = {
+    '/merchant/wallet': '店铺钱包',
     '/merchant/shops': '店铺管理',
     '/merchant/categories': '分类管理',
     '/merchant/dishes': '菜品管理',

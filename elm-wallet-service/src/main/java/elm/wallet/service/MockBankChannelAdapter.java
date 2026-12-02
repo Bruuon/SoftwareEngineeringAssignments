@@ -1,7 +1,8 @@
 package elm.wallet.service;
 
-import java.math.BigDecimal;
 import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
 
 /** 课程演示通道。相同业务号对应同一个模拟回执，不访问真实银行卡。 */
 @Component

@@ -1,14 +1,17 @@
 package elm.wallet.service;
 
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.wallet.entity.WalletRule;
 import elm.wallet.mapper.WalletRuleMapper;
+
 import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
 import java.util.List;
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 class WalletRuleServiceImplTest {
     private final WalletRuleMapper mapper = mock(WalletRuleMapper.class);
@@ -46,6 +49,40 @@ class WalletRuleServiceImplTest {
         invalid.setRewardAmount(BigDecimal.ONE.negate());
         assertThatThrownBy(() -> service.save(null, invalid)).isInstanceOf(ParamException.class);
         assertThatThrownBy(() -> service.status(999L, true)).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void configuresFeesAndOverdraftWithNewestEnabledRule() {
+        WalletRule fee = new WalletRule();
+        fee.setKind("WITHDRAW_FEE");
+        fee.setFeeRate(new BigDecimal("0.08"));
+        fee.setMinimumFee(new BigDecimal("0.05"));
+        service.save(null, fee);
+        fee.setId(3L);
+        WalletRule credit = new WalletRule();
+        credit.setKind("OVERDRAFT_POLICY");
+        credit.setDailyRate(new BigDecimal("0.001"));
+        credit.setDefaultLimit(new BigDecimal("300"));
+        credit.setGraceDays(5);
+        service.save(null, credit);
+        credit.setId(4L);
+        when(mapper.selectList(any())).thenReturn(List.of(fee, credit));
+        assertThat(service.fees().fee(new BigDecimal("100"))).isEqualByComparingTo("8");
+        assertThat(service.credit().graceDays()).isEqualTo(5);
+        assertThat(service.credit().defaultLimit()).isEqualByComparingTo("300");
+        credit.setGraceDays(-1);
+        assertThatThrownBy(() -> service.save(4L, credit)).isInstanceOf(ParamException.class);
+        fee.setFeeRate(new BigDecimal("1.01"));
+        assertThatThrownBy(() -> service.save(3L, fee)).isInstanceOf(ParamException.class);
+    }
+
+    @Test
+    void unknownOrAbsentRuleTypeIsRejected() {
+        assertThatThrownBy(() -> service.save(null, null)).isInstanceOf(ParamException.class);
+        WalletRule invalid = new WalletRule();
+        assertThatThrownBy(() -> service.save(null, invalid)).isInstanceOf(ParamException.class);
+        invalid.setKind("UNKNOWN");
+        assertThatThrownBy(() -> service.save(null, invalid)).isInstanceOf(ParamException.class);
     }
 
     private WalletRule reward() {

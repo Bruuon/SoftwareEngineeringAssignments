@@ -5,8 +5,11 @@ import elm.common.exception.ParamException;
 import elm.wallet.domain.*;
 import elm.wallet.entity.WalletRule;
 import elm.wallet.mapper.WalletRuleMapper;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
+
 import java.math.BigDecimal;
 import java.util.*;
 
@@ -87,9 +90,11 @@ public class WalletRuleServiceImpl {
     }
 
     private List<WalletRule> active(String kind) {
-        return list().stream().filter(rule -> Boolean.TRUE.equals(rule.getEnabled()))
+        return list().stream()
+                .filter(rule -> Boolean.TRUE.equals(rule.getEnabled()))
                 .filter(rule -> kind.equals(rule.getKind()))
-                .sorted(Comparator.comparing(WalletRule::getId).reversed()).toList();
+                .sorted(Comparator.comparing(WalletRule::getId).reversed())
+                .toList();
     }
 
     public RechargeRewardPolicy rewards() {
@@ -101,14 +106,21 @@ public class WalletRuleServiceImpl {
     }
 
     public WithdrawFeePolicy fees() {
-        return active("WITHDRAW_FEE").stream().findFirst()
+        return active("WITHDRAW_FEE").stream()
+                .findFirst()
                 .map(rule -> new WithdrawFeePolicy(rule.getFeeRate(), rule.getMinimumFee()))
                 .orElse(new WithdrawFeePolicy(BigDecimal.ZERO, BigDecimal.ZERO));
     }
 
     public OverdraftPolicy credit() {
-        return active("OVERDRAFT_POLICY").stream().findFirst()
-                .map(rule -> new OverdraftPolicy(rule.getDefaultLimit(), rule.getGraceDays(), rule.getDailyRate()))
+        return active("OVERDRAFT_POLICY").stream()
+                .findFirst()
+                .map(
+                        rule ->
+                                new OverdraftPolicy(
+                                        rule.getDefaultLimit(),
+                                        rule.getGraceDays(),
+                                        rule.getDailyRate()))
                 .orElse(new OverdraftPolicy(BigDecimal.ZERO, 0, BigDecimal.ZERO));
     }
 }

@@ -1,10 +1,13 @@
 package elm.wallet.controller;
 
 import elm.common.*;
-import elm.wallet.entity.WalletRule;
+import elm.wallet.dto.WalletRuleData;
 import elm.wallet.service.*;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.web.bind.annotation.*;
+
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -17,32 +20,30 @@ public class AdminWalletController {
     private final WalletQuery queries;
     private final WalletInterestJob job;
 
-    public record Limit(BigDecimal limit) {
-    }
+    public record Limit(BigDecimal limit) {}
 
-    public record Status(boolean enabled) {
-    }
+    public record Status(boolean enabled) {}
 
     private void admin() {
         UserContext.requireRole(UserRole.ADMIN, "仅管理员可操作");
     }
 
     @GetMapping("/wallet-rules")
-    public Result<List<WalletRule>> rules() {
+    public Result<List<WalletRuleData>> rules() {
         admin();
-        return Result.success(rules.list());
+        return Result.success(rules.list().stream().map(WalletRuleData::from).toList());
     }
 
     @PostMapping("/wallet-rules")
-    public Result<WalletRule> create(@RequestBody WalletRule rule) {
+    public Result<WalletRuleData> create(@RequestBody WalletRuleData rule) {
         admin();
-        return Result.success(rules.save(null, rule));
+        return Result.success(WalletRuleData.from(rules.save(null, rule.toRule())));
     }
 
     @PutMapping("/wallet-rules/{id}")
-    public Result<WalletRule> edit(@PathVariable long id, @RequestBody WalletRule rule) {
+    public Result<WalletRuleData> edit(@PathVariable long id, @RequestBody WalletRuleData rule) {
         admin();
-        return Result.success(rules.save(id, rule));
+        return Result.success(WalletRuleData.from(rules.save(id, rule.toRule())));
     }
 
     @PatchMapping("/wallet-rules/{id}/status")

@@ -3,7 +3,9 @@ package elm.wallet.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+
 import lombok.Data;
+
 import java.math.BigDecimal;
 
 @Data
@@ -11,6 +13,7 @@ import java.math.BigDecimal;
 public class WalletRule {
     @TableId(type = IdType.AUTO)
     private Long id;
+
     private String kind;
     private BigDecimal thresholdAmount;
     private BigDecimal rewardAmount;

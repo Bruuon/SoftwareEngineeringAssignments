@@ -57,3 +57,11 @@ it('激活 VIP 后刷新账户', async () => {
   expect(api.activateVip).toHaveBeenCalledOnce()
   expect(api.getWallet).toHaveBeenCalledTimes(2)
 })
+
+it('提现预览按分四舍五入，手续费和到账金额合计等于提现额', async () => {
+  const view = await open()
+  await view.get('button[data-action="withdraw"]').trigger('click')
+  await view.get('input[name="amount"]').setValue('0.15')
+  expect(view.get('form').text()).toContain('手续费 ￥0.02')
+  expect(view.get('form').text()).toContain('预计到账 ￥0.13')
+})

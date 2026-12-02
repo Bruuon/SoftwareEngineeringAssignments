@@ -1,4 +1,3 @@
 package elm.api.dto;
 
-public record EscrowOrder(String orderNo) {
-}
+public record EscrowOrder(String orderNo) {}

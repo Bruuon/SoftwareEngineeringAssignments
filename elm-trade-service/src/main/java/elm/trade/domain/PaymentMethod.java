@@ -1,14 +1,14 @@
 package elm.trade.domain;
 
 import elm.common.exception.ParamException;
+
 import java.util.Objects;
 
 public final class PaymentMethod {
     public static final int THIRD_PARTY = 1;
     public static final int WALLET = 2;
 
-    private PaymentMethod() {
-    }
+    private PaymentMethod() {}
 
     public static boolean usesWallet(Integer method) {
         return Objects.equals(method, WALLET);

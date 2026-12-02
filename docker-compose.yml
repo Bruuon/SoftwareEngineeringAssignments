@@ -22,6 +22,7 @@ services:
       ACCOUNT_DB_PASSWORD: ${ACCOUNT_DB_PASSWORD:-local-account}
       SHOP_DB_PASSWORD: ${SHOP_DB_PASSWORD:-local-shop}
       COUPON_DB_PASSWORD: ${COUPON_DB_PASSWORD:-local-coupon}
+      WALLET_DB_PASSWORD: ${WALLET_DB_PASSWORD:-local-wallet}
       TRADE_DB_PASSWORD: ${TRADE_DB_PASSWORD:-local-trade}
       TZ: Asia/Shanghai
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
@@ -170,6 +171,16 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/elm_trade?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_PASSWORD: ${TRADE_DB_PASSWORD:-local-trade}
       COUPON_ENABLED: ${COUPON_ENABLED:-true}
+
+  elm-wallet-service:
+    <<: *backend
+    build:
+      context: .
+      args: { SERVICE: elm-wallet-service }
+    environment:
+      <<: *backend-env
+      DB_URL: jdbc:mysql://mysql:3306/elm_wallet?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
+      DB_PASSWORD: ${WALLET_DB_PASSWORD:-local-wallet}
 
   elm-agent-service:
     restart: unless-stopped

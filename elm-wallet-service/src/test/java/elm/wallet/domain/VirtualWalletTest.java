@@ -4,17 +4,18 @@ import static elm.wallet.domain.WalletPolicyTest.CREDIT;
 import static elm.wallet.domain.WalletPolicyTest.FEES;
 import static elm.wallet.domain.WalletPolicyTest.REWARDS;
 import static elm.wallet.domain.WalletPolicyTest.money;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import elm.common.exception.BusinessException;
 import elm.common.exception.ParamException;
 
-import java.time.LocalDateTime;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.time.LocalDateTime;
 
 class VirtualWalletTest {
     private static final LocalDateTime START = LocalDateTime.of(2026, 11, 1, 12, 0);
@@ -77,7 +78,8 @@ class VirtualWalletTest {
     void insufficientFundsDoNotPartiallyDebit() {
         wallet.recharge(money("100"), REWARDS);
         assertThatThrownBy(() -> wallet.debitForOrder(money("106"), START))
-                .isInstanceOf(BusinessException.class).hasMessage("钱包可用余额不足");
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("钱包可用余额不足");
         assertThat(wallet.principalBalance()).isEqualByComparingTo("100");
         assertThat(wallet.bonusBalance()).isEqualByComparingTo("5");
     }
@@ -120,7 +122,8 @@ class VirtualWalletTest {
         wallet.debitForOrder(money("100"), START.plusDays(1));
         assertThat(wallet.overdraftSince()).isEqualTo(START);
         assertThatThrownBy(() -> wallet.debitForOrder(money("0.01"), START.plusDays(2)))
-                .isInstanceOf(BusinessException.class).hasMessage("钱包可用余额不足");
+                .isInstanceOf(BusinessException.class)
+                .hasMessage("钱包可用余额不足");
         assertThat(wallet.usedOverdraft()).isEqualByComparingTo("500");
     }
 

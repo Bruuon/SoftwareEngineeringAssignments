@@ -6,8 +6,9 @@ import elm.wallet.entity.WalletAccount;
 import elm.wallet.entity.WalletTransaction;
 import elm.wallet.mapper.WalletAccountMapper;
 import elm.wallet.mapper.WalletTransactionMapper;
+
 import lombok.RequiredArgsConstructor;
-import org.springframework.dao.DuplicateKeyException;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,23 +30,15 @@ public class VirtualWalletServiceImpl {
     private final Clock clock;
 
     public WalletAccount account(long owner, String role) {
-        WalletAccount row = accounts.lockOwner(owner, role);
-        if (row == null) {
-            WalletAccount fresh = new WalletAccount();
-            fresh.setOwnerId(owner);
-            fresh.setOwnerType(role);
-            fresh.apply(new VirtualWallet());
-            try {
-                accounts.insert(fresh);
-            } catch (DuplicateKeyException concurrentOpen) {
-                // 同一开户请求由另一个实例先完成，下面重新读取并锁定唯一账户。
-            }
-            row = accounts.lockOwner(owner, role);
+        // 首次查询不加间隙锁，由唯一索引串行处理同时开户的请求。
+        if (accounts.findOwnerId(owner, role) == null) {
+            accounts.ensureOwner(owner, role);
         }
-        return row;
+        return accounts.lockOwner(owner, role);
     }
 
-    public WalletTransaction recharge(long owner, String role, BigDecimal amount, String requestNo) {
+    public WalletTransaction recharge(
+            long owner, String role, BigDecimal amount, String requestNo) {
         WalletAccount row = account(owner, role);
         String ref = reference(row, requestNo);
         WalletTransaction previous = ledger.find(ref, "RECHARGE");
@@ -64,7 +57,8 @@ public class VirtualWalletServiceImpl {
         return tx;
     }
 
-    public WalletTransaction withdraw(long owner, String role, BigDecimal amount, String card, String requestNo) {
+    public WalletTransaction withdraw(
+            long owner, String role, BigDecimal amount, String card, String requestNo) {
         if (card == null || card.isBlank()) {
             throw new ParamException("请填写收款银行卡");
         }
@@ -88,6 +82,14 @@ public class VirtualWalletServiceImpl {
     }
 
     public void payOrderEscrow(String orderNo, long buyer, long merchant, BigDecimal amount) {
+        if (orderNo == null
+                || orderNo.isBlank()
+                || amount == null
+                || amount.signum() < 0
+                || buyer <= 0
+                || merchant <= 0) {
+            throw new ParamException("订单付款参数无效");
+        }
         WalletAccount from = account(buyer, "CUSTOMER");
         WalletAccount to = account(merchant, "MERCHANT");
         WalletTransaction previous = ledger.find(orderNo, PAYMENT);
@@ -99,18 +101,21 @@ public class VirtualWalletServiceImpl {
             }
             return;
         }
-        VirtualWallet source = from.toDomain();
-        VirtualWallet destination = to.toDomain();
-        applyInterest(from, source, LocalDate.now(clock));
-        DebitAllocation allocation = source.debitForOrder(amount, LocalDateTime.now(clock));
-        destination.creditFrozen(amount);
         WalletTransaction tx = transaction(orderNo, PAYMENT, from.getId(), to.getId(), amount);
         tx.setStatus("FROZEN");
-        tx.setBonusDelta(allocation.bonusUsed());
-        tx.setPrincipalDelta(allocation.principalUsed());
-        tx.setOverdraftDelta(allocation.overdraftUsed());
-        save(from, source);
-        save(to, destination);
+        // 红包足额抵扣时仍留下订单状态记录，实际资金变动为零。
+        if (tx.getAmount().signum() > 0) {
+            VirtualWallet source = from.toDomain();
+            VirtualWallet destination = to.toDomain();
+            applyInterest(from, source, LocalDate.now(clock));
+            DebitAllocation allocation = source.debitForOrder(amount, LocalDateTime.now(clock));
+            destination.creditFrozen(amount);
+            tx.setBonusDelta(allocation.bonusUsed());
+            tx.setPrincipalDelta(allocation.principalUsed());
+            tx.setOverdraftDelta(allocation.overdraftUsed());
+            save(from, source);
+            save(to, destination);
+        }
         ledger.insert(tx);
     }
 
@@ -121,10 +126,19 @@ public class VirtualWalletServiceImpl {
         }
         WalletAccount seller = accounts.lockId(pay.getToWalletId());
         VirtualWallet wallet = seller.toDomain();
-        wallet.unfreezeToPrincipal(pay.getAmount());
-        save(seller, wallet);
-        finish(pay, "SUCCESS", transaction(orderNo, "ORDER_SETTLE_UNFREEZE",
-                seller.getId(), seller.getId(), pay.getAmount()));
+        if (pay.getAmount().signum() > 0) {
+            wallet.unfreezeToPrincipal(pay.getAmount());
+            save(seller, wallet);
+        }
+        finish(
+                pay,
+                "SUCCESS",
+                transaction(
+                        orderNo,
+                        "ORDER_SETTLE_UNFREEZE",
+                        seller.getId(),
+                        seller.getId(),
+                        pay.getAmount()));
     }
 
     public void refundOrderEscrow(String orderNo) {
@@ -137,11 +151,17 @@ public class VirtualWalletServiceImpl {
         VirtualWallet source = seller.toDomain();
         VirtualWallet destination = buyer.toDomain();
         applyInterest(buyer, destination, LocalDate.now(clock));
-        source.deductFrozenForRefund(pay.getAmount());
-        destination.refundToBuyer(new DebitAllocation(pay.getBonusDelta(), pay.getPrincipalDelta(), pay.getOverdraftDelta()));
+        if (pay.getAmount().signum() > 0) {
+            source.deductFrozenForRefund(pay.getAmount());
+        }
+        destination.refundToBuyer(
+                new DebitAllocation(
+                        pay.getBonusDelta(), pay.getPrincipalDelta(), pay.getOverdraftDelta()));
         save(seller, source);
         save(buyer, destination);
-        WalletTransaction refund = transaction(orderNo, "ORDER_REFUND", seller.getId(), buyer.getId(), pay.getAmount());
+        WalletTransaction refund =
+                transaction(
+                        orderNo, "ORDER_REFUND", seller.getId(), buyer.getId(), pay.getAmount());
         refund.setBonusDelta(pay.getBonusDelta());
         refund.setPrincipalDelta(pay.getPrincipalDelta());
         refund.setOverdraftDelta(pay.getOverdraftDelta());
@@ -223,8 +243,13 @@ public class VirtualWalletServiceImpl {
         }
         BigDecimal charge = wallet.accrueInterestIfOverdue(today, rules.credit());
         if (charge.signum() > 0) {
-            WalletTransaction tx = transaction(row.getId() + "-" + today, "OVERDRAFT_INTEREST",
-                    row.getId(), null, charge);
+            WalletTransaction tx =
+                    transaction(
+                            row.getId() + "-" + today,
+                            "OVERDRAFT_INTEREST",
+                            row.getId(),
+                            null,
+                            charge);
             tx.setFeeAmount(charge);
             ledger.insert(tx);
         }
@@ -244,7 +269,8 @@ public class VirtualWalletServiceImpl {
     }
 
     private static String reference(WalletAccount row, String requestNo) {
-        String key = requestNo == null || requestNo.isBlank() ? UUID.randomUUID().toString() : requestNo;
+        String key =
+                requestNo == null || requestNo.isBlank() ? UUID.randomUUID().toString() : requestNo;
         if (key.length() > 40) {
             throw new ParamException("请求编号过长");
         }
@@ -252,12 +278,14 @@ public class VirtualWalletServiceImpl {
     }
 
     private static void checkAmount(WalletTransaction previous, BigDecimal amount) {
-        if (amount == null || previous.getAmount().compareTo(amount.setScale(2, RoundingMode.HALF_UP)) != 0) {
+        if (amount == null
+                || previous.getAmount().compareTo(amount.setScale(2, RoundingMode.HALF_UP)) != 0) {
             throw new BusinessException("重复的业务单号对应不同金额");
         }
     }
 
-    private WalletTransaction transaction(String ref, String type, Long from, Long to, BigDecimal amount) {
+    private WalletTransaction transaction(
+            String ref, String type, Long from, Long to, BigDecimal amount) {
         WalletTransaction tx = new WalletTransaction();
         tx.setTxNo(UUID.randomUUID().toString());
         tx.setBizNo(ref);

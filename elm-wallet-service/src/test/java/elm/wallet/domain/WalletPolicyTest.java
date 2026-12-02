@@ -2,21 +2,23 @@ package elm.wallet.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.math.BigDecimal;
-import java.util.Map;
-
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.math.BigDecimal;
+import java.util.Map;
 
 class WalletPolicyTest {
     static BigDecimal money(String amount) {
         return new BigDecimal(amount);
     }
 
-    static final RechargeRewardPolicy REWARDS = new RechargeRewardPolicy(Map.of(
-            money("1000"), money("100"),
-            money("500"), money("40"),
-            money("100"), money("5")));
+    static final RechargeRewardPolicy REWARDS =
+            new RechargeRewardPolicy(
+                    Map.of(
+                            money("1000"), money("100"),
+                            money("500"), money("40"),
+                            money("100"), money("5")));
     static final WithdrawFeePolicy FEES = new WithdrawFeePolicy(money("0.10"), money("0.01"));
     static final OverdraftPolicy CREDIT = new OverdraftPolicy(money("500"), 7, money("0.0005"));
 

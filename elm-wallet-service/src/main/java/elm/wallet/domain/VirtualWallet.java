@@ -21,8 +21,7 @@ public class VirtualWallet {
     private LocalDateTime since;
     private LocalDate lastDate;
 
-    public VirtualWallet() {
-    }
+    public VirtualWallet() {}
 
     public VirtualWallet(
             BigDecimal principal,
@@ -108,7 +107,10 @@ public class VirtualWallet {
     public void refundToBuyer(DebitAllocation allocation) {
         BigDecimal credit = allocation.overdraftUsed().min(debt);
         debt = debt.subtract(credit);
-        principal = principal.add(allocation.principalUsed()).add(allocation.overdraftUsed().subtract(credit));
+        principal =
+                principal
+                        .add(allocation.principalUsed())
+                        .add(allocation.overdraftUsed().subtract(credit));
         bonus = bonus.add(allocation.bonusUsed());
         clearDatesIfRepaid();
     }
@@ -132,7 +134,8 @@ public class VirtualWallet {
         if (debt.signum() == 0) {
             return ZERO;
         }
-        LocalDate from = lastDate == null ? since.toLocalDate().plusDays(policy.graceDays()) : lastDate;
+        LocalDate from =
+                lastDate == null ? since.toLocalDate().plusDays(policy.graceDays()) : lastDate;
         long days = ChronoUnit.DAYS.between(from, today);
         if (days <= 0) {
             return ZERO;

@@ -1,10 +1,13 @@
 package elm.common.auth;
 
+import static org.assertj.core.api.Assertions.*;
+
 import elm.common.LoginUser;
 import elm.common.UserRole;
-import java.time.*;
+
 import org.junit.jupiter.api.Test;
-import static org.assertj.core.api.Assertions.*;
+
+import java.time.*;
 
 class WalletLoginTokenTest {
     private static final String SECRET = "01234567890123456789012345678901";
@@ -18,8 +21,11 @@ class WalletLoginTokenTest {
             LoginUser user = tokens.verify(raw).orElseThrow();
             assertThat(user.getId()).isEqualTo(7L);
             assertThat(user.getRole()).isEqualTo(role);
-            JwtTokens expired = new JwtTokens(SECRET, Clock.offset(issued, Duration.ofMinutes(10)),
-                    Duration.ofMinutes(10));
+            JwtTokens expired =
+                    new JwtTokens(
+                            SECRET,
+                            Clock.offset(issued, Duration.ofMinutes(10)),
+                            Duration.ofMinutes(10));
             assertThat(expired.verify(raw)).isEmpty();
         }
     }

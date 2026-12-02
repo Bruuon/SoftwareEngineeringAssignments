@@ -9,26 +9,14 @@ export const withdraw = (data) => request.post(mine + '/withdrawals', data)
 export const activateVip = () => request.post(mine + '/vip')
 export const repay = (data) => request.post(mine + '/repayments', data)
 
-export function getRules() {
-  throw new Error('TODO')
-}
+const admin = '/admin/wallets'
+const rules = '/admin/wallet-rules'
 
-export function saveRule() {
-  throw new Error('TODO')
-}
-
-export function changeRuleStatus() {
-  throw new Error('TODO')
-}
-
-export function listWallets() {
-  throw new Error('TODO')
-}
-
-export function adjustLimit() {
-  throw new Error('TODO')
-}
-
-export function accrueInterest() {
-  throw new Error('TODO')
-}
+export const getRules = () => request.get(rules)
+export const saveRule = (id, data) => id == null
+  ? request.post(rules, data)
+  : request.put(rules + '/' + id, data)
+export const changeRuleStatus = (id, enabled) => request.patch(rules + '/' + id + '/status', { enabled })
+export const listWallets = (params) => request.get(admin, { params })
+export const adjustLimit = (id, limit) => request.patch(admin + '/' + id + '/overdraft-limit', { limit })
+export const accrueInterest = () => request.post(admin + '/accrue-interest')

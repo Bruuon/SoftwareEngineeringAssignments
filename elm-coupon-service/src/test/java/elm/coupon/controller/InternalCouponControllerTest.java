@@ -1,12 +1,15 @@
 package elm.coupon.controller;
 
-import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
+
 import elm.api.dto.OrderSnapshotDTO;
-import elm.coupon.model.*;
 import elm.coupon.entity.*;
+import elm.coupon.model.*;
 import elm.coupon.service.CouponUsageService;
+
+import org.junit.jupiter.api.Test;
+
 import java.util.List;
 
 class InternalCouponControllerTest {

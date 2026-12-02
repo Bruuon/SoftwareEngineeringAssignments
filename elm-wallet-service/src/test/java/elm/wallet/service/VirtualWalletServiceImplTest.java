@@ -1,19 +1,21 @@
 package elm.wallet.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
+
 import elm.wallet.domain.RechargeRewardPolicy;
 import elm.wallet.domain.WithdrawFeePolicy;
 import elm.wallet.entity.WalletAccount;
 import elm.wallet.entity.WalletTransaction;
 import elm.wallet.mapper.WalletAccountMapper;
 import elm.wallet.mapper.WalletTransactionMapper;
+
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
 
 class VirtualWalletServiceImplTest {
     private final WalletAccountMapper accounts = mock(WalletAccountMapper.class);
@@ -28,16 +30,20 @@ class VirtualWalletServiceImplTest {
 
     @Test
     void firstVisitOpensWalletForCorrectOwnerAndRole() {
-        when(accounts.lockOwner(7L, "MERCHANT")).thenReturn(null, seller);
+        when(accounts.findOwnerId(7L, "MERCHANT")).thenReturn(null);
+        when(accounts.lockOwner(7L, "MERCHANT")).thenReturn(seller);
         WalletAccount opened = wallets.account(7L, "MERCHANT");
         assertThat(opened.getOwnerType()).isEqualTo("MERCHANT");
-        verify(accounts).insert(any(WalletAccount.class));
+        verify(accounts).ensureOwner(7L, "MERCHANT");
     }
 
     @Test
     void rechargeCollectsFromBankOnceAndRecordsReward() {
         when(accounts.lockOwner(7L, "CUSTOMER")).thenReturn(buyer);
-        when(rules.rewards()).thenReturn(new RechargeRewardPolicy(Map.of(new BigDecimal("100"), new BigDecimal("5"))));
+        when(rules.rewards())
+                .thenReturn(
+                        new RechargeRewardPolicy(
+                                Map.of(new BigDecimal("100"), new BigDecimal("5"))));
         WalletTransaction row = wallets.recharge(7L, "CUSTOMER", new BigDecimal("100"), "r1");
         assertThat(row.getFromWalletId()).isNull();
         assertThat(row.getToWalletId()).isEqualTo(101L);
@@ -49,8 +55,10 @@ class VirtualWalletServiceImplTest {
     @Test
     void withdrawalPaysOnlyNetToBank() {
         when(accounts.lockOwner(7L, "CUSTOMER")).thenReturn(buyer);
-        when(rules.fees()).thenReturn(new WithdrawFeePolicy(new BigDecimal("0.1"), new BigDecimal("0.01")));
-        WalletTransaction row = wallets.withdraw(7L, "CUSTOMER", new BigDecimal("50"), "demo-card", "w1");
+        when(rules.fees())
+                .thenReturn(new WithdrawFeePolicy(new BigDecimal("0.1"), new BigDecimal("0.01")));
+        WalletTransaction row =
+                wallets.withdraw(7L, "CUSTOMER", new BigDecimal("50"), "demo-card", "w1");
         assertThat(row.getFromWalletId()).isEqualTo(101L);
         assertThat(row.getToWalletId()).isNull();
         assertThat(row.getFeeAmount()).isEqualByComparingTo("5");
@@ -63,7 +71,8 @@ class VirtualWalletServiceImplTest {
         when(accounts.lockOwner(7L, "CUSTOMER")).thenReturn(buyer);
         when(accounts.lockOwner(7L, "MERCHANT")).thenReturn(seller);
         wallets.payOrderEscrow("ord1", 7L, 7L, new BigDecimal("30"));
-        ArgumentCaptor<WalletTransaction> captured = ArgumentCaptor.forClass(WalletTransaction.class);
+        ArgumentCaptor<WalletTransaction> captured =
+                ArgumentCaptor.forClass(WalletTransaction.class);
         verify(ledger).insert(captured.capture());
         WalletTransaction payment = captured.getValue();
         assertThat(payment.getFromWalletId()).isEqualTo(101L);
@@ -106,8 +115,10 @@ class VirtualWalletServiceImplTest {
     void activatingVipTwicePreservesAdjustedLimit() {
         when(accounts.lockOwner(7L, "CUSTOMER")).thenReturn(buyer);
         when(accounts.lockId(101L)).thenReturn(buyer);
-        when(rules.credit()).thenReturn(new elm.wallet.domain.OverdraftPolicy(
-                new BigDecimal("500"), 7, new BigDecimal("0.0005")));
+        when(rules.credit())
+                .thenReturn(
+                        new elm.wallet.domain.OverdraftPolicy(
+                                new BigDecimal("500"), 7, new BigDecimal("0.0005")));
         wallets.activateVip(7L);
         assertThat(buyer.isVipFlag()).isTrue();
         wallets.adjustLimit(101L, new BigDecimal("300"));
@@ -117,14 +128,18 @@ class VirtualWalletServiceImplTest {
 
     @Test
     void batchAccruesOnceAndBankRepaymentClearsDates() {
-        java.time.Clock fixed = Clock.fixed(java.time.Instant.parse("2026-11-11T12:00:00Z"),
-                java.time.ZoneOffset.UTC);
-        VirtualWalletServiceImpl service = new VirtualWalletServiceImpl(accounts, ledger, rules, bank, fixed);
+        java.time.Clock fixed =
+                Clock.fixed(
+                        java.time.Instant.parse("2026-11-11T12:00:00Z"), java.time.ZoneOffset.UTC);
+        VirtualWalletServiceImpl service =
+                new VirtualWalletServiceImpl(accounts, ledger, rules, bank, fixed);
         when(accounts.borrowers()).thenReturn(java.util.List.of(101L));
         when(accounts.lockId(101L)).thenReturn(buyer);
         when(accounts.lockOwner(7L, "CUSTOMER")).thenReturn(buyer);
-        when(rules.credit()).thenReturn(new elm.wallet.domain.OverdraftPolicy(
-                new BigDecimal("500"), 7, new BigDecimal("0.0005")));
+        when(rules.credit())
+                .thenReturn(
+                        new elm.wallet.domain.OverdraftPolicy(
+                                new BigDecimal("500"), 7, new BigDecimal("0.0005")));
         buyer.setUsedOverdraft(new BigDecimal("100"));
         buyer.setOverdraftSince(java.time.LocalDateTime.of(2026, 11, 1, 12, 0));
         WalletInterestJob job = new WalletInterestJob(accounts, service, fixed);
@@ -145,6 +160,22 @@ class VirtualWalletServiceImplTest {
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> wallets.refundOrderEscrow("ord1"))
                 .isInstanceOf(elm.common.exception.BusinessException.class);
         assertThat(payment.getStatus()).isEqualTo("SUCCESS");
+    }
+
+    @Test
+    void fullyDiscountedWalletOrderKeepsBalancesAndCanFinish() {
+        when(accounts.lockOwner(7L, "CUSTOMER")).thenReturn(buyer);
+        when(accounts.lockOwner(7L, "MERCHANT")).thenReturn(seller);
+        wallets.payOrderEscrow("free", 7L, 7L, BigDecimal.ZERO);
+        ArgumentCaptor<WalletTransaction> payment =
+                ArgumentCaptor.forClass(WalletTransaction.class);
+        verify(ledger).insert(payment.capture());
+        when(ledger.find("free", "ORDER_PAY_ESCROW")).thenReturn(payment.getValue());
+        when(accounts.lockId(202L)).thenReturn(seller);
+        wallets.settleOrderEscrow("free");
+        assertThat(payment.getValue().getStatus()).isEqualTo("SUCCESS");
+        assertThat(buyer.getPrincipalBalance()).isEqualByComparingTo("100");
+        assertThat(seller.getPrincipalBalance()).isEqualByComparingTo("0");
     }
 
     private WalletTransaction pending() {

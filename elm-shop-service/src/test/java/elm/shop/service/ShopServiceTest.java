@@ -64,6 +64,15 @@ public class ShopServiceTest {
                 new MapperBuilderAssistant(new Configuration(), ""), Shop.class);
     }
 
+    @Test
+    void merchantShopListRequiresOwnerAndReturnsOwnShopDetails() {
+        assertThrows(ParamException.class, () -> shopService.getShopList(null));
+        Shop shop = new Shop();
+        shop.setShopName("演示店");
+        when(shopMapper.selectList(any())).thenReturn(List.of(shop));
+        assertEquals("演示店", shopService.getShopList(4L).get(0).getShopName());
+    }
+
     // ==================== Create Shop ====================
 
     @Test

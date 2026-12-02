@@ -2,11 +2,14 @@ package elm.wallet.controller;
 
 import elm.common.*;
 import elm.common.exception.ForbiddenException;
-import elm.wallet.entity.WalletTransaction;
+import elm.wallet.dto.FundsReceipt;
 import elm.wallet.service.VirtualWalletServiceImpl;
 import elm.wallet.service.WalletQuery;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.web.bind.annotation.*;
+
 import java.math.BigDecimal;
 
 @RestController
@@ -16,8 +19,7 @@ public class WalletController {
     private final VirtualWalletServiceImpl wallets;
     private final WalletQuery queries;
 
-    public record Funds(BigDecimal amount, String requestNo, String bankCardNo) {
-    }
+    public record Funds(BigDecimal amount, String requestNo, String bankCardNo) {}
 
     private LoginUser owner() {
         LoginUser user = UserContext.getCurrentUser();
@@ -34,17 +36,28 @@ public class WalletController {
     }
 
     @PostMapping("/recharges")
-    public Result<WalletTransaction> recharge(@RequestBody Funds funds) {
+    public Result<FundsReceipt> recharge(@RequestBody Funds funds) {
         LoginUser user = owner();
-        return Result.success(wallets.recharge(user.getId(), user.getRole().name(),
-                funds.amount(), funds.requestNo()));
+        return Result.success(
+                FundsReceipt.from(
+                        wallets.recharge(
+                                user.getId(),
+                                user.getRole().name(),
+                                funds.amount(),
+                                funds.requestNo())));
     }
 
     @PostMapping("/withdrawals")
-    public Result<WalletTransaction> withdraw(@RequestBody Funds funds) {
+    public Result<FundsReceipt> withdraw(@RequestBody Funds funds) {
         LoginUser user = owner();
-        return Result.success(wallets.withdraw(user.getId(), user.getRole().name(),
-                funds.amount(), funds.bankCardNo(), funds.requestNo()));
+        return Result.success(
+                FundsReceipt.from(
+                        wallets.withdraw(
+                                user.getId(),
+                                user.getRole().name(),
+                                funds.amount(),
+                                funds.bankCardNo(),
+                                funds.requestNo())));
     }
 
     @PostMapping("/vip")
@@ -55,13 +68,18 @@ public class WalletController {
 
     @PostMapping("/repayments")
     public Result<Void> repay(@RequestBody Funds funds) {
-        wallets.repay(UserContext.requireRole(UserRole.CUSTOMER, "仅顾客可还款"), funds.amount(), funds.requestNo());
+        wallets.repay(
+                UserContext.requireRole(UserRole.CUSTOMER, "仅顾客可还款"),
+                funds.amount(),
+                funds.requestNo());
         return Result.success(null);
     }
 
     @GetMapping("/transactions")
-    public Result<PageResult<WalletQuery.Entry>> transactions(PageQuery page, @RequestParam(required = false) String txType) {
+    public Result<PageResult<WalletQuery.Entry>> transactions(
+            PageQuery page, @RequestParam(required = false) String txType) {
         LoginUser user = owner();
-        return Result.success(queries.transactions(user.getId(), user.getRole().name(), page, txType));
+        return Result.success(
+                queries.transactions(user.getId(), user.getRole().name(), page, txType));
     }
 }

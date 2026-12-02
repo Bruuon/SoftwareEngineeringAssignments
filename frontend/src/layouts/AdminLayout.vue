@@ -23,6 +23,10 @@
           <span class="icon">🧧</span>
           <span>红包模板</span>
         </router-link>
+        <router-link to="/admin/wallet-rules" class="menu-item" active-class="active">
+          <span class="icon">💰</span>
+          <span>钱包规则</span>
+        </router-link>
       </nav>
     </aside>
 
@@ -52,6 +56,7 @@ const router = useRouter()
 
 const pageTitle = computed(() => {
   const map = {
+    '/admin/wallet-rules': '钱包规则',
     '/admin/merchants': '商家审核',
     '/admin/shops': '店铺审核',
     '/admin/accounts': '账号治理',
