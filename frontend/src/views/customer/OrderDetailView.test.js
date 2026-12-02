@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ElMessageBox } from 'element-plus'
-import { cancelOrder, getOrderDetail } from '../../api/order'
+import { confirmOrder, cancelOrder, getOrderDetail } from '../../api/order'
 
 const routerMocks = vi.hoisted(() => ({
   push: vi.fn(),
@@ -26,6 +26,7 @@ vi.mock('element-plus', () => ({
 }))
 
 vi.mock('../../api/order', () => ({
+  confirmOrder: vi.fn(),
   cancelOrder: vi.fn(),
   getOrderDetail: vi.fn(),
 }))
@@ -89,6 +90,18 @@ function listButton(wrapper) {
 }
 
 describe('OrderDetailView', () => {
+  it('已派送的钱包订单可确认收货', async () => {
+    getOrderDetail.mockResolvedValue({ ...orderDetail, status: 3, paymentMethod: 2 })
+    const view = await mountView()
+    await flushPromises()
+    expect(view.text()).toContain('钱包支付')
+    const button = view.findAll('button').find(item => item.text().includes('确认收货'))
+    expect(button).toBeTruthy()
+    await button.trigger('click')
+    await flushPromises()
+    expect(confirmOrder).toHaveBeenCalledWith(990001)
+  })
+
   beforeEach(() => {
     vi.clearAllMocks()
     routerMocks.route.params.id = '990001'

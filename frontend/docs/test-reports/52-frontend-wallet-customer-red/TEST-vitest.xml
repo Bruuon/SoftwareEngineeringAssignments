@@ -1,0 +1,745 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="202" failures="14" errors="0" time="12.553460582">
+    <testsuite name="src/api/address.test.js" timestamp="2026-12-02T13:37:51.227Z" hostname="Davids-MacBook-Pro.local" tests="6" failures="0" errors="0" skipped="0" time="0.024853208">
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; creates an address" time="0.002149625">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; gets address list" time="0.000260125">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; gets address detail" time="0.00019825">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; updates an address" time="0.000291">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; deletes an address" time="0.000191542">
+        </testcase>
+        <testcase classname="src/api/address.test.js" name="address api contracts &gt; sets default address" time="0.000161542">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/auth.test.js" timestamp="2026-12-02T13:37:51.233Z" hostname="Davids-MacBook-Pro.local" tests="1" failures="0" errors="0" skipped="0" time="0.003904583">
+        <testcase classname="src/api/auth.test.js" name="auth api contracts &gt; logs in" time="0.00222575">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/cart.test.js" timestamp="2026-12-02T13:37:51.233Z" hostname="Davids-MacBook-Pro.local" tests="5" failures="0" errors="0" skipped="0" time="0.005166375">
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; adds a cart item to /cart-items" time="0.002189208">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; gets cart items from /cart-items" time="0.000275958">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; updates cart item quantity" time="0.000312917">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; deletes one cart item" time="0.000211416">
+        </testcase>
+        <testcase classname="src/api/cart.test.js" name="cart api contracts &gt; clears cart items by shop id" time="0.000237666">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/coupon.test.js" timestamp="2026-12-02T13:37:51.235Z" hostname="Davids-MacBook-Pro.local" tests="12" failures="0" errors="0" skipped="0" time="0.025061959">
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; lists my coupons by tab" time="0.017405208">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; claims a template with requestId" time="0.000382792">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; inflates a coupon by code" time="0.000232292">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; inflates a coupon with task type" time="0.000201167">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; loads coupon options for a shop order" time="0.00024975">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; lists claimable templates" time="0.000178083">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; lists claimable templates for a shop" time="0.003275625">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; lists templates for admin with optional status" time="0.000285167">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; lists templates of a merchant shop" time="0.000196167">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; creates a template" time="0.000252083">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; changes template status" time="0.00015575">
+        </testcase>
+        <testcase classname="src/api/coupon.test.js" name="coupon api contracts &gt; triggers newcomer recall" time="0.000108292">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/customerShop.test.js" timestamp="2026-12-02T13:37:51.238Z" hostname="Davids-MacBook-Pro.local" tests="4" failures="0" errors="0" skipped="0" time="0.004337125">
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets shops with query params" time="0.002149042">
+        </testcase>
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets categories by shop id and type" time="0.000295709">
+        </testcase>
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets products by shop id with query params" time="0.000231375">
+        </testcase>
+        <testcase classname="src/api/customerShop.test.js" name="customer shop api contracts &gt; gets product detail by product id" time="0.000191709">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/merchant.test.js" timestamp="2026-12-02T13:37:51.239Z" hostname="Davids-MacBook-Pro.local" tests="1" failures="0" errors="0" skipped="0" time="0.003752708">
+        <testcase classname="src/api/merchant.test.js" name="merchant api contracts &gt; registers a merchant" time="0.002312875">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/order.test.js" timestamp="2026-12-02T13:37:51.241Z" hostname="Davids-MacBook-Pro.local" tests="4" failures="0" errors="0" skipped="0" time="0.005505333">
+        <testcase classname="src/api/order.test.js" name="order api contracts &gt; creates an order with addressId" time="0.002781917">
+        </testcase>
+        <testcase classname="src/api/order.test.js" name="order api contracts &gt; gets orders with query params" time="0.000449917">
+        </testcase>
+        <testcase classname="src/api/order.test.js" name="order api contracts &gt; cancels an order with a reason" time="0.0002275">
+        </testcase>
+        <testcase classname="src/api/order.test.js" name="order api contracts &gt; gets order detail" time="0.000204333">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/setmeal.test.js" timestamp="2026-12-02T13:37:51.245Z" hostname="Davids-MacBook-Pro.local" tests="5" failures="0" errors="0" skipped="0" time="0.027945209">
+        <testcase classname="src/api/setmeal.test.js" name="setmeal api contracts &gt; lists setmeals of a shop with paging" time="0.021956209">
+        </testcase>
+        <testcase classname="src/api/setmeal.test.js" name="setmeal api contracts &gt; gets setmeal detail" time="0.002914709">
+        </testcase>
+        <testcase classname="src/api/setmeal.test.js" name="setmeal api contracts &gt; creates a setmeal under merchant shop" time="0.000290542">
+        </testcase>
+        <testcase classname="src/api/setmeal.test.js" name="setmeal api contracts &gt; updates a setmeal with patch" time="0.000304708">
+        </testcase>
+        <testcase classname="src/api/setmeal.test.js" name="setmeal api contracts &gt; deletes a setmeal" time="0.0002035">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/shop.test.js" timestamp="2026-12-02T13:37:51.246Z" hostname="Davids-MacBook-Pro.local" tests="6" failures="0" errors="0" skipped="0" time="0.010191083">
+        <testcase classname="src/api/shop.test.js" name="shop api contracts &gt; gets customer shop list" time="0.002329083">
+        </testcase>
+        <testcase classname="src/api/shop.test.js" name="shop api contracts &gt; gets merchant shop list" time="0.00026575">
+        </testcase>
+        <testcase classname="src/api/shop.test.js" name="shop api contracts &gt; creates a shop" time="0.00020575">
+        </testcase>
+        <testcase classname="src/api/shop.test.js" name="shop api contracts &gt; updates a shop" time="0.000208875">
+        </testcase>
+        <testcase classname="src/api/shop.test.js" name="shop api contracts &gt; closes a shop" time="0.000191667">
+        </testcase>
+        <testcase classname="src/api/shop.test.js" name="shop api contracts &gt; opens a shop" time="0.000157208">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/user.test.js" timestamp="2026-12-02T13:37:51.247Z" hostname="Davids-MacBook-Pro.local" tests="3" failures="0" errors="0" skipped="0" time="0.005882458">
+        <testcase classname="src/api/user.test.js" name="user api contracts &gt; registers a customer" time="0.002429042">
+        </testcase>
+        <testcase classname="src/api/user.test.js" name="user api contracts &gt; gets current user" time="0.000280833">
+        </testcase>
+        <testcase classname="src/api/user.test.js" name="user api contracts &gt; updates current user" time="0.000245333">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/wallet.test.js" timestamp="2026-12-02T13:37:51.248Z" hostname="Davids-MacBook-Pro.local" tests="5" failures="5" errors="0" skipped="0" time="0.009803416">
+        <testcase classname="src/api/wallet.test.js" name="钱包请求 &gt; 读取自己的账户并分页筛选流水" time="0.004849666">
+            <failure message="TODO" type="Error">
+Error: TODO
+ ❯ Module.getWallet src/api/wallet.js:2:9
+ ❯ src/api/wallet.test.js:9:12
+            </failure>
+        </testcase>
+        <testcase classname="src/api/wallet.test.js" name="钱包请求 &gt; recharge 发送金额和请求编号" time="0.000464958">
+            <failure message="TODO" type="Error">
+Error: TODO
+ ❯ Module.recharge src/api/wallet.js:10:9
+ ❯ src/api/wallet.test.js:22:19
+            </failure>
+        </testcase>
+        <testcase classname="src/api/wallet.test.js" name="钱包请求 &gt; withdraw 发送金额和请求编号" time="0.000498959">
+            <failure message="TODO" type="Error">
+Error: TODO
+ ❯ Module.withdraw src/api/wallet.js:14:9
+ ❯ src/api/wallet.test.js:22:19
+            </failure>
+        </testcase>
+        <testcase classname="src/api/wallet.test.js" name="钱包请求 &gt; repay 发送金额和请求编号" time="0.000770875">
+            <failure message="TODO" type="Error">
+Error: TODO
+ ❯ Module.repay src/api/wallet.js:22:9
+ ❯ src/api/wallet.test.js:22:19
+            </failure>
+        </testcase>
+        <testcase classname="src/api/wallet.test.js" name="钱包请求 &gt; 申请体验 VIP" time="0.000439459">
+            <failure message="TODO" type="Error">
+Error: TODO
+ ❯ Module.activateVip src/api/wallet.js:18:9
+ ❯ src/api/wallet.test.js:27:12
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/router/customerOrderRoutes.test.js" timestamp="2026-12-02T13:37:51.254Z" hostname="Davids-MacBook-Pro.local" tests="8" failures="0" errors="0" skipped="0" time="2.677343584">
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/address" time="0.627534416">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/cart" time="0.088528167">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/checkout/:shopId" time="0.032894208">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/orders" time="0.071039">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/orders/:id" time="1.804063292">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /customer/coupons" time="0.030596584">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /admin/coupon-templates" time="0.003952291">
+        </testcase>
+        <testcase classname="src/router/customerOrderRoutes.test.js" name="customer order routes &gt; resolves /merchant/coupons" time="0.004226792">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/utils/orderStatus.test.js" timestamp="2026-12-02T13:37:51.255Z" hostname="Davids-MacBook-Pro.local" tests="3" failures="0" errors="0" skipped="0" time="0.003345667">
+        <testcase classname="src/utils/orderStatus.test.js" name="order status display &gt; maps backend order status numbers to Chinese text" time="0.001553375">
+        </testcase>
+        <testcase classname="src/utils/orderStatus.test.js" name="order status display &gt; safely displays missing and unknown statuses" time="0.000194792">
+        </testcase>
+        <testcase classname="src/utils/orderStatus.test.js" name="order status display &gt; returns tag types for known and unknown statuses" time="0.000242708">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/utils/request.test.js" timestamp="2026-12-02T13:37:51.256Z" hostname="Davids-MacBook-Pro.local" tests="3" failures="0" errors="0" skipped="0" time="0.025448">
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; returns data when the backend result is successful" time="0.018169916">
+        </testcase>
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; throws the backend message when the business result fails" time="0.005085292">
+        </testcase>
+        <testcase classname="src/utils/request.test.js" name="request response handling &gt; returns null for a 204 response" time="0.000451542">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/admin/CouponTemplateView.test.js" timestamp="2026-12-02T13:37:51.256Z" hostname="Davids-MacBook-Pro.local" tests="7" failures="0" errors="0" skipped="0" time="0.7967095">
+        <testcase classname="src/views/admin/CouponTemplateView.test.js" name="CouponTemplateView &gt; lists templates on mount with amounts in yuan" time="0.207299541">
+        </testcase>
+        <testcase classname="src/views/admin/CouponTemplateView.test.js" name="CouponTemplateView &gt; activates a draft template" time="0.124399166">
+        </testcase>
+        <testcase classname="src/views/admin/CouponTemplateView.test.js" name="CouponTemplateView &gt; pauses and ends an active template" time="0.196644833">
+        </testcase>
+        <testcase classname="src/views/admin/CouponTemplateView.test.js" name="CouponTemplateView &gt; creates a template with amounts in yuan" time="0.123403291">
+        </testcase>
+        <testcase classname="src/views/admin/CouponTemplateView.test.js" name="CouponTemplateView &gt; triggers newcomer recall and shows the count" time="0.056129041">
+        </testcase>
+        <testcase classname="src/views/admin/CouponTemplateView.test.js" name="CouponTemplateView &gt; hides threshold for no-threshold coupon" time="0.041801917">
+        </testcase>
+        <testcase classname="src/views/admin/CouponTemplateView.test.js" name="CouponTemplateView &gt; submits zero threshold for no-threshold coupon even if edited before" time="0.039950917">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/AddressView.test.js" timestamp="2026-12-02T13:37:51.257Z" hostname="Davids-MacBook-Pro.local" tests="7" failures="0" errors="0" skipped="0" time="0.611049833">
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; loads addresses on mount" time="0.220765083">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; shows address list" time="0.008217458">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; shows empty and failure states" time="0.014426333">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; creates an address and reloads addresses after success" time="0.158585">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; sets default address and reloads addresses after success" time="0.102064125">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; deletes an address and reloads addresses after success" time="0.043026375">
+        </testcase>
+        <testcase classname="src/views/customer/AddressView.test.js" name="AddressView &gt; validates required fields before creating an address" time="0.05750625">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/CartView.test.js" timestamp="2026-12-02T13:37:51.259Z" hostname="Davids-MacBook-Pro.local" tests="16" failures="0" errors="0" skipped="0" time="0.790419792">
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; loads cart items on mount" time="0.055127125">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows cart shop, product, quantity and total amount" time="0.019956666">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; updates item quantity" time="0.216041458">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; deletes one item" time="0.01442525">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; clears a shop cart" time="0.161448292">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; reloads cart after update, delete or clear succeeds" time="0.088606209">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows empty cart message" time="0.025386">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows an error message when loading cart fails" time="0.013622083">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows unorderable reason when shop cannot receive orders" time="0.045467041">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows checkout action for an orderable shop cart" time="0.038669209">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; navigates to checkout for the selected shop" time="0.005538333">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; does not allow checkout for an unorderable shop cart" time="0.005353625">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; does not show checkout action for an empty cart" time="0.002255833">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows delivery fee and min order amount" time="0.010100375">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; does not allow checkout below min order amount" time="0.080907042">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; allows checkout when reaching min order amount" time="0.004684458">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/CouponView.test.js" timestamp="2026-12-02T13:37:51.261Z" hostname="Davids-MacBook-Pro.local" tests="18" failures="0" errors="0" skipped="0" time="0.600013959">
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; loads unused coupons and claimable templates on mount" time="0.123831542">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; shows coupon name, face value, threshold and expiry" time="0.043184666">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; switches tab and reloads coupons" time="0.017922625">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; shows claimable templates with face value in yuan" time="0.029537083">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; claims a template and updates local coupon state without reloading the page" time="0.098639792">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; shows claim action when claimed count is below the limit" time="0.008303625">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; shows claimed state when claimed count equals the limit" time="0.017762416">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; shows claimed state when claimed count exceeds the limit" time="0.00665375">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; restores claimed state after remounting the page" time="0.020908542">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; does not call claim api when template is already claimed" time="0.010681166">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; keeps claimable when a successful claim remains below multi-claim limit" time="0.019897667">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; does not reuse claimed state across users because templates are reloaded" time="0.015432042">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; shows error message when claim fails" time="0.008922666">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; inflates an inflatable coupon and shows the new value" time="0.07811475">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; shows one inflate button per task for a task-mode coupon" time="0.0404765">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; hides inflate action for a used coupon" time="0.018840958">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; does not show inflate action for a non-inflatable coupon" time="0.021697584">
+        </testcase>
+        <testcase classname="src/views/customer/CouponView.test.js" name="CouponView &gt; shows empty message when no coupons" time="0.015924333">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/OrderDetailView.test.js" timestamp="2026-12-02T13:37:51.264Z" hostname="Davids-MacBook-Pro.local" tests="11" failures="1" errors="0" skipped="0" time="0.941173042">
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; 已派送的钱包订单可确认收货" time="0.495155292">
+            <failure message="expected &apos;订单详情ORD202609140001返回订单列表订单信息订单号ORD20…&apos; to contain &apos;钱包支付&apos;" type="AssertionError">
+AssertionError: expected &apos;订单详情ORD202609140001返回订单列表订单信息订单号ORD20…&apos; to contain &apos;钱包支付&apos;
+
+Expected: &quot;钱包支付&quot;
+Received: &quot;订单详情ORD202609140001返回订单列表订单信息订单号ORD202609140001店铺演示轻食店状态已派送创建时间2026-09-14 18:30:00备注无收货地址张三 13900000001 上海市浦东新区 世纪大道100号商品明细招牌牛肉饭￥18.00×2￥36.00商品金额￥36.00优惠金额￥0.00配送费￥0.00实付金额￥36.00&quot;
+
+ ❯ src/views/customer/OrderDetailView.test.js:97:25
+            </failure>
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; loads order detail by route id on mount" time="0.030099875">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; shows order, address, amount and detail items" time="0.045656208">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; safely shows unknown status values" time="0.006221584">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; shows failure message when order detail cannot load" time="0.004631958">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; returns to order list" time="0.058069209">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; cancels a pending-dispatch order after confirmation and reloads" time="0.033021792">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; does not cancel when the confirmation is dismissed" time="0.057597625">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; hides the cancel button once the order is dispatched" time="0.153814125">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; shows the backend message when cancellation is rejected" time="0.0482045">
+        </testcase>
+        <testcase classname="src/views/customer/OrderDetailView.test.js" name="OrderDetailView &gt; shows delivery fee and payable amount" time="0.005876708">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/OrderListView.test.js" timestamp="2026-12-02T13:37:51.272Z" hostname="Davids-MacBook-Pro.local" tests="7" failures="1" errors="0" skipped="0" time="0.3367175">
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; 已派送的钱包订单可确认收货" time="0.142699834">
+            <failure message="expected &apos;我的订单查看历史订单和配送信息返回ORD202609140001已派送演示…&apos; to contain &apos;钱包支付&apos;" type="AssertionError">
+AssertionError: expected &apos;我的订单查看历史订单和配送信息返回ORD202609140001已派送演示…&apos; to contain &apos;钱包支付&apos;
+
+Expected: &quot;钱包支付&quot;
+Received: &quot;我的订单查看历史订单和配送信息返回ORD202609140001已派送演示轻食店收货人：张三创建时间：2026-09-14 18:30:00￥36.00详情&quot;
+
+ ❯ src/views/customer/OrderListView.test.js:69:25
+            </failure>
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; loads orders with the first page params on mount" time="0.00707775">
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; shows order number, shop, status, amount, consignee and created time" time="0.006535333">
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; safely shows unknown status values" time="0.004436167">
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; navigates to order detail when an order is clicked" time="0.014586541">
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; shows empty order state" time="0.048056417">
+        </testcase>
+        <testcase classname="src/views/customer/OrderListView.test.js" name="OrderListView &gt; shows failure message when orders cannot load" time="0.094166542">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/PaymentView.test.js" timestamp="2026-12-02T13:37:51.274Z" hostname="Davids-MacBook-Pro.local" tests="18" failures="2" errors="0" skipped="0" time="1.34832675">
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; 钱包可用支付能力为 100 时校验并提交" time="0.668310875">
+            <failure message="Unable to get input[name=&quot;paymentMethod&quot;][value=&quot;2&quot;] within: &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;page&quot;&gt;
+  &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;header&quot;&gt;
+    &lt;div data-v-97a2dd77=&quot;&quot;&gt;
+      &lt;h1 data-v-97a2dd77=&quot;&quot;&gt;确认订单&lt;/h1&gt;
+      &lt;p data-v-97a2dd77=&quot;&quot;&gt;确认收货地址和本店铺购物车商品&lt;/p&gt;
+    &lt;/div&gt;&lt;button data-v-97a2dd77=&quot;&quot;&gt;返回购物车&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;content&quot;&gt;
+    &lt;section data-v-97a2dd77=&quot;&quot; class=&quot;main-column&quot;&gt;
+      &lt;section data-v-97a2dd77=&quot;&quot;&gt;
+        &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;section-head&quot;&gt;
+          &lt;h2 data-v-97a2dd77=&quot;&quot;&gt;收货地址&lt;/h2&gt;&lt;button data-v-97a2dd77=&quot;&quot;&gt;地址管理&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;address-list&quot;&gt;&lt;label data-v-97a2dd77=&quot;&quot; class=&quot;address-option&quot;&gt;&lt;input type=&quot;radio&quot; value=&quot;900101&quot;&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;张三&lt;/strong&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;13900000001&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;上海市浦东新区 世纪大道100号&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot; class=&quot;default-tag&quot;&gt;默认&lt;/span&gt;&lt;/label&gt;&lt;label data-v-97a2dd77=&quot;&quot; class=&quot;address-option&quot;&gt;&lt;input type=&quot;radio&quot; value=&quot;900102&quot;&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;李四&lt;/strong&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;13900000002&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;杭州市西湖区 文三路200号&lt;/span&gt;
+            &lt;!--v-if--&gt;
+          &lt;/label&gt;&lt;/div&gt;
+      &lt;/section&gt;
+      &lt;section data-v-97a2dd77=&quot;&quot;&gt;
+        &lt;h2 data-v-97a2dd77=&quot;&quot;&gt;商品明细&lt;/h2&gt;
+        &lt;div data-v-97a2dd77=&quot;&quot;&gt;
+          &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;shop-name&quot;&gt;演示轻食店&lt;/div&gt;
+          &lt;!--v-if--&gt;
+          &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;item-row&quot;&gt;
+            &lt;div data-v-97a2dd77=&quot;&quot;&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;招牌牛肉饭&lt;/strong&gt;
+              &lt;!--v-if--&gt;
+            &lt;/div&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥18.00&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;×2&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥36.00&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+    &lt;/section&gt;
+    &lt;section data-v-97a2dd77=&quot;&quot; class=&quot;summary-card&quot;&gt;
+      &lt;h2 data-v-97a2dd77=&quot;&quot;&gt;订单信息&lt;/h2&gt;
+      &lt;form data-v-97a2dd77=&quot;&quot;&gt;&lt;label data-v-97a2dd77=&quot;&quot;&gt;&lt;input data-v-97a2dd77=&quot;&quot; placeholder=&quot;订单备注&quot; value=&quot;&quot;&gt;&lt;/label&gt;&lt;/form&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;coupon-block&quot;&gt;
+        &lt;h3 data-v-97a2dd77=&quot;&quot;&gt;红包&lt;/h3&gt;
+        &lt;p data-v-97a2dd77=&quot;&quot; class=&quot;meta&quot;&gt;暂无可用红包&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;amount-row&quot;&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;商品金额&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥36.00&lt;/span&gt;&lt;/div&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;amount-row&quot;&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;配送费&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥0.00&lt;/span&gt;&lt;/div&gt;
+      &lt;!--v-if--&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;total&quot;&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;应付金额&lt;/span&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;￥36.00&lt;/strong&gt;&lt;/div&gt;
+      &lt;!--v-if--&gt;
+      &lt;!--v-if--&gt;&lt;button data-v-97a2dd77=&quot;&quot; type=&quot;submit&quot;&gt; 提交订单 &lt;/button&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+&lt;/div&gt;" type="Error">
+Error: Unable to get input[name=&quot;paymentMethod&quot;][value=&quot;2&quot;] within: &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;page&quot;&gt;
+  &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;header&quot;&gt;
+    &lt;div data-v-97a2dd77=&quot;&quot;&gt;
+      &lt;h1 data-v-97a2dd77=&quot;&quot;&gt;确认订单&lt;/h1&gt;
+      &lt;p data-v-97a2dd77=&quot;&quot;&gt;确认收货地址和本店铺购物车商品&lt;/p&gt;
+    &lt;/div&gt;&lt;button data-v-97a2dd77=&quot;&quot;&gt;返回购物车&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;content&quot;&gt;
+    &lt;section data-v-97a2dd77=&quot;&quot; class=&quot;main-column&quot;&gt;
+      &lt;section data-v-97a2dd77=&quot;&quot;&gt;
+        &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;section-head&quot;&gt;
+          &lt;h2 data-v-97a2dd77=&quot;&quot;&gt;收货地址&lt;/h2&gt;&lt;button data-v-97a2dd77=&quot;&quot;&gt;地址管理&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;address-list&quot;&gt;&lt;label data-v-97a2dd77=&quot;&quot; class=&quot;address-option&quot;&gt;&lt;input type=&quot;radio&quot; value=&quot;900101&quot;&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;张三&lt;/strong&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;13900000001&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;上海市浦东新区 世纪大道100号&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot; class=&quot;default-tag&quot;&gt;默认&lt;/span&gt;&lt;/label&gt;&lt;label data-v-97a2dd77=&quot;&quot; class=&quot;address-option&quot;&gt;&lt;input type=&quot;radio&quot; value=&quot;900102&quot;&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;李四&lt;/strong&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;13900000002&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;杭州市西湖区 文三路200号&lt;/span&gt;
+            &lt;!--v-if--&gt;
+          &lt;/label&gt;&lt;/div&gt;
+      &lt;/section&gt;
+      &lt;section data-v-97a2dd77=&quot;&quot;&gt;
+        &lt;h2 data-v-97a2dd77=&quot;&quot;&gt;商品明细&lt;/h2&gt;
+        &lt;div data-v-97a2dd77=&quot;&quot;&gt;
+          &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;shop-name&quot;&gt;演示轻食店&lt;/div&gt;
+          &lt;!--v-if--&gt;
+          &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;item-row&quot;&gt;
+            &lt;div data-v-97a2dd77=&quot;&quot;&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;招牌牛肉饭&lt;/strong&gt;
+              &lt;!--v-if--&gt;
+            &lt;/div&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥18.00&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;×2&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥36.00&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+    &lt;/section&gt;
+    &lt;section data-v-97a2dd77=&quot;&quot; class=&quot;summary-card&quot;&gt;
+      &lt;h2 data-v-97a2dd77=&quot;&quot;&gt;订单信息&lt;/h2&gt;
+      &lt;form data-v-97a2dd77=&quot;&quot;&gt;&lt;label data-v-97a2dd77=&quot;&quot;&gt;&lt;input data-v-97a2dd77=&quot;&quot; placeholder=&quot;订单备注&quot; value=&quot;&quot;&gt;&lt;/label&gt;&lt;/form&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;coupon-block&quot;&gt;
+        &lt;h3 data-v-97a2dd77=&quot;&quot;&gt;红包&lt;/h3&gt;
+        &lt;p data-v-97a2dd77=&quot;&quot; class=&quot;meta&quot;&gt;暂无可用红包&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;amount-row&quot;&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;商品金额&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥36.00&lt;/span&gt;&lt;/div&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;amount-row&quot;&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;配送费&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥0.00&lt;/span&gt;&lt;/div&gt;
+      &lt;!--v-if--&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;total&quot;&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;应付金额&lt;/span&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;￥36.00&lt;/strong&gt;&lt;/div&gt;
+      &lt;!--v-if--&gt;
+      &lt;!--v-if--&gt;&lt;button data-v-97a2dd77=&quot;&quot; type=&quot;submit&quot;&gt; 提交订单 &lt;/button&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+ ❯ VueWrapper.get node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:7324:15
+ ❯ src/views/customer/PaymentView.test.js:162:16
+            </failure>
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; 钱包可用支付能力为 1 时校验并提交" time="0.102637292">
+            <failure message="Unable to get input[name=&quot;paymentMethod&quot;][value=&quot;2&quot;] within: &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;page&quot;&gt;
+  &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;header&quot;&gt;
+    &lt;div data-v-97a2dd77=&quot;&quot;&gt;
+      &lt;h1 data-v-97a2dd77=&quot;&quot;&gt;确认订单&lt;/h1&gt;
+      &lt;p data-v-97a2dd77=&quot;&quot;&gt;确认收货地址和本店铺购物车商品&lt;/p&gt;
+    &lt;/div&gt;&lt;button data-v-97a2dd77=&quot;&quot;&gt;返回购物车&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;content&quot;&gt;
+    &lt;section data-v-97a2dd77=&quot;&quot; class=&quot;main-column&quot;&gt;
+      &lt;section data-v-97a2dd77=&quot;&quot;&gt;
+        &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;section-head&quot;&gt;
+          &lt;h2 data-v-97a2dd77=&quot;&quot;&gt;收货地址&lt;/h2&gt;&lt;button data-v-97a2dd77=&quot;&quot;&gt;地址管理&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;address-list&quot;&gt;&lt;label data-v-97a2dd77=&quot;&quot; class=&quot;address-option&quot;&gt;&lt;input type=&quot;radio&quot; value=&quot;900101&quot;&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;张三&lt;/strong&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;13900000001&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;上海市浦东新区 世纪大道100号&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot; class=&quot;default-tag&quot;&gt;默认&lt;/span&gt;&lt;/label&gt;&lt;label data-v-97a2dd77=&quot;&quot; class=&quot;address-option&quot;&gt;&lt;input type=&quot;radio&quot; value=&quot;900102&quot;&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;李四&lt;/strong&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;13900000002&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;杭州市西湖区 文三路200号&lt;/span&gt;
+            &lt;!--v-if--&gt;
+          &lt;/label&gt;&lt;/div&gt;
+      &lt;/section&gt;
+      &lt;section data-v-97a2dd77=&quot;&quot;&gt;
+        &lt;h2 data-v-97a2dd77=&quot;&quot;&gt;商品明细&lt;/h2&gt;
+        &lt;div data-v-97a2dd77=&quot;&quot;&gt;
+          &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;shop-name&quot;&gt;演示轻食店&lt;/div&gt;
+          &lt;!--v-if--&gt;
+          &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;item-row&quot;&gt;
+            &lt;div data-v-97a2dd77=&quot;&quot;&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;招牌牛肉饭&lt;/strong&gt;
+              &lt;!--v-if--&gt;
+            &lt;/div&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥18.00&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;×2&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥36.00&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+    &lt;/section&gt;
+    &lt;section data-v-97a2dd77=&quot;&quot; class=&quot;summary-card&quot;&gt;
+      &lt;h2 data-v-97a2dd77=&quot;&quot;&gt;订单信息&lt;/h2&gt;
+      &lt;form data-v-97a2dd77=&quot;&quot;&gt;&lt;label data-v-97a2dd77=&quot;&quot;&gt;&lt;input data-v-97a2dd77=&quot;&quot; placeholder=&quot;订单备注&quot; value=&quot;&quot;&gt;&lt;/label&gt;&lt;/form&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;coupon-block&quot;&gt;
+        &lt;h3 data-v-97a2dd77=&quot;&quot;&gt;红包&lt;/h3&gt;
+        &lt;p data-v-97a2dd77=&quot;&quot; class=&quot;meta&quot;&gt;暂无可用红包&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;amount-row&quot;&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;商品金额&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥36.00&lt;/span&gt;&lt;/div&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;amount-row&quot;&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;配送费&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥0.00&lt;/span&gt;&lt;/div&gt;
+      &lt;!--v-if--&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;total&quot;&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;应付金额&lt;/span&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;￥36.00&lt;/strong&gt;&lt;/div&gt;
+      &lt;!--v-if--&gt;
+      &lt;!--v-if--&gt;&lt;button data-v-97a2dd77=&quot;&quot; type=&quot;submit&quot;&gt; 提交订单 &lt;/button&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+&lt;/div&gt;" type="Error">
+Error: Unable to get input[name=&quot;paymentMethod&quot;][value=&quot;2&quot;] within: &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;page&quot;&gt;
+  &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;header&quot;&gt;
+    &lt;div data-v-97a2dd77=&quot;&quot;&gt;
+      &lt;h1 data-v-97a2dd77=&quot;&quot;&gt;确认订单&lt;/h1&gt;
+      &lt;p data-v-97a2dd77=&quot;&quot;&gt;确认收货地址和本店铺购物车商品&lt;/p&gt;
+    &lt;/div&gt;&lt;button data-v-97a2dd77=&quot;&quot;&gt;返回购物车&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;content&quot;&gt;
+    &lt;section data-v-97a2dd77=&quot;&quot; class=&quot;main-column&quot;&gt;
+      &lt;section data-v-97a2dd77=&quot;&quot;&gt;
+        &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;section-head&quot;&gt;
+          &lt;h2 data-v-97a2dd77=&quot;&quot;&gt;收货地址&lt;/h2&gt;&lt;button data-v-97a2dd77=&quot;&quot;&gt;地址管理&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;address-list&quot;&gt;&lt;label data-v-97a2dd77=&quot;&quot; class=&quot;address-option&quot;&gt;&lt;input type=&quot;radio&quot; value=&quot;900101&quot;&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;张三&lt;/strong&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;13900000001&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;上海市浦东新区 世纪大道100号&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot; class=&quot;default-tag&quot;&gt;默认&lt;/span&gt;&lt;/label&gt;&lt;label data-v-97a2dd77=&quot;&quot; class=&quot;address-option&quot;&gt;&lt;input type=&quot;radio&quot; value=&quot;900102&quot;&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;李四&lt;/strong&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;13900000002&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;杭州市西湖区 文三路200号&lt;/span&gt;
+            &lt;!--v-if--&gt;
+          &lt;/label&gt;&lt;/div&gt;
+      &lt;/section&gt;
+      &lt;section data-v-97a2dd77=&quot;&quot;&gt;
+        &lt;h2 data-v-97a2dd77=&quot;&quot;&gt;商品明细&lt;/h2&gt;
+        &lt;div data-v-97a2dd77=&quot;&quot;&gt;
+          &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;shop-name&quot;&gt;演示轻食店&lt;/div&gt;
+          &lt;!--v-if--&gt;
+          &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;item-row&quot;&gt;
+            &lt;div data-v-97a2dd77=&quot;&quot;&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;招牌牛肉饭&lt;/strong&gt;
+              &lt;!--v-if--&gt;
+            &lt;/div&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥18.00&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;×2&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥36.00&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+    &lt;/section&gt;
+    &lt;section data-v-97a2dd77=&quot;&quot; class=&quot;summary-card&quot;&gt;
+      &lt;h2 data-v-97a2dd77=&quot;&quot;&gt;订单信息&lt;/h2&gt;
+      &lt;form data-v-97a2dd77=&quot;&quot;&gt;&lt;label data-v-97a2dd77=&quot;&quot;&gt;&lt;input data-v-97a2dd77=&quot;&quot; placeholder=&quot;订单备注&quot; value=&quot;&quot;&gt;&lt;/label&gt;&lt;/form&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;coupon-block&quot;&gt;
+        &lt;h3 data-v-97a2dd77=&quot;&quot;&gt;红包&lt;/h3&gt;
+        &lt;p data-v-97a2dd77=&quot;&quot; class=&quot;meta&quot;&gt;暂无可用红包&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;amount-row&quot;&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;商品金额&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥36.00&lt;/span&gt;&lt;/div&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;amount-row&quot;&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;配送费&lt;/span&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;￥0.00&lt;/span&gt;&lt;/div&gt;
+      &lt;!--v-if--&gt;
+      &lt;div data-v-97a2dd77=&quot;&quot; class=&quot;total&quot;&gt;&lt;span data-v-97a2dd77=&quot;&quot;&gt;应付金额&lt;/span&gt;&lt;strong data-v-97a2dd77=&quot;&quot;&gt;￥36.00&lt;/strong&gt;&lt;/div&gt;
+      &lt;!--v-if--&gt;
+      &lt;!--v-if--&gt;&lt;button data-v-97a2dd77=&quot;&quot; type=&quot;submit&quot;&gt; 提交订单 &lt;/button&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+ ❯ VueWrapper.get node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:7324:15
+ ❯ src/views/customer/PaymentView.test.js:162:16
+            </failure>
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; loads addresses and cart items on mount" time="0.153750917">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; selects the default address when submitting" time="0.0997105">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; shows current shop cart items and amount only" time="0.026527042">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; does not submit without an address" time="0.081413708">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; does not submit without a matching cart group" time="0.013807334">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; does not submit an unorderable cart group" time="0.009637166">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; creates an order with shopId, addressId, remark and couponCode, then navigates to detail" time="0.023212291">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; prevents duplicate submit while order creation is pending" time="0.06161925">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; shows an error message when order creation fails" time="0.023274541">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; shows delivery fee row" time="0.012202208">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; adds delivery fee into payable amount" time="0.0104245">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; does not submit below min order amount" time="0.011946166">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; loads coupon options for the shop on mount" time="0.010471417">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; applies selected coupon discount to payable amount" time="0.014607334">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; disables unusable coupon and shows the reason" time="0.009066917">
+        </testcase>
+        <testcase classname="src/views/customer/PaymentView.test.js" name="PaymentView &gt; submits without couponCode when no coupon selected" time="0.01325575">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/ShopDetailView.test.js" timestamp="2026-12-02T13:37:51.302Z" hostname="Davids-MacBook-Pro.local" tests="18" failures="0" errors="0" skipped="0" time="0.664273083">
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; loads dish categories on mount" time="0.199063833">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; loads products on mount" time="0.0231855">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows category names" time="0.043194291">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows product name, price and stock" time="0.033166041">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; reloads products with categoryId when a category is clicked" time="0.019312375">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; adds an available product to cart" time="0.085371041">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; does not allow adding products without stock or not on sale" time="0.046964916">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows add cart success and failure messages" time="0.059871667">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; loads setmeals on mount" time="0.029739542">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows setmeal name, price and dishes" time="0.0202225">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; hides setmeal section when the shop has none" time="0.007113375">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; adds a setmeal to cart with setmealId" time="0.015032167">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; keeps products visible when setmeals fail to load" time="0.008206875">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; loads claimable coupons of the shop on mount" time="0.006618125">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows claimable coupons with amounts in yuan" time="0.011767417">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; hides coupon section when nothing to claim" time="0.003925708">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; claims a coupon from the shop page" time="0.017877084">
+        </testcase>
+        <testcase classname="src/views/customer/ShopDetailView.test.js" name="ShopDetailView &gt; shows claim failure reason" time="0.018943375">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/ShopListView.test.js" timestamp="2026-12-02T13:37:51.308Z" hostname="Davids-MacBook-Pro.local" tests="5" failures="0" errors="0" skipped="0" time="0.418189542">
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; loads open shops on mount" time="0.1552785">
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; shows shop information and enter action" time="0.016850375">
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; navigates to shop detail when entering a shop" time="0.180306708">
+            <system-err>
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ShopListView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ShopListView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ShopListView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; shows an empty message when there are no shops" time="0.007557542">
+        </testcase>
+        <testcase classname="src/views/customer/ShopListView.test.js" name="ShopListView &gt; shows an error message and stops loading when loading shops fails" time="0.048925042">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/WalletView.test.js" timestamp="2026-12-02T13:37:51.311Z" hostname="Davids-MacBook-Pro.local" tests="5" failures="5" errors="0" skipped="0" time="0.116138166">
+        <testcase classname="src/views/customer/WalletView.test.js" name="展示本金、赠金、额度、欠款及利息" time="0.02710225">
+            <failure message="expected &apos;&apos; to contain &apos;81.00&apos;" type="AssertionError">
+AssertionError: expected &apos;&apos; to contain &apos;81.00&apos;
+
+- Expected
++ Received
+
+- 81.00
+
+ ❯ src/views/customer/WalletView.test.js:32:25
+            </failure>
+        </testcase>
+        <testcase classname="src/views/customer/WalletView.test.js" name="充值 显示预览并提交用户输入" time="0.055616042">
+            <failure message="Unable to get button[data-action=&quot;recharge&quot;] within: &lt;main&gt;&lt;/main&gt;" type="Error">
+Error: Unable to get button[data-action=&quot;recharge&quot;] within: &lt;main&gt;&lt;/main&gt;
+ ❯ VueWrapper.get node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:7324:15
+ ❯ src/views/customer/WalletView.test.js:42:14
+            </failure>
+        </testcase>
+        <testcase classname="src/views/customer/WalletView.test.js" name="提现 显示预览并提交用户输入" time="0.016127916">
+            <failure message="Unable to get button[data-action=&quot;withdraw&quot;] within: &lt;main&gt;&lt;/main&gt;" type="Error">
+Error: Unable to get button[data-action=&quot;withdraw&quot;] within: &lt;main&gt;&lt;/main&gt;
+ ❯ VueWrapper.get node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:7324:15
+ ❯ src/views/customer/WalletView.test.js:42:14
+            </failure>
+        </testcase>
+        <testcase classname="src/views/customer/WalletView.test.js" name="还款 显示预览并提交用户输入" time="0.009443917">
+            <failure message="Unable to get button[data-action=&quot;repay&quot;] within: &lt;main&gt;&lt;/main&gt;" type="Error">
+Error: Unable to get button[data-action=&quot;repay&quot;] within: &lt;main&gt;&lt;/main&gt;
+ ❯ VueWrapper.get node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:7324:15
+ ❯ src/views/customer/WalletView.test.js:42:14
+            </failure>
+        </testcase>
+        <testcase classname="src/views/customer/WalletView.test.js" name="激活 VIP 后刷新账户" time="0.006445084">
+            <failure message="Unable to get button[data-action=&quot;vip&quot;] within: &lt;main&gt;&lt;/main&gt;" type="Error">
+Error: Unable to get button[data-action=&quot;vip&quot;] within: &lt;main&gt;&lt;/main&gt;
+ ❯ VueWrapper.get node_modules/@vue/test-utils/dist/vue-test-utils.cjs.js:7324:15
+ ❯ src/views/customer/WalletView.test.js:55:14
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/merchant/DishManageView.test.js" timestamp="2026-12-02T13:37:51.318Z" hostname="Davids-MacBook-Pro.local" tests="4" failures="0" errors="0" skipped="0" time="0.77640175">
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView image upload &gt; uploads a local image, previews it, and includes image in create payload" time="0.388796458">
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView image upload &gt; includes uploaded image in update payload" time="0.14565675">
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView image upload &gt; rejects non-images and files over 5MB before upload" time="0.155454541">
+        </testcase>
+        <testcase classname="src/views/merchant/DishManageView.test.js" name="DishManageView image upload &gt; shows upload errors without replacing the current image" time="0.079870833">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/merchant/OrderManageView.test.js" timestamp="2026-12-02T13:37:51.321Z" hostname="Davids-MacBook-Pro.local" tests="1" failures="0" errors="0" skipped="0" time="0.389023583">
+        <testcase classname="src/views/merchant/OrderManageView.test.js" name="OrderManageView &gt; shows merchant order statuses as Chinese text and handles unknown values" time="0.387343458">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/merchant/SetmealManageView.test.js" timestamp="2026-12-02T13:37:51.322Z" hostname="Davids-MacBook-Pro.local" tests="10" failures="0" errors="0" skipped="0" time="0.923862208">
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; loads setmeals of the first shop on mount" time="0.131769084">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; shows the real helper request error instead of silently falling back to empty data" time="0.066413042">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; shows setmeal name, price, category, status and dish count" time="0.134893625">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; creates a setmeal with dishes" time="0.24042">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; does not create a setmeal without dishes" time="0.102872625">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; prefills the dialog when editing and patches on submit" time="0.1234535">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; toggles sale status" time="0.087641875">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; deletes a setmeal after confirm" time="0.014641917">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; shows empty message when the merchant has no shop" time="0.00554075">
+        </testcase>
+        <testcase classname="src/views/merchant/SetmealManageView.test.js" name="SetmealManageView &gt; loads dish options within the backend page size limit" time="0.013638458">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/merchant/ShopCouponView.test.js" timestamp="2026-12-02T13:37:51.325Z" hostname="Davids-MacBook-Pro.local" tests="5" failures="0" errors="0" skipped="0" time="0.633302583">
+        <testcase classname="src/views/merchant/ShopCouponView.test.js" name="ShopCouponView &gt; loads templates of the first shop on mount" time="0.086497375">
+        </testcase>
+        <testcase classname="src/views/merchant/ShopCouponView.test.js" name="ShopCouponView &gt; creates a shop coupon bound to the selected shop" time="0.271228291">
+        </testcase>
+        <testcase classname="src/views/merchant/ShopCouponView.test.js" name="ShopCouponView &gt; does not offer platform-only fields like category coupon" time="0.16396875">
+        </testcase>
+        <testcase classname="src/views/merchant/ShopCouponView.test.js" name="ShopCouponView &gt; activates, pauses and ends a shop coupon" time="0.012158291">
+        </testcase>
+        <testcase classname="src/views/merchant/ShopCouponView.test.js" name="ShopCouponView &gt; shows empty message when the merchant has no shop" time="0.096711833">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/merchant/ShopManageView.test.js" timestamp="2026-12-02T13:37:51.325Z" hostname="Davids-MacBook-Pro.local" tests="3" failures="0" errors="0" skipped="0" time="0.37145025">
+        <testcase classname="src/views/merchant/ShopManageView.test.js" name="ShopManageView &gt; shows min order amount and delivery fee fields in dialog" time="0.2550475">
+        </testcase>
+        <testcase classname="src/views/merchant/ShopManageView.test.js" name="ShopManageView &gt; prefills fee fields when editing" time="0.078114625">
+        </testcase>
+        <testcase classname="src/views/merchant/ShopManageView.test.js" name="ShopManageView &gt; submits min order amount and delivery fee on update" time="0.036648958">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/environment.test.js" timestamp="2026-12-02T13:37:51.326Z" hostname="Davids-MacBook-Pro.local" tests="1" failures="0" errors="0" skipped="0" time="0.003868333">
+        <testcase classname="tests/environment.test.js" name="frontend test environment &gt; provides a browser-like DOM environment" time="0.002531084">
+        </testcase>
+    </testsuite>
+</testsuites>

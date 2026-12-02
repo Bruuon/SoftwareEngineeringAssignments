@@ -148,7 +148,28 @@ async function setInput(wrapper, placeholder, value) {
   await input.setValue(value)
 }
 
+vi.mock('../../api/wallet', () => ({ getWallet: vi.fn() }))
+import { getWallet } from '../../api/wallet'
+
 describe('PaymentView', () => {
+  it.each([[100, true], [1, false]])('钱包可用支付能力为 %s 时校验并提交', async (available, enough) => {
+    getWallet.mockResolvedValue({ balance: { availableBalance: available, availableCredit: 0 } })
+    getAddresses.mockResolvedValue(addresses)
+    getCartItems.mockResolvedValue(cartGroups)
+    createOrder.mockResolvedValue({ id: 99 })
+    const view = await mountView()
+    await flushPromises()
+    await view.get('input[name="paymentMethod"][value="2"]').setValue()
+    await submitButton(view).trigger('click')
+    await flushPromises()
+    if (enough) {
+      expect(createOrder).toHaveBeenCalledWith(expect.objectContaining({ paymentMethod: 2 }))
+    } else {
+      expect(createOrder).not.toHaveBeenCalled()
+      expect(view.text()).toContain('余额不足')
+    }
+  })
+
   beforeEach(() => {
     vi.clearAllMocks()
     routerMocks.route.params.shopId = '900001'
