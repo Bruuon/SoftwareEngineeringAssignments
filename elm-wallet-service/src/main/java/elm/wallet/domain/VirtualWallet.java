@@ -1,84 +1,180 @@
 package elm.wallet.domain;
 
+import elm.common.exception.BusinessException;
+import elm.common.exception.ParamException;
+
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 public class VirtualWallet {
+    private static final BigDecimal ZERO = BigDecimal.ZERO.setScale(2);
+
+    private BigDecimal principal = ZERO;
+    private BigDecimal bonus = ZERO;
+    private BigDecimal frozen = ZERO;
+    private BigDecimal limit = ZERO;
+    private BigDecimal debt = ZERO;
+    private BigDecimal interest = ZERO;
+    private LocalDateTime since;
+    private LocalDate lastDate;
 
     public BigDecimal recharge(BigDecimal amount, RechargeRewardPolicy policy) {
-        throw new UnsupportedOperationException("TODO");
+        BigDecimal deposit = positive(amount);
+        BigDecimal reward = policy.reward(deposit);
+        principal = principal.add(deposit);
+        bonus = bonus.add(reward);
+        return reward;
     }
 
     public Withdrawal withdraw(BigDecimal amount, WithdrawFeePolicy policy) {
-        throw new UnsupportedOperationException("TODO");
+        BigDecimal requested = positive(amount);
+        if (debt.signum() > 0 || interest.signum() > 0) {
+            throw new BusinessException("请先还清透支和利息");
+        }
+        if (requested.compareTo(principal) > 0) {
+            throw new BusinessException("可提现本金不足");
+        }
+        BigDecimal recovered = bonus.multiply(requested).divide(principal, 2, RoundingMode.HALF_UP);
+        BigDecimal fee = policy.fee(requested);
+        principal = principal.subtract(requested);
+        bonus = bonus.subtract(recovered);
+        return new Withdrawal(requested.subtract(fee), fee, recovered);
     }
 
+    /** 赠金不能用于提现，因此订单消费优先使用赠金。 */
     public DebitAllocation debitForOrder(BigDecimal amount, LocalDateTime now) {
-        throw new UnsupportedOperationException("TODO");
+        BigDecimal requested = positive(amount);
+        BigDecimal fromBonus = bonus.min(requested);
+        BigDecimal remaining = requested.subtract(fromBonus);
+        BigDecimal fromPrincipal = principal.min(remaining);
+        BigDecimal credit = remaining.subtract(fromPrincipal);
+        if (credit.signum() > 0) {
+            if (interest.signum() > 0 || credit.compareTo(limit.subtract(debt)) > 0) {
+                throw new BusinessException("钱包可用余额不足");
+            }
+            if (debt.signum() == 0) {
+                since = now;
+            }
+            debt = debt.add(credit);
+        }
+        principal = principal.subtract(fromPrincipal);
+        bonus = bonus.subtract(fromBonus);
+        return new DebitAllocation(fromBonus, fromPrincipal, credit);
     }
 
     public void creditFrozen(BigDecimal amount) {
-        throw new UnsupportedOperationException("TODO");
+        frozen = frozen.add(positive(amount));
     }
 
     public void unfreezeToPrincipal(BigDecimal amount) {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    public void refundToBuyer(DebitAllocation allocation) {
-        throw new UnsupportedOperationException("TODO");
+        BigDecimal released = positive(amount);
+        deductFrozenForRefund(released);
+        principal = principal.add(released);
     }
 
     public void deductFrozenForRefund(BigDecimal amount) {
-        throw new UnsupportedOperationException("TODO");
+        BigDecimal requested = positive(amount);
+        if (requested.compareTo(frozen) > 0) {
+            throw new BusinessException("冻结余额不足");
+        }
+        frozen = frozen.subtract(requested);
     }
 
-    public void activateVip(BigDecimal limit) {
-        throw new UnsupportedOperationException("TODO");
+    public void refundToBuyer(DebitAllocation allocation) {
+        BigDecimal credit = allocation.overdraftUsed().min(debt);
+        debt = debt.subtract(credit);
+        principal = principal.add(allocation.principalUsed()).add(allocation.overdraftUsed().subtract(credit));
+        bonus = bonus.add(allocation.bonusUsed());
+        clearDatesIfRepaid();
     }
 
-    public void adjustOverdraftLimit(BigDecimal limit) {
-        throw new UnsupportedOperationException("TODO");
+    public void activateVip(BigDecimal defaultLimit) {
+        adjustOverdraftLimit(defaultLimit);
+    }
+
+    public void adjustOverdraftLimit(BigDecimal newLimit) {
+        if (newLimit == null || newLimit.signum() < 0) {
+            throw new ParamException("透支额度不能为负");
+        }
+        BigDecimal rounded = newLimit.setScale(2, RoundingMode.HALF_UP);
+        if (rounded.compareTo(debt) < 0) {
+            throw new BusinessException("额度不能低于已用透支本金");
+        }
+        limit = rounded;
     }
 
     public BigDecimal accrueInterestIfOverdue(LocalDate today, OverdraftPolicy policy) {
-        throw new UnsupportedOperationException("TODO");
+        if (debt.signum() == 0) {
+            return ZERO;
+        }
+        LocalDate from = lastDate == null ? since.toLocalDate().plusDays(policy.graceDays()) : lastDate;
+        long days = ChronoUnit.DAYS.between(from, today);
+        if (days <= 0) {
+            return ZERO;
+        }
+        BigDecimal charge = policy.interest(debt, days);
+        interest = interest.add(charge);
+        lastDate = today;
+        return charge;
     }
 
     public void repayOverdraft(BigDecimal amount) {
-        throw new UnsupportedOperationException("TODO");
+        BigDecimal payment = positive(amount);
+        if (payment.compareTo(interest.add(debt)) > 0) {
+            throw new BusinessException("还款金额超过欠款");
+        }
+        BigDecimal interestPaid = payment.min(interest);
+        interest = interest.subtract(interestPaid);
+        debt = debt.subtract(payment.subtract(interestPaid));
+        clearDatesIfRepaid();
+    }
+
+    private void clearDatesIfRepaid() {
+        if (debt.signum() == 0 && interest.signum() == 0) {
+            since = null;
+            lastDate = null;
+        }
+    }
+
+    private static BigDecimal positive(BigDecimal value) {
+        if (value == null || value.setScale(2, RoundingMode.HALF_UP).signum() <= 0) {
+            throw new ParamException("金额须大于零");
+        }
+        return value.setScale(2, RoundingMode.HALF_UP);
     }
 
     public BigDecimal principalBalance() {
-        throw new UnsupportedOperationException("TODO");
+        return principal;
     }
 
     public BigDecimal bonusBalance() {
-        throw new UnsupportedOperationException("TODO");
+        return bonus;
     }
 
     public BigDecimal frozenBalance() {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    public BigDecimal usedOverdraft() {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    public BigDecimal accruedInterest() {
-        throw new UnsupportedOperationException("TODO");
+        return frozen;
     }
 
     public BigDecimal overdraftLimit() {
-        throw new UnsupportedOperationException("TODO");
+        return limit;
+    }
+
+    public BigDecimal usedOverdraft() {
+        return debt;
+    }
+
+    public BigDecimal accruedInterest() {
+        return interest;
     }
 
     public LocalDateTime overdraftSince() {
-        throw new UnsupportedOperationException("TODO");
+        return since;
     }
 
     public LocalDate lastInterestDate() {
-        throw new UnsupportedOperationException("TODO");
+        return lastDate;
     }
 }
