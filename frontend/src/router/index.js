@@ -18,6 +18,7 @@ const routes = [
     path: '/customer',
     component: CustomerLayout,
     children: [
+      { path: 'wallet', component: () => import('../views/customer/WalletView.vue') },
       { path: '', redirect: '/customer/shops' },
       { path: 'shops', component: () => import('../views/customer/ShopListView.vue') },
       { path: 'shops/:shopId', component: () => import('../views/customer/ShopDetailView.vue') },

@@ -62,6 +62,16 @@
             <el-input v-model="remark" placeholder="订单备注" />
           </el-form-item>
         </el-form>
+        <fieldset class="coupon-block">
+          <legend>支付方式</legend>
+          <label><input v-model="paymentMethod" name="paymentMethod" type="radio" :value="1" />第三方直接支付</label>
+          <label><input v-model="paymentMethod" name="paymentMethod" type="radio" :value="2" />虚拟钱包支付</label>
+          <p v-if="paymentMethod === 2">余额 ￥{{ formatMoney(wallet?.availableBalance) }}，
+            可用透支 ￥{{ formatMoney(wallet?.availableCredit) }}</p>
+          <p v-if="insufficient" class="error">钱包余额不足
+            <button type="button" @click="router.push('/customer/wallet')">去充值</button>
+          </p>
+        </fieldset>
         <div class="coupon-block">
           <h3>红包</h3>
           <p v-if="couponOptions.length === 0" class="meta">暂无可用红包</p>
@@ -114,6 +124,7 @@
 </template>
 
 <script setup>
+import { getWallet } from '../../api/wallet' 
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getAddresses } from '../../api/address'
@@ -160,8 +171,13 @@ const payableAmount = computed(() =>
   ),
 )
 
+const paymentMethod = ref(1)
+const wallet = ref(null)
+const insufficient = computed(() => paymentMethod.value === 2 && (!wallet.value ||
+  Number(wallet.value.availableBalance) + Number(wallet.value.availableCredit) < payableAmount.value))
+
 const canSubmit = computed(() =>
-  Boolean(selectedAddressId.value && currentCart.value && currentCart.value.orderable && shortAmount.value <= 0),
+  Boolean(!insufficient.value && selectedAddressId.value && currentCart.value && currentCart.value.orderable && shortAmount.value <= 0),
 )
 
 const isDefault = (address) => address.isDefault === 1 || address.isDefault === true
@@ -206,7 +222,7 @@ const normalizeText = (value) => {
 
 const handleSubmit = async () => {
   submitError.value = ''
-  if (submitting.value) return
+  if (submitting.value || insufficient.value) return
   if (!selectedAddressId.value) {
     submitError.value = '请选择收货地址'
     return
@@ -223,6 +239,7 @@ const handleSubmit = async () => {
   submitting.value = true
   try {
     const order = await createOrder({
+      paymentMethod: paymentMethod.value,
       shopId: shopId.value,
       addressId: selectedAddressId.value,
       remark: normalizeText(remark.value),
@@ -238,7 +255,14 @@ const handleSubmit = async () => {
 
 const formatMoney = (value) => Number(value || 0).toFixed(2)
 
-onMounted(loadPage)
+onMounted(async () => {
+  await loadPage()
+  try {
+    wallet.value = (await getWallet()).balance
+  } catch {
+    wallet.value = null
+  }
+})
 </script>
 
 <style scoped>

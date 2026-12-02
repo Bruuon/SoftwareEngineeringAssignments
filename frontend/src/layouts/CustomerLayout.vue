@@ -27,6 +27,10 @@
           <span class="icon">🧧</span>
           <span>我的红包</span>
         </router-link>
+        <router-link to="/customer/wallet" class="menu-item" active-class="active">
+          <span class="icon">💰</span>
+          <span>我的钱包</span>
+        </router-link>
       </nav>
     </aside>
 
@@ -56,6 +60,7 @@ const router = useRouter()
 
 const pageTitle = computed(() => {
   const map = {
+    '/customer/wallet': '我的钱包',
     '/customer/shops': '浏览店铺',
     '/customer/cart': '购物车',
     '/customer/orders': '我的订单',

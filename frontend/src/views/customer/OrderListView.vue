@@ -25,6 +25,8 @@
             <p class="meta">创建时间：{{ order.createdAt }}</p>
           </div>
           <div class="order-side">
+            <span>{{ order.paymentMethod === 2 ? '钱包支付' : '第三方直接支付' }}</span>
+            <el-button v-if="order.status === 3" :disabled="confirming" @click="receive(order.id)">确认收货</el-button>
             <strong>￥{{ formatMoney(order.payableAmount ?? order.amount) }}</strong>
             <el-button type="primary" @click="goDetail(order.id)">详情</el-button>
           </div>
@@ -35,9 +37,10 @@
 </template>
 
 <script setup>
+import { ElMessage } from 'element-plus'
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { getOrders } from '../../api/order'
+import { confirmOrder, getOrders } from '../../api/order'
 import { getOrderStatusText } from '../../utils/orderStatus'
 
 const router = useRouter()
@@ -66,6 +69,22 @@ const goDetail = (id) => {
 const formatMoney = (value) => Number(value || 0).toFixed(2)
 
 const statusText = (order) => order.statusText || getOrderStatusText(order.status)
+
+const confirming = ref(false)
+
+async function receive(id) {
+  if (confirming.value) return
+  confirming.value = true
+  try {
+    await confirmOrder(id)
+    ElMessage.success('已确认收货')
+    await loadOrders()
+  } catch (error) {
+    ElMessage.error(error.message || '确认收货失败')
+  } finally {
+    confirming.value = false
+  }
+}
 
 onMounted(loadOrders)
 </script>

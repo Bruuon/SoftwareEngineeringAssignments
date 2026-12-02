@@ -1,23 +1,10 @@
-export function getWallet() {
-  throw new Error('TODO')
-}
+import request from '../utils/request'
 
-export function transactions() {
-  throw new Error('TODO')
-}
+const mine = '/wallets/me'
 
-export function recharge() {
-  throw new Error('TODO')
-}
-
-export function withdraw() {
-  throw new Error('TODO')
-}
-
-export function activateVip() {
-  throw new Error('TODO')
-}
-
-export function repay() {
-  throw new Error('TODO')
-}
+export const getWallet = () => request.get(mine)
+export const transactions = (params) => request.get(mine + '/transactions', { params })
+export const recharge = (data) => request.post(mine + '/recharges', data)
+export const withdraw = (data) => request.post(mine + '/withdrawals', data)
+export const activateVip = () => request.post(mine + '/vip')
+export const repay = (data) => request.post(mine + '/repayments', data)
