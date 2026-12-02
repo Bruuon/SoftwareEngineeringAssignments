@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 import java.time.Clock;
 
 @Configuration
-@EnableFeignClients(clients = {AccountClient.class, ShopClient.class, CouponClient.class})
+@EnableFeignClients(clients = {AccountClient.class, ShopClient.class, CouponClient.class, elm.api.client.WalletClient.class})
 public class TradeConfiguration {
 
     @Bean

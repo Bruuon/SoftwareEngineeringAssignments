@@ -149,7 +149,7 @@ class OrderServiceImplTest {
                         shopClient,
                         accountClient,
                         couponClient,
-                        enabled, walletClient);
+                        enabled, walletClient, Clock.systemUTC());
         return new OrderServiceImpl(
                 orderMapper,
                 orderDetailMapper,

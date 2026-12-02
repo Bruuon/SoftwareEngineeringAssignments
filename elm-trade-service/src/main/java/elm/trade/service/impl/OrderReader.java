@@ -88,6 +88,7 @@ public class OrderReader {
         vo.setShopId(order.getShopId());
         vo.setShopName(shopName);
         vo.setStatus(order.getStatus());
+        vo.setPaymentMethod(order.getPaymentMethod());
         vo.setAmount(order.getAmount());
         vo.setCouponCode(order.getCouponCode());
         vo.setDiscountAmount(order.getDiscountAmount());

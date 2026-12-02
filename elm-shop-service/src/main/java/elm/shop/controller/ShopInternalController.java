@@ -33,7 +33,7 @@ public class ShopInternalController implements ShopClient {
                 shop.getShopName(),
                 shop.getMinOrderAmount(),
                 shop.getDeliveryFee(),
-                ShopAvailability.unavailableReason(shop));
+                ShopAvailability.unavailableReason(shop), shop.getMerchantId());
     }
 
     @Override

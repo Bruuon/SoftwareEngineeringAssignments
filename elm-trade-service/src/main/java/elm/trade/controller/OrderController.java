@@ -60,6 +60,12 @@ public class OrderController {
         return ResponseEntity.ok(Result.success(null, "订单已取消"));
     }
 
+    @PostMapping("/{id}/confirm")
+    public Result<Void> confirm(@PathVariable Long id) {
+        orderService.confirm(id);
+        return Result.success(null);
+    }
+
     /** 订单详情，含明细。只能查自己的订单，越权由 Service 抛 403 */
     @GetMapping("/{id}")
     public ResponseEntity<Result<OrderDetailVO>> get(@PathVariable("id") Long id) {

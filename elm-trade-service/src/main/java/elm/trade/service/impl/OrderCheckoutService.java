@@ -16,6 +16,8 @@ import elm.common.UserContext;
 import elm.common.exception.BusinessException;
 import elm.common.exception.ParamException;
 import elm.trade.domain.Checkout;
+import elm.trade.domain.PaymentMethod;
+import elm.api.dto.EscrowPayment;
 import elm.trade.dto.CreateOrderDTO;
 import elm.trade.entity.Order;
 import elm.trade.entity.OrderDetail;
@@ -45,6 +47,7 @@ public class OrderCheckoutService {
     private final AccountClient accountClient;
     private final CouponClient couponClient;
     private final boolean couponEnabled;
+    private final java.time.Clock clock;
     private final elm.api.client.WalletClient walletClient;
 
     public OrderCheckoutService(
@@ -55,7 +58,8 @@ public class OrderCheckoutService {
             AccountClient accountClient,
             CouponClient couponClient,
             @Value("${elm.coupon.enabled:true}") boolean couponEnabled,
-            elm.api.client.WalletClient walletClient) {
+            elm.api.client.WalletClient walletClient, java.time.Clock clock) {
+        this.clock = clock;
         this.walletClient = walletClient;
         this.orderMapper = orderMapper;
         this.orderDetailMapper = orderDetailMapper;
@@ -67,6 +71,7 @@ public class OrderCheckoutService {
     }
 
     OrderVO create(CreateOrderDTO dto) {
+        PaymentMethod.validate(dto.getPaymentMethod());
         Long shopId = dto.getShopId();
         if (shopId == null) {
             throw new ParamException("shopId 不能为空，一个订单只能属于一家店铺");
@@ -109,6 +114,13 @@ public class OrderCheckoutService {
                 throw new BusinessException("红包优惠已变化，请重新下单");
             }
         }
+        if (PaymentMethod.usesWallet(order.getPaymentMethod())) {
+            if (shop.getMerchantId() == null) {
+                throw new BusinessException("未找到店铺的收款商家");
+            }
+            walletClient.payOrderEscrow(new EscrowPayment(order.getOrderNo(), order.getUserId(),
+                    shop.getMerchantId(), order.getPayableAmount()));
+        }
         cartService.clear(shopId);
         log.info("已创建订单，订单号 {}，店铺 {}", order.getOrderNo(), shopId);
         return OrderReader.summary(order, shop.getShopName());
@@ -120,6 +132,10 @@ public class OrderCheckoutService {
             Checkout checkout,
             CouponEvaluationDTO coupon) {
         Order order = new Order();
+        order.setPaymentMethod(dto.getPaymentMethod());
+        if (PaymentMethod.usesWallet(dto.getPaymentMethod())) {
+            order.setPaidAt(java.time.LocalDateTime.now(clock));
+        }
         order.setOrderNo(IdWorker.getIdStr());
         order.setUserId(UserContext.getCurrentId());
         order.setShopId(dto.getShopId());

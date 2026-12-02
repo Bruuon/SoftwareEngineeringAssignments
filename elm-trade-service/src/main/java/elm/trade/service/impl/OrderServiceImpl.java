@@ -3,6 +3,8 @@ package elm.trade.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
 import elm.api.client.CouponClient;
+import elm.api.dto.EscrowOrder;
+import elm.trade.domain.PaymentMethod;
 import elm.api.client.ShopClient;
 import elm.api.dto.CouponOptionDTO;
 import elm.common.ItemType;
@@ -51,8 +53,15 @@ public class OrderServiceImpl implements OrderService {
     private final elm.api.client.WalletClient walletClient;
 
     @Override
+    @GlobalTransactional(name = "trade-confirm-order", rollbackFor = Exception.class)
+    @Transactional
     public void confirm(Long orderId) {
-        throw new UnsupportedOperationException("TODO");
+        UserContext.requireRole(elm.common.UserRole.CUSTOMER, "仅顾客可确认收货");
+        Order order = requireOrder(orderId);
+        if (!Objects.equals(order.getUserId(), UserContext.getCurrentId())) {
+            throw new ForbiddenException("无权确认他人的订单");
+        }
+        completeDispatched(order);
     }
 
     @Override
@@ -90,6 +99,9 @@ public class OrderServiceImpl implements OrderService {
         if (order.getCouponCode() != null && !order.getCouponCode().isEmpty()) {
             couponClient.release(order.getCouponCode(), orderId);
         }
+        if (PaymentMethod.usesWallet(order.getPaymentMethod())) {
+            walletClient.refundOrderEscrow(new EscrowOrder(order.getOrderNo()));
+        }
         log.info("已取消订单 {}", order.getOrderNo());
     }
 
@@ -125,39 +137,43 @@ public class OrderServiceImpl implements OrderService {
     @Override
     @Transactional
     public void dispatch(Long merchantId, Long orderId) {
-        merchantTransition(
-                merchantId,
-                orderId,
-                OrderStatus.PENDING_DISPATCH,
-                OrderStatus.DISPATCHED,
-                "当前订单状态不是待派送，不可派送");
+        Order order = merchantOrder(merchantId, orderId);
+        if (!Objects.equals(order.getStatus(), OrderStatus.PENDING_DISPATCH)) {
+            throw new BusinessException("当前订单状态不是待派送，不可派送");
+        }
+        Order changes = new Order();
+        changes.setStatus(OrderStatus.DISPATCHED);
+        changeStatus(order, changes);
     }
 
     @Override
+    @GlobalTransactional(name = "trade-complete-order", rollbackFor = Exception.class)
     @Transactional
     public void complete(Long merchantId, Long orderId) {
-        merchantTransition(
-                merchantId,
-                orderId,
-                OrderStatus.DISPATCHED,
-                OrderStatus.COMPLETED,
-                "当前订单状态不是已派送，不可完成");
+        completeDispatched(merchantOrder(merchantId, orderId));
     }
 
-    private void merchantTransition(
-            Long merchantId, Long orderId, int expected, int next, String message) {
+    private Order merchantOrder(Long merchantId, Long orderId) {
         requireMerchant(merchantId);
         if (orderId == null) {
             throw new ParamException("订单ID不能为空");
         }
         Order order = requireOrder(orderId);
         shopClient.assertOwnedBy(order.getShopId(), merchantId);
-        if (!Objects.equals(order.getStatus(), expected)) {
-            throw new BusinessException(message);
+        return order;
+    }
+
+    private void completeDispatched(Order order) {
+        if (!Objects.equals(order.getStatus(), OrderStatus.DISPATCHED)) {
+            throw new BusinessException("当前订单状态不是已派送，不可完成");
         }
         Order changes = new Order();
-        changes.setStatus(next);
+        changes.setStatus(OrderStatus.COMPLETED);
+        changes.setCompletedAt(LocalDateTime.now(clock));
         changeStatus(order, changes);
+        if (PaymentMethod.usesWallet(order.getPaymentMethod())) {
+            walletClient.settleOrderEscrow(new EscrowOrder(order.getOrderNo()));
+        }
     }
 
     private static void requireMerchant(Long merchantId) {

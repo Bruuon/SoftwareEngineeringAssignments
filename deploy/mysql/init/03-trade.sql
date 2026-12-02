@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `orders` (
   `discount_amount` DECIMAL(10, 2) NOT NULL DEFAULT 0 COMMENT '红包优惠额',
   `delivery_fee` DECIMAL(10, 2) NOT NULL DEFAULT 0 COMMENT '配送费快照',
   `payable_amount` DECIMAL(10, 2) NOT NULL DEFAULT 0 COMMENT '应付金额 = amount - discount_amount + delivery_fee',
-  `payment_method` TINYINT NULL COMMENT '支付方式：1虚拟支付',
+  `payment_method` TINYINT NULL COMMENT '支付方式：1第三方支付，2钱包支付',
   `paid_at` DATETIME NULL COMMENT '支付时间',
   `dispatched_at` DATETIME NULL COMMENT '派送时间',
   `completed_at` DATETIME NULL COMMENT '完成时间',
@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS `orders` (
   KEY `idx_orders_shop_status_created_at` (`shop_id`, `status`, `created_at`),
   CONSTRAINT `chk_orders_status` CHECK (`status` IN (1, 2, 3, 4, 5)),
   CONSTRAINT `chk_orders_amount` CHECK (`amount` > 0),
-  CONSTRAINT `chk_orders_payment_method` CHECK (`payment_method` IS NULL OR `payment_method` IN (1))
+  CONSTRAINT `chk_orders_payment_method` CHECK (`payment_method` IS NULL OR `payment_method` IN (1, 2))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='订单表';
 
 CREATE TABLE IF NOT EXISTS `order_details` (
