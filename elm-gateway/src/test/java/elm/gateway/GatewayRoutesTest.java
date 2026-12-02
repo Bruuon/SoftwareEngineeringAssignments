@@ -68,6 +68,12 @@ class GatewayRoutesTest {
         assertTrue(match("/internal/shop/items/1/1").isEmpty());
     }
 
+    @Test
+    void exposesWalletPublicRoutesOnly() {
+        assertRoute("wallet", "/wallets/me", "/admin/wallet-rules", "/admin/wallets/1/overdraft-limit");
+        assertTrue(match("/internal/wallets/escrow-pay").isEmpty());
+    }
+
     private void assertRoute(String expected, String... paths) {
         for (String path : paths) {
             assertEquals(expected, match("/api/v1" + path).orElseThrow().getId(), path);
