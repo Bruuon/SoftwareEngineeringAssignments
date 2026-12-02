@@ -45,6 +45,7 @@ public class OrderCheckoutService {
     private final AccountClient accountClient;
     private final CouponClient couponClient;
     private final boolean couponEnabled;
+    private final elm.api.client.WalletClient walletClient;
 
     public OrderCheckoutService(
             OrderMapper orderMapper,
@@ -53,7 +54,9 @@ public class OrderCheckoutService {
             ShopClient shopClient,
             AccountClient accountClient,
             CouponClient couponClient,
-            @Value("${elm.coupon.enabled:true}") boolean couponEnabled) {
+            @Value("${elm.coupon.enabled:true}") boolean couponEnabled,
+            elm.api.client.WalletClient walletClient) {
+        this.walletClient = walletClient;
         this.orderMapper = orderMapper;
         this.orderDetailMapper = orderDetailMapper;
         this.cartService = cartService;

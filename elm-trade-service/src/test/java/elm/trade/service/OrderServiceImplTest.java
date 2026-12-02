@@ -102,6 +102,8 @@ class OrderServiceImplTest {
 
     @Mock private CouponClient couponClient;
 
+    @Mock private elm.api.client.WalletClient walletClient;
+
     private OrderServiceImpl orderService;
 
     @BeforeAll
@@ -147,7 +149,7 @@ class OrderServiceImplTest {
                         shopClient,
                         accountClient,
                         couponClient,
-                        enabled);
+                        enabled, walletClient);
         return new OrderServiceImpl(
                 orderMapper,
                 orderDetailMapper,
@@ -155,7 +157,7 @@ class OrderServiceImplTest {
                 checkout,
                 couponClient,
                 reader,
-                Clock.systemUTC());
+                Clock.systemUTC(), walletClient);
     }
 
     @AfterEach
@@ -846,6 +848,72 @@ class OrderServiceImplTest {
         verify(couponClient, never()).release(any(), any());
     }
 
+    @Test
+    void walletPaymentHoldsActualPayableForShopOwner() {
+        givenCart(dishRow(1L, DISH_ID, 1));
+        givenCouponEvaluates("C", 100);
+        CreateOrderDTO dto = orderDTOWithCoupon("C");
+        dto.setPaymentMethod(2);
+        OrderVO result = orderService.create(dto);
+        verify(walletClient).payOrderEscrow(new elm.api.dto.EscrowPayment(
+                result.getOrderNo(), CURRENT_USER, MERCHANT, new BigDecimal("8.90")));
+        assertEquals(2, result.getPaymentMethod());
+        var stored = ArgumentCaptor.forClass(Order.class);
+        verify(orderMapper).insert(stored.capture());
+        assertNotNull(stored.getValue().getPaidAt());
+    }
+
+    @Test
+    void defaultAndExplicitThirdPartyPaymentsBypassWallet() {
+        givenCart(dishRow(1L, DISH_ID, 1));
+        CreateOrderDTO dto = orderDTO(SHOP_A);
+        orderService.create(dto);
+        dto.setPaymentMethod(1);
+        orderService.create(dto);
+        org.mockito.Mockito.verifyNoInteractions(walletClient);
+    }
+
+    @Test
+    void insufficientWalletBalancePropagatesAndCartIsNotCleared() {
+        givenCart(dishRow(1L, DISH_ID, 1));
+        CreateOrderDTO dto = orderDTO(SHOP_A);
+        dto.setPaymentMethod(2);
+        doThrow(new BusinessException("钱包可用余额不足")).when(walletClient).payOrderEscrow(any());
+        assertEquals("钱包可用余额不足", assertThrows(BusinessException.class, () -> orderService.create(dto)).getMessage());
+        verify(cartService, never()).clear(anyLong());
+    }
+
+    @Test
+    void customerMustOwnDispatchedOrderBeforeEscrowCanSettle() {
+        Order order = order(60L, OTHER_USER);
+        order.setPaymentMethod(2);
+        order.setStatus(OrderStatus.DISPATCHED);
+        when(orderMapper.selectById(60L)).thenReturn(order);
+        assertThrows(ForbiddenException.class, () -> orderService.confirm(60L));
+        order.setUserId(CURRENT_USER);
+        order.setStatus(OrderStatus.PENDING_DISPATCH);
+        assertThrows(BusinessException.class, () -> orderService.confirm(60L));
+        order.setStatus(OrderStatus.DISPATCHED);
+        when(orderMapper.update(any(), any())).thenReturn(1, 0);
+        orderService.confirm(60L);
+        assertThrows(BusinessException.class, () -> orderService.confirm(60L));
+        verify(walletClient).settleOrderEscrow(new elm.api.dto.EscrowOrder(order.getOrderNo()));
+    }
+
+    @Test
+    void merchantCompletionAndCustomerCancellationCallCorrectWalletOperation() {
+        Order order = order(60L, CURRENT_USER);
+        order.setPaymentMethod(2);
+        order.setStatus(OrderStatus.DISPATCHED);
+        when(orderMapper.selectById(60L)).thenReturn(order);
+        when(orderMapper.update(any(), any())).thenReturn(1);
+        orderService.complete(MERCHANT, 60L);
+        verify(walletClient).settleOrderEscrow(new elm.api.dto.EscrowOrder(order.getOrderNo()));
+        order.setStatus(OrderStatus.PENDING_DISPATCH);
+        orderService.cancel(60L, null);
+        verify(walletClient).refundOrderEscrow(new elm.api.dto.EscrowOrder(order.getOrderNo()));
+    }
+
     // ---------------- 测试夹具 ----------------
 
     private CreateOrderDTO orderDTO(Long shopId) {
@@ -890,6 +958,7 @@ class OrderServiceImplTest {
         ShopTradeSnapshotDTO shop = new ShopTradeSnapshotDTO();
 
         shop.setShopName("店铺" + id);
+        shop.setMerchantId(MERCHANT);
 
         return shop;
     }

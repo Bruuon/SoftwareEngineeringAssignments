@@ -25,6 +25,8 @@ public interface OrderService {
     List<CouponOptionDTO> couponOptions(Long shopId);
 
     /** 顾客取消订单（CR-9）：只有待派送可取消；回补菜品库存、退回红包，同一事务。 */
+    void confirm(Long orderId);
+
     void cancel(Long orderId, String reason);
 
     /** 商家侧订单列表：按店铺查订单。 */

@@ -46,6 +46,7 @@ class ShopInternalControllerTest {
     void shopSnapshotContainsTheCheckoutRules() throws Exception {
         Shop shop = new Shop();
         shop.setShopName("面馆");
+        shop.setMerchantId(31L);
         shop.setMinOrderAmount(new BigDecimal("15.00"));
         shop.setDeliveryFee(new BigDecimal("2.50"));
         shop.setBusinessStatus(2);
@@ -57,7 +58,7 @@ class ShopInternalControllerTest {
                 .andExpect(jsonPath("$.minOrderAmount").value(15))
                 .andExpect(jsonPath("$.deliveryFee").value(2.5))
                 .andExpect(jsonPath("$.unavailableReason").value("该店铺临时闭店中，不可下单"))
-                .andExpect(jsonPath("$.merchantId").doesNotExist());
+                .andExpect(jsonPath("$.merchantId").value(31));
     }
 
     @Test

@@ -48,6 +48,12 @@ public class OrderServiceImpl implements OrderService {
     private final CouponClient couponClient;
     private final OrderReader orderReader;
     private final Clock clock;
+    private final elm.api.client.WalletClient walletClient;
+
+    @Override
+    public void confirm(Long orderId) {
+        throw new UnsupportedOperationException("TODO");
+    }
 
     @Override
     @GlobalTransactional(name = "trade-create-order", rollbackFor = Exception.class)

@@ -66,6 +66,13 @@ class OrderControllerSliceTest {
 
     @MockBean private OrderService orderService;
 
+    @Test
+    void confirmReceiptDelegatesToOrderService() throws Exception {
+        mockMvc.perform(post("/api/v1/orders/60/confirm"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.code").value(1));
+        verify(orderService).confirm(60L);
+    }
+
     // ---------------- 下单 ----------------
 
     @Test

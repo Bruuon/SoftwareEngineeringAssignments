@@ -7,6 +7,7 @@ import lombok.Data;
 public class CreateOrderDTO {
 
     private Long shopId;
+    private Integer paymentMethod;
 
     /** 收货地址 id。SRS 接口表命名为 addressId */
     private Long addressId;

@@ -19,6 +19,7 @@ public class OrderVO {
 
     /** 见 OrderStatus */
     private Integer status;
+    private Integer paymentMethod;
 
     /** 商品总额 */
     private BigDecimal amount;
