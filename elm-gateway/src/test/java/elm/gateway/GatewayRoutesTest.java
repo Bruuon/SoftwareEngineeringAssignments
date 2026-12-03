@@ -68,6 +68,17 @@ class GatewayRoutesTest {
         assertTrue(match("/internal/shop/items/1/1").isEmpty());
     }
 
+    @Test
+    void routesPublicAgentRequestsToAgentServiceOnly() {
+        for (String suffix : new String[] {"/status", "/sessions/s", "/sessions/s/messages"}) {
+            var route = match("/api/v1/agent" + suffix).orElseThrow();
+            assertEquals("lb://elm-agent-service", route.getUri().toString());
+        }
+        assertTrue(match("/internal/shop/agent/menu").isEmpty());
+        assertTrue(match("/internal/coupon/agent/coupons").isEmpty());
+        assertTrue(match("/internal/trade/agent/cart").isEmpty());
+    }
+
     private void assertRoute(String expected, String... paths) {
         for (String path : paths) {
             assertEquals(expected, match("/api/v1" + path).orElseThrow().getId(), path);
