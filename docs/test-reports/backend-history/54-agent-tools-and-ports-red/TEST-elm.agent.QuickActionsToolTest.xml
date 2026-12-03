@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.agent.QuickActionsToolTest" time="0" tests="1" errors="1" skipped="0" failures="0">
+  <testcase name="proposesActionsWithoutPerformingThem" classname="elm.agent.QuickActionsToolTest" time="0">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.QuickActionsToolTest.proposesActionsWithoutPerformingThem(QuickActionsToolTest.java:15)
+</error>
+  </testcase>
+</testsuite>

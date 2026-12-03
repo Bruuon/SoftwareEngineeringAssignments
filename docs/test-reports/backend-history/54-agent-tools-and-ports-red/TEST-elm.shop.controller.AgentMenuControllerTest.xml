@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.shop.controller.AgentMenuControllerTest" time="1.911" tests="1" errors="1" skipped="0" failures="0">
+  <testcase name="unknownShopReturnsEmptySnapshot" classname="elm.shop.controller.AgentMenuControllerTest" time="0.151">
+    <error message="Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO" type="org.springframework.web.util.NestedServletException">org.springframework.web.util.NestedServletException: Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO
+	at elm.shop.controller.AgentMenuControllerTest.unknownShopReturnsEmptySnapshot(AgentMenuControllerTest.java:14)
+Caused by: java.lang.UnsupportedOperationException: TODO
+	at elm.shop.controller.AgentMenuControllerTest.unknownShopReturnsEmptySnapshot(AgentMenuControllerTest.java:14)
+</error>
+    </testcase>
+</testsuite>

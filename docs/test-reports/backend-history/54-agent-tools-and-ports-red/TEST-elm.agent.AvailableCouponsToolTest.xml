@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.agent.AvailableCouponsToolTest" time="0" tests="3" errors="3" skipped="0" failures="0">
+  <testcase name="keepsOwnedAndClaimableOffersSeparate" classname="elm.agent.AvailableCouponsToolTest" time="0">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AvailableCouponsToolTest.keepsOwnedAndClaimableOffersSeparate(AvailableCouponsToolTest.java:17)
+</error>
+  </testcase>
+  <testcase name="emptyWalletHasNoClaimActions" classname="elm.agent.AvailableCouponsToolTest" time="0">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AvailableCouponsToolTest.emptyWalletHasNoClaimActions(AvailableCouponsToolTest.java:25)
+</error>
+  </testcase>
+  <testcase name="excludesUsedOwnedCouponsAndPreviouslyClaimedTemplates" classname="elm.agent.AvailableCouponsToolTest" time="0">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AvailableCouponsToolTest.excludesUsedOwnedCouponsAndPreviouslyClaimedTemplates(AvailableCouponsToolTest.java:34)
+</error>
+  </testcase>
+</testsuite>
