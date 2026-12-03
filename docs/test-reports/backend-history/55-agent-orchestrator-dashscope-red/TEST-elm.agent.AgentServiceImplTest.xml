@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.agent.AgentServiceImplTest" time="0.014" tests="7" errors="6" skipped="0" failures="1">
+  <testcase name="feedsToolResultsBackWithCallIdAndCollectsCardsAndTrace" classname="elm.agent.AgentServiceImplTest" time="0">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentServiceImplTest.feedsToolResultsBackWithCallIdAndCollectsCardsAndTrace(AgentServiceImplTest.java:70)
+</error>
+  </testcase>
+  <testcase name="sameSessionIdIsIsolatedByCustomerAndClearingAffectsOnlyOwner" classname="elm.agent.AgentServiceImplTest" time="0">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentServiceImplTest.sameSessionIdIsIsolatedByCustomerAndClearingAffectsOnlyOwner(AgentServiceImplTest.java:102)
+</error>
+  </testcase>
+  <testcase name="historyAndSessionCountAreBounded" classname="elm.agent.AgentServiceImplTest" time="0.003">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentServiceImplTest.historyAndSessionCountAreBounded(AgentServiceImplTest.java:114)
+</error>
+  </testcase>
+  <testcase name="stopsAfterConfiguredNumberOfToolRounds" classname="elm.agent.AgentServiceImplTest" time="0.003">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentServiceImplTest.stopsAfterConfiguredNumberOfToolRounds(AgentServiceImplTest.java:92)
+</error>
+  </testcase>
+  <testcase name="missingKeyHasActionableMessage" classname="elm.agent.AgentServiceImplTest" time="0.001">
+    <failure message="Unexpected exception type thrown ==&gt; expected: &lt;elm.common.exception.BusinessException&gt; but was: &lt;java.lang.UnsupportedOperationException&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==&gt; expected: &lt;elm.common.exception.BusinessException&gt; but was: &lt;java.lang.UnsupportedOperationException&gt;
+	at elm.agent.AgentServiceImplTest.missingKeyHasActionableMessage(AgentServiceImplTest.java:44)
+Caused by: java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentServiceImplTest.lambda$missingKeyHasActionableMessage$1(AgentServiceImplTest.java:45)
+	at elm.agent.AgentServiceImplTest.missingKeyHasActionableMessage(AgentServiceImplTest.java:44)
+</failure>
+  </testcase>
+  <testcase name="directReplyIsSavedForFollowUp" classname="elm.agent.AgentServiceImplTest" time="0.002">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentServiceImplTest.directReplyIsSavedForFollowUp(AgentServiceImplTest.java:55)
+</error>
+  </testcase>
+  <testcase name="statusExposesModelAndFourDistinctPromptsWithoutInference" classname="elm.agent.AgentServiceImplTest" time="0.001">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentServiceImplTest.statusExposesModelAndFourDistinctPromptsWithoutInference(AgentServiceImplTest.java:31)
+</error>
+  </testcase>
+</testsuite>
