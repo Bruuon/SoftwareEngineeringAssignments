@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.agent.AvailableCouponsToolTest" time="0" tests="3" errors="0" skipped="0" failures="0">
+  <testcase name="keepsOwnedAndClaimableOffersSeparate" classname="elm.agent.AvailableCouponsToolTest" time="0" />
+  <testcase name="emptyWalletHasNoClaimActions" classname="elm.agent.AvailableCouponsToolTest" time="0" />
+  <testcase name="excludesUsedOwnedCouponsAndPreviouslyClaimedTemplates" classname="elm.agent.AvailableCouponsToolTest" time="0" />
+</testsuite>

@@ -1,0 +1,47 @@
+package elm.agent;
+
+import elm.api.client.*;
+import elm.api.config.FeignConfiguration;
+import elm.common.GlobalExceptionHandler;
+import elm.common.auth.IdentityFilter;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.openfeign.EnableFeignClients;
+import org.springframework.context.annotation.*;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.time.Duration;
+import java.util.List;
+
+@Configuration
+@EnableFeignClients(
+        clients = {AgentMenuClient.class, AgentCouponsClient.class, AgentCartClient.class})
+@Import({FeignConfiguration.class, IdentityFilter.class, GlobalExceptionHandler.class})
+public class AgentConfiguration {
+    @Bean
+    LlmChatPort model(
+            @Value("${elm.agent.dashscope.api-key}") String key,
+            @Value("${elm.agent.dashscope.timeout-seconds}") int seconds) {
+        Duration timeout = Duration.ofSeconds(seconds);
+        return new DashScopeOpenAiClient(
+                HttpClient.newBuilder().connectTimeout(timeout).build(),
+                URI.create("https://dashscope.aliyuncs.com/compatible-mode/v1"),
+                key,
+                timeout);
+    }
+
+    @Bean
+    ConversationStore conversations(@Value("${elm.agent.max-history-messages}") int maxMessages) {
+        return new ConversationStore(1000, maxMessages);
+    }
+
+    @Bean
+    AgentServiceImpl agent(
+            LlmChatPort model,
+            List<AgentTool> tools,
+            ConversationStore store,
+            @Value("${elm.agent.max-tool-steps}") int steps) {
+        return new AgentServiceImpl(model, tools, store, steps);
+    }
+}

@@ -1,5 +1,20 @@
 /* ===== eleme-lite visual tokens ===== */
 :root {
+  --bg-canvas: #FAF7F2;
+  --bg-subtle: #F2ECE4;
+  --bg-surface: #FFFFFF;
+  --bg-espresso: #231E1B;
+  --ink-primary: #1F1A17;
+  --ink-secondary: #5C534E;
+  --border-hairline: rgba(31, 26, 23, 0.08);
+  --rail-bg: rgba(31, 26, 23, 0.07);
+  --accent-amber: #F5A524;
+  --on-amber: #1F1A17;
+  --on-espresso: #FAF7F2;
+  --radius-pill: 999px;
+  --shadow-float: 0 4px 12px rgba(31, 26, 23, 0.08), 0 16px 36px rgba(31, 26, 23, 0.08);
+  --spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --el-color-primary: #f6b100;
   --el-color-primary-light-3: #f8c642;
   --el-color-primary-light-5: #fbd978;

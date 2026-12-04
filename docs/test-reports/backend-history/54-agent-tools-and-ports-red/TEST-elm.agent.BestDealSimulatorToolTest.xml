@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.agent.BestDealSimulatorToolTest" time="0.07" tests="7" errors="7" skipped="0" failures="0">
+  <testcase name="comparesOwnedDiscountAndFreeDeliveryAgainstNewOffer" classname="elm.agent.BestDealSimulatorToolTest" time="0">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.BestDealSimulatorToolTest.comparesOwnedDiscountAndFreeDeliveryAgainstNewOffer(BestDealSimulatorToolTest.java:53)
+</error>
+  </testcase>
+  <testcase name="addingTwoYuanCanUnlockLargerDiscount" classname="elm.agent.BestDealSimulatorToolTest" time="0.002">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.BestDealSimulatorToolTest.addingTwoYuanCanUnlockLargerDiscount(BestDealSimulatorToolTest.java:64)
+</error>
+  </testcase>
+  <testcase name="computesEachCouponAgainstTheSameBasket{String, String}[1]" classname="elm.agent.BestDealSimulatorToolTest" time="0.003">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.BestDealSimulatorToolTest.computesEachCouponAgainstTheSameBasket(BestDealSimulatorToolTest.java:22)
+</error>
+  </testcase>
+  <testcase name="computesEachCouponAgainstTheSameBasket{String, String}[2]" classname="elm.agent.BestDealSimulatorToolTest" time="0.002">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.BestDealSimulatorToolTest.computesEachCouponAgainstTheSameBasket(BestDealSimulatorToolTest.java:22)
+</error>
+  </testcase>
+  <testcase name="computesEachCouponAgainstTheSameBasket{String, String}[3]" classname="elm.agent.BestDealSimulatorToolTest" time="0.002">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.BestDealSimulatorToolTest.computesEachCouponAgainstTheSameBasket(BestDealSimulatorToolTest.java:22)
+</error>
+  </testcase>
+  <testcase name="addsDeliveryToRealMenuPriceWithoutCoupons" classname="elm.agent.BestDealSimulatorToolTest" time="0.001">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.BestDealSimulatorToolTest.addsDeliveryToRealMenuPriceWithoutCoupons(BestDealSimulatorToolTest.java:41)
+</error>
+  </testcase>
+  <testcase name="suggestsAvailableItemThatExactlyClosesMinimum" classname="elm.agent.BestDealSimulatorToolTest" time="0.002">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.BestDealSimulatorToolTest.suggestsAvailableItemThatExactlyClosesMinimum(BestDealSimulatorToolTest.java:34)
+</error>
+  </testcase>
+</testsuite>

@@ -18,6 +18,7 @@ const routes = [
     path: '/customer',
     component: CustomerLayout,
     children: [
+      { path: 'assistant', component: () => import('../views/customer/AssistantView.vue') },
       { path: 'wallet', component: () => import('../views/customer/WalletView.vue') },
       { path: '', redirect: '/customer/shops' },
       { path: 'shops', component: () => import('../views/customer/ShopListView.vue') },
@@ -68,6 +69,14 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition
+    }
+    if (to.path !== from.path && (window.scrollY || window.scrollX)) {
+      return { top: 0, left: 0 }
+    }
+  },
 })
 
 export default router

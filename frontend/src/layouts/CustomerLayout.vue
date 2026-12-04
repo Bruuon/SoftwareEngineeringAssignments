@@ -1,245 +1,176 @@
 <template>
-  <div class="customer-layout">
-    <aside class="sidebar">
-      <div class="logo">
-        <span class="logo-icon">🍔</span>
-        <span class="logo-text">eleme-lite</span>
-      </div>
-
-      <nav class="menu">
-        <router-link to="/customer/shops" class="menu-item" active-class="active">
-          <span class="icon">🏬</span>
-          <span>浏览店铺</span>
-        </router-link>
-        <router-link to="/customer/cart" class="menu-item" active-class="active">
-          <span class="icon">🛒</span>
-          <span>购物车</span>
-        </router-link>
-        <router-link to="/customer/orders" class="menu-item" active-class="active">
-          <span class="icon">📋</span>
-          <span>我的订单</span>
-        </router-link>
-        <router-link to="/customer/address" class="menu-item" active-class="active">
-          <span class="icon">📍</span>
-          <span>收货地址</span>
-        </router-link>
-        <router-link to="/customer/coupons" class="menu-item" active-class="active">
-          <span class="icon">🧧</span>
-          <span>我的红包</span>
-        </router-link>
-        <router-link to="/customer/wallet" class="menu-item" active-class="active">
-          <span class="icon">💰</span>
-          <span>我的钱包</span>
-        </router-link>
+  <header class="customer-header">
+    <div class="header-inner">
+      <RouterLink to="/customer/shops" class="brand-link" aria-label="eleme·lite 浏览店铺">
+        <AppBrand />
+      </RouterLink>
+      <nav class="customer-nav" aria-label="顾客导航">
+        <RouterLink
+          v-for="item in menu"
+          :key="item.to"
+          :to="item.to"
+          :class="{ active: currentSection === item.to }"
+          :aria-current="currentSection === item.to ? 'page' : undefined"
+          :aria-label="item.label"
+          :title="item.label"
+        >
+          <AppIcon :name="item.icon" :size="16" />
+          <span>{{ item.label }}</span>
+        </RouterLink>
       </nav>
-    </aside>
-
-    <main class="main">
-      <header class="topbar">
-        <h2>{{ pageTitle }}</h2>
-        <div class="user-area">
-          <span>{{ username }}</span>
-          <el-button link @click="handleLogout">退出</el-button>
-        </div>
-      </header>
-
-      <div class="content">
-        <router-view />
-      </div>
-    </main>
-  </div>
+      <SessionActions fallback="顾客" />
+    </div>
+  </header>
+  <main class="customer-content">
+    <RouterView />
+  </main>
+  <AgentFloatingDock v-if="route.path !== '/customer/assistant'" />
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
+import { useRoute } from 'vue-router'
+import AgentFloatingDock from '@/components/AgentFloatingDock.vue'
+import AppBrand from '@/components/ui/AppBrand.vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
+import SessionActions from '@/components/ui/SessionActions.vue'
 
 const route = useRoute()
-const router = useRouter()
+const menu = [
+  { to: '/customer/assistant', label: '点餐助手', icon: 'sparkle' },
+  { to: '/customer/shops', label: '浏览店铺', icon: 'store' },
+  { to: '/customer/cart', label: '购物车', icon: 'bag' },
+  { to: '/customer/orders', label: '我的订单', icon: 'orders' },
+  { to: '/customer/wallet', label: '我的钱包', icon: 'wallet' },
+  { to: '/customer/coupons', label: '我的红包', icon: 'ticket' },
+  { to: '/customer/address', label: '收货地址', icon: 'map-pin' },
+]
 
-const pageTitle = computed(() => {
-  const map = {
-    '/customer/wallet': '我的钱包',
-    '/customer/shops': '浏览店铺',
-    '/customer/cart': '购物车',
-    '/customer/orders': '我的订单',
-    '/customer/address': '收货地址',
-    '/customer/coupons': '我的红包'
+const currentSection = computed(() => {
+  if (route.path.startsWith('/customer/checkout/')) {
+    return '/customer/cart'
   }
-  return map[route.path] || '顾客端'
+  return menu.find((item) => route.path === item.to || route.path.startsWith(item.to + '/'))?.to
 })
-
-const username = computed(() => {
-  const u = sessionStorage.getItem('loginUser')
-  return u ? JSON.parse(u).account || '顾客' : '顾客'
-})
-
-const handleLogout = () => {
-  sessionStorage.removeItem('loginUser')
-  ElMessage.success('已退出登录')
-  router.push('/login')
-}
 </script>
 
 <style scoped>
-.customer-layout {
-  display: flex;
-  min-height: 100vh;
-  background: var(--app-bg);
-}
-
-.sidebar {
-  width: 212px;
-  background: linear-gradient(180deg, #fff8e3 0%, #fff 100%);
-  border-right: 1px solid #f2e7c8;
-  color: #fff;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
+.customer-header {
   position: sticky;
   top: 0;
-  height: 100vh;
+  z-index: 30;
+  height: 68px;
+  border-bottom: 1px solid var(--border-hairline);
+  background: rgba(250, 247, 242, 0.86);
+  backdrop-filter: blur(14px);
 }
 
-.logo {
-  padding: 22px 18px;
+.header-inner {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 18px;
-  font-weight: bold;
-  border-bottom: 1px solid #f2e7c8;
-  flex-shrink: 0;
-}
-.logo-icon {
-  font-size: 24px;
-}
-.logo-text {
-  color: #2f3440;
-}
-
-.menu {
-  flex: 1;
-  padding: 14px 10px;
-  overflow-y: auto;
-}
-
-.menu-item {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 12px 14px;
-  color: #687184;
-  text-decoration: none;
-  font-size: 14px;
-  border-radius: 10px;
-  transition: all 0.2s;
-}
-.menu-item:hover {
-  background: #fff3c9;
-  color: #2f3440;
-}
-.menu-item.active {
-  background: #ffc928;
-  color: #2b2f3a;
-  font-weight: bold;
-  box-shadow: 0 8px 18px rgba(246, 177, 0, 0.22);
-}
-.icon {
-  font-size: 16px;
-}
-
-.main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background: var(--app-bg);
-  min-width: 0;
-  min-height: 100vh;
-}
-
-.topbar {
-  min-height: 66px;
-  background: #fff;
-  border-bottom: 1px solid var(--app-border);
-  display: flex;
   justify-content: space-between;
+  gap: 12px;
+  height: 100%;
+  max-width: 1456px;
+  margin: auto;
+  padding: 0 clamp(14px, 2.2vw, 36px);
+}
+
+.brand-link,
+.customer-nav a {
+  display: inline-flex;
   align-items: center;
-  padding: 0 28px;
-  flex-shrink: 0;
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  text-decoration: none;
 }
-.topbar h2 {
-  margin: 0;
-  font-size: 20px;
-  color: var(--app-text);
-  letter-spacing: 0;
-}
-.user-area {
+
+.customer-nav {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 14px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
 }
 
-.content {
-  flex: 1;
+.customer-nav a {
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 clamp(8px, 1vw, 16px);
+  border-radius: var(--radius-pill);
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms;
+}
+
+.customer-nav a:hover {
+  color: var(--ink-primary);
+  background: var(--rail-bg);
+}
+
+.customer-nav a.active {
+  color: var(--on-espresso);
+  background: var(--bg-espresso);
+}
+
+.customer-content {
   width: 100%;
-  max-width: 1240px;
-  padding: 28px;
+  max-width: 1160px;
   margin: 0 auto;
-  overflow-y: auto;
+  padding: 32px 28px 96px;
 }
 
-/* 统一卡片圆角 */
-:deep(.el-card) {
-  border-radius: var(--app-radius);
-}
-
-@media (max-width: 768px) {
-  .customer-layout {
-    display: block;
+@media (max-width: 860px) {
+  .customer-header {
+    position: relative;
+    height: 60px;
+    backdrop-filter: none;
   }
 
-  .sidebar {
-    position: sticky;
-    top: 0;
-    width: 100%;
-    height: auto;
-    z-index: 20;
+  .header-inner {
+    padding-inline: 18px;
   }
 
-  .logo {
-    padding: 14px 16px 10px;
+  .customer-content {
+    padding: 24px 16px calc(100px + env(safe-area-inset-bottom));
   }
 
-  .menu {
-    display: flex;
-    gap: 8px;
-    padding: 0 12px 12px;
-    overflow-x: auto;
+  .customer-nav {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    left: 16px;
+    z-index: 40;
+    justify-content: space-between;
+    height: 60px;
+    padding: 6px;
+    background: var(--accent-amber);
+    box-shadow: var(--shadow-float);
   }
 
-  .menu-item {
+  .customer-nav a {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0;
+    color: var(--on-amber);
+  }
+
+  .customer-nav a.active {
     flex: 0 0 auto;
-    padding: 9px 12px;
-    white-space: nowrap;
+    padding-inline: clamp(8px, 2.8vw, 18px);
   }
 
-  .topbar {
-    min-height: 58px;
-    padding: 0 16px;
+  .customer-nav a:not(.active) span {
+    display: none;
   }
 
-  .topbar h2 {
-    font-size: 18px;
-  }
-
-  .content {
-    padding: 16px;
+  .customer-nav svg {
+    width: 19px;
+    height: 19px;
   }
 }
 </style>

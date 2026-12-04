@@ -6,6 +6,14 @@ const request = axios.create({
   withCredentials: true,
 })
 
+// 导购对话最多包含六次模型往返，普通交易接口继续使用较短的超时。
+request.interceptors.request.use(config => {
+  if (config.method === 'post' && config.url?.startsWith('/agent/sessions/')) {
+    config.timeout = 240000
+  }
+  return config
+})
+
 // 响应拦截器：统一处理 Result 结构
 request.interceptors.response.use(
   (response) => {

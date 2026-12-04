@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.agent.AgentToolRegistryTest" time="0" tests="2" errors="1" skipped="0" failures="1">
+  <testcase name="unknownToolCannotBeDispatched" classname="elm.agent.AgentToolRegistryTest" time="0">
+    <failure message="Unexpected exception type thrown ==&gt; expected: &lt;elm.common.exception.BusinessException&gt; but was: &lt;java.lang.UnsupportedOperationException&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: Unexpected exception type thrown ==&gt; expected: &lt;elm.common.exception.BusinessException&gt; but was: &lt;java.lang.UnsupportedOperationException&gt;
+	at elm.agent.AgentToolRegistryTest.unknownToolCannotBeDispatched(AgentToolRegistryTest.java:20)
+Caused by: java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentToolRegistryTest.lambda$unknownToolCannotBeDispatched$0(AgentToolRegistryTest.java:20)
+	at elm.agent.AgentToolRegistryTest.unknownToolCannotBeDispatched(AgentToolRegistryTest.java:20)
+</failure>
+  </testcase>
+  <testcase name="acceptsNewToolWithoutChangingTheRegistry" classname="elm.agent.AgentToolRegistryTest" time="0">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentToolRegistryTest.acceptsNewToolWithoutChangingTheRegistry(AgentToolRegistryTest.java:14)
+</error>
+  </testcase>
+</testsuite>

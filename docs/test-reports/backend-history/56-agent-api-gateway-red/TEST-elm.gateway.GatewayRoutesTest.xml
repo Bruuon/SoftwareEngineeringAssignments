@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.gateway.GatewayRoutesTest" time="6.076" tests="4" errors="1" skipped="0" failures="0">
+  <testcase name="preflightRejectsUnknownOrigin" classname="elm.gateway.GatewayRoutesTest" time="0.63" />
+  <testcase name="mapsOldPathsToOwningServices" classname="elm.gateway.GatewayRoutesTest" time="0.037" />
+  <testcase name="routesPublicAgentRequestsToAgentServiceOnly" classname="elm.gateway.GatewayRoutesTest" time="0.01">
+    <error message="No value present" type="java.util.NoSuchElementException">java.util.NoSuchElementException: No value present
+	at elm.gateway.GatewayRoutesTest.routesPublicAgentRequestsToAgentServiceOnly(GatewayRoutesTest.java:74)
+</error>
+  </testcase>
+  <testcase name="preflightAllowsCredentialsForConfiguredOrigins" classname="elm.gateway.GatewayRoutesTest" time="0.006" />
+</testsuite>

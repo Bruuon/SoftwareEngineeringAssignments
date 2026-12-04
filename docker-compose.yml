@@ -188,6 +188,8 @@ services:
       context: .
       args: { SERVICE: elm-agent-service }
     environment:
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+      DASHSCOPE_TIMEOUT_SECONDS: ${DASHSCOPE_TIMEOUT_SECONDS:-30}
       NACOS_ADDR: nacos:8848
       JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -Dnacos.remote.client.grpc.server.check.timeout=15000 -DnamingRequestTimeout=15000 -Xms32m -Xmx128m"
     depends_on:

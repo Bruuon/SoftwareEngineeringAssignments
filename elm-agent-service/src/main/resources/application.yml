@@ -8,3 +8,11 @@ spring:
     nacos:
       discovery:
         server-addr: ${NACOS_ADDR:localhost:8848}
+
+elm:
+  agent:
+    dashscope:
+      api-key: ${DASHSCOPE_API_KEY:}
+      timeout-seconds: ${DASHSCOPE_TIMEOUT_SECONDS:30}
+    max-tool-steps: 5
+    max-history-messages: 16

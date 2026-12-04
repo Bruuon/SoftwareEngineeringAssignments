@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.gateway.GatewayRoutesTest" time="24.508" tests="5" errors="0" skipped="0" failures="0">
+  <testcase name="preflightRejectsUnknownOrigin" classname="elm.gateway.GatewayRoutesTest" time="4.636" />
+  <testcase name="mapsOldPathsToOwningServices" classname="elm.gateway.GatewayRoutesTest" time="0.482" />
+  <testcase name="routesPublicAgentRequestsToAgentServiceOnly" classname="elm.gateway.GatewayRoutesTest" time="0.105" />
+  <testcase name="preflightAllowsCredentialsForConfiguredOrigins" classname="elm.gateway.GatewayRoutesTest" time="0.038" />
+  <testcase name="exposesWalletPublicRoutesOnly" classname="elm.gateway.GatewayRoutesTest" time="0.096" />
+</testsuite>

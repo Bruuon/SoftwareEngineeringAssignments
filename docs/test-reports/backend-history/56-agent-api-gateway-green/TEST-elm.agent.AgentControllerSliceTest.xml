@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.agent.AgentControllerSliceTest" time="7.553" tests="11" errors="0" skipped="0" failures="0">
+  <testcase name="readsOnlyCurrentCustomersHistory" classname="elm.agent.AgentControllerSliceTest" time="1.049" />
+  <testcase name="postsAuthenticatedUserAndCurrentShop" classname="elm.agent.AgentControllerSliceTest" time="0.597" />
+  <testcase name="protectsEveryEndpoint{String}[1]" classname="elm.agent.AgentControllerSliceTest" time="0.03" />
+  <testcase name="protectsEveryEndpoint{String}[2]" classname="elm.agent.AgentControllerSliceTest" time="0.023" />
+  <testcase name="protectsEveryEndpoint{String}[3]" classname="elm.agent.AgentControllerSliceTest" time="0.101" />
+  <testcase name="rejectsEmptyMessageBeforeCallingModel{String}[1]" classname="elm.agent.AgentControllerSliceTest" time="0.009" />
+  <testcase name="rejectsEmptyMessageBeforeCallingModel{String}[2]" classname="elm.agent.AgentControllerSliceTest" time="0.014" />
+  <testcase name="rejectsEmptyMessageBeforeCallingModel{String}[3]" classname="elm.agent.AgentControllerSliceTest" time="0.017" />
+  <testcase name="missingKeyProducesConflictWithRemediation" classname="elm.agent.AgentControllerSliceTest" time="0.012" />
+  <testcase name="exposesConfigurationAndSuggestedPrompts" classname="elm.agent.AgentControllerSliceTest" time="0.193" />
+  <testcase name="clearsOnlyCurrentCustomersHistory" classname="elm.agent.AgentControllerSliceTest" time="0.116" />
+</testsuite>

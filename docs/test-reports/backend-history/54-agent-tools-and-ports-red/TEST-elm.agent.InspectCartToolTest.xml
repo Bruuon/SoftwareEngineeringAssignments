@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.agent.InspectCartToolTest" time="0.003" tests="2" errors="2" skipped="0" failures="0">
+  <testcase name="returnsEmptyCartWithoutInventingItems" classname="elm.agent.InspectCartToolTest" time="0">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.InspectCartToolTest.returnsEmptyCartWithoutInventingItems(InspectCartToolTest.java:21)
+</error>
+  </testcase>
+  <testcase name="readsCurrentCustomersCartForRequestedShop" classname="elm.agent.InspectCartToolTest" time="0.003">
+    <error message="TODO" type="java.lang.UnsupportedOperationException">java.lang.UnsupportedOperationException: TODO
+	at elm.agent.InspectCartToolTest.readsCurrentCustomersCartForRequestedShop(InspectCartToolTest.java:14)
+</error>
+  </testcase>
+</testsuite>

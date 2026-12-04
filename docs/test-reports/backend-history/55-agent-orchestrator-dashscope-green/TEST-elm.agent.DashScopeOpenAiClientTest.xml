@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.agent.DashScopeOpenAiClientTest" time="0.257" tests="5" errors="0" skipped="0" failures="0">
+  <testcase name="sendsBearerModelMessagesAndFunctionSchemaAndDecodesToolCalls" classname="elm.agent.DashScopeOpenAiClientTest" time="0.126" />
+  <testcase name="blankKeyDisablesInferenceWithoutHttp{String}[1]" classname="elm.agent.DashScopeOpenAiClientTest" time="0.003" />
+  <testcase name="blankKeyDisablesInferenceWithoutHttp{String}[2]" classname="elm.agent.DashScopeOpenAiClientTest" time="0" />
+  <testcase name="convertsProviderAuthFailureToBusinessError" classname="elm.agent.DashScopeOpenAiClientTest" time="0.007" />
+  <testcase name="convertsTimeoutToBusinessError" classname="elm.agent.DashScopeOpenAiClientTest" time="0" />
+</testsuite>

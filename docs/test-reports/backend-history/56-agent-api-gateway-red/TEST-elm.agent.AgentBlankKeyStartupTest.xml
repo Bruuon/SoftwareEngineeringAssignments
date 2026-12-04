@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.agent.AgentBlankKeyStartupTest" time="3.9" tests="2" errors="2" skipped="0" failures="0">
+  <testcase name="blankKeyReturnsConflictWithoutContactingTheProvider" classname="elm.agent.AgentBlankKeyStartupTest" time="0.009">
+    <error message="Failed to load ApplicationContext" type="java.lang.IllegalStateException">java.lang.IllegalStateException: Failed to load ApplicationContext
+Caused by: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'agentController' defined in file [/Users/david/study/eleme-lite-agent-tests/elm-agent-service/target/classes/elm/agent/AgentController.class]: Unsatisfied dependency expressed through constructor parameter 0; nested exception is org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'elm.agent.AgentServiceImpl' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+Caused by: org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'elm.agent.AgentServiceImpl' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+</error>
+    </testcase>
+  <testcase name="startsWithoutCredentialsAndReportsTheDefaultModel" classname="elm.agent.AgentBlankKeyStartupTest" time="0">
+    <error message="Failed to load ApplicationContext" type="java.lang.IllegalStateException">java.lang.IllegalStateException: Failed to load ApplicationContext
+Caused by: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'agentController' defined in file [/Users/david/study/eleme-lite-agent-tests/elm-agent-service/target/classes/elm/agent/AgentController.class]: Unsatisfied dependency expressed through constructor parameter 0; nested exception is org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'elm.agent.AgentServiceImpl' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+Caused by: org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'elm.agent.AgentServiceImpl' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+</error>
+    </testcase>
+</testsuite>

@@ -22,6 +22,7 @@ public class GatewayConfiguration {
     @Bean
     RouteLocator serviceRoutes(RouteLocatorBuilder builder) {
         return builder.routes()
+                .route("agent", route -> route.path("/api/v1/agent/**").uri("lb://elm-agent-service"))
                 .route(
                         "trade",
                         route ->

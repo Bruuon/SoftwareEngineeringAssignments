@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" name="elm.agent.AgentControllerSliceTest" time="3.15" tests="11" errors="10" skipped="0" failures="0">
+  <testcase name="readsOnlyCurrentCustomersHistory" classname="elm.agent.AgentControllerSliceTest" time="0.284">
+    <error message="Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO" type="org.springframework.web.util.NestedServletException">org.springframework.web.util.NestedServletException: Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.readsOnlyCurrentCustomersHistory(AgentControllerSliceTest.java:80)
+Caused by: java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.readsOnlyCurrentCustomersHistory(AgentControllerSliceTest.java:80)
+</error>
+    </testcase>
+  <testcase name="postsAuthenticatedUserAndCurrentShop" classname="elm.agent.AgentControllerSliceTest" time="0.144">
+    <error message="Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO" type="org.springframework.web.util.NestedServletException">org.springframework.web.util.NestedServletException: Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.postsAuthenticatedUserAndCurrentShop(AgentControllerSliceTest.java:55)
+Caused by: java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.postsAuthenticatedUserAndCurrentShop(AgentControllerSliceTest.java:55)
+</error>
+    </testcase>
+  <testcase name="protectsEveryEndpoint{String}[1]" classname="elm.agent.AgentControllerSliceTest" time="0.058" />
+  <testcase name="protectsEveryEndpoint{String}[2]" classname="elm.agent.AgentControllerSliceTest" time="0.002">
+    <error message="Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO" type="org.springframework.web.util.NestedServletException">org.springframework.web.util.NestedServletException: Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.protectsEveryEndpoint(AgentControllerSliceTest.java:99)
+Caused by: java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.protectsEveryEndpoint(AgentControllerSliceTest.java:99)
+</error>
+    </testcase>
+  <testcase name="protectsEveryEndpoint{String}[3]" classname="elm.agent.AgentControllerSliceTest" time="0.002">
+    <error message="Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO" type="org.springframework.web.util.NestedServletException">org.springframework.web.util.NestedServletException: Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.protectsEveryEndpoint(AgentControllerSliceTest.java:99)
+Caused by: java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.protectsEveryEndpoint(AgentControllerSliceTest.java:99)
+</error>
+    </testcase>
+  <testcase name="rejectsEmptyMessageBeforeCallingModel{String}[1]" classname="elm.agent.AgentControllerSliceTest" time="0.004">
+    <error message="Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO" type="org.springframework.web.util.NestedServletException">org.springframework.web.util.NestedServletException: Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.rejectsEmptyMessageBeforeCallingModel(AgentControllerSliceTest.java:64)
+Caused by: java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.rejectsEmptyMessageBeforeCallingModel(AgentControllerSliceTest.java:64)
+</error>
+    </testcase>
+  <testcase name="rejectsEmptyMessageBeforeCallingModel{String}[2]" classname="elm.agent.AgentControllerSliceTest" time="0.005">
+    <error message="Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO" type="org.springframework.web.util.NestedServletException">org.springframework.web.util.NestedServletException: Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.rejectsEmptyMessageBeforeCallingModel(AgentControllerSliceTest.java:64)
+Caused by: java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.rejectsEmptyMessageBeforeCallingModel(AgentControllerSliceTest.java:64)
+</error>
+    </testcase>
+  <testcase name="rejectsEmptyMessageBeforeCallingModel{String}[3]" classname="elm.agent.AgentControllerSliceTest" time="0.004">
+    <error message="Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO" type="org.springframework.web.util.NestedServletException">org.springframework.web.util.NestedServletException: Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.rejectsEmptyMessageBeforeCallingModel(AgentControllerSliceTest.java:64)
+Caused by: java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.rejectsEmptyMessageBeforeCallingModel(AgentControllerSliceTest.java:64)
+</error>
+    </testcase>
+  <testcase name="missingKeyProducesConflictWithRemediation" classname="elm.agent.AgentControllerSliceTest" time="0.006">
+    <error message="Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO" type="org.springframework.web.util.NestedServletException">org.springframework.web.util.NestedServletException: Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.missingKeyProducesConflictWithRemediation(AgentControllerSliceTest.java:72)
+Caused by: java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.missingKeyProducesConflictWithRemediation(AgentControllerSliceTest.java:72)
+</error>
+    </testcase>
+  <testcase name="exposesConfigurationAndSuggestedPrompts" classname="elm.agent.AgentControllerSliceTest" time="0.004">
+    <error message="Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO" type="org.springframework.web.util.NestedServletException">org.springframework.web.util.NestedServletException: Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.exposesConfigurationAndSuggestedPrompts(AgentControllerSliceTest.java:43)
+Caused by: java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.exposesConfigurationAndSuggestedPrompts(AgentControllerSliceTest.java:43)
+</error>
+    </testcase>
+  <testcase name="clearsOnlyCurrentCustomersHistory" classname="elm.agent.AgentControllerSliceTest" time="0.003">
+    <error message="Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO" type="org.springframework.web.util.NestedServletException">org.springframework.web.util.NestedServletException: Request processing failed; nested exception is java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.clearsOnlyCurrentCustomersHistory(AgentControllerSliceTest.java:86)
+Caused by: java.lang.UnsupportedOperationException: TODO
+	at elm.agent.AgentControllerSliceTest.clearsOnlyCurrentCustomersHistory(AgentControllerSliceTest.java:86)
+</error>
+    </testcase>
+</testsuite>
