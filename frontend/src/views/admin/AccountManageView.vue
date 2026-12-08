@@ -1,12 +1,16 @@
 <template>
-  <div>
-    <div class="toolbar">
-      <span class="title">账号治理</span>
-    </div>
+  <div class="workspace-page">
+    <header class="workspace-heading">
+      <div>
+        <p class="eyebrow">Platform admin</p>
+        <h1>账号治理</h1>
+      </div>
+      <span class="hint">共 {{ merchants.length }} 个商家</span>
+    </header>
 
-    <el-table :data="merchants" style="margin-top: 16px;" border v-loading="loading">
-      <el-table-column prop="id" label="ID" width="100" />
-      <el-table-column prop="merchantName" label="商家名称" />
+    <WorkspaceTable :data="merchants" v-loading="loading">
+      <el-table-column prop="id" label="编号" width="100" />
+      <el-table-column prop="merchantName" label="商家名称" min-width="160" />
       <el-table-column prop="phone" label="手机号" width="150" />
       <el-table-column prop="contactName" label="联系人" width="120" />
       <el-table-column label="审核状态" width="110">
@@ -28,21 +32,24 @@
             type="danger"
             v-if="row.auditStatus === 1 && row.accountStatus === 1"
             @click="handleDisable(row)"
-          >停用</el-button>
+            >停用</el-button
+          >
           <el-button
             link
             type="success"
             v-if="row.auditStatus === 1 && row.accountStatus === 0"
             @click="handleEnable(row)"
-          >启用</el-button>
-          <span v-if="row.auditStatus !== 1" style="color:#909399;font-size:13px">未通过审核</span>
+            >启用</el-button
+          >
+          <span v-if="row.auditStatus !== 1" class="hint">未通过审核</span>
         </template>
       </el-table-column>
-    </el-table>
+    </WorkspaceTable>
   </div>
 </template>
 
 <script setup>
+import WorkspaceTable from '@/components/ui/WorkspaceTable.vue'
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/utils/request'
@@ -73,8 +80,8 @@ const handleDisable = async (row) => {
       cancelButtonText: '取消',
       type: 'warning',
       customClass: 'center-message-box',
-      width: '500px'
-    }
+      width: '500px',
+    },
   )
   await request.post(`/admin/merchants/${row.id}/disable`)
   ElMessage.success('已停用')
@@ -82,17 +89,13 @@ const handleDisable = async (row) => {
 }
 
 const handleEnable = async (row) => {
-  await ElMessageBox.confirm(
-    `确定启用「${row.merchantName}」的账号？`,
-    '提示',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-      customClass: 'center-message-box',
-      width: '500px'
-    }
-  )
+  await ElMessageBox.confirm(`确定启用「${row.merchantName}」的账号？`, '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+    customClass: 'center-message-box',
+    width: '500px',
+  })
   await request.post(`/admin/merchants/${row.id}/enable`)
   ElMessage.success('已启用')
   loadMerchants()
@@ -101,17 +104,4 @@ const handleEnable = async (row) => {
 onMounted(loadMerchants)
 </script>
 
-<style scoped>
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #fff;
-  padding: 16px;
-  border-radius: 8px;
-}
-.title {
-  font-size: 16px;
-  font-weight: bold;
-}
-</style>
+<style src="../../assets/workspace-pages.css"></style>

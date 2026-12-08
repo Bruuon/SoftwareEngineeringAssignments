@@ -1,115 +1,164 @@
 <template>
-  <div class="page">
+  <div class="customer-page">
     <div class="header">
       <div>
+        <span class="eyebrow">YOUR BAG</span>
         <h1>我的购物车</h1>
-        <p>按店铺管理已选商品</p>
       </div>
-      <el-button @click="$router.back()">返回</el-button>
+      <button type="button" class="action" @click="$router.back()">
+        <AppIcon name="arrow-left" :size="15" /> 返回
+      </button>
     </div>
 
     <div v-if="loading" class="state">加载中</div>
-    <div v-else-if="errorMessage" class="state error">{{ errorMessage }}</div>
-    <el-empty v-else-if="groups.length === 0" description="购物车为空" />
-
+    <div v-else-if="errorMessage" class="state error" role="alert">{{ errorMessage }}</div>
+    <el-empty v-else-if="groups.length === 0" description="购物车为空">
+      <template #image><AppIcon name="bag" :size="30" /></template>
+    </el-empty>
     <div v-else class="cart-list">
-      <el-card v-for="group in groups" :key="group.shopId" class="shop-cart">
-        <div class="shop-head">
-          <div>
+      <p v-if="actionError" class="error" role="alert">{{ actionError }}</p>
+      <section v-for="group in groups" :key="group.shopId" class="panel">
+        <div class="section-head">
+          <div class="shop-title">
+            <AppIcon name="store" :size="20" />
             <h2>{{ group.shopName }}</h2>
-            <p v-if="!group.orderable" class="warn">{{ group.unorderableReason }}</p>
-            <p v-else class="ok">可下单</p>
+            <span v-if="group.orderable" class="pill-tag positive">可下单</span>
+            <span v-else class="warn">{{ group.unorderableReason }}</span>
           </div>
-          <el-button @click="handleClear(group.shopId)">清空</el-button>
+          <MomentsHoldButton @confirm="handleClear(group.shopId)">清空</MomentsHoldButton>
         </div>
 
         <div v-for="item in group.items" :key="item.id" class="cart-item">
           <div class="item-image">
-            <span v-if="!item.itemImage">商品</span>
-            <img v-else :src="item.itemImage" :alt="item.itemName" />
+            <img v-if="item.itemImage" :src="item.itemImage" :alt="item.itemName" />
+            <AppIcon v-else name="utensils" :size="26" />
           </div>
           <div class="item-info">
             <h3>{{ item.itemName }}</h3>
             <p v-if="item.dishFlavor" class="meta">{{ item.dishFlavor }}</p>
-            <p class="meta">单价：￥{{ formatMoney(item.unitPrice) }}</p>
-            <p class="meta">小计：￥{{ formatMoney(item.amount) }}</p>
+            <p class="meta">单价 ￥{{ formatMoney(item.unitPrice) }}</p>
             <p v-if="!item.available" class="warn">{{ item.unavailableReason }}</p>
           </div>
           <div class="item-actions">
-            <el-input-number
+            <MomentsStepper
               :model-value="item.quantity"
               :min="1"
-              @change="(value) => handleQuantityChange(item, value)"
+              :max="100"
+              :disabled="pendingItems.has(item.id)"
+              :aria-label="`${item.itemName} 数量`"
+              compact
+              @change="handleQuantityChange(item, $event)"
             />
-            <span class="quantity">数量：{{ item.quantity }}</span>
-            <el-button @click="handleDelete(item.id)">删除</el-button>
+            <button type="button" class="remove" @click="handleDelete(item.id)">删除</button>
           </div>
+          <strong class="line-price numeric">￥{{ formatMoney(item.amount) }}</strong>
         </div>
 
         <div class="summary">
-          <div class="summary-amount">
-            <span>总金额：￥{{ formatMoney(group.totalAmount) }}</span>
-            <span class="meta">配送费：￥{{ formatMoney(group.deliveryFee) }}　起送价：￥{{ formatMoney(group.minOrderAmount) }}</span>
-            <span v-if="shortAmount(group) > 0" class="warn">还差 ￥{{ formatMoney(shortAmount(group)) }} 起送</span>
+          <div>
+            <h3 class="numeric">总金额 ￥{{ formatMoney(group.totalAmount) }}</h3>
+            <p class="meta">
+              配送费 ￥{{ formatMoney(group.deliveryFee) }} · 起送价 ￥{{
+                formatMoney(group.minOrderAmount)
+              }}
+            </p>
+            <p v-if="shortAmount(group) > 0" class="warn">
+              还差 ￥{{ formatMoney(shortAmount(group)) }} 起送
+            </p>
           </div>
-          <el-button
-            type="primary"
+          <button
+            type="button"
+            class="action primary"
             :disabled="!group.orderable || shortAmount(group) > 0"
             @click="goCheckout(group)"
           >
-            去结算
-          </el-button>
+            去结算 <AppIcon name="arrow-right" :size="16" />
+          </button>
         </div>
-      </el-card>
+      </section>
     </div>
   </div>
 </template>
 
 <script setup>
-import { getCurrentInstance, onMounted, ref } from 'vue'
-import {
-  clearCart,
-  deleteCartItem,
-  getCartItems,
-  updateCartItem,
-} from '../../api/cart'
+import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { clearCart, deleteCartItem, getCartItems, updateCartItem } from '../../api/cart'
 
+import AppIcon from '../../components/ui/AppIcon.vue'
+import MomentsHoldButton from '../../components/moments/MomentsHoldButton.vue'
+import MomentsStepper from '../../components/moments/MomentsStepper.vue'
+import './customer.css'
+
+const pendingItems = reactive(new Set())
+const actionError = ref('')
 const instance = getCurrentInstance()
 const loading = ref(false)
 const errorMessage = ref('')
 const groups = ref([])
+let latestRequest = 0
 
 const loadCart = async () => {
-  loading.value = true
+  const request = ++latestRequest
+  loading.value = groups.value.length === 0
   errorMessage.value = ''
   try {
-    groups.value = await getCartItems() || []
+    const result = await getCartItems()
+    if (request === latestRequest) {
+      groups.value = result || []
+    }
   } catch (error) {
-    errorMessage.value = error?.message || '购物车加载失败'
-    groups.value = []
+    if (request === latestRequest) {
+      errorMessage.value = error?.message || '购物车加载失败'
+      groups.value = []
+    }
   } finally {
-    loading.value = false
+    if (request === latestRequest) {
+      loading.value = false
+    }
   }
 }
 
 const handleQuantityChange = async (item, value) => {
   const quantity = Math.max(1, Number(value) || 1)
-  await updateCartItem(item.id, quantity)
-  await loadCart()
+  if (pendingItems.has(item.id) || quantity === item.quantity) {
+    return
+  }
+  actionError.value = ''
+  pendingItems.add(item.id)
+  try {
+    await updateCartItem(item.id, quantity)
+    await loadCart()
+  } catch (error) {
+    actionError.value = error?.message || '修改数量失败'
+  } finally {
+    pendingItems.delete(item.id)
+  }
 }
 
 const handleDelete = async (id) => {
-  await deleteCartItem(id)
-  await loadCart()
+  actionError.value = ''
+  try {
+    await deleteCartItem(id)
+    await loadCart()
+  } catch (error) {
+    actionError.value = error?.message || '删除商品失败'
+  }
 }
 
 const handleClear = async (shopId) => {
-  await clearCart(shopId)
-  await loadCart()
+  actionError.value = ''
+  try {
+    await clearCart(shopId)
+    await loadCart()
+  } catch (error) {
+    actionError.value = error?.message || '清空购物车失败'
+  }
 }
 
 const goCheckout = (group) => {
-  if (!group.orderable || shortAmount(group) > 0) return
+  if (!group.orderable || shortAmount(group) > 0) {
+    return
+  }
   instance?.proxy?.$router?.push(`/customer/checkout/${group.shopId}`)
 }
 
@@ -122,115 +171,90 @@ onMounted(loadCart)
 </script>
 
 <style scoped>
-.page {
-  min-height: 100%;
-}
-.header {
-  margin: 0 0 22px;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-.header h1 {
-  margin: 0;
-  font-size: 24px;
-}
-.header p {
-  margin: 8px 0 0;
-  color: var(--app-muted);
-}
-.state {
-  padding: 34px;
-  text-align: center;
-  color: var(--app-muted);
-  background: #fff;
-  border-radius: var(--app-radius);
-}
-.error,
-.warn {
-  color: #f56c6c;
-}
-.ok {
-  color: #0f9860;
-}
 .cart-list {
   display: grid;
-  gap: 16px;
+  gap: 20px;
 }
-.shop-head,
+
+.shop-title,
+.item-actions,
 .summary {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
-.summary-amount {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+
+.shop-title {
+  flex-wrap: wrap;
 }
-.shop-head h2 {
-  margin: 0;
-  font-size: 18px;
-}
+
 .cart-item {
   display: grid;
-  grid-template-columns: 96px 1fr auto;
-  gap: 16px;
   align-items: center;
+  grid-template-columns: 72px minmax(0, 1fr) auto 80px;
+  gap: 16px;
   padding: 16px 0;
-  border-top: 1px solid #ebeef5;
+  border-top: 1px solid var(--border-hairline);
 }
+
 .item-image {
-  aspect-ratio: 1 / 1;
-  height: auto;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #fff0bd, #fff8e4);
   display: grid;
   place-items: center;
-  color: #d99500;
-  font-weight: 700;
+  aspect-ratio: 1;
   overflow: hidden;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
 }
+
 .item-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.item-info h3 {
-  margin: 0 0 8px;
-  font-size: 16px;
+
+.remove {
+  padding: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--status-clay);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
-.meta,
-.quantity {
-  color: var(--app-muted);
-  font-size: 14px;
+
+.line-price {
+  text-align: right;
 }
-.item-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
+
 .summary {
-  padding-top: 16px;
-  border-top: 1px solid #ebeef5;
-  font-weight: 700;
+  justify-content: space-between;
+  padding-top: 18px;
+  border-top: 1px dashed var(--border-strong);
 }
-@media (max-width: 760px) {
-  .header {
-    display: block;
-  }
+
+.summary .action {
+  flex: none;
+}
+
+.warn {
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
   .cart-item {
-    grid-template-columns: 1fr;
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    gap: 9px;
   }
-  .shop-head,
-  .summary,
+
   .item-actions {
-    align-items: flex-start;
-    justify-content: flex-start;
-    flex-direction: column;
+    grid-row: 2;
+    grid-column: 2 / -1;
+  }
+
+  .line-price {
+    grid-row: 1;
+    grid-column: 3;
   }
 }
 </style>

@@ -1,224 +1,498 @@
 <template>
-  <div class="page">
-    <div class="header">
-      <div>
-        <h1>浏览店铺</h1>
-        <p>选择一家正在营业的店铺开始点餐</p>
+  <div class="customer-page discover">
+    <section class="hero" aria-labelledby="discover-heading">
+      <div class="hero-copy">
+        <p class="hero-kicker">CRAVING SOMETHING GOOD?</p>
+        <h2 id="discover-heading">今天，想吃点什么？</h2>
+        <button type="button" class="action primary" @click="browseShops">
+          探索店铺 <AppIcon name="arrow-right" :size="16" />
+        </button>
       </div>
-      <div class="actions">
-        <el-button @click="$router.push('/customer/cart')">购物车</el-button>
-        <el-button @click="$router.push('/customer/address')">地址管理</el-button>
-        <el-button @click="$router.push('/customer/orders')">订单列表</el-button>
-        <el-button @click="$router.back()">返回</el-button>
-      </div>
-    </div>
+      <DiscoveryArtwork class="hero-image" />
+    </section>
 
-    <div v-if="loading" class="state">加载中</div>
-    <div v-else-if="errorMessage" class="state error">{{ errorMessage }}</div>
-    <el-empty v-else-if="shops.length === 0" description="暂无店铺" />
-
-    <div v-else class="shop-grid">
-      <el-card
-        v-for="shop in shops"
-        :key="shop.id"
-        class="shop-card"
-        shadow="hover"
-        @click="enterShop(shop)"
-      >
-        <div class="shop-cover">
-          <span v-if="!visibleLogos[shop.id]">店铺</span>
-          <img
-            v-else
-            :src="normalizeImagePath(shop.logo)"
-            :alt="shop.shopName || '店铺图片'"
-            @error="hideLogo(shop.id)"
-          />
+    <div ref="directory" class="directory">
+      <div class="header">
+        <div>
+          <span class="eyebrow">DISCOVER &amp; ORDER</span>
+          <h1>浏览店铺</h1>
         </div>
-        <div class="shop-info">
-          <div class="shop-title">
-            <h2>{{ shop.shopName }}</h2>
-            <span :class="['status', shop.businessStatus === 1 ? 'open' : 'rest']">
-              {{ shop.businessStatus === 1 ? '营业中' : '休息中' }}
+        <div class="filters" aria-label="店铺筛选">
+          <button
+            v-for="filter in filters"
+            :key="filter.key"
+            type="button"
+            :aria-pressed="activeFilters.includes(filter.key)"
+            :title="filter.hint"
+            @click="toggleFilter(filter.key)"
+          >
+            <AppIcon :name="filter.icon" :size="15" />
+            {{ filter.label }}
+          </button>
+        </div>
+      </div>
+
+      <div v-if="failedPages.length" class="load-error" role="alert">
+        <span>{{ failedPages[0].error }}</span>
+        <button type="button" class="action" @click="loadPages(failedPages)">重试</button>
+      </div>
+      <div v-if="loading && !shops.length" class="state" role="status">加载中</div>
+      <el-empty v-else-if="!shops.length && !failedPages.length" description="暂无店铺">
+        <template #image><AppIcon name="store" :size="30" /></template>
+      </el-empty>
+      <div v-else-if="shops.length && !visibleShops.length" class="state">
+        <p>{{ morePages.length ? '已加载的店铺里没有符合条件的店铺' : '没有符合条件的店铺' }}</p>
+        <button type="button" class="action" @click="activeFilters = []">清除筛选</button>
+      </div>
+      <div v-else class="shop-grid">
+        <article
+          v-for="shop in visibleShops"
+          :key="shop.id"
+          class="shop-card"
+          :class="{ enterable: shop.businessStatus === 1 }"
+          @click="enterShop(shop)"
+        >
+          <div class="shop-cover">
+            <img
+              v-if="shop.logo && !hiddenLogos[shop.id]"
+              :src="normalizeImagePath(shop.logo)"
+              :alt="shop.shopName"
+              loading="lazy"
+              @error="hiddenLogos[shop.id] = true"
+            />
+            <div v-else class="shop-mark" aria-hidden="true">
+              <AppIcon name="utensils" :size="27" />
+              <span>{{ shop.shopName?.slice(0, 1) }}</span>
+            </div>
+            <span class="shop-status" :class="{ open: shop.businessStatus === 1 }">
+              <i aria-hidden="true"></i>{{ businessStatuses[shop.businessStatus] }}
             </span>
           </div>
-          <p class="desc">{{ shop.description || shop.address }}</p>
-          <p class="meta">{{ shop.address }}</p>
-          <p class="meta">{{ shop.phone }}</p>
-          <el-button
-            type="primary"
-            :disabled="shop.businessStatus !== 1"
-            @click="enterShop(shop)"
-          >
-            {{ shop.businessStatus === 1 ? '进入店铺' : '休息中' }}
-          </el-button>
-        </div>
-      </el-card>
+          <div class="shop-info">
+            <div class="shop-title">
+              <h2>{{ shop.shopName }}</h2>
+              <span class="rating numeric">
+                <AppIcon name="star" :size="13" />
+                {{ shop.rating ?? '暂无评分' }}
+              </span>
+            </div>
+            <p class="meta">
+              <span v-if="shop.minOrderAmount != null">起送 ￥{{ shop.minOrderAmount }} · </span>
+              <span v-if="shop.deliveryFee != null">配送 ￥{{ shop.deliveryFee }} · </span>
+              {{ shop.address }}
+            </p>
+            <div class="shop-foot">
+              <div class="shop-contact">
+                <p v-if="shop.description" class="desc">{{ shop.description }}</p>
+                <a v-if="shop.phone" class="meta" :href="'tel:' + shop.phone" @click.stop>
+                  {{ shop.phone }}
+                </a>
+              </div>
+              <button
+                type="button"
+                class="icon-action"
+                :disabled="shop.businessStatus !== 1"
+                :aria-label="`进入店铺 · ${shop.shopName}`"
+                @click.stop="enterShop(shop)"
+              >
+                <span class="visually-hidden">进入店铺</span>
+                <AppIcon name="arrow-right" :size="18" />
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div v-if="morePages.length && shops.length" class="load-more">
+        <button type="button" class="action" :disabled="loading" @click="loadPages(morePages)">
+          {{ loading ? '正在加载' : '加载更多店铺' }}
+        </button>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { getCurrentInstance, onMounted, ref } from 'vue'
+import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { getShops } from '../../api/customerShop'
+import AppIcon from '../../components/ui/AppIcon.vue'
+import DiscoveryArtwork from './DiscoveryArtwork.vue'
+import './customer.css'
 
 const instance = getCurrentInstance()
-const loading = ref(false)
-const errorMessage = ref('')
-const shops = ref([])
-const visibleLogos = ref({})
+const directory = ref(null)
+const hiddenLogos = ref({})
+const businessStatuses = { 1: '营业中', 0: '休息中', 2: '临时闭店' }
+const pageSize = 10
+const catalogPages = reactive(
+  [1, 0, 2].map((status) => ({
+    status,
+    records: [],
+    nextPage: 1,
+    hasMore: true,
+    pending: false,
+    error: '',
+  })),
+)
+const activeFilters = ref([])
+const filters = [
+  {
+    key: 'open',
+    label: '营业中',
+    icon: 'store',
+    matches: (shop) => shop.businessStatus === 1,
+  },
+  {
+    key: 'delivery',
+    label: '免配送费',
+    icon: 'truck',
+    matches: (shop) => shop.deliveryFee != null && Number(shop.deliveryFee) === 0,
+  },
+  {
+    key: 'minimum',
+    label: '低起送价',
+    hint: '起送价不超过 20 元',
+    icon: 'bag',
+    matches: (shop) => shop.minOrderAmount != null && Number(shop.minOrderAmount) <= 20,
+  },
+]
 
-const loadShops = async () => {
-  loading.value = true
-  errorMessage.value = ''
-  try {
-    const page = await getShops({ status: 1, page: 1, pageSize: 10 })
-    shops.value = page?.records || []
-    visibleLogos.value = Object.fromEntries(
-      shops.value.map((shop) => [shop.id, Boolean(shop.logo)]),
-    )
-  } catch (error) {
-    errorMessage.value = error?.message || '店铺加载失败'
-    shops.value = []
-    visibleLogos.value = {}
-  } finally {
-    loading.value = false
+const selectedPages = computed(() =>
+  activeFilters.value.includes('open')
+    ? catalogPages.filter((group) => group.status === 1)
+    : catalogPages,
+)
+const loading = computed(() => selectedPages.value.some((group) => group.pending))
+const failedPages = computed(() => selectedPages.value.filter((group) => group.error))
+const morePages = computed(() =>
+  selectedPages.value.filter((group) => group.hasMore && !group.error),
+)
+const shops = computed(() => {
+  const byId = new Map()
+  for (const group of selectedPages.value) {
+    for (const shop of group.records) {
+      byId.set(shop.id, shop)
+    }
+  }
+  return [...byId.values()]
+})
+
+const visibleShops = computed(() =>
+  shops.value.filter((shop) =>
+    filters.every((filter) => !activeFilters.value.includes(filter.key) || filter.matches(shop)),
+  ),
+)
+
+function toggleFilter(key) {
+  if (activeFilters.value.includes(key)) {
+    activeFilters.value = activeFilters.value.filter((item) => item !== key)
+  } else {
+    activeFilters.value = [...activeFilters.value, key]
   }
 }
 
-const enterShop = (shop) => {
-  if (shop.businessStatus !== 1) return
-  instance?.proxy?.$router?.push(`/customer/shops/${shop.id}`)
+function browseShops() {
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  directory.value?.scrollIntoView?.({ behavior: reduceMotion ? 'instant' : 'smooth' })
 }
 
-const normalizeImagePath = (path) => {
-  if (!path) return ''
-  if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) return path
+async function loadPage(group) {
+  if (group.pending || !group.hasMore) {
+    return
+  }
+
+  group.pending = true
+  group.error = ''
+  try {
+    const page = await getShops({ status: group.status, page: group.nextPage, pageSize })
+    const records = page?.records || []
+    group.records.push(...records.filter((shop) => shop.businessStatus === group.status))
+    group.hasMore = records.length > 0 && group.nextPage * pageSize < Number(page?.total)
+    group.nextPage += 1
+  } catch (error) {
+    group.error = error?.message || `${businessStatuses[group.status]}店铺加载失败`
+  } finally {
+    group.pending = false
+  }
+}
+
+function loadPages(groups) {
+  return Promise.all(groups.map(loadPage))
+}
+
+function enterShop(shop) {
+  if (shop.businessStatus === 1) {
+    instance?.proxy?.$router?.push(`/customer/shops/${shop.id}`)
+  }
+}
+
+function normalizeImagePath(path) {
+  if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) {
+    return path
+  }
   return `/${path}`
 }
 
-const hideLogo = (shopId) => {
-  visibleLogos.value = {
-    ...visibleLogos.value,
-    [shopId]: false,
-  }
-}
-
-onMounted(loadShops)
+onMounted(() => loadPages(catalogPages))
 </script>
 
 <style scoped>
-.page {
-  min-height: 100%;
-}
-.header {
+.hero {
+  position: relative;
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  margin: 0 0 22px;
+  align-items: center;
+  isolation: isolate;
+  min-height: 240px;
+  padding: 28px 32px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--bg-espresso);
+  color: var(--on-espresso);
 }
-.header h1 {
-  margin: 0;
-  font-size: 24px;
+
+.hero-copy {
+  padding-left: 10px;
 }
-.header p {
-  margin: 8px 0 0;
-  color: var(--app-muted);
+
+.hero-kicker {
+  color: var(--accent-amber);
+  font-size: clamp(13px, 1.8vw, 20px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
 }
-.actions {
+
+.hero h2 {
+  margin: 8px 0 26px;
+  font-size: clamp(25px, 3.6vw, 43px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+}
+
+.hero-image {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  width: 48%;
+  height: 100%;
+}
+
+.directory {
+  margin-top: 32px;
+  scroll-margin-top: 86px;
+}
+
+.filters,
+.shop-title,
+.shop-foot,
+.rating,
+.shop-status {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filters {
   gap: 8px;
-  justify-content: flex-end;
+  flex-wrap: wrap;
 }
-.state {
-  padding: 34px;
-  text-align: center;
-  color: var(--app-muted);
-  background: #fff;
-  border-radius: var(--app-radius);
+
+.filters button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-secondary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
-.error {
-  color: #f56c6c;
+
+.filters button[aria-pressed='true'] {
+  background: var(--bg-espresso);
+  color: var(--on-espresso);
 }
+
 .shop-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 20px;
 }
+
 .shop-card {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 20px;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  transition: transform 230ms var(--ease-out);
+}
+
+.shop-card.enterable {
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
 }
-.shop-card:hover {
-  transform: translateY(-2px);
+
+@media (hover: hover) {
+  .shop-card.enterable:hover {
+    transform: translateY(-3px);
+  }
 }
+
 .shop-cover {
-  aspect-ratio: 16 / 9;
-  height: auto;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #fff0bd, #fff8e4);
-  color: #d99500;
+  position: relative;
   display: grid;
   place-items: center;
-  font-weight: 700;
+  height: 176px;
   overflow: hidden;
+  border-radius: 14px;
+  background: var(--bg-subtle);
 }
+
 .shop-cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.shop-info {
-  padding-top: 12px;
-}
-.shop-title {
+
+.shop-mark {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
   align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  width: 96px;
+  height: 96px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--ink-secondary);
 }
+
+.shop-mark span {
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.shop-status {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(10px);
+  background: rgba(250, 247, 242, 0.9);
+  color: var(--ink-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.shop-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.shop-status.open {
+  color: var(--status-sage);
+}
+
+.shop-info {
+  padding: 15px 3px 1px;
+}
+
+.shop-title,
+.shop-foot {
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .shop-title h2 {
-  margin: 0;
   font-size: 18px;
-  color: var(--app-text);
+  font-weight: 600;
 }
-.status {
-  flex-shrink: 0;
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 999px;
+
+.rating {
+  flex: none;
+  gap: 4px;
+  padding: 4px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-amber-soft);
+  color: var(--ink-secondary);
+  font-size: 11px;
 }
-.open {
-  background: #eaf8ef;
-  color: #0f9860;
+
+.rating svg {
+  color: var(--accent-amber-hover);
 }
-.rest {
-  background: #f4f4f5;
-  color: #909399;
+
+.shop-info .meta {
+  margin-top: 5px;
 }
-.desc {
-  min-height: 22px;
-  color: var(--app-text);
+
+.shop-foot {
+  margin-top: 14px;
 }
-.meta {
-  margin: 6px 0;
-  color: var(--app-muted);
-  font-size: 13px;
+
+.shop-foot .desc {
+  color: var(--ink-secondary);
 }
-@media (max-width: 700px) {
-  .page {
-    min-width: 0;
+
+.shop-contact {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.load-error,
+.load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px;
+}
+
+.load-error {
+  color: var(--status-clay);
+}
+
+.state .action {
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .hero {
+    min-height: 190px;
+    padding: 22px 18px;
   }
-  .header {
-    display: block;
+
+  .hero-copy {
+    max-width: 68%;
+    padding-left: 0;
   }
-  .actions {
-    justify-content: flex-start;
-    margin-top: 12px;
+
+  .hero-image {
+    right: -12%;
+    width: 45%;
   }
-  .shop-grid {
-    grid-template-columns: 1fr;
+
+  .hero-kicker {
+    max-width: 180px;
+    font-size: 12px;
+  }
+
+  .hero h2 {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-card {
+    transition: none;
   }
 }
 </style>

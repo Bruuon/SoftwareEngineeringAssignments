@@ -1,27 +1,42 @@
 <template>
-  <div>
+  <div class="workspace-page">
+    <header class="workspace-heading">
+      <div>
+        <p class="eyebrow">Merchant studio</p>
+        <h1>店铺红包</h1>
+      </div>
+    </header>
     <div class="toolbar">
       <div class="left">
-        <el-select v-model="shopId" placeholder="请选择店铺" style="width: 220px;" @change="loadTemplates">
+        <el-select
+          v-model="shopId"
+          placeholder="请选择店铺"
+          class="shop-select"
+          @change="loadTemplates"
+        >
           <el-option v-for="s in shops" :key="s.id" :label="s.shopName" :value="s.id" />
         </el-select>
-        <span class="hint">店铺专属券只在本店可领、可用；平台券由管理员配置</span>
+        <span class="hint">店铺红包限本店领取和使用</span>
       </div>
       <div class="actions">
-        <el-button type="warning" :disabled="!shopId" @click="openDialog">+ 新建店铺红包</el-button>
+        <el-button type="primary" :disabled="!shopId" @click="openDialog">
+          <AppIcon name="plus" :size="16" />新建店铺红包
+        </el-button>
       </div>
     </div>
 
     <div v-if="!loadingShops && shops.length === 0" class="empty">请先创建店铺</div>
 
-    <el-table v-else :data="templates" style="margin-top: 16px;" border v-loading="loading">
-      <el-table-column prop="name" label="名称" />
+    <WorkspaceTable v-else :data="templates" v-loading="loading">
+      <el-table-column prop="name" label="名称" min-width="160" />
       <el-table-column label="类型" width="110">
         <template #default="{ row }">{{ typeText(row.type) }}</template>
       </el-table-column>
       <el-table-column label="面额 / 门槛（元）" width="160">
         <template #default="{ row }">
-          <span v-if="row.type === 3">{{ row.discountRate }} 折，封顶 {{ fenToYuan(row.maxDiscount) }}</span>
+          <span v-if="row.type === 3"
+            >{{ row.discountRate }} 折，封顶 {{ fenToYuan(row.maxDiscount) }}</span
+          >
           <span v-else>{{ fenToYuan(row.faceValue) }} / {{ fenToYuan(row.threshold) }}</span>
         </template>
       </el-table-column>
@@ -35,12 +50,23 @@
       </el-table-column>
       <el-table-column label="操作" width="200">
         <template #default="{ row }">
-          <el-button link type="success" v-if="row.status === 0 || row.status === 2" @click="changeStatus(row, 1)">上线</el-button>
-          <el-button link type="warning" v-if="row.status === 1" @click="changeStatus(row, 2)">暂停</el-button>
-          <el-button link type="danger" v-if="row.status !== 3" @click="changeStatus(row, 3)">结束</el-button>
+          <div class="row-actions">
+            <MomentsInkSwitch
+              v-if="[0, 1, 2].includes(row.status)"
+              as-button
+              :model-value="row.status === 1"
+              :aria-label="row.name + '上线状态'"
+              @change="changeStatus(row, $event ? 1 : 2)"
+            >
+              {{ row.status === 1 ? '暂停' : '上线' }}
+            </MomentsInkSwitch>
+            <el-button v-if="row.status !== 3" link type="danger" @click="changeStatus(row, 3)">
+              结束
+            </el-button>
+          </div>
         </template>
       </el-table-column>
-    </el-table>
+    </WorkspaceTable>
 
     <el-dialog v-model="dialogVisible" title="新建店铺红包" width="520px">
       <el-form :model="form" label-width="120px">
@@ -86,6 +112,9 @@
 </template>
 
 <script setup>
+import WorkspaceTable from '@/components/ui/WorkspaceTable.vue'
+import MomentsInkSwitch from '@/components/moments/MomentsInkSwitch.vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getMerchantShopList } from '@/api/shop'
@@ -114,7 +143,8 @@ const emptyForm = () => ({
 })
 const form = reactive(emptyForm())
 
-const typeText = (type) => ({ 1: '无门槛券', 2: '满减券', 3: '折扣券', 5: '免配送费券' }[type] || '未知')
+const typeText = (type) =>
+  ({ 1: '无门槛券', 2: '满减券', 3: '折扣券', 5: '免配送费券' })[type] || '未知'
 const statusText = (s) => ['草稿', '生效中', '已暂停', '已结束'][s] ?? '未知'
 const statusTagType = (s) => ['info', 'success', 'warning', 'danger'][s] ?? 'info'
 
@@ -134,7 +164,9 @@ const loadShops = async () => {
 }
 
 const loadTemplates = async () => {
-  if (!shopId.value) return
+  if (!shopId.value) {
+    return
+  }
   loading.value = true
   try {
     templates.value = (await getCouponTemplates(null, shopId.value)) || []
@@ -151,10 +183,16 @@ const openDialog = () => {
 }
 
 const handleSubmit = async () => {
-  if (!form.name.trim()) return ElMessage.warning('请输入名称')
+  if (!form.name.trim()) {
+    return ElMessage.warning('请输入名称')
+  }
   const payload = { ...form, shopId: shopId.value, inflatable: false }
-  if (form.type === 3 || form.type === 5) payload.faceValue = 0
-  if (form.type === 1) payload.threshold = 0
+  if (form.type === 3 || form.type === 5) {
+    payload.faceValue = 0
+  }
+  if (form.type === 1) {
+    payload.threshold = 0
+  }
   if (form.type !== 3) {
     delete payload.discountRate
     delete payload.maxDiscount
@@ -170,7 +208,9 @@ const handleSubmit = async () => {
 }
 
 const changeStatus = async (row, status) => {
-  if (status === 3) await ElMessageBox.confirm('结束后不可恢复，已发出的券不受影响，确定？', '提示')
+  if (status === 3) {
+    await ElMessageBox.confirm('结束后不可恢复，已发出的券不受影响，确定？', '提示')
+  }
   try {
     await changeTemplateStatus(row.id, status)
     ElMessage.success(['', '已上线', '已暂停', '已结束'][status])
@@ -183,17 +223,4 @@ const changeStatus = async (row, status) => {
 onMounted(loadShops)
 </script>
 
-<style scoped>
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #fff;
-  padding: 16px;
-  border-radius: 8px;
-}
-.left { display: flex; align-items: center; gap: 12px; }
-.hint { color: #909399; font-size: 13px; }
-.actions { display: flex; align-items: center; gap: 8px; }
-.empty { margin-top: 16px; padding: 32px; text-align: center; color: #909399; background: #fff; border-radius: 8px; }
-</style>
+<style src="../../assets/workspace-pages.css"></style>

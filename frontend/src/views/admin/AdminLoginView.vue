@@ -1,186 +1,83 @@
 <template>
-  <div class="login-page">
-    <div class="banner">
-      <div class="banner-overlay"></div>
-    </div>
-
-    <div class="form-side">
-      <div class="form-inner">
-        <div class="logo">
-          <span class="logo-icon">🛡️</span>
-          <span class="logo-text">管理端登录</span>
-        </div>
-
-        <el-form :model="form" label-width="0" class="login-form">
-          <el-form-item>
-            <el-input
-              v-model="form.account"
-              placeholder="管理员账号"
-              size="large"
-            >
-              <template #prefix>
-                <el-icon><User /></el-icon>
-              </template>
-            </el-input>
-          </el-form-item>
-
-          <el-form-item>
-            <el-input
-              v-model="form.password"
-              type="password"
-              placeholder="密码"
-              size="large"
-              show-password
-              @keyup.enter="handleLogin"
-            >
-              <template #prefix>
-                <el-icon><Lock /></el-icon>
-              </template>
-            </el-input>
-          </el-form-item>
-
-          <el-button
-            class="login-btn"
-            :loading="loading"
-            @click="handleLogin"
-          >
-            登录
-          </el-button>
-        </el-form>
-
-        <div class="links">
-          <router-link to="/login">返回普通登录</router-link>
-        </div>
-      </div>
-    </div>
-  </div>
+  <AuthCard eyebrow="PLATFORM ADMIN" title="管理端登录">
+    <MomentsLeafTabs
+      model-value="ADMIN"
+      :options="roles"
+      aria-label="登录身份"
+      @change="openLogin"
+    />
+    <el-form :model="form" label-position="top" @submit.prevent="handleLogin">
+      <el-form-item label="管理员账号" for="account">
+        <el-input
+          id="account"
+          v-model="form.account"
+          name="account"
+          autocomplete="username"
+          placeholder="管理员账号"
+        />
+      </el-form-item>
+      <el-form-item label="密码" for="password">
+        <MomentsPasswordInput
+          id="password"
+          v-model="form.password"
+          name="password"
+          autocomplete="current-password"
+          placeholder="请输入密码"
+        />
+      </el-form-item>
+      <el-button class="auth-submit" type="primary" native-type="submit" :loading="loading">
+        登录
+      </el-button>
+    </el-form>
+    <template #links><RouterLink to="/login">返回普通登录</RouterLink></template>
+  </AuthCard>
 </template>
 
 <script setup>
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { User, Lock } from '@element-plus/icons-vue'
-import request from '@/utils/request'
+import { login } from '@/api/auth'
+import MomentsLeafTabs from '@/components/moments/MomentsLeafTabs.vue'
+import MomentsPasswordInput from '@/components/moments/MomentsPasswordInput.vue'
+import AuthCard from '@/components/ui/AuthCard.vue'
 
+const roles = [
+  { label: '顾客', value: 'CUSTOMER' },
+  { label: '商家', value: 'MERCHANT' },
+  { label: '管理员', value: 'ADMIN' },
+]
 const router = useRouter()
 const loading = ref(false)
+const form = reactive({ account: '', password: '' })
 
-const form = reactive({
-  account: '',
-  password: ''
-})
+function openLogin(role) {
+  if (role !== 'ADMIN') {
+    router.push({ path: '/login', query: { role } })
+  }
+}
 
-const handleLogin = async () => {
-  if (!form.account.trim()) return ElMessage.warning('请输入账号')
-  if (!form.password) return ElMessage.warning('请输入密码')
+async function handleLogin() {
+  if (loading.value) {
+    return
+  }
+  if (!form.account.trim()) {
+    return ElMessage.warning('请输入账号')
+  }
+  if (!form.password) {
+    return ElMessage.warning('请输入密码')
+  }
 
   loading.value = true
   try {
-    const user = await request.post('/auth/login', {
-      role: 'ADMIN',
-      account: form.account,
-      password: form.password
-    })
+    const user = await login({ role: 'ADMIN', ...form })
     sessionStorage.setItem('loginUser', JSON.stringify(user))
     ElMessage.success('登录成功')
     router.push('/admin')
-  } catch (e) {
-    ElMessage.error(e.message || '登录失败')
+  } catch (error) {
+    ElMessage.error(error.message || '登录失败')
   } finally {
     loading.value = false
   }
 }
 </script>
-
-<style scoped>
-.login-page {
-  display: flex;
-  min-height: 100vh;
-  background: #f5f5f5;
-}
-.banner {
-  flex: 6;
-  background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600');
-  background-size: cover;
-  background-position: center;
-  position: relative;
-}
-.banner-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.35);
-}
-.form-side {
-  flex: 4;
-  min-width: 480px;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.form-inner {
-  width: 400px;
-}
-.logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 48px;
-}
-.logo-icon {
-  font-size: 40px;
-}
-.logo-text {
-  font-size: 26px;
-  font-weight: bold;
-  color: #2b2f3a;
-}
-.login-form :deep(.el-form-item) {
-  margin-bottom: 22px;
-}
-.login-form :deep(.el-input__wrapper) {
-  border-radius: 8px;
-  padding: 6px 14px;
-  box-shadow: 0 0 0 1px #e8e8e8 inset;
-}
-.login-form :deep(.el-input__wrapper.is-focus) {
-  box-shadow: 0 0 0 1px #ffc200 inset;
-}
-.login-btn {
-  width: 100%;
-  height: 48px;
-  background: #ffc200;
-  color: #2b2f3a;
-  font-size: 16px;
-  font-weight: bold;
-  border: none;
-  border-radius: 24px;
-  margin-top: 8px;
-}
-.login-btn:hover {
-  background: #ffd633;
-}
-.links {
-  margin-top: 24px;
-  text-align: center;
-  font-size: 13px;
-}
-.links a {
-  color: #909399;
-  text-decoration: none;
-}
-.links a:hover {
-  color: #ffc200;
-}
-@media (max-width: 900px) {
-  .banner {
-    display: none;
-  }
-  .form-side {
-    flex: 1;
-    min-width: auto;
-  }
-}
-</style>

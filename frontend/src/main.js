@@ -1,13 +1,56 @@
 import { createApp } from 'vue'
-import ElementPlus from 'element-plus'
+import {
+  ElButton,
+  ElCard,
+  ElDialog,
+  ElEmpty,
+  ElForm,
+  ElFormItem,
+  ElInput,
+  ElInputNumber,
+  ElLoading,
+  ElOption,
+  ElPagination,
+  ElRadio,
+  ElRadioGroup,
+  ElSelect,
+  ElTabPane,
+  ElTable,
+  ElTableColumn,
+  ElTabs,
+  ElTag,
+  ElUpload,
+} from 'element-plus'
 import 'element-plus/dist/index.css'
-import zhCn from 'element-plus/es/locale/lang/zh-cn'
-
 import App from './App.vue'
 import router from './router'
 import '@/assets/global.css'
 
-createApp(App)
-  .use(router)
-  .use(ElementPlus, { locale: zhCn })
-  .mount('#app')
+const app = createApp(App)
+const controls = [
+  ElButton,
+  ElCard,
+  ElDialog,
+  ElEmpty,
+  ElForm,
+  ElFormItem,
+  ElInput,
+  ElInputNumber,
+  ElOption,
+  ElPagination,
+  ElRadio,
+  ElRadioGroup,
+  ElSelect,
+  ElTabPane,
+  ElTable,
+  ElTableColumn,
+  ElTabs,
+  ElTag,
+  ElUpload,
+]
+
+for (const control of controls) {
+  app.component(control.name, control)
+}
+
+app.use(ElLoading).use(router).mount('#app')

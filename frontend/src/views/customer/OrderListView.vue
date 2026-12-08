@@ -1,37 +1,56 @@
 <template>
-  <div class="page">
+  <div class="customer-page">
     <div class="header">
       <div>
+        <span class="eyebrow">ORDER HISTORY</span>
         <h1>我的订单</h1>
-        <p>查看历史订单和配送信息</p>
       </div>
-      <el-button @click="$router.back()">返回</el-button>
+      <button type="button" class="action" @click="$router.back()">
+        <AppIcon name="arrow-left" :size="15" /> 返回
+      </button>
     </div>
-
+    <MomentsLeafTabs
+      v-model="activeStatus"
+      class="order-filters"
+      :options="statusOptions"
+      aria-label="订单状态"
+      @change="loadOrders"
+    />
     <div v-if="loading" class="state">加载中</div>
     <div v-else-if="errorMessage" class="state error">{{ errorMessage }}</div>
-    <el-empty v-else-if="orders.length === 0" description="暂无订单" />
-
+    <el-empty v-else-if="orders.length === 0" description="暂无订单">
+      <template #image><AppIcon name="orders" :size="30" /></template>
+    </el-empty>
     <div v-else class="order-list">
-      <el-card v-for="order in orders" :key="order.id" class="order-card">
+      <article v-for="order in orders" :key="order.id" class="panel order-card">
         <div class="order-main">
-          <div>
-            <div class="title-row">
-              <strong>{{ order.orderNo }}</strong>
-              <span class="status">{{ statusText(order) }}</span>
-            </div>
-            <p>{{ order.shopName }}</p>
-            <p class="meta">收货人：{{ order.consignee }}</p>
-            <p class="meta">创建时间：{{ order.createdAt }}</p>
+          <div class="title-row">
+            <h2>{{ order.shopName }}</h2>
+            <span class="pill-tag" :data-status="order.status">{{ statusText(order) }}</span>
           </div>
-          <div class="order-side">
-            <span>{{ order.paymentMethod === 2 ? '钱包支付' : '第三方直接支付' }}</span>
-            <el-button v-if="order.status === 3" :disabled="confirming" @click="receive(order.id)">确认收货</el-button>
-            <strong>￥{{ formatMoney(order.payableAmount ?? order.amount) }}</strong>
-            <el-button type="primary" @click="goDetail(order.id)">详情</el-button>
+          <p class="meta">收货人 {{ order.consignee }} · {{ order.createdAt }}</p>
+          <div class="order-no meta">
+            {{ order.orderNo }}
+            <MomentsCopyButton v-if="order.orderNo" :text="order.orderNo" />
           </div>
         </div>
-      </el-card>
+        <div class="order-side">
+          <strong class="numeric">￥{{ formatMoney(order.payableAmount ?? order.amount) }}</strong>
+          <span class="meta">{{ order.paymentMethod === 2 ? '钱包支付' : '第三方直接支付' }}</span>
+          <div class="order-actions">
+            <button
+              v-if="order.status === 3"
+              type="button"
+              class="action primary"
+              :disabled="confirming"
+              @click="receive(order.id)"
+            >
+              确认收货
+            </button>
+            <button type="button" class="action" @click="goDetail(order.id)">详情</button>
+          </div>
+        </div>
+      </article>
     </div>
   </div>
 </template>
@@ -43,22 +62,47 @@ import { useRouter } from 'vue-router'
 import { confirmOrder, getOrders } from '../../api/order'
 import { getOrderStatusText } from '../../utils/orderStatus'
 
+import AppIcon from '../../components/ui/AppIcon.vue'
+import MomentsCopyButton from '../../components/moments/MomentsCopyButton.vue'
+import MomentsLeafTabs from '../../components/moments/MomentsLeafTabs.vue'
+import './customer.css'
+
+const activeStatus = ref('all')
+const statusOptions = [
+  { value: 'all', label: '全部' },
+  ...[2, 3, 4, 5].map((value) => ({ value, label: getOrderStatusText(value) })),
+]
+let latestRequest = 0
+
 const router = useRouter()
 const loading = ref(false)
 const errorMessage = ref('')
 const orders = ref([])
 
 const loadOrders = async () => {
+  const request = ++latestRequest
   loading.value = true
   errorMessage.value = ''
   try {
-    const page = await getOrders({ page: 1, pageSize: 10 })
+    const params = { page: 1, pageSize: 10 }
+    if (activeStatus.value !== 'all') {
+      params.status = activeStatus.value
+    }
+    const page = await getOrders(params)
+    if (request !== latestRequest) {
+      return
+    }
     orders.value = page?.records || []
   } catch (error) {
+    if (request !== latestRequest) {
+      return
+    }
     errorMessage.value = error?.message || '订单加载失败'
     orders.value = []
   } finally {
-    loading.value = false
+    if (request === latestRequest) {
+      loading.value = false
+    }
   }
 }
 
@@ -73,7 +117,9 @@ const statusText = (order) => order.statusText || getOrderStatusText(order.statu
 const confirming = ref(false)
 
 async function receive(id) {
-  if (confirming.value) return
+  if (confirming.value) {
+    return
+  }
   confirming.value = true
   try {
     await confirmOrder(id)
@@ -90,82 +136,51 @@ onMounted(loadOrders)
 </script>
 
 <style scoped>
-.page {
-  min-height: 100%;
+.order-filters {
+  max-width: 100%;
+  margin-bottom: 20px;
 }
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  margin: 0 0 22px;
-}
-.header h1 {
-  margin: 0;
-  font-size: 24px;
-}
-.header p {
-  margin: 8px 0 0;
-  color: var(--app-muted);
-}
-.state {
-  padding: 34px;
-  text-align: center;
-  color: var(--app-muted);
-  background: #fff;
-  border-radius: var(--app-radius);
-}
-.error {
-  color: #f56c6c;
-}
-.order-list {
-  display: grid;
-  gap: 16px;
-}
-.order-main {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-.title-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.status {
-  display: inline-flex;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: #fff3cf;
-  color: #c47a00;
-  font-size: 12px;
-  font-weight: 700;
-}
-.meta,
-.order-main p {
-  color: var(--app-muted);
-}
+
+.order-list,
+.order-main,
 .order-side {
   display: grid;
-  gap: 12px;
-  justify-items: end;
-  align-content: center;
+  gap: 8px;
 }
-.order-side strong {
-  color: #e07900;
+
+.order-list {
+  gap: 16px;
+}
+
+.order-card,
+.title-row,
+.order-no,
+.order-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.order-card {
+  justify-content: space-between;
+}
+
+.order-side {
+  justify-items: end;
+}
+
+.order-side > strong {
   font-size: 20px;
 }
-@media (max-width: 700px) {
-  .header {
-    display: block;
+
+@media (max-width: 620px) {
+  .order-card {
+    display: grid;
   }
-  .order-main {
-    display: block;
-  }
+
   .order-side {
     justify-items: start;
-    margin-top: 12px;
   }
 }
 </style>

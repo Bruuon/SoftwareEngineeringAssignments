@@ -1,79 +1,98 @@
 <template>
-  <div class="page">
+  <div class="customer-page">
     <div class="header">
       <div>
+        <span class="eyebrow">ORDER DETAILS</span>
         <h1>订单详情</h1>
-        <p>{{ order?.orderNo || '查看订单明细' }}</p>
       </div>
       <div class="header-actions">
-        <el-button v-if="canCancel" type="danger" plain :disabled="cancelling" @click="handleCancel">取消订单</el-button>
-        <el-button @click="goList">返回订单列表</el-button>
+        <MomentsHoldButton v-if="canCancel" :disabled="cancelling" @confirm="handleCancel">
+          取消订单
+        </MomentsHoldButton>
+        <button type="button" class="action" @click="goList">
+          <AppIcon name="arrow-left" :size="15" /> 返回订单列表
+        </button>
       </div>
     </div>
 
-    <div v-if="cancelError" class="state error">{{ cancelError }}</div>
+    <p v-if="cancelError" class="state error" role="alert">{{ cancelError }}</p>
+    <p v-if="loading" class="state">加载中</p>
+    <p v-else-if="errorMessage" class="state error">{{ errorMessage }}</p>
 
-    <div v-if="loading" class="state">加载中</div>
-    <div v-else-if="errorMessage" class="state error">{{ errorMessage }}</div>
-
-    <div v-else-if="order" class="content">
-      <el-card>
-        <h2>订单信息</h2>
-        <div class="info-grid">
-          <span>订单号</span>
-          <strong>{{ order.orderNo }}</strong>
-          <span>店铺</span>
-          <strong>{{ order.shopName }}</strong>
-          <span>状态</span>
-          <strong>{{ statusText(order) }}</strong>
-          <span>创建时间</span>
-          <strong>{{ order.createdAt }}</strong>
-          <span>备注</span>
-          <strong>{{ order.remark || '无' }}</strong>
-        </div>
-      </el-card>
-
-      <el-card>
-        <h2>收货地址</h2>
-        <p class="address">
-          {{ order.consignee }} {{ order.phone }}
-          {{ order.region }} {{ order.addressDetail }}
-        </p>
-      </el-card>
-
-      <el-card>
-        <h2>商品明细</h2>
-        <div v-for="item in order.details || []" :key="item.id" class="item-row">
-          <div>
-            <strong>{{ item.itemName }}</strong>
-            <p v-if="item.dishFlavor" class="meta">{{ item.dishFlavor }}</p>
+    <div v-else-if="order" class="detail">
+      <div class="information">
+        <section class="panel">
+          <div class="section-head">
+            <h2>{{ order.shopName }}</h2>
+            <span class="pill-tag" :data-status="order.status">{{ statusText(order) }}</span>
           </div>
-          <span>￥{{ formatMoney(item.unitPrice) }}</span>
-          <span>×{{ item.quantity }}</span>
-          <span>￥{{ formatMoney(item.amount) }}</span>
-        </div>
-      </el-card>
+          <dl class="facts">
+            <dt>订单号</dt>
+            <dd class="order-no numeric">
+              {{ order.orderNo }}
+              <MomentsCopyButton v-if="order.orderNo" :text="order.orderNo" />
+            </dd>
+            <dt>创建时间</dt>
+            <dd class="numeric">{{ order.createdAt }}</dd>
+            <dt>备注</dt>
+            <dd>{{ order.remark || '无' }}</dd>
+          </dl>
+        </section>
 
-      <el-card class="amount-card">
-        <div class="amount-row">
-          <span>商品金额</span>
-          <strong>￥{{ formatMoney(order.amount) }}</strong>
+        <section class="panel">
+          <div class="section-head">
+            <h2>收货地址</h2>
+            <AppIcon name="map-pin" :size="18" />
+          </div>
+          <strong>{{ order.consignee }}</strong> <span class="meta">{{ order.phone }}</span>
+          <p class="address">{{ order.region }} {{ order.addressDetail }}</p>
+        </section>
+
+        <section class="panel">
+          <h2>商品明细</h2>
+          <div v-for="item in order.details || []" :key="item.id" class="line-item">
+            <div>
+              <strong>{{ item.itemName }}</strong>
+              <p class="meta">
+                ￥{{ formatMoney(item.unitPrice)
+                }}<template v-if="item.dishFlavor"> · {{ item.dishFlavor }}</template>
+              </p>
+            </div>
+            <span class="meta">×{{ item.quantity }}</span>
+            <strong class="numeric">￥{{ formatMoney(item.amount) }}</strong>
+          </div>
+        </section>
+      </div>
+
+      <aside class="panel receipt">
+        <h2>支付明细</h2>
+        <div class="bill-row">
+          <span>商品金额</span><span>￥{{ formatMoney(order.amount) }}</span>
         </div>
-        <div class="amount-row">
-          <span>优惠金额</span>
-          <strong>￥{{ formatMoney(order.discountAmount) }}</strong>
+        <div class="bill-row">
+          <span>优惠金额</span><span>￥{{ formatMoney(order.discountAmount) }}</span>
         </div>
-        <div class="amount-row">
-          <span>配送费</span>
-          <strong>￥{{ formatMoney(order.deliveryFee) }}</strong>
+        <div class="bill-row">
+          <span>配送费</span><span>￥{{ formatMoney(order.deliveryFee) }}</span>
         </div>
-        <span>{{ order.paymentMethod === 2 ? '钱包支付' : '第三方直接支付' }}</span>
-            <el-button v-if="order.status === 3" :disabled="confirming" @click="receive(order.id)">确认收货</el-button>
-        <div class="amount-row payable">
-          <span>实付金额</span>
-          <strong>￥{{ formatMoney(order.payableAmount ?? order.amount) }}</strong>
+        <div class="bill-row">
+          <span>支付方式</span
+          ><span>{{ order.paymentMethod === 2 ? '钱包支付' : '第三方直接支付' }}</span>
         </div>
-      </el-card>
+        <div class="bill-row bill-total">
+          <span>实付金额</span
+          ><strong>￥{{ formatMoney(order.payableAmount ?? order.amount) }}</strong>
+        </div>
+        <button
+          v-if="order.status === 3"
+          type="button"
+          class="action primary receive"
+          :disabled="confirming"
+          @click="receive(order.id)"
+        >
+          确认收货
+        </button>
+      </aside>
     </div>
   </div>
 </template>
@@ -84,6 +103,11 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { confirmOrder, cancelOrder, getOrderDetail } from '../../api/order'
 import { getOrderStatusText } from '../../utils/orderStatus'
+
+import AppIcon from '../../components/ui/AppIcon.vue'
+import MomentsCopyButton from '../../components/moments/MomentsCopyButton.vue'
+import MomentsHoldButton from '../../components/moments/MomentsHoldButton.vue'
+import './customer.css'
 
 const route = useRoute()
 const router = useRouter()
@@ -143,7 +167,9 @@ const statusText = (order) => order.statusText || getOrderStatusText(order.statu
 const confirming = ref(false)
 
 async function receive(id) {
-  if (confirming.value) return
+  if (confirming.value) {
+    return
+  }
   confirming.value = true
   try {
     await confirmOrder(id)
@@ -160,98 +186,65 @@ onMounted(loadOrder)
 </script>
 
 <style scoped>
-.page {
-  min-height: 100%;
-}
-.header,
-.content {
-  margin: 0 0 22px;
-}
-.header {
+.header-actions,
+.order-no {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.header-actions {
-  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
-.header h1 {
+
+.detail,
+.information {
+  display: grid;
+  align-items: start;
+  gap: 20px;
+}
+
+.detail {
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 16px;
   margin: 0;
-  font-size: 24px;
+  font-size: 14px;
 }
-.header p {
-  margin: 8px 0 0;
-  color: var(--app-muted);
+
+.facts dt {
+  align-self: center;
+  color: var(--ink-muted);
 }
-.content {
-  display: grid;
-  gap: 16px;
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
-h2 {
-  margin: 0 0 16px;
-  font-size: 18px;
-}
-.state {
-  padding: 34px;
-  text-align: center;
-  color: var(--app-muted);
-  background: #fff;
-  border-radius: var(--app-radius);
-}
-.error {
-  color: #f56c6c;
-}
-.info-grid {
-  display: grid;
-  grid-template-columns: 120px 1fr;
-  gap: 12px;
-}
-.info-grid span,
-.meta {
-  color: var(--app-muted);
-}
+
 .address {
-  margin: 0;
-  color: #303133;
+  margin-top: 6px;
+  color: var(--ink-secondary);
 }
-.item-row {
-  display: grid;
-  grid-template-columns: 1fr 90px 60px 90px;
-  gap: 10px;
-  padding: 12px 0;
-  border-top: 1px solid #ebeef5;
-  align-items: center;
+
+.receipt {
+  position: sticky;
+  top: 86px;
 }
-.meta {
-  margin: 6px 0 0;
-  font-size: 13px;
-}
-.amount-card {
-  max-width: 420px;
-  justify-self: end;
+
+.receive {
   width: 100%;
+  margin-top: 16px;
 }
-.amount-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 0;
-}
-.payable strong {
-  color: #e07900;
-  font-size: 20px;
-}
+
 @media (max-width: 760px) {
-  .header {
-    display: block;
+  .detail {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .item-row,
-  .info-grid {
-    grid-template-columns: 1fr;
-  }
-  .amount-card {
-    justify-self: stretch;
+
+  .receipt {
+    position: static;
   }
 }
 </style>

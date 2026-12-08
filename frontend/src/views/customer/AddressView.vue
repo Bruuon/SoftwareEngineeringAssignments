@@ -1,9 +1,9 @@
 <template>
-  <div class="page">
+  <div class="customer-page">
     <div class="header">
       <div>
+        <span class="eyebrow">ADDRESS BOOK</span>
         <h1>收货地址</h1>
-        <p>管理下单时使用的收货信息</p>
       </div>
       <el-button @click="$router.back()">返回</el-button>
     </div>
@@ -11,39 +11,48 @@
     <div class="content">
       <el-card class="form-card">
         <h2>新增地址</h2>
-        <el-form @submit.prevent>
-          <el-form-item>
+        <el-form label-position="top" @submit.prevent="handleCreate">
+          <el-form-item label="收货人">
             <el-input v-model="form.consignee" placeholder="收货人" />
           </el-form-item>
-          <el-form-item>
+          <el-form-item label="手机号">
             <el-input v-model="form.phone" placeholder="请输入 11 位手机号" />
           </el-form-item>
-          <el-form-item>
+          <el-form-item label="所在地区">
             <el-input v-model="form.region" placeholder="所在地区" />
           </el-form-item>
-          <el-form-item>
+          <el-form-item label="详细地址">
             <el-input v-model="form.addressDetail" placeholder="详细地址" />
           </el-form-item>
-          <el-form-item>
+          <el-form-item label="标签">
             <el-input v-model="form.label" placeholder="标签" />
           </el-form-item>
           <el-form-item>
-            <el-checkbox v-model="form.isDefault">设为默认地址</el-checkbox>
+            <MomentsInkSwitch v-model="form.isDefault" aria-label="设为默认地址">
+              设为默认地址
+            </MomentsInkSwitch>
           </el-form-item>
           <div v-if="validationMessages.length" class="validation">
             <p v-for="message in validationMessages" :key="message">{{ message }}</p>
           </div>
           <div v-if="actionError" class="state error">{{ actionError }}</div>
-          <el-button type="primary" :disabled="saving" @click="handleCreate">
+          <button
+            type="submit"
+            class="action primary"
+            :disabled="saving"
+            @click.prevent="handleCreate"
+          >
             保存地址
-          </el-button>
+          </button>
         </el-form>
       </el-card>
 
       <section class="list">
         <div v-if="loading" class="state">加载中</div>
         <div v-else-if="errorMessage" class="state error">{{ errorMessage }}</div>
-        <el-empty v-else-if="addresses.length === 0" description="暂无地址" />
+        <el-empty v-else-if="addresses.length === 0" description="暂无地址">
+          <template #image><AppIcon name="map-pin" :size="30" /></template>
+        </el-empty>
 
         <el-card v-for="address in addresses" v-else :key="address.id" class="address-card">
           <div class="address-main">
@@ -57,13 +66,15 @@
               <p>{{ address.region }} {{ address.addressDetail }}</p>
             </div>
             <div class="address-actions">
-              <el-button
+              <MomentsInkSwitch
                 v-if="!isDefault(address)"
-                type="primary"
-                @click="handleSetDefault(address.id)"
+                as-button
+                :model-value="false"
+                :disabled="operating"
+                :aria-label="`将 ${address.consignee} 的地址设为默认`"
+                @change="handleSetDefault(address.id)"
+                >设为默认</MomentsInkSwitch
               >
-                设为默认
-              </el-button>
               <el-button v-if="!isDefault(address)" type="danger" @click="handleDelete(address.id)">
                 删除
               </el-button>
@@ -76,13 +87,12 @@
 </template>
 
 <script setup>
+import AppIcon from '../../components/ui/AppIcon.vue'
 import { onMounted, reactive, ref } from 'vue'
-import {
-  createAddress,
-  deleteAddress,
-  getAddresses,
-  setDefaultAddress,
-} from '../../api/address'
+import { createAddress, deleteAddress, getAddresses, setDefaultAddress } from '../../api/address'
+
+import MomentsInkSwitch from '../../components/moments/MomentsInkSwitch.vue'
+import './customer.css'
 
 const loading = ref(false)
 const saving = ref(false)
@@ -105,7 +115,7 @@ const loadAddresses = async () => {
   loading.value = true
   errorMessage.value = ''
   try {
-    addresses.value = await getAddresses() || []
+    addresses.value = (await getAddresses()) || []
   } catch (error) {
     errorMessage.value = error?.message || '地址加载失败'
     addresses.value = []
@@ -127,21 +137,29 @@ const resetForm = () => {
 
 const validateForm = () => {
   const messages = []
-  if (!form.consignee.trim()) messages.push('请填写收货人')
+  if (!form.consignee.trim()) {
+    messages.push('请填写收货人')
+  }
   if (!form.phone.trim()) {
     messages.push('请填写手机号')
   } else if (!/^1[3-9]\d{9}$/.test(form.phone.trim())) {
     messages.push('请输入 11 位手机号')
   }
-  if (!form.addressDetail.trim()) messages.push('请填写详细地址')
+  if (!form.addressDetail.trim()) {
+    messages.push('请填写详细地址')
+  }
   validationMessages.value = messages
   return messages.length === 0
 }
 
 const handleCreate = async () => {
   actionError.value = ''
-  if (saving.value) return
-  if (!validateForm()) return
+  if (saving.value) {
+    return
+  }
+  if (!validateForm()) {
+    return
+  }
 
   saving.value = true
   try {
@@ -164,7 +182,9 @@ const handleCreate = async () => {
 
 const handleSetDefault = async (id) => {
   actionError.value = ''
-  if (operating.value) return
+  if (operating.value) {
+    return
+  }
   operating.value = true
   try {
     await setDefaultAddress(id)
@@ -178,7 +198,9 @@ const handleSetDefault = async (id) => {
 
 const handleDelete = async (id) => {
   actionError.value = ''
-  if (operating.value) return
+  if (operating.value) {
+    return
+  }
   operating.value = true
   try {
     await deleteAddress(id)
@@ -194,103 +216,67 @@ onMounted(loadAddresses)
 </script>
 
 <style scoped>
-.page {
-  min-height: 100%;
-}
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  margin: 0 0 22px;
-}
-.header h1 {
-  margin: 0;
-  font-size: 24px;
-}
-.header p {
-  margin: 8px 0 0;
-  color: var(--app-muted);
-}
 .content {
   display: grid;
-  grid-template-columns: 360px 1fr;
-  gap: 18px;
+  align-items: start;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
+  gap: 20px;
 }
+
 .form-card h2 {
-  margin: 0 0 16px;
-  font-size: 18px;
+  margin-bottom: 18px;
 }
+
 .list {
   display: grid;
-  align-content: flex-start;
   gap: 16px;
 }
-.state {
-  padding: 34px;
-  text-align: center;
-  color: var(--app-muted);
-  background: #fff;
-  border-radius: var(--app-radius);
-}
-.error,
+
 .validation {
-  color: #f56c6c;
+  margin-bottom: 14px;
+  color: var(--status-clay);
 }
-.validation p {
-  margin: 4px 0;
-}
-.address-main {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-.title-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.address-main p {
-  margin: 10px 0 0;
-  color: var(--app-muted);
-}
-.tag,
-.default-tag {
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-.tag {
-  background: #fff3cf;
-  color: #c47a00;
-}
-.default-tag {
-  background: #eaf8ef;
-  color: #0f9860;
-}
+
+.title-row,
 .address-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  align-content: flex-start;
 }
-@media (max-width: 820px) {
-  .header {
-    display: block;
-  }
 
-  .content,
-  .address-main {
-    display: block;
-  }
-  .form-card {
-    margin-bottom: 16px;
-  }
-  .address-actions {
-    justify-content: flex-start;
-    margin-top: 12px;
+.title-row span {
+  color: var(--ink-secondary);
+  font-size: 13px;
+}
+
+.address-main p {
+  margin: 8px 0;
+  color: var(--ink-secondary);
+}
+
+.tag,
+.default-tag {
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+}
+
+.title-row .default-tag {
+  background: var(--status-sage-bg);
+  color: var(--status-sage);
+}
+
+.address-actions:not(:empty) {
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-hairline);
+  justify-content: space-between;
+}
+
+@media (max-width: 760px) {
+  .content {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

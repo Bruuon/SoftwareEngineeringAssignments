@@ -1,136 +1,156 @@
 <template>
-  <div class="page">
+  <div class="customer-page">
     <div class="header">
       <div>
+        <span class="eyebrow">CHECKOUT</span>
         <h1>确认订单</h1>
-        <p>确认收货地址和本店铺购物车商品</p>
       </div>
-      <el-button @click="router.push('/customer/cart')">返回购物车</el-button>
+      <button type="button" class="action" @click="router.push('/customer/cart')">
+        <AppIcon name="arrow-left" :size="15" /> 返回购物车
+      </button>
     </div>
 
     <div v-if="loading" class="state">加载中</div>
-    <div v-else-if="loadError" class="state error">{{ loadError }}</div>
+    <div v-else-if="loadError" class="state error" role="alert">{{ loadError }}</div>
 
-    <div v-else class="content">
-      <section class="main-column">
-        <el-card>
+    <div v-else class="checkout">
+      <div class="main-column">
+        <section class="panel">
           <div class="section-head">
             <h2>收货地址</h2>
-            <el-button @click="router.push('/customer/address')">地址管理</el-button>
+            <button type="button" class="action" @click="router.push('/customer/address')">
+              地址管理
+            </button>
           </div>
-          <div v-if="addresses.length === 0" class="state error">请选择收货地址</div>
-          <el-radio-group v-else v-model="selectedAddressId" class="address-list">
-            <el-radio
+          <p v-if="!addresses.length" class="error">请选择收货地址</p>
+          <div v-else class="address-list" role="radiogroup" aria-label="选择收货地址">
+            <label
               v-for="address in addresses"
               :key="address.id"
-              :label="address.id"
               class="address-option"
+              :class="{ selected: selectedAddressId === address.id }"
             >
-              <strong>{{ address.consignee }}</strong>
-              <span>{{ address.phone }}</span>
-              <span>{{ address.region }} {{ address.addressDetail }}</span>
-              <span v-if="isDefault(address)" class="default-tag">默认</span>
-            </el-radio>
-          </el-radio-group>
-        </el-card>
+              <input v-model="selectedAddressId" type="radio" name="address" :value="address.id" />
+              <span>
+                <strong>{{ address.consignee }}</strong>
+                <span class="meta"> · {{ address.phone }}</span>
+                <span class="address-line">{{ address.region }} {{ address.addressDetail }}</span>
+              </span>
+              <span v-if="isDefault(address)" class="pill-tag positive">默认</span>
+            </label>
+          </div>
+        </section>
 
-        <el-card>
-          <h2>商品明细</h2>
-          <div v-if="!currentCart" class="state error">购物车不可提交</div>
-          <div v-else>
-            <div class="shop-name">{{ currentCart.shopName }}</div>
+        <section class="panel">
+          <div class="section-head">
+            <h2>商品明细</h2>
+            <span class="meta">{{ currentCart?.shopName }}</span>
+          </div>
+          <p v-if="!currentCart" class="error">购物车不可提交</p>
+          <template v-else>
             <p v-if="!currentCart.orderable" class="error">
               {{ currentCart.unorderableReason || '购物车不可提交' }}
             </p>
-            <div v-for="item in currentCart.items" :key="item.id" class="item-row">
+            <div v-for="item in currentCart.items" :key="item.id" class="line-item">
               <div>
                 <strong>{{ item.itemName }}</strong>
-                <p v-if="item.dishFlavor" class="meta">{{ item.dishFlavor }}</p>
+                <p class="meta">
+                  ￥{{ formatMoney(item.unitPrice)
+                  }}<template v-if="item.dishFlavor"> · {{ item.dishFlavor }}</template>
+                </p>
               </div>
-              <span>￥{{ formatMoney(item.unitPrice) }}</span>
-              <span>×{{ item.quantity }}</span>
-              <span>￥{{ formatMoney(item.amount) }}</span>
+              <span class="meta">×{{ item.quantity }}</span>
+              <strong class="numeric">￥{{ formatMoney(item.amount) }}</strong>
             </div>
-          </div>
-        </el-card>
-      </section>
+          </template>
+          <el-input v-model="remark" aria-label="订单备注" placeholder="订单备注" />
+        </section>
+      </div>
 
-      <el-card class="summary-card">
+      <aside class="panel receipt">
         <h2>订单信息</h2>
-        <el-form @submit.prevent>
-          <el-form-item>
-            <el-input v-model="remark" placeholder="订单备注" />
-          </el-form-item>
-        </el-form>
-        <fieldset class="coupon-block">
-          <legend>支付方式</legend>
-          <label><input v-model="paymentMethod" name="paymentMethod" type="radio" :value="1" />第三方直接支付</label>
-          <label><input v-model="paymentMethod" name="paymentMethod" type="radio" :value="2" />虚拟钱包支付</label>
-          <p v-if="paymentMethod === 2">余额 ￥{{ formatMoney(wallet?.availableBalance) }}，
-            可用透支 ￥{{ formatMoney(wallet?.availableCredit) }}</p>
-          <p v-if="insufficient" class="error">钱包余额不足
-            <button type="button" @click="router.push('/customer/wallet')">去充值</button>
-          </p>
-        </fieldset>
-        <div class="coupon-block">
+        <section>
+          <h3>支付方式</h3>
+          <MomentsPlanPicker
+            v-model="paymentMethod"
+            :options="paymentOptions"
+            name="paymentMethod"
+            aria-label="支付方式"
+          />
+          <div v-if="insufficient" class="balance-error">
+            <span class="error">{{ wallet ? '钱包余额不足' : walletSummary }}</span>
+            <button type="button" class="action" @click="router.push('/customer/wallet')">
+              {{ wallet ? '去充值' : '去钱包' }}
+            </button>
+          </div>
+        </section>
+        <section>
           <h3>红包</h3>
-          <p v-if="couponOptions.length === 0" class="meta">暂无可用红包</p>
-          <div v-else class="coupon-options">
-            <el-radio v-model="couponCode" :label="NO_COUPON" class="coupon-option">不使用红包</el-radio>
-            <el-radio
-              v-for="option in couponOptions"
-              :key="option.code"
-              v-model="couponCode"
-              :label="option.code"
-              :disabled="!option.usable"
-              class="coupon-option"
-            >
-              <strong>{{ option.templateName }}</strong>
+          <p v-if="!couponOptions.length" class="meta">暂无可用红包</p>
+          <div v-else class="coupon-options" role="radiogroup" aria-label="选择红包">
+            <label class="coupon-option">
+              <input v-model="couponCode" name="coupon" type="radio" :value="NO_COUPON" />
+              不使用红包
+            </label>
+            <label v-for="option in couponOptions" :key="option.code" class="coupon-option">
+              <input
+                v-model="couponCode"
+                name="coupon"
+                type="radio"
+                :value="option.code"
+                :disabled="!option.usable"
+              />
+              <span>{{ option.templateName }}</span>
               <span v-if="option.usable" class="ok">
-                {{ option.target === 'DELIVERY' ? '免配送费' : `-￥${formatMoney(option.discount)}` }}
+                {{
+                  option.target === 'DELIVERY' ? '免配送费' : `-￥${formatMoney(option.discount)}`
+                }}
               </span>
               <span v-else class="error">{{ option.reason }}</span>
-            </el-radio>
+            </label>
           </div>
+        </section>
+        <div class="bill-row">
+          <span>商品金额</span><span>￥{{ formatMoney(currentCart?.totalAmount) }}</span>
         </div>
-        <div class="amount-row">
-          <span>商品金额</span>
-          <span>￥{{ formatMoney(currentCart?.totalAmount) }}</span>
+        <div class="bill-row">
+          <span>配送费</span><span>￥{{ formatMoney(currentCart?.deliveryFee) }}</span>
         </div>
-        <div class="amount-row">
-          <span>配送费</span>
-          <span>￥{{ formatMoney(currentCart?.deliveryFee) }}</span>
+        <div v-if="selectedCoupon" class="bill-row">
+          <span>红包优惠</span><span class="ok">-￥{{ formatMoney(selectedCoupon.discount) }}</span>
         </div>
-        <div v-if="selectedCoupon" class="amount-row">
-          <span>红包优惠</span>
-          <span class="ok">-￥{{ formatMoney(selectedCoupon.discount) }}</span>
+        <div class="bill-row bill-total">
+          <span>应付金额</span><strong>￥{{ formatMoney(payableAmount) }}</strong>
         </div>
-        <div class="total">
-          <span>应付金额</span>
-          <strong>￥{{ formatMoney(payableAmount) }}</strong>
-        </div>
-        <div v-if="shortAmount > 0" class="state error">未达起送价，还差 ￥{{ formatMoney(shortAmount) }}</div>
-        <div v-if="submitError" class="state error">{{ submitError }}</div>
-        <el-button
-          type="primary"
+        <p v-if="shortAmount > 0" class="error">
+          未达起送价，还差 ￥{{ formatMoney(shortAmount) }}
+        </p>
+        <p v-if="submitError" class="error" role="alert">{{ submitError }}</p>
+        <button
+          type="button"
+          class="action primary submit"
           :disabled="submitting || !canSubmit"
           @click="handleSubmit"
         >
-          提交订单
-        </el-button>
-      </el-card>
+          提交订单 <AppIcon name="arrow-right" :size="17" />
+        </button>
+      </aside>
     </div>
   </div>
 </template>
 
 <script setup>
-import { getWallet } from '../../api/wallet' 
+import { getWallet } from '../../api/wallet'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getAddresses } from '../../api/address'
 import { getCartItems } from '../../api/cart'
 import { createOrder } from '../../api/order'
 import { getCouponOptions } from '../../api/coupon'
+
+import AppIcon from '../../components/ui/AppIcon.vue'
+import MomentsPlanPicker from '../../components/moments/MomentsPlanPicker.vue'
+import './customer.css'
 
 const route = useRoute()
 const router = useRouter()
@@ -153,31 +173,59 @@ const currentCart = computed(() =>
 )
 
 // 距起送价还差多少，<= 0 表示已达到
-const shortAmount = computed(() =>
-  Number(currentCart.value?.minOrderAmount || 0) - Number(currentCart.value?.totalAmount || 0),
+const shortAmount = computed(
+  () =>
+    Number(currentCart.value?.minOrderAmount || 0) - Number(currentCart.value?.totalAmount || 0),
 )
 
-const selectedCoupon = computed(() =>
-  couponOptions.value.find((option) => option.code === couponCode.value && option.usable) || null,
+const selectedCoupon = computed(
+  () =>
+    couponOptions.value.find((option) => option.code === couponCode.value && option.usable) || null,
 )
 
 // 实付 = 商品 − 红包 + 配送费；免配送费券的 discount 就是配送费本身，公式不变
 const payableAmount = computed(() =>
   Math.max(
     0,
-    Number(currentCart.value?.totalAmount || 0)
-      - Number(selectedCoupon.value?.discount || 0)
-      + Number(currentCart.value?.deliveryFee || 0),
+    Number(currentCart.value?.totalAmount || 0) -
+      Number(selectedCoupon.value?.discount || 0) +
+      Number(currentCart.value?.deliveryFee || 0),
   ),
 )
 
 const paymentMethod = ref(1)
 const wallet = ref(null)
-const insufficient = computed(() => paymentMethod.value === 2 && (!wallet.value ||
-  Number(wallet.value.availableBalance) + Number(wallet.value.availableCredit) < payableAmount.value))
+const walletLoading = ref(true)
+const walletSummary = computed(() => {
+  if (!wallet.value) {
+    return walletLoading.value ? '正在读取钱包余额' : '余额暂不可用'
+  }
+
+  const balance = Number(wallet.value.availableBalance || 0)
+  const credit = Number(wallet.value.availableCredit || 0)
+  return `可用 ￥${formatMoney(balance + credit)} · VIP 透支 ￥${formatMoney(credit)}`
+})
+const paymentOptions = computed(() => [
+  { value: 2, label: '虚拟钱包支付', description: walletSummary.value },
+  { value: 1, label: '第三方直接支付' },
+])
+
+const insufficient = computed(
+  () =>
+    paymentMethod.value === 2 &&
+    (!wallet.value ||
+      Number(wallet.value.availableBalance) + Number(wallet.value.availableCredit) <
+        payableAmount.value),
+)
 
 const canSubmit = computed(() =>
-  Boolean(!insufficient.value && selectedAddressId.value && currentCart.value && currentCart.value.orderable && shortAmount.value <= 0),
+  Boolean(
+    !insufficient.value &&
+    selectedAddressId.value &&
+    currentCart.value &&
+    currentCart.value.orderable &&
+    shortAmount.value <= 0,
+  ),
 )
 
 const isDefault = (address) => address.isDefault === 1 || address.isDefault === true
@@ -222,7 +270,9 @@ const normalizeText = (value) => {
 
 const handleSubmit = async () => {
   submitError.value = ''
-  if (submitting.value || insufficient.value) return
+  if (submitting.value || insufficient.value) {
+    return
+  }
   if (!selectedAddressId.value) {
     submitError.value = '请选择收货地址'
     return
@@ -261,132 +311,103 @@ onMounted(async () => {
     wallet.value = (await getWallet()).balance
   } catch {
     wallet.value = null
+  } finally {
+    walletLoading.value = false
   }
 })
 </script>
 
 <style scoped>
-.page {
-  min-height: 100%;
-}
-.header {
-  margin: 0 0 22px;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-.header h1 {
-  margin: 0;
-  font-size: 24px;
-}
-.header p {
-  margin: 8px 0 0;
-  color: var(--app-muted);
-}
-.content {
+.checkout {
   display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 16px;
-  align-items: flex-start;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.35fr) minmax(330px, 1fr);
+  gap: 20px;
 }
+
 .main-column,
-.address-list {
+.address-list,
+.coupon-options {
   display: grid;
-  gap: 16px;
+  gap: 10px;
 }
-.section-head {
+
+.main-column {
+  gap: 20px;
+}
+
+.address-option,
+.coupon-option,
+.balance-error {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 9px;
 }
-h2 {
-  margin: 0 0 16px;
-  font-size: 18px;
-}
-.section-head h2 {
-  margin: 0;
-}
+
 .address-option {
+  padding: 14px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.address-option.selected {
+  border-color: var(--bg-espresso);
+  background: var(--bg-canvas);
+}
+
+.address-line {
   display: block;
-  line-height: 1.8;
-  white-space: normal;
-}
-.address-option span {
-  margin-left: 10px;
-}
-.shop-name {
-  font-weight: 700;
-  margin-bottom: 12px;
-}
-.item-row {
-  display: grid;
-  grid-template-columns: 1fr 90px 60px 90px;
-  gap: 10px;
-  padding: 12px 0;
-  border-top: 1px solid #ebeef5;
-  align-items: center;
-}
-.meta {
-  margin: 6px 0 0;
-  color: var(--app-muted);
+  margin-top: 3px;
+  color: var(--ink-secondary);
   font-size: 13px;
 }
-.state {
-  padding: 34px;
-  text-align: center;
-  color: var(--app-muted);
-  background: #fff;
-  border-radius: var(--app-radius);
+
+.address-option .pill-tag {
+  flex: none;
+  margin-left: auto;
 }
-.error {
-  color: #f56c6c;
+
+input[type='radio'] {
+  accent-color: var(--bg-espresso);
 }
-.default-tag {
-  display: inline-block;
-  background: #eaf8ef;
-  color: #0f9860;
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-.summary-card {
+
+.receipt {
   position: sticky;
-  top: 16px;
+  top: 86px;
 }
-.amount-row {
-  display: flex;
+
+.receipt section {
+  margin: 20px 0;
+}
+
+.receipt h3 {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+.balance-error {
+  margin-top: 10px;
   justify-content: space-between;
-  color: var(--app-muted);
-  margin-bottom: 8px;
 }
-.coupon-block { margin-bottom: 12px; }
-.coupon-block h3 { margin: 0 0 8px; font-size: 14px; }
-.coupon-options { display: flex; flex-direction: column; gap: 6px; }
-.coupon-option { display: flex; gap: 8px; align-items: center; }
-.ok { color: #0f9860; }
-.error { color: #f56c6c; }
-.total {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 16px 0;
+
+.coupon-option {
+  font-size: 13px;
 }
-.total strong {
-  color: #e07900;
-  font-size: 20px;
+
+.receipt .submit {
+  width: 100%;
+  height: 50px;
+  margin-top: 20px;
 }
-@media (max-width: 860px) {
-  .header,
-  .content {
-    display: block;
+
+@media (max-width: 820px) {
+  .checkout {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .summary-card {
+
+  .receipt {
     position: static;
-    margin-top: 16px;
-  }
-  .item-row {
-    grid-template-columns: 1fr 70px;
   }
 }
 </style>

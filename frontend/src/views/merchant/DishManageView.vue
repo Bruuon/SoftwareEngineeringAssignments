@@ -1,32 +1,51 @@
 <template>
-  <div>
+  <div class="workspace-page">
+    <header class="workspace-heading">
+      <div>
+        <p class="eyebrow">Merchant studio</p>
+        <h1>菜品管理</h1>
+      </div>
+    </header>
     <div class="toolbar">
       <div class="left">
-        <el-select v-model="shopId" placeholder="请选择店铺" style="width: 220px;" @change="onShopChange">
+        <el-select
+          v-model="shopId"
+          placeholder="请选择店铺"
+          class="shop-select"
+          @change="onShopChange"
+        >
           <el-option v-for="s in shops" :key="s.id" :label="s.shopName" :value="s.id" />
         </el-select>
-        <el-select v-model="categoryFilter" placeholder="全部分类" clearable style="width: 180px; margin-left: 12px;" @change="loadDishes">
+        <el-select
+          v-model="categoryFilter"
+          placeholder="全部分类"
+          clearable
+          class="type-select"
+          @change="loadDishes"
+        >
           <el-option v-for="c in categories" :key="c.id" :label="c.name" :value="c.id" />
         </el-select>
         <el-input
           v-model="keyword"
           placeholder="请输入菜品名称"
-          style="width: 220px; margin-left: 12px;"
+          class="search-input"
           clearable
           @keyup.enter="loadDishes"
         >
           <template #prefix>
-            <el-icon><Search /></el-icon>
+            <AppIcon name="search" :size="16" />
           </template>
         </el-input>
       </div>
       <div class="actions">
-        <el-button type="warning" :disabled="!shopId" @click="openDialog()">+ 新建菜品</el-button>
+        <el-button type="primary" :disabled="!shopId" @click="openDialog()">
+          <AppIcon name="plus" :size="16" />新建菜品
+        </el-button>
       </div>
     </div>
 
-    <el-table :data="dishes" style="margin-top: 16px;" border v-loading="loading">
-      <el-table-column prop="name" label="菜品名称" />
+    <WorkspaceTable :data="dishes" v-loading="loading">
+      <el-table-column prop="name" label="菜品名称" min-width="160" />
       <el-table-column label="分类" width="150">
         <template #default="{ row }">
           {{ categoryName(row.categoryId) }}
@@ -52,7 +71,7 @@
           <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
         </template>
       </el-table-column>
-    </el-table>
+    </WorkspaceTable>
 
     <el-dialog
       v-model="dialogVisible"
@@ -65,13 +84,8 @@
           <el-input v-model="form.name" placeholder="请输入菜品名称" />
         </el-form-item>
         <el-form-item label="分类">
-          <el-select v-model="form.categoryId" placeholder="请选择分类" style="width: 100%;">
-            <el-option
-              v-for="c in categories"
-              :key="c.id"
-              :label="c.name"
-              :value="c.id"
-            />
+          <el-select v-model="form.categoryId" placeholder="请选择分类" style="width: 100%">
+            <el-option v-for="c in categories" :key="c.id" :label="c.name" :value="c.id" />
           </el-select>
         </el-form-item>
         <el-form-item label="价格">
@@ -114,9 +128,10 @@
 </template>
 
 <script setup>
+import WorkspaceTable from '@/components/ui/WorkspaceTable.vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Search } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import { getMerchantShopList } from '@/api/shop'
 import { uploadImage } from '@/api/merchantProduct'
@@ -136,7 +151,7 @@ const previewBroken = ref(false)
 const form = reactive({ name: '', categoryId: null, price: 0, stock: 0, image: '' })
 
 const categoryName = (id) => {
-  const c = categories.value.find(item => item.id === id)
+  const c = categories.value.find((item) => item.id === id)
   return c ? c.name : '-'
 }
 
@@ -154,26 +169,31 @@ const loadShops = async () => {
 }
 
 const loadCategories = async () => {
-  if (!shopId.value) return
+  if (!shopId.value) {
+    return
+  }
   try {
-    categories.value = await request.get(`/shops/${shopId.value}/categories`, {
-      params: { type: 1 }
-    }) || []
+    categories.value =
+      (await request.get(`/shops/${shopId.value}/categories`, {
+        params: { type: 1 },
+      })) || []
   } catch (e) {
     ElMessage.error(e.message || '加载分类失败')
   }
 }
 
 const loadDishes = async () => {
-  if (!shopId.value) return
+  if (!shopId.value) {
+    return
+  }
   loading.value = true
   try {
     const result = await request.get(`/shops/${shopId.value}/products`, {
       params: {
         categoryId: categoryFilter.value || undefined,
         page: 1,
-        pageSize: 50
-      }
+        pageSize: 50,
+      },
     })
     dishes.value = result.records || result || []
   } catch (e) {
@@ -211,10 +231,18 @@ const openDialog = (row) => {
 }
 
 const handleSubmit = async () => {
-  if (uploading.value) return
-  if (!form.name.trim()) return ElMessage.warning('请输入菜品名称')
-  if (!form.categoryId) return ElMessage.warning('请选择分类')
-  if (form.price <= 0) return ElMessage.warning('价格必须大于0')
+  if (uploading.value) {
+    return
+  }
+  if (!form.name.trim()) {
+    return ElMessage.warning('请输入菜品名称')
+  }
+  if (!form.categoryId) {
+    return ElMessage.warning('请选择分类')
+  }
+  if (form.price <= 0) {
+    return ElMessage.warning('价格必须大于0')
+  }
 
   try {
     if (editId.value) {
@@ -223,7 +251,7 @@ const handleSubmit = async () => {
         name: form.name,
         price: form.price,
         stock: form.stock,
-        image: form.image || null
+        image: form.image || null,
       })
       ElMessage.success('修改成功')
     } else {
@@ -233,7 +261,7 @@ const handleSubmit = async () => {
         price: form.price,
         stock: form.stock,
         image: form.image || null,
-        status: 0
+        status: 0,
       })
       ElMessage.success('新建成功')
     }
@@ -247,7 +275,9 @@ const handleSubmit = async () => {
 const handleImageChange = async (uploadFile) => {
   const file = uploadFile?.raw || uploadFile
   uploadError.value = ''
-  if (uploading.value || !file) return
+  if (uploading.value || !file) {
+    return
+  }
   if (!isAllowedImage(file)) {
     uploadError.value = '只能选择 jpg、jpeg、png、webp 图片'
     return
@@ -278,8 +308,12 @@ const isAllowedImage = (file) => {
 }
 
 const normalizeImagePath = (path) => {
-  if (!path) return ''
-  if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) return path
+  if (!path) {
+    return ''
+  }
+  if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) {
+    return path
+  }
   return `/${path}`
 }
 
@@ -308,46 +342,27 @@ const handleDelete = async (row) => {
 onMounted(loadShops)
 </script>
 
+<style src="../../assets/workspace-pages.css"></style>
+
 <style scoped>
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #fff;
-  padding: 16px 18px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-  box-shadow: var(--app-shadow);
-}
-.left {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .image-uploader {
   display: grid;
   justify-items: start;
   gap: 10px;
 }
 .uploading {
-  color: #d87800;
+  color: var(--ink-secondary);
 }
 .upload-error {
-  color: #f56c6c;
+  color: var(--status-clay);
 }
 .image-preview {
   width: 160px;
   aspect-ratio: 4 / 3;
   height: auto;
-  border-radius: 10px;
-  background: #fff8e8;
-  color: #909399;
+  border-radius: var(--radius-control);
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -356,25 +371,5 @@ onMounted(loadShops)
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-@media (max-width: 820px) {
-  .toolbar {
-    display: block;
-  }
-
-  .left {
-    align-items: stretch;
-  }
-
-  .left :deep(.el-select),
-  .left :deep(.el-input) {
-    width: 100% !important;
-    margin-left: 0 !important;
-  }
-
-  .actions {
-    margin-top: 12px;
-  }
 }
 </style>

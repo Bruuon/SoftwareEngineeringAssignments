@@ -1,12 +1,16 @@
 <template>
-  <div>
-    <div class="toolbar">
-      <span class="title">商家审核</span>
-    </div>
+  <div class="workspace-page">
+    <header class="workspace-heading">
+      <div>
+        <p class="eyebrow">Platform admin</p>
+        <h1>商家审核</h1>
+      </div>
+      <span class="hint">共 {{ merchants.length }} 个商家</span>
+    </header>
 
-    <el-table :data="merchants" style="margin-top: 16px;" border v-loading="loading">
-      <el-table-column prop="id" label="ID" width="100" />
-      <el-table-column prop="merchantName" label="商家名称" />
+    <WorkspaceTable :data="merchants" v-loading="loading">
+      <el-table-column prop="id" label="编号" width="100" />
+      <el-table-column prop="merchantName" label="商家名称" min-width="160" />
       <el-table-column prop="phone" label="手机号" width="150" />
       <el-table-column prop="contactName" label="联系人" width="120" />
       <el-table-column label="审核状态" width="120">
@@ -16,24 +20,23 @@
       </el-table-column>
       <el-table-column prop="rejectReason" label="拒绝原因" width="180">
         <template #default="{ row }">
-          <span style="color:#909399;font-size:13px">{{ row.rejectReason || '-' }}</span>
+          <span class="hint">{{ row.rejectReason || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
-          <el-button link type="success" v-if="row.auditStatus === 0" @click="handleAudit(row, 1)">通过</el-button>
-          <el-button link type="danger" v-if="row.auditStatus === 0" @click="openRejectDialog(row)">拒绝</el-button>
-          <span v-else style="color:#909399;font-size:13px">已审核</span>
+          <el-button link type="success" v-if="row.auditStatus === 0" @click="handleAudit(row, 1)"
+            >通过</el-button
+          >
+          <el-button link type="danger" v-if="row.auditStatus === 0" @click="openRejectDialog(row)"
+            >拒绝</el-button
+          >
+          <span v-else class="hint">已审核</span>
         </template>
       </el-table-column>
-    </el-table>
+    </WorkspaceTable>
 
-    <el-dialog
-      v-model="rejectDialogVisible"
-      title="拒绝原因"
-      width="500px"
-      align-center
-    >
+    <el-dialog v-model="rejectDialogVisible" title="拒绝原因" width="500px" align-center>
       <el-form label-width="80px">
         <el-form-item label="商家">
           <span>{{ currentRow?.merchantName }}</span>
@@ -56,6 +59,7 @@
 </template>
 
 <script setup>
+import WorkspaceTable from '@/components/ui/WorkspaceTable.vue'
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/utils/request'
@@ -81,17 +85,13 @@ const loadMerchants = async () => {
 }
 
 const handleAudit = async (row, status) => {
-  await ElMessageBox.confirm(
-    `确定通过「${row.merchantName}」的入驻申请？`,
-    '提示',
-    {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-      customClass: 'center-message-box',
-      width: '500px'
-    }
-  )
+  await ElMessageBox.confirm(`确定通过「${row.merchantName}」的入驻申请？`, '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+    customClass: 'center-message-box',
+    width: '500px',
+  })
   try {
     await request.post(`/admin/merchants/${row.id}/review`, { status, reason: '' })
     ElMessage.success('审核通过')
@@ -111,7 +111,7 @@ const confirmReject = async () => {
   try {
     await request.post(`/admin/merchants/${currentRow.value.id}/review`, {
       status: 2,
-      reason: rejectReason.value.trim()
+      reason: rejectReason.value.trim(),
     })
     ElMessage.success('已拒绝')
     rejectDialogVisible.value = false
@@ -124,20 +124,4 @@ const confirmReject = async () => {
 onMounted(loadMerchants)
 </script>
 
-<style scoped>
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #fff;
-  padding: 16px 18px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-  box-shadow: var(--app-shadow);
-}
-.title {
-  font-size: 16px;
-  font-weight: bold;
-  color: var(--app-text);
-}
-</style>
+<style src="../../assets/workspace-pages.css"></style>

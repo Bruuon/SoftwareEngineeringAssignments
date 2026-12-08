@@ -1,34 +1,18 @@
 <template>
-  <div class="merchant-home">
-    <div class="header">
-      <h1>商家工作台</h1>
+  <div class="workspace-page merchant-home">
+    <header class="workspace-heading">
+      <div>
+        <p class="eyebrow">Merchant studio</p>
+        <h1>商家工作台</h1>
+      </div>
       <el-button @click="handleLogout">退出登录</el-button>
-    </div>
-
-    <div class="cards">
-      <el-card class="entry-card" shadow="hover" @click="$router.push('/merchant/shops')">
-        <div class="icon">🏪</div>
-        <h3>店铺管理</h3>
-        <p>创建店铺、修改信息、临时闭店</p>
-      </el-card>
-
-      <el-card class="entry-card" shadow="hover" @click="$router.push('/merchant/categories')">
-        <div class="icon">📂</div>
-        <h3>分类管理</h3>
-        <p>维护菜品分类和套餐分类</p>
-      </el-card>
-
-      <el-card class="entry-card" shadow="hover" @click="$router.push('/merchant/dishes')">
-        <div class="icon">🍽️</div>
-        <h3>商品管理</h3>
-        <p>菜品、口味、库存、上下架</p>
-      </el-card>
-
-      <el-card class="entry-card" shadow="hover" @click="$router.push('/merchant/orders')">
-        <div class="icon">📋</div>
-        <h3>订单管理</h3>
-        <p>查看订单、派送、完成</p>
-      </el-card>
+    </header>
+    <div class="entries">
+      <router-link v-for="entry in entries" :key="entry.path" class="entry-card" :to="entry.path">
+        <AppIcon :name="entry.icon" :size="24" />
+        <h2>{{ entry.title }}</h2>
+        <p>{{ entry.description }}</p>
+      </router-link>
     </div>
   </div>
 </template>
@@ -36,58 +20,75 @@
 <script setup>
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import AppIcon from '@/components/ui/AppIcon.vue'
 
 const router = useRouter()
+const entries = [
+  {
+    path: '/merchant/shops',
+    icon: 'store',
+    title: '店铺管理',
+    description: '创建店铺、修改信息、临时闭店',
+  },
+  {
+    path: '/merchant/categories',
+    icon: 'grid',
+    title: '分类管理',
+    description: '维护菜品分类和套餐分类',
+  },
+  {
+    path: '/merchant/dishes',
+    icon: 'utensils',
+    title: '商品管理',
+    description: '菜品、口味、库存、上下架',
+  },
+  {
+    path: '/merchant/orders',
+    icon: 'receipt',
+    title: '订单管理',
+    description: '查看订单、派送、完成',
+  },
+]
 
-const handleLogout = () => {
+function handleLogout() {
   sessionStorage.removeItem('loginUser')
   ElMessage.success('已退出登录')
   router.push('/login')
 }
 </script>
 
+<style src="../../assets/workspace-pages.css"></style>
+
 <style scoped>
-.merchant-home {
-  min-height: 100vh;
-  background: #f6f7f9;
-  padding: 24px;
-}
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  max-width: 1200px;
-  margin: 0 auto 24px;
-}
-.header h1 {
-  margin: 0;
-  font-size: 22px;
-}
-.cards {
+.entries {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
-  max-width: 1200px;
-  margin: 0 auto;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 20px;
 }
+
 .entry-card {
-  cursor: pointer;
-  transition: transform 0.2s;
+  display: block;
+  padding: 22px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--ink-primary);
+  text-decoration: none;
 }
+
 .entry-card:hover {
-  transform: translateY(-4px);
+  border-color: var(--border-strong);
 }
-.icon {
-  font-size: 32px;
-  margin-bottom: 12px;
+
+.entry-card h2 {
+  margin: 18px 0 6px;
+  font-size: 18px;
 }
-.entry-card h3 {
-  margin: 0 0 8px 0;
-  font-size: 16px;
-}
+
 .entry-card p {
   margin: 0;
+  color: var(--ink-muted);
   font-size: 13px;
-  color: #909399;
 }
 </style>

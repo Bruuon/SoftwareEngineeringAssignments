@@ -1,20 +1,33 @@
 <template>
-  <div>
+  <div class="workspace-page">
+    <header class="workspace-heading">
+      <div>
+        <p class="eyebrow">Merchant studio</p>
+        <h1>套餐管理</h1>
+      </div>
+    </header>
     <div class="toolbar">
       <div class="left">
-        <el-select v-model="shopId" placeholder="请选择店铺" style="width: 220px;" @change="onShopChange">
+        <el-select
+          v-model="shopId"
+          placeholder="请选择店铺"
+          class="shop-select"
+          @change="onShopChange"
+        >
           <el-option v-for="s in shops" :key="s.id" :label="s.shopName" :value="s.id" />
         </el-select>
       </div>
       <div class="actions">
-        <el-button type="warning" :disabled="!shopId" @click="openDialog()">+ 新建套餐</el-button>
+        <el-button type="primary" :disabled="!shopId" @click="openDialog()">
+          <AppIcon name="plus" :size="16" />新建套餐
+        </el-button>
       </div>
     </div>
 
     <div v-if="!loadingShops && shops.length === 0" class="empty">请先创建店铺</div>
 
-    <el-table v-else :data="setmeals" style="margin-top: 16px;" border v-loading="loading">
-      <el-table-column prop="name" label="套餐名称" />
+    <WorkspaceTable v-else :data="setmeals" v-loading="loading">
+      <el-table-column prop="name" label="套餐名称" min-width="160" />
       <el-table-column label="分类" width="150">
         <template #default="{ row }">{{ categoryName(row.categoryId) }}</template>
       </el-table-column>
@@ -23,30 +36,46 @@
       </el-table-column>
       <el-table-column label="包含菜品">
         <template #default="{ row }">
-          <span v-for="(d, i) in row.dishes || []" :key="d.dishId">{{ i > 0 ? '、' : '' }}{{ d.dishName }} ×{{ d.copies }}</span>
+          <span v-for="(d, i) in row.dishes || []" :key="d.dishId"
+            >{{ i > 0 ? '、' : '' }}{{ d.dishName }} ×{{ d.copies }}</span
+          >
         </template>
       </el-table-column>
       <el-table-column label="售卖状态" width="120">
         <template #default="{ row }">
-          <el-tag :type="row.status === 1 ? 'success' : 'info'">{{ row.status === 1 ? '起售' : '停售' }}</el-tag>
+          <el-tag :type="row.status === 1 ? 'success' : 'info'">{{
+            row.status === 1 ? '起售' : '停售'
+          }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="200" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDialog(row)">修改</el-button>
-          <el-button link type="primary" @click="toggleStatus(row)">{{ row.status === 1 ? '停售' : '起售' }}</el-button>
+          <el-button link type="primary" @click="toggleStatus(row)">{{
+            row.status === 1 ? '停售' : '起售'
+          }}</el-button>
           <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
         </template>
       </el-table-column>
-    </el-table>
+    </WorkspaceTable>
 
-    <el-dialog v-model="dialogVisible" :title="editId ? '修改套餐' : '新建套餐'" width="560px" align-center>
+    <el-dialog
+      v-model="dialogVisible"
+      :title="editId ? '修改套餐' : '新建套餐'"
+      width="560px"
+      align-center
+    >
       <el-form :model="form" label-width="80px">
         <el-form-item label="套餐名称">
           <el-input v-model="form.name" placeholder="请输入套餐名称" />
         </el-form-item>
         <el-form-item label="分类">
-          <el-select v-model="form.categoryId" placeholder="请选择套餐分类" no-data-text="该店尚无套餐分类，请先在分类管理中新建（类型选：套餐分类）" style="width: 100%;">
+          <el-select
+            v-model="form.categoryId"
+            placeholder="请选择套餐分类"
+            no-data-text="该店尚无套餐分类，请先在分类管理中新建（类型选：套餐分类）"
+            style="width: 100%"
+          >
             <el-option v-for="c in categories" :key="c.id" :label="c.name" :value="c.id" />
           </el-select>
         </el-form-item>
@@ -59,11 +88,22 @@
         <el-form-item label="菜品">
           <div class="dish-rows">
             <div v-for="(line, index) in form.dishes" :key="index" class="dish-row">
-              <el-select v-model="line.dishId" data-role="dish" placeholder="选择菜品" no-data-text="该店尚无菜品，请先在菜品管理中新建" style="width: 220px;">
-                <el-option v-for="d in dishOptions" :key="d.id" :label="`${d.name}（¥${d.price}）`" :value="d.id" />
+              <el-select
+                v-model="line.dishId"
+                data-role="dish"
+                placeholder="选择菜品"
+                no-data-text="该店尚无菜品，请先在菜品管理中新建"
+                style="width: 220px"
+              >
+                <el-option
+                  v-for="d in dishOptions"
+                  :key="d.id"
+                  :label="`${d.name}（¥${d.price}）`"
+                  :value="d.id"
+                />
               </el-select>
-              <el-input-number v-model="line.copies" data-role="copies" :min="1" style="margin-left: 8px;" />
-              <el-button link type="danger" style="margin-left: 8px;" @click="form.dishes.splice(index, 1)">移除</el-button>
+              <el-input-number v-model="line.copies" data-role="copies" :min="1" />
+              <el-button link type="danger" @click="form.dishes.splice(index, 1)">移除</el-button>
             </div>
             <el-button @click="form.dishes.push({ dishId: null, copies: 1 })">添加菜品</el-button>
           </div>
@@ -78,6 +118,8 @@
 </template>
 
 <script setup>
+import WorkspaceTable from '@/components/ui/WorkspaceTable.vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getMerchantShopList } from '@/api/shop'
@@ -114,7 +156,9 @@ const loadShops = async () => {
 
 // 套餐分类是 type=2；菜品下拉按后端上限（100）拉一页，店铺菜品数量有限
 const onShopChange = async () => {
-  if (!shopId.value) return
+  if (!shopId.value) {
+    return
+  }
   try {
     const [cats, products] = await Promise.all([
       getCategories(shopId.value, 2),
@@ -129,7 +173,9 @@ const onShopChange = async () => {
 }
 
 const loadSetmeals = async () => {
-  if (!shopId.value) return
+  if (!shopId.value) {
+    return
+  }
   loading.value = true
   try {
     const result = await getSetmeals(shopId.value, { page: 1, pageSize: 50 })
@@ -152,10 +198,18 @@ const openDialog = (row) => {
 }
 
 const handleSubmit = async () => {
-  if (!form.name.trim()) return ElMessage.warning('请输入套餐名称')
-  if (!form.categoryId) return ElMessage.warning('请选择分类')
-  const dishes = form.dishes.filter((d) => d.dishId).map((d) => ({ dishId: d.dishId, copies: d.copies || 1 }))
-  if (dishes.length === 0) return ElMessage.warning('套餐至少包含一个菜品')
+  if (!form.name.trim()) {
+    return ElMessage.warning('请输入套餐名称')
+  }
+  if (!form.categoryId) {
+    return ElMessage.warning('请选择分类')
+  }
+  const dishes = form.dishes
+    .filter((d) => d.dishId)
+    .map((d) => ({ dishId: d.dishId, copies: d.copies || 1 }))
+  if (dishes.length === 0) {
+    return ElMessage.warning('套餐至少包含一个菜品')
+  }
   const payload = {
     name: form.name.trim(),
     categoryId: form.categoryId,
@@ -202,34 +256,19 @@ const handleDelete = async (row) => {
 onMounted(loadShops)
 </script>
 
+<style src="../../assets/workspace-pages.css"></style>
+
 <style scoped>
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #fff;
-  padding: 16px 18px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-  box-shadow: var(--app-shadow);
+.dish-rows {
+  display: grid;
+  width: 100%;
+  gap: 10px;
 }
-.left { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-.actions { display: flex; align-items: center; gap: 8px; }
-.empty { margin-top: 16px; padding: 34px; text-align: center; color: var(--app-muted); background: #fff; border-radius: var(--app-radius); box-shadow: var(--app-shadow); }
-.dish-rows { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.dish-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 
-@media (max-width: 820px) {
-  .toolbar {
-    display: block;
-  }
-
-  .left :deep(.el-select) {
-    width: 100% !important;
-  }
-
-  .actions {
-    margin-top: 12px;
-  }
+.dish-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 </style>

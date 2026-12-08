@@ -1,0 +1,125 @@
+.workspace-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 20px;
+}
+
+.workspace-page .workspace-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.workspace-heading h1,
+.workspace-heading p {
+  margin: 0;
+}
+
+.workspace-heading .eyebrow {
+  margin-bottom: 6px;
+}
+
+.workspace-page .toolbar,
+.workspace-page .empty {
+  padding: 18px 20px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.workspace-page .toolbar,
+.workspace-page .left,
+.workspace-page .actions,
+.workspace-page .row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.workspace-page .toolbar {
+  justify-content: space-between;
+}
+
+.workspace-page .left {
+  flex: 1 1 280px;
+}
+
+.workspace-heading .heading-count {
+  margin-top: 6px;
+}
+
+.workspace-page .heading-count,
+.workspace-page .hint {
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.workspace-page .empty {
+  padding-block: 38px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.workspace-page .el-table {
+  width: 100%;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.workspace-page .el-table__cell,
+.workspace-page .hint,
+.workspace-page .el-pagination {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.workspace-page .el-button svg {
+  flex-shrink: 0;
+  margin-right: 5px;
+}
+
+.workspace-page .left > .shop-select,
+.workspace-page .left > .search-input {
+  width: 205px;
+}
+
+.workspace-page .left > .type-select {
+  width: 148px;
+}
+
+.workspace-page .row-actions {
+  flex-wrap: nowrap;
+  gap: 14px;
+}
+
+@media (max-width: 720px) {
+  .workspace-page .toolbar {
+    align-items: start;
+  }
+
+  .workspace-page .left {
+    flex-basis: 100%;
+  }
+
+  .workspace-page .left > .el-select,
+  .workspace-page .left > .el-input {
+    flex: 1 1 145px;
+    min-width: 0;
+  }
+
+  .workspace-page .toolbar,
+  .workspace-page .empty {
+    padding-inline: 15px;
+  }
+
+  .workspace-page .el-table .el-table-fixed-column--right {
+    position: static !important;
+  }
+}

@@ -1,34 +1,21 @@
 <template>
-  <div class="customer-home">
+  <div class="customer-page">
     <div class="header">
-      <h1>顾客中心</h1>
-      <el-button @click="handleLogout">退出登录</el-button>
+      <div>
+        <span class="eyebrow">CUSTOMER HOME</span>
+        <h1>顾客中心</h1>
+      </div>
+      <button type="button" class="action" @click="handleLogout">退出登录</button>
     </div>
-
-    <div class="cards">
-      <el-card class="entry-card" shadow="hover" @click="$router.push('/customer/shops')">
-        <div class="icon">🏬</div>
-        <h3>浏览店铺</h3>
-        <p>查看平台内所有店铺</p>
-      </el-card>
-
-      <el-card class="entry-card" shadow="hover" @click="$router.push('/customer/cart')">
-        <div class="icon">🛒</div>
-        <h3>我的购物车</h3>
-        <p>查看已加入的商品</p>
-      </el-card>
-
-      <el-card class="entry-card" shadow="hover" @click="$router.push('/customer/orders')">
-        <div class="icon">📋</div>
-        <h3>我的订单</h3>
-        <p>查看订单和支付状态</p>
-      </el-card>
-
-      <el-card class="entry-card" shadow="hover" @click="$router.push('/customer/address')">
-        <div class="icon">📍</div>
-        <h3>收货地址</h3>
-        <p>管理我的收货地址</p>
-      </el-card>
+    <div class="entries">
+      <router-link v-for="entry in entries" :key="entry.path" :to="entry.path" class="panel entry">
+        <span class="entry-icon"><AppIcon :name="entry.icon" :size="23" /></span>
+        <div>
+          <h2>{{ entry.title }}</h2>
+          <p class="meta">{{ entry.description }}</p>
+        </div>
+        <AppIcon name="arrow-right" :size="18" />
+      </router-link>
     </div>
   </div>
 </template>
@@ -36,10 +23,35 @@
 <script setup>
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import AppIcon from '../../components/ui/AppIcon.vue'
+import './customer.css'
 
+const entries = [
+  { path: '/customer/shops', title: '浏览店铺', description: '查看平台内所有店铺', icon: 'store' },
+  { path: '/customer/cart', title: '我的购物车', description: '查看已加入的商品', icon: 'bag' },
+  {
+    path: '/customer/orders',
+    title: '我的订单',
+    description: '查看订单和支付状态',
+    icon: 'orders',
+  },
+  {
+    path: '/customer/wallet',
+    title: '我的钱包',
+    description: '查看余额和交易记录',
+    icon: 'wallet',
+  },
+  { path: '/customer/coupons', title: '我的红包', description: '查看可用红包', icon: 'ticket' },
+  {
+    path: '/customer/address',
+    title: '收货地址',
+    description: '管理我的收货地址',
+    icon: 'map-pin',
+  },
+]
 const router = useRouter()
 
-const handleLogout = () => {
+function handleLogout() {
   sessionStorage.removeItem('loginUser')
   ElMessage.success('已退出登录')
   router.push('/login')
@@ -47,47 +59,27 @@ const handleLogout = () => {
 </script>
 
 <style scoped>
-.customer-home {
-  min-height: 100vh;
-  background: #f6f7f9;
-  padding: 24px;
-}
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  max-width: 1200px;
-  margin: 0 auto 24px;
-}
-.header h1 {
-  margin: 0;
-  font-size: 22px;
-}
-.cards {
+.entries {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 16px;
-  max-width: 1200px;
-  margin: 0 auto;
 }
-.entry-card {
-  cursor: pointer;
-  transition: transform 0.2s;
+
+.entry {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  text-decoration: none;
+  color: inherit;
 }
-.entry-card:hover {
-  transform: translateY(-4px);
-}
-.icon {
-  font-size: 32px;
-  margin-bottom: 12px;
-}
-.entry-card h3 {
-  margin: 0 0 8px 0;
-  font-size: 16px;
-}
-.entry-card p {
-  margin: 0;
-  font-size: 13px;
-  color: #909399;
+
+.entry-icon {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border-radius: var(--radius-control);
+  background: var(--bg-subtle);
 }
 </style>

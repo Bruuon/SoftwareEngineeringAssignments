@@ -77,9 +77,11 @@ const play = async ({ fromRect, toRect, coupon: nextCoupon, reduceMotion = false
     return
   }
 
-  timers.push(window.setTimeout(() => {
-    flying.value = true
-  }, 650))
+  timers.push(
+    window.setTimeout(() => {
+      flying.value = true
+    }, 650),
+  )
 
   await waitFor(1650)
   visible.value = false
@@ -106,13 +108,14 @@ defineExpose({ play })
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) 1px minmax(0, 1.25fr);
   align-items: stretch;
-  border-radius: 16px;
-  color: #fff8df;
-  background: linear-gradient(135deg, #ff8a2a 0%, #f4512d 46%, #d72d35 100%);
-  box-shadow: 0 18px 40px rgba(140, 46, 18, 0.3);
+  border-radius: 14px;
+  color: var(--ink-primary);
+  border: 1px dashed rgba(234, 88, 43, 0.35);
+  background: #FFF9F0;
+  box-shadow: var(--shadow-float);
   overflow: hidden;
   transform-origin: center;
-  animation: claim-pop 650ms cubic-bezier(.2, 1.2, .34, 1) both, claim-glow 420ms ease 250ms both;
+  animation: claim-pop 650ms var(--spring) both;
 }
 .claim-fx-card::before,
 .claim-fx-card::after {
@@ -122,13 +125,17 @@ defineExpose({ play })
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--bg-canvas);
   transform: translateY(-50%);
 }
-.claim-fx-card::before { left: -11px; }
-.claim-fx-card::after { right: -11px; }
+.claim-fx-card::before {
+  left: -11px;
+}
+.claim-fx-card::after {
+  right: -11px;
+}
 .claim-fx-card.is-flying {
-  animation: claim-fly 600ms cubic-bezier(.35, .02, .2, 1) forwards;
+  animation: claim-fly 600ms cubic-bezier(0.35, 0.02, 0.2, 1) forwards;
 }
 .claim-fx-main,
 .claim-fx-info {
@@ -138,11 +145,17 @@ defineExpose({ play })
   min-width: 0;
   padding: 12px 14px;
 }
-.claim-fx-main { align-items: center; gap: 4px; }
+.claim-fx-main {
+  align-items: center;
+  gap: 4px;
+}
 .claim-fx-main strong {
   font-size: 28px;
   line-height: 1;
-  font-weight: 900;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--accent-terracotta);
 }
 .claim-fx-main small,
 .claim-fx-type {
@@ -152,7 +165,7 @@ defineExpose({ play })
 .claim-fx-divider {
   height: 72%;
   align-self: center;
-  border-left: 1px dashed rgba(255, 248, 223, 0.68);
+  border-left: 1px dashed var(--border-strong);
 }
 .claim-fx-info {
   gap: 8px;
@@ -168,14 +181,15 @@ defineExpose({ play })
 .claim-fx-info em {
   align-self: flex-start;
   padding: 3px 8px;
-  color: #fff3ca;
+  color: var(--status-sage);
+  background: var(--status-sage-bg);
   font-size: 13px;
   font-style: normal;
-  font-weight: 800;
-  border: 1px solid rgba(255, 243, 202, 0.8);
+  font-weight: 700;
+  border: 1px solid var(--border-hairline);
   border-radius: 999px;
   transform: rotate(-4deg);
-  animation: claim-stamp 400ms cubic-bezier(.2, 1.35, .34, 1) 250ms both;
+  animation: claim-stamp 400ms cubic-bezier(0.2, 1.35, 0.34, 1) 250ms both;
 }
 .claim-fx-spark {
   position: absolute;
@@ -184,7 +198,7 @@ defineExpose({ play })
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #ffd54f;
+  background: var(--accent-amber);
   opacity: 0;
   transform: rotate(calc(var(--i) * 45deg)) translateX(0);
   animation: claim-spark 480ms ease 300ms both;
@@ -198,31 +212,66 @@ defineExpose({ play })
 }
 
 @keyframes claim-pop {
-  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.9); }
-  38% { opacity: 1; transform: translate3d(0, -14px, 0) scale(1.06); }
-  100% { opacity: 1; transform: translate3d(0, -8px, 0) scale(1); }
-}
-@keyframes claim-glow {
-  0%, 100% { box-shadow: 0 18px 40px rgba(140, 46, 18, 0.3); }
-  55% { box-shadow: 0 20px 46px rgba(140, 46, 18, 0.32), 0 0 0 10px rgba(255, 193, 7, 0.18); }
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.9);
+  }
+  38% {
+    opacity: 1;
+    transform: translate3d(0, -14px, 0) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, -8px, 0) scale(1);
+  }
 }
 @keyframes claim-stamp {
-  from { opacity: 0; transform: scale(1.5) rotate(-10deg); }
-  to { opacity: 1; transform: scale(1) rotate(-4deg); }
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-4deg);
+  }
 }
 @keyframes claim-spark {
-  0% { opacity: 0; transform: rotate(calc(var(--i) * 45deg)) translateX(0) scale(0.6); }
-  35% { opacity: 1; }
-  100% { opacity: 0; transform: rotate(calc(var(--i) * 45deg)) translateX(54px) scale(1); }
+  0% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 45deg)) translateX(0) scale(0.6);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 45deg)) translateX(54px) scale(1);
+  }
 }
 @keyframes claim-fly {
-  0% { opacity: 1; transform: translate3d(0, -8px, 0) scale(1); }
-  100% { opacity: 0; transform: translate3d(var(--claim-dx), var(--claim-dy), 0) scale(0.28); }
+  0% {
+    opacity: 1;
+    transform: translate3d(0, -8px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--claim-dx), var(--claim-dy), 0) scale(0.28);
+  }
 }
 @keyframes claim-reduced {
-  0% { opacity: 0; transform: scale(0.98); }
-  18%, 82% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1); }
+  0% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  18%,
+  82% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
 }
 
 @media (max-width: 720px) {

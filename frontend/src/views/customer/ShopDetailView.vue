@@ -1,134 +1,108 @@
 <template>
-  <div class="page">
-    <div class="header">
+  <div class="customer-page menu">
+    <div class="header shop-header">
       <div>
-        <h1>店铺点餐</h1>
-        <p>选择分类并加入购物车</p>
+        <span class="eyebrow">SHOP MENU</span>
+        <h1>{{ shop?.shopName || '店铺点餐' }}</h1>
+        <p v-if="shop" class="meta numeric">
+          起送 ￥{{ formatMoney(shop.minOrderAmount) }} · 配送 ￥{{ formatMoney(shop.deliveryFee) }}
+          <template v-if="shop.address"> · {{ shop.address }}</template>
+          <template v-if="shop.phone">
+            · <a :href="'tel:' + shop.phone">{{ shop.phone }}</a>
+          </template>
+        </p>
       </div>
-      <div class="actions">
-        <el-button @click="router.push('/customer/shops')">返回店铺列表</el-button>
-        <el-button type="primary" @click="router.push('/customer/cart')">进入购物车</el-button>
+      <div class="header-actions">
+        <button type="button" class="action" @click="router.push('/customer/shops')">
+          <AppIcon name="arrow-left" :size="15" /> 返回店铺列表
+        </button>
+        <button type="button" class="action dark" @click="router.push('/customer/cart')">
+          <AppIcon name="bag" :size="15" /> 进入购物车
+        </button>
       </div>
     </div>
 
     <div v-if="loading" class="state">加载中</div>
     <div v-else-if="errorMessage" class="state error">{{ errorMessage }}</div>
-
-    <div v-else class="content">
-      <aside class="categories">
-        <h2>分类</h2>
-        <div v-if="categories.length === 0" class="muted">暂无分类</div>
-        <el-button
-          v-for="category in categories"
-          :key="category.id"
-          :type="activeCategoryId === category.id ? 'primary' : 'default'"
-          @click="selectCategory(category.id)"
-        >
-          {{ category.name }}
-        </el-button>
-      </aside>
-
-      <main class="products">
-        <section v-if="claimable.length > 0" class="coupons">
-          <h2>本店可领红包</h2>
-          <div class="coupon-row">
-            <div v-for="t in claimable" :key="t.id" class="coupon-chip" :class="{ 'is-claiming': isClaiming(t.id) }">
-              <strong v-if="t.type === 5">免配送费</strong>
-              <strong v-else-if="t.type === 3">{{ t.discountRate }} 折</strong>
-              <strong v-else>￥{{ fenToYuan(t.faceValue) }}</strong>
-              <span class="coupon-name">{{ t.name }}</span>
-              <span class="meta">{{ Number(t.threshold) > 0 ? `满 ${fenToYuan(t.threshold)} 可用` : '无门槛' }}</span>
-              <el-button
-                size="small"
-                type="danger"
-                native-type="button"
-                :loading="isClaiming(t.id)"
-                :disabled="isClaiming(t.id) || !canClaimTemplate(t)"
-                :class="{ 'claim-pressing': isClaiming(t.id) }"
-                @click="claim(t, $event)"
-              >
-                {{ claimButtonText(t) }}
-              </el-button>
+    <div v-else class="menu-content">
+      <section v-if="claimable.length" class="coupons">
+        <h2>本店可领红包</h2>
+        <div class="coupon-row">
+          <article v-for="t in claimable" :key="t.id" class="coupon-chip">
+            <strong class="numeric">{{ claimAnimationCoupon(t).valueText }}</strong>
+            <div>
+              <h3>{{ t.name }}</h3>
+              <p class="meta">{{ claimAnimationCoupon(t).thresholdText }}</p>
             </div>
-          </div>
-          <p v-if="claimNotice" class="meta">{{ claimNotice }}</p>
-        </section>
-
-        <section v-if="setmeals.length > 0" class="setmeals">
-          <h2>本店套餐</h2>
-          <el-card v-for="setmeal in setmeals" :key="setmeal.id" class="product-card">
-            <div class="product-image">
-              <span v-if="!setmeal.image">套餐</span>
-              <img v-else :src="setmeal.image" :alt="setmeal.name" />
-            </div>
-            <div class="product-info">
-              <h2>{{ setmeal.name }}</h2>
-              <p class="desc">{{ setmeal.description }}</p>
-              <p class="meta">
-                包含：<span v-for="(d, i) in setmeal.dishes || []" :key="d.dishId">{{ i > 0 ? '、' : '' }}{{ d.dishName }} ×{{ d.copies }}</span>
-              </p>
-              <p class="price">￥{{ formatMoney(setmeal.price) }}</p>
-              <el-button
-                type="primary"
-                native-type="button"
-                :loading="isAdding(cartKey('setmeal', setmeal.id))"
-                :disabled="isAdding(cartKey('setmeal', setmeal.id))"
-                :class="{ 'cart-pressing': isAdding(cartKey('setmeal', setmeal.id)) }"
-                @click="addSetmealToCart(setmeal, $event)"
-              >
-                {{ isAdding(cartKey('setmeal', setmeal.id)) ? '加入中…' : '套餐加入购物车' }}
-              </el-button>
-            </div>
-          </el-card>
-        </section>
-
-        <div v-if="products.length === 0" class="state">暂无商品</div>
-        <el-card v-for="product in products" :key="product.id" class="product-card">
-          <div class="product-image">
-            <span v-if="!visibleImages[product.id]">商品</span>
-            <img
-              v-else
-              :src="normalizeImagePath(product.image)"
-              :alt="product.name || '商品图片'"
-              @error="hideProductImage(product.id)"
-            />
-          </div>
-          <div class="product-info">
-            <h2>{{ product.name }}</h2>
-            <p class="desc">{{ product.description }}</p>
-            <p class="price">￥{{ formatMoney(product.price) }}</p>
-            <p class="meta">库存：{{ product.stock }}</p>
-            <p class="meta">状态：{{ product.status === 1 ? '上架' : '已下架' }}</p>
-            <p v-if="product.stock <= 0" class="warn">已售罄</p>
-            <p v-else-if="product.status !== 1" class="warn">已下架</p>
-            <el-button
-              type="primary"
-              native-type="button"
-              :loading="isAdding(cartKey('product', product.id))"
-              :disabled="!canAdd(product) || isAdding(cartKey('product', product.id))"
-              :class="{ 'cart-pressing': isAdding(cartKey('product', product.id)) }"
-              @click="addToCart(product, $event)"
+            <button
+              type="button"
+              class="action dark"
+              :disabled="isClaiming(t.id) || !canClaimTemplate(t)"
+              @click="claim(t, $event)"
             >
-              {{ addButtonText(product) }}
-            </el-button>
-          </div>
-        </el-card>
-      </main>
+              {{ claimButtonText(t) }}
+            </button>
+          </article>
+        </div>
+        <p v-if="claimNotice" class="meta" role="status">{{ claimNotice }}</p>
+      </section>
+
+      <div class="menu-head">
+        <h2>点餐菜单</h2>
+        <MomentsLeafTabs
+          :model-value="activeCategoryId"
+          :options="categoryOptions"
+          aria-label="商品与套餐分类"
+          @change="selectCategory"
+        />
+      </div>
+      <template v-if="activeCategoryId !== 'setmeal'">
+        <p v-if="productsLoading" class="state" role="status">正在加载商品</p>
+        <div v-else-if="productError" class="state error" role="alert">
+          <p>{{ productError }}</p>
+          <button type="button" class="action" @click="loadProducts(activeCategoryId)">重试</button>
+        </div>
+        <p v-else-if="!products.length" class="state">暂无商品</p>
+        <div v-else class="food-grid">
+          <MenuCard
+            v-for="product in products"
+            :key="product.id"
+            :item="product"
+            :label="addButtonText(product)"
+            :loading="isAdding(cartKey('product', product.id))"
+            :disabled="!canAdd(product)"
+            @add="addToCart(product, $event)"
+          />
+        </div>
+      </template>
+      <section v-if="showSetmeals">
+        <h2>本店套餐</h2>
+        <div class="food-grid">
+          <MenuCard
+            v-for="setmeal in setmeals"
+            :key="setmeal.id"
+            :item="setmeal"
+            setmeal
+            :label="isAdding(cartKey('setmeal', setmeal.id)) ? '加入中…' : '套餐加入购物车'"
+            :loading="isAdding(cartKey('setmeal', setmeal.id))"
+            @add="addSetmealToCart(setmeal, $event)"
+          />
+        </div>
+      </section>
     </div>
 
-    <div v-if="notice" class="notice">{{ notice }}</div>
+    <p v-if="notice" class="notice" role="status">{{ notice }}</p>
     <button
       ref="cartFabRef"
       type="button"
       class="cart-fab"
-      :class="{ 'is-pulsing': cartPulse, 'is-reduced-motion': reduceMotion }"
+      :class="{ 'is-pulsing': cartPulse }"
       aria-label="查看购物车"
       @click="router.push('/customer/cart')"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 .01 0H17ZM4.2 4l1.3 9.1A3 3 0 0 0 8.5 16h7.9a3 3 0 0 0 2.9-2.2l1.3-5.1A2 2 0 0 0 18.7 6H7.1L6.8 3.7A2 2 0 0 0 4.8 2H3a1 1 0 0 0 0 2h1.2Zm3.2 4h11.3l-1.2 5.3a1 1 0 0 1-1 .7h-8a1 1 0 0 1-1-.9L7.4 8Z" />
-      </svg>
-      <span v-if="cartCount > 0" class="cart-badge" :class="{ 'is-bouncing': badgeBounce }">{{ cartCount }}</span>
+      <AppIcon name="bag" :size="22" />
+      <span>购物袋</span>
+      <span v-if="cartCount > 0" class="cart-badge numeric">{{ cartCount }}</span>
     </button>
     <Teleport to="body">
       <div v-if="flyingItems.length > 0" class="cart-fly-layer" aria-hidden="true">
@@ -141,11 +115,7 @@
             alt=""
             @error="handleFlyImageError(fly)"
           />
-          <span
-            v-else
-            class="cart-fly-item cart-fly-dot"
-            :style="flyStyle(fly)"
-          ></span>
+          <span v-else class="cart-fly-item cart-fly-dot" :style="flyStyle(fly)"></span>
         </template>
       </div>
     </Teleport>
@@ -154,15 +124,20 @@
 </template>
 
 <script setup>
-import { getCurrentInstance, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, getCurrentInstance, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRoute } from 'vue-router'
 import { addCartItem, getCartItems } from '../../api/cart'
-import { getCategories, getProducts } from '../../api/customerShop'
+import { getCategories, getProducts, getShopDetail } from '../../api/customerShop'
 import { getSetmeals } from '../../api/setmeal'
 import { claimCoupon, getClaimableTemplates } from '../../api/coupon'
 import { fenToYuan, newRequestId } from '../../utils/coupon'
 import CouponClaimAnimation from '../../components/CouponClaimAnimation.vue'
+
+import AppIcon from '../../components/ui/AppIcon.vue'
+import MomentsLeafTabs from '../../components/moments/MomentsLeafTabs.vue'
+import MenuCard from './MenuCard.vue'
+import './customer.css'
 
 const route = useRoute()
 const router = getCurrentInstance()?.proxy?.$router
@@ -177,26 +152,31 @@ const setmeals = ref([])
 const claimable = ref([])
 const claimingById = reactive({})
 const claimNotice = ref('')
-const activeCategoryId = ref(null)
-const visibleImages = ref({})
+const activeCategoryId = ref('all')
+const shop = ref(null)
+const categoryOptions = computed(() => {
+  const options = [
+    { value: 'all', label: '全部' },
+    ...categories.value.map((category) => ({ value: category.id, label: category.name })),
+  ]
+  if (setmeals.value.length) {
+    options.push({ value: 'setmeal', label: '套餐' })
+  }
+  return options
+})
+const showSetmeals = computed(
+  () => setmeals.value.length > 0 && ['all', 'setmeal'].includes(activeCategoryId.value),
+)
 const claimAnimationRef = ref(null)
 const reduceMotion = ref(false)
 const addingByKey = reactive({})
 const cartCount = ref(0)
 const cartFabRef = ref(null)
 const cartPulse = ref(false)
-const badgeBounce = ref(false)
 const flyingItems = ref([])
 const cartAnimationFrames = new Set()
 const cartTimers = []
 let nextFlyId = 1
-
-const setProducts = (records) => {
-  products.value = records || []
-  visibleImages.value = Object.fromEntries(
-    products.value.map((product) => [product.id, Boolean(product.image)]),
-  )
-}
 
 // 平台通用 + 本店专属；加载失败不影响点菜
 const loadClaimable = async () => {
@@ -208,7 +188,9 @@ const loadClaimable = async () => {
 }
 
 const claim = async (template, event) => {
-  if (isClaiming(template.id) || !canClaimTemplate(template)) return
+  if (isClaiming(template.id) || !canClaimTemplate(template)) {
+    return
+  }
   claimNotice.value = ''
   claimingById[template.id] = true
   const cardEl = event?.currentTarget?.closest?.('.coupon-chip')
@@ -228,9 +210,15 @@ const claim = async (template, event) => {
 
 const isClaiming = (id) => Boolean(claimingById[id])
 const claimButtonText = (template) => {
-  if (isClaiming(template.id)) return '领取中…'
-  if (isClaimLimitReached(template)) return '已领取'
-  if (template.claimable === false) return template.unavailableReason || '不可领取'
+  if (isClaiming(template.id)) {
+    return '领取中…'
+  }
+  if (isClaimLimitReached(template)) {
+    return '已领取'
+  }
+  if (template.claimable === false) {
+    return template.unavailableReason || '不可领取'
+  }
   return '领取'
 }
 
@@ -241,7 +229,8 @@ const applyClaimResult = (template) => {
   template.unavailableReason = template.claimable ? null : '已达领取上限'
 }
 
-const canClaimTemplate = (template) => template.claimable !== false && !isClaimLimitReached(template)
+const canClaimTemplate = (template) =>
+  template.claimable !== false && !isClaimLimitReached(template)
 const isClaimLimitReached = (template) => Number(template.claimedCount || 0) >= claimLimit(template)
 const claimLimit = (template) => Number(template.claimLimit ?? template.perUserLimit ?? 1)
 
@@ -257,13 +246,17 @@ const playClaimAnimation = async (template, cardEl) => {
 
 const claimAnimationCoupon = (template) => ({
   name: template.name || '',
-  valueText: template.type === 5
-    ? '免配送费'
-    : template.type === 3
-      ? `${template.discountRate} 折`
-      : `￥${fenToYuan(template.faceValue)}`,
-  thresholdText: Number(template.threshold) > 0 ? `满 ${fenToYuan(template.threshold)} 可用` : '无门槛',
-  typeText: ({ 1: '无门槛券', 2: '满减券', 3: '折扣券', 4: '品类券', 5: '免配送费券' }[template.type] || '红包'),
+  valueText:
+    template.type === 5
+      ? '免配送费'
+      : template.type === 3
+        ? `${template.discountRate} 折`
+        : `￥${fenToYuan(template.faceValue)}`,
+  thresholdText:
+    Number(template.threshold) > 0 ? `满 ${fenToYuan(template.threshold)} 可用` : '无门槛',
+  typeText:
+    { 1: '无门槛券', 2: '满减券', 3: '折扣券', 4: '品类券', 5: '免配送费券' }[template.type] ||
+    '红包',
 })
 
 const fallbackClaimRect = () => ({
@@ -276,7 +269,13 @@ const fallbackClaimRect = () => ({
 const findCouponNavRect = () => {
   const target = document.querySelector('a[href="/customer/coupons"]')
   const rect = target?.getBoundingClientRect?.()
-  if (!rect || rect.bottom < 0 || rect.top > window.innerHeight || rect.right < 0 || rect.left > window.innerWidth) {
+  if (
+    !rect ||
+    rect.bottom < 0 ||
+    rect.top > window.innerHeight ||
+    rect.right < 0 ||
+    rect.left > window.innerWidth
+  ) {
     return null
   }
   return rect
@@ -284,13 +283,11 @@ const findCouponNavRect = () => {
 
 const pulseCouponNav = () => {
   const target = document.querySelector('a[href="/customer/coupons"]')
-  if (!target?.animate) return
+  if (!target?.animate) {
+    return
+  }
   target.animate(
-    [
-      { transform: 'scale(1)' },
-      { transform: 'scale(1.08)' },
-      { transform: 'scale(1)' },
-    ],
+    [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }],
     { duration: reduceMotion.value ? 1 : 360, easing: 'ease-out' },
   )
 }
@@ -305,12 +302,42 @@ const loadSetmeals = async () => {
   }
 }
 
-const loadProducts = async (categoryId) => {
-  const params = categoryId
-    ? { categoryId, page: 1, pageSize: 50 }
-    : { page: 1, pageSize: 50 }
-  const page = await getProducts(shopId, params)
-  setProducts(page?.records || [])
+const productsLoading = ref(false)
+const productError = ref('')
+let productRequest = 0
+
+const loadShop = async () => {
+  try {
+    shop.value = await getShopDetail(shopId)
+  } catch {
+    shop.value = null
+  }
+}
+
+const loadProducts = async (categoryId = 'all') => {
+  const request = ++productRequest
+  const params = { page: 1, pageSize: 50 }
+  if (categoryId !== 'all') {
+    params.categoryId = categoryId
+  }
+
+  productsLoading.value = true
+  productError.value = ''
+  try {
+    const page = await getProducts(shopId, params)
+    if (request === productRequest) {
+      products.value = page?.records || []
+    }
+  } catch (error) {
+    if (request === productRequest) {
+      productError.value = error?.message || '商品加载失败'
+      products.value = []
+    }
+  } finally {
+    if (request === productRequest) {
+      productsLoading.value = false
+    }
+  }
 }
 
 const loadPage = async () => {
@@ -321,6 +348,7 @@ const loadPage = async () => {
       getCategories(shopId, 1),
       loadProducts(),
       loadSetmeals(),
+      loadShop(),
       loadClaimable(),
       refreshCartCount(),
     ])
@@ -328,20 +356,21 @@ const loadPage = async () => {
   } catch (error) {
     errorMessage.value = error?.message || '商品加载失败'
     categories.value = []
-    setProducts([])
+    products.value = []
   } finally {
     loading.value = false
   }
 }
 
-const selectCategory = async (categoryId) => {
+const selectCategory = (categoryId) => {
   activeCategoryId.value = categoryId
-  errorMessage.value = ''
-  try {
-    await loadProducts(categoryId)
-  } catch (error) {
-    errorMessage.value = error?.message || '商品加载失败'
+  if (categoryId === 'setmeal') {
+    productRequest += 1
+    productError.value = ''
+    productsLoading.value = false
+    return
   }
+  return loadProducts(categoryId)
 }
 
 const canAdd = (product) => product.stock > 0 && product.status === 1
@@ -350,9 +379,13 @@ const cartKey = (type, id) => `${type}:${id}`
 const isAdding = (key) => Boolean(addingByKey[key])
 
 const addToCart = async (product, event) => {
-  if (!canAdd(product)) return
+  if (!canAdd(product)) {
+    return
+  }
   const key = cartKey('product', product.id)
-  if (isAdding(key)) return
+  if (isAdding(key)) {
+    return
+  }
   notice.value = ''
   addingByKey[key] = true
   const flyStart = captureCartFlyStart(event?.currentTarget)
@@ -376,7 +409,9 @@ const addToCart = async (product, event) => {
 // 套餐没有独立库存，能否成单由后端按所含菜品库存判断
 const addSetmealToCart = async (setmeal, event) => {
   const key = cartKey('setmeal', setmeal.id)
-  if (isAdding(key)) return
+  if (isAdding(key)) {
+    return
+  }
   notice.value = ''
   addingByKey[key] = true
   const flyStart = captureCartFlyStart(event?.currentTarget)
@@ -485,12 +520,18 @@ const captureCartFlyStart = (buttonEl) => {
     x: sourceRect.left + sourceRect.width / 2,
     y: sourceRect.top + sourceRect.height / 2,
     size: imageRect ? 52 : 22,
-    image: imageRect ? (image?.currentSrc || image?.src || '') : '',
+    image: imageRect ? image?.currentSrc || image?.src || '' : '',
   }
 }
 
 const validRect = (rect) => {
-  if (!rect || !Number.isFinite(rect.left) || !Number.isFinite(rect.top) || rect.width <= 0 || rect.height <= 0) {
+  if (
+    !rect ||
+    !Number.isFinite(rect.left) ||
+    !Number.isFinite(rect.top) ||
+    rect.width <= 0 ||
+    rect.height <= 0
+  ) {
     return null
   }
   return rect
@@ -505,7 +546,9 @@ const fallbackCartStartRect = () => ({
 
 const rectToCenter = (rect) => {
   const valid = validRect(rect)
-  if (!valid) return null
+  if (!valid) {
+    return null
+  }
   return {
     x: valid.left + valid.width / 2,
     y: valid.top + valid.height / 2,
@@ -513,7 +556,9 @@ const rectToCenter = (rect) => {
 }
 
 const normalizeFlyPoint = (point) => {
-  if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return null
+  if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) {
+    return null
+  }
   return point
 }
 
@@ -529,9 +574,9 @@ const handleFlyImageError = (fly) => {
 }
 
 const updateFlyingItem = (id, patch) => {
-  flyingItems.value = flyingItems.value.map((item) => (
-    item.id === id ? { ...item, ...patch } : item
-  ))
+  flyingItems.value = flyingItems.value.map((item) =>
+    item.id === id ? { ...item, ...patch } : item,
+  )
 }
 
 const quadraticBezier = (p0, p1, p2, t) => {
@@ -541,11 +586,14 @@ const quadraticBezier = (p0, p1, p2, t) => {
 
 const pulseCartFab = () => {
   cartPulse.value = true
-  badgeBounce.value = true
-  cartTimers.push(window.setTimeout(() => {
-    cartPulse.value = false
-    badgeBounce.value = false
-  }, reduceMotion.value ? 180 : 360))
+  cartTimers.push(
+    window.setTimeout(
+      () => {
+        cartPulse.value = false
+      },
+      reduceMotion.value ? 180 : 360,
+    ),
+  )
 }
 
 const removeFlyingItem = (id) => {
@@ -555,30 +603,25 @@ const removeFlyingItem = (id) => {
 const cleanupCartAnimations = () => {
   cartAnimationFrames.forEach((frame) => cancelAnimationFrame(frame))
   cartAnimationFrames.clear()
-  while (cartTimers.length) window.clearTimeout(cartTimers.pop())
+  while (cartTimers.length) {
+    window.clearTimeout(cartTimers.pop())
+  }
   flyingItems.value = []
 }
 
 const formatMoney = (value) => Number(value || 0).toFixed(2)
 
 const addButtonText = (product) => {
-  if (product.stock <= 0) return '已售罄'
-  if (product.status !== 1) return '已下架'
-  if (isAdding(cartKey('product', product.id))) return '加入中…'
-  return '加入购物车'
-}
-
-const normalizeImagePath = (path) => {
-  if (!path) return ''
-  if (/^(https?:)?\/\//.test(path) || path.startsWith('/')) return path
-  return `/${path}`
-}
-
-const hideProductImage = (productId) => {
-  visibleImages.value = {
-    ...visibleImages.value,
-    [productId]: false,
+  if (product.stock <= 0) {
+    return '已售罄'
   }
+  if (product.status !== 1) {
+    return '已下架'
+  }
+  if (isAdding(cartKey('product', product.id))) {
+    return '加入中…'
+  }
+  return '加入购物车'
 }
 
 onMounted(() => {
@@ -592,274 +635,156 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.page {
-  min-height: 100%;
+.shop-header {
+  padding: 24px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  background: var(--bg-subtle);
 }
-.header {
-  margin: 0 0 22px;
+
+.shop-header .meta {
+  margin-top: 8px;
+}
+
+.header-actions,
+.coupon-chip,
+.menu-head {
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-.header h1 {
-  margin: 0;
-  font-size: 24px;
-}
-.header p {
-  margin: 8px 0 0;
-  color: var(--app-muted);
-}
-.actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: flex-end;
-}
-.state {
-  padding: 34px;
-  text-align: center;
-  color: var(--app-muted);
-  background: #fff;
-  border-radius: var(--app-radius);
-}
-.error,
-.warn {
-  color: #f56c6c;
-}
-.content {
-  display: grid;
-  grid-template-columns: 190px 1fr;
-  gap: 18px;
-}
-.categories {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  position: sticky;
-  top: 84px;
-  align-self: start;
-  padding: 14px;
-  background: #fff;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-  box-shadow: var(--app-shadow);
-}
-.categories h2 {
-  margin: 0 0 8px;
-  font-size: 16px;
-}
-.muted {
-  color: var(--app-muted);
-}
-.products {
-  display: grid;
-  gap: 16px;
-}
-.setmeals {
-  display: grid;
-  gap: 16px;
-}
-.coupons h2 {
-  margin: 0 0 8px;
-  font-size: 16px;
-}
-.coupon-row {
-  display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 12px;
 }
-.coupon-chip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border: 1px dashed #f0a33a;
-  border-radius: 10px;
-  background: #fff8e8;
-  color: #d87800;
+
+.header-actions,
+.menu-head {
+  flex-wrap: wrap;
 }
-.coupon-chip.is-claiming {
-  box-shadow: 0 0 0 3px rgba(255, 201, 40, 0.18);
+
+.menu-head {
+  justify-content: space-between;
 }
-.claim-pressing {
-  animation: claim-press 120ms ease-out 1;
-}
-.coupon-chip .coupon-name {
-  color: #303133;
-}
-.setmeals h2 {
-  margin: 0;
-  font-size: 16px;
-}
-.product-card :deep(.el-card__body) {
+
+.menu-content {
   display: grid;
-  grid-template-columns: 132px 1fr;
+  gap: 18px;
+}
+
+.coupons h2,
+.menu-content section > h2 {
+  margin-bottom: 12px;
+}
+
+.coupon-row,
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 16px;
 }
-.product-image {
-  aspect-ratio: 1 / 1;
-  height: auto;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #fff0bd, #fff8e4);
-  display: grid;
-  place-items: center;
-  color: #d99500;
-  font-weight: 700;
-  overflow: hidden;
+
+.coupon-chip {
+  padding: 14px;
+  border: 1px dashed rgba(234, 88, 43, 0.35);
+  border-radius: 14px;
+  background: #FFF9F0;
 }
-.product-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+
+.coupon-chip > strong {
+  flex: none;
+  color: var(--accent-terracotta);
+  font-size: 20px;
 }
-.product-info h2 {
-  margin: 0;
-  font-size: 18px;
+
+.coupon-chip h3 {
+  font-size: 14px;
 }
-.desc,
-.meta {
-  color: var(--app-muted);
+
+.coupon-chip .action {
+  flex: none;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 5px 12px;
 }
-.price {
-  color: #e07900;
-  font-weight: 800;
-  font-size: 18px;
-}
+
 .notice {
-  margin: 16px auto 0;
-  color: #d87800;
+  margin-top: 16px;
+  color: var(--ink-secondary);
 }
+
 .cart-fab {
   position: fixed;
-  right: 24px;
+  right: max(24px, calc((100vw - 1110px) / 2));
   bottom: calc(24px + env(safe-area-inset-bottom));
-  z-index: 1200;
-  width: 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  color: #2b2f3a;
-  background: #ffc928;
-  box-shadow: 0 12px 28px rgba(209, 127, 0, 0.32);
-  cursor: pointer;
-  transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
-}
-.cart-fab:hover {
-  transform: translateY(-2px);
-  background: #ffd957;
-  box-shadow: 0 14px 32px rgba(209, 127, 0, 0.38);
-}
-.cart-fab svg {
-  width: 28px;
-  height: 28px;
-  fill: currentColor;
-}
-.cart-fab.is-pulsing {
-  animation: cart-pop 350ms ease-out 1;
-}
-.cart-fab.is-reduced-motion.is-pulsing {
-  animation: cart-color 180ms ease-out 1;
-}
-.cart-badge {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  display: inline-flex;
+  z-index: 8;
+  display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
-  color: #fff;
-  background: #ff4d3f;
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1;
-  box-shadow: 0 4px 10px rgba(255, 77, 63, 0.35);
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--on-espresso);
+  background: var(--bg-espresso);
+  box-shadow: var(--shadow-float);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
 }
-.cart-badge.is-bouncing {
-  animation: badge-bounce 350ms ease-out 1;
+
+.cart-fab.is-pulsing {
+  animation: cart-pop 350ms var(--spring);
 }
+
+.cart-badge {
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  color: var(--on-amber);
+  background: var(--accent-amber);
+}
+
 .cart-fly-layer {
   position: fixed;
   inset: 0;
   z-index: 10000;
-  overflow: visible;
   pointer-events: none;
 }
+
 .cart-fly-item {
   position: fixed;
-  left: 0;
   top: 0;
+  left: 0;
   display: block;
-  pointer-events: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  border-radius: 14px;
+  object-fit: cover;
+  box-shadow: var(--shadow-float);
   will-change: transform, opacity;
 }
-.cart-fly-image {
-  object-fit: cover;
-  border-radius: 12px;
-  background: #fff8e8;
-}
+
 .cart-fly-dot {
   border-radius: 50%;
-  background: linear-gradient(135deg, #ffcf33, #ff8a00);
-  box-shadow: 0 4px 14px rgba(255, 153, 0, 0.5);
+  background: var(--accent-amber);
 }
-@keyframes claim-press {
-  0% { transform: scale(1); }
-  55% { transform: scale(0.94); }
-  100% { transform: scale(1); }
-}
+
 @keyframes cart-pop {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.18); }
-  72% { transform: scale(0.94); }
-  100% { transform: scale(1); }
+  40% {
+    transform: scale(1.08);
+  }
 }
-@keyframes cart-color {
-  0%, 100% { background: #ffc928; }
-  50% { background: #ffdd67; }
-}
-@keyframes badge-bounce {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.24); }
-  100% { transform: scale(1); }
-}
-@media (max-width: 760px) {
-  .header,
-  .content {
-    display: block;
-  }
-  .actions {
-    justify-content: flex-start;
-    margin-top: 12px;
-  }
-  .categories {
-    margin-bottom: 16px;
-    position: static;
-  }
-  .product-card :deep(.el-card__body) {
-    grid-template-columns: 1fr;
-  }
+
+@media (max-width: 860px) {
   .cart-fab {
     right: 18px;
-    bottom: calc(20px + env(safe-area-inset-bottom));
-    width: 54px;
-    height: 54px;
+    bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+
+  .menu {
+    padding-bottom: 56px;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
-  .claim-pressing,
-  .cart-fab,
-  .cart-fab.is-pulsing,
-  .cart-badge.is-bouncing {
+  .cart-fab.is-pulsing {
     animation: none;
-    transition: none;
   }
 }
 </style>

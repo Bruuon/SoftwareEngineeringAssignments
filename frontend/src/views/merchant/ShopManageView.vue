@@ -1,15 +1,21 @@
 <template>
-  <div>
-    <div class="toolbar">
-      <span class="title">共 {{ shops.length }} 家店铺</span>
-      <div class="actions">
-        <el-button type="warning" @click="openDialog()">+ 创建店铺</el-button>
+  <div class="workspace-page">
+    <header class="workspace-heading">
+      <div>
+        <p class="eyebrow">Merchant studio</p>
+        <h1>店铺管理</h1>
+        <p class="heading-count">共 {{ shops.length }} 家店铺</p>
       </div>
-    </div>
+      <div class="actions">
+        <el-button type="primary" @click="openDialog()">
+          <AppIcon name="plus" :size="16" />创建店铺
+        </el-button>
+      </div>
+    </header>
 
-    <el-table :data="shops" style="margin-top: 16px;" border v-loading="loading">
-      <el-table-column prop="shopName" label="店铺名称" />
-      <el-table-column prop="address" label="地址" />
+    <WorkspaceTable :data="shops" v-loading="loading">
+      <el-table-column prop="shopName" label="店铺名称" min-width="160" />
+      <el-table-column prop="address" label="地址" min-width="170" />
       <el-table-column prop="phone" label="联系电话" width="160" />
       <el-table-column label="审核状态" width="100">
         <template #default="{ row }">
@@ -18,34 +24,40 @@
       </el-table-column>
       <el-table-column label="经营状态" width="100">
         <template #default="{ row }">
-          <el-tag :type="businessTagType(row.businessStatus)">{{ businessText(row.businessStatus) }}</el-tag>
+          <el-tag :type="businessTagType(row.businessStatus)">{{
+            businessText(row.businessStatus)
+          }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="280" fixed="right">
+      <el-table-column label="操作" width="210" fixed="right">
         <template #default="{ row }">
-          <el-button link type="primary" @click="openDialog(row)">修改</el-button>
-          <template v-if="row.auditStatus === 1">
-            <el-button
-              link
-              type="warning"
-              v-if="row.businessStatus === 1 || row.businessStatus === 0"
-              @click="handleClose(row)"
-              style="margin-left: 12px;"
-            >临时闭店</el-button>
-            <el-button
-              link
-              type="success"
-              v-if="row.businessStatus === 2"
-              @click="handleOpen(row)"
-              style="margin-left: 12px;"
-            >恢复营业</el-button>
-          </template>
-          <span v-else style="color:#909399;font-size:13px;margin-left: 12px;">
-            {{ row.auditStatus === 0 ? '待审核，暂不可营业' : '审核未通过' }}
-          </span>
+          <div class="row-actions">
+            <el-button link type="primary" @click="openDialog(row)">修改</el-button>
+            <template v-if="row.auditStatus === 1">
+              <MomentsInkSwitch
+                v-if="row.businessStatus === 1 || row.businessStatus === 2"
+                as-button
+                :model-value="row.businessStatus === 1"
+                :aria-label="row.shopName + '营业状态'"
+                @change="$event ? handleOpen(row) : handleClose(row)"
+              >
+                {{ row.businessStatus === 1 ? '临时闭店' : '恢复营业' }}
+              </MomentsInkSwitch>
+              <el-button
+                v-else-if="row.businessStatus === 0"
+                link
+                type="warning"
+                @click="handleClose(row)"
+                >临时闭店</el-button
+              >
+            </template>
+            <span v-else class="hint">
+              {{ row.auditStatus === 0 ? '待审核，暂不可营业' : '审核未通过' }}
+            </span>
+          </div>
         </template>
       </el-table-column>
-    </el-table>
+    </WorkspaceTable>
 
     <el-dialog v-model="dialogVisible" :title="editId ? '修改店铺' : '创建店铺'" width="500px">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="80px">
@@ -74,6 +86,9 @@
 </template>
 
 <script setup>
+import WorkspaceTable from '@/components/ui/WorkspaceTable.vue'
+import MomentsInkSwitch from '@/components/moments/MomentsInkSwitch.vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getMerchantShopList, createShop, updateShop, closeShop, openShop } from '@/api/shop'
@@ -92,13 +107,15 @@ const rules = {
     { required: true, message: '请输入联系电话', trigger: 'blur' },
     {
       validator: (rule, value, callback) => {
-        if (!value) return callback()
+        if (!value) {
+          return callback()
+        }
         const ok = /^1[3-9]\d{9}$/.test(value.trim())
         ok ? callback() : callback(new Error('请输入 11 位手机号'))
       },
-      trigger: 'blur'
-    }
-  ]
+      trigger: 'blur',
+    },
+  ],
 }
 
 const auditText = (s) => ['待审核', '已通过', '已拒绝'][s] ?? '未知'
@@ -185,35 +202,4 @@ const handleOpen = async (row) => {
 onMounted(loadShops)
 </script>
 
-<style scoped>
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #fff;
-  padding: 16px 18px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-  box-shadow: var(--app-shadow);
-}
-.title {
-  font-size: 14px;
-  color: var(--app-muted);
-  font-weight: 700;
-}
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-@media (max-width: 760px) {
-  .toolbar {
-    display: block;
-  }
-
-  .actions {
-    margin-top: 12px;
-  }
-}
-</style>
+<style src="../../assets/workspace-pages.css"></style>

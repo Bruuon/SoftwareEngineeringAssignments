@@ -1,20 +1,27 @@
 <template>
-  <div class="page">
+  <div class="customer-page coupon-page">
     <div class="header">
       <div>
+        <span class="eyebrow">COUPONS</span>
         <h1>我的红包</h1>
-        <p>领取、膨胀、下单时抵扣</p>
       </div>
     </div>
 
-    <el-card class="claim-card">
+    <section class="panel claim-card">
       <h2>领券中心</h2>
       <div v-if="claimError" class="state error">{{ claimError }}</div>
-      <el-empty v-if="templates.length === 0" description="暂无可领红包" />
+      <el-empty v-if="templates.length === 0" description="暂无可领红包">
+        <template #image><AppIcon name="ticket" :size="30" /></template>
+      </el-empty>
       <div v-else class="coupon-list">
-        <div v-for="t in templates" :key="t.id" class="coupon-item" :class="{ 'is-claiming': isClaiming(t.id) }">
+        <div
+          v-for="t in templates"
+          :key="t.id"
+          class="coupon-item"
+          :class="{ 'is-claiming': isClaiming(t.id) }"
+        >
           <div class="coupon-value">
-            <strong>￥{{ fenToYuan(t.faceValue) }}</strong>
+            <strong>{{ claimAnimationCoupon(t).valueText }}</strong>
             <span>{{ thresholdText(fenToYuan(t.threshold)) }}</span>
           </div>
           <div class="coupon-info">
@@ -33,27 +40,33 @@
           </el-button>
         </div>
       </div>
-    </el-card>
+    </section>
 
-    <el-card>
+    <section class="panel">
       <div class="section-head">
         <h2>我的红包</h2>
-        <el-radio-group v-model="tab">
-          <el-radio-button v-model="tab" label="unused">未使用</el-radio-button>
-          <el-radio-button v-model="tab" label="used">已使用</el-radio-button>
-          <el-radio-button v-model="tab" label="expired">已过期</el-radio-button>
-        </el-radio-group>
+        <div class="coupon-tabs" role="radiogroup" aria-label="红包状态">
+          <label v-for="option in couponTabs" :key="option.value">
+            <input v-model="tab" type="radio" name="coupon-status" :value="option.value" />
+            <span>{{ option.label }}</span>
+          </label>
+        </div>
       </div>
 
       <div v-if="loading" class="state">加载中</div>
       <div v-else-if="loadError" class="state error">{{ loadError }}</div>
-      <el-empty v-else-if="coupons.length === 0" description="暂无红包" />
+      <el-empty v-else-if="coupons.length === 0" description="暂无红包">
+        <template #image><AppIcon name="ticket" :size="30" /></template>
+      </el-empty>
       <div v-else class="coupon-list">
         <div
           v-for="c in coupons"
           :key="c.code"
           class="coupon-item"
-          :class="[c.displayStatus, { 'is-inflating': isInflating(c.code), 'inflate-success': successCode === c.code }]"
+          :class="[
+            c.displayStatus,
+            { 'is-inflating': isInflating(c.code), 'inflate-success': successCode === c.code },
+          ]"
         >
           <div class="coupon-value">
             <strong v-if="c.type === 3">{{ c.discountRate }} 折</strong>
@@ -64,14 +77,24 @@
           <div class="coupon-info">
             <h3>{{ c.templateName }}</h3>
             <p class="meta">有效期至 {{ formatTime(c.validTo) }}</p>
+            <div v-if="c.code" class="coupon-code meta">
+              <span>{{ c.code }}</span>
+              <MomentsCopyButton :text="c.code" label="复制券码" />
+            </div>
             <p v-if="c.inflatable" class="meta">
-              已膨胀 {{ c.inflateCount || 0 }}/{{ c.inflateTimes }} 次，上限 ￥{{ formatMoney(c.inflateMax) }}
+              已膨胀 {{ c.inflateCount || 0 }}/{{ c.inflateTimes }} 次，上限 ￥{{
+                formatMoney(c.inflateMax)
+              }}
             </p>
             <p v-if="inflateResult && inflateResult.code === c.code" class="ok">
-              膨胀成功：￥{{ formatMoney(inflateResult.before) }} → ￥{{ formatMoney(inflateResult.after) }}
+              膨胀成功：￥{{ formatMoney(inflateResult.before) }} → ￥{{
+                formatMoney(inflateResult.after)
+              }}
               <span v-if="inflateResult.reachedMax">（已达上限）</span>
             </p>
-            <p v-if="inflateError && inflateError.code === c.code" class="error">{{ inflateError.message }}</p>
+            <p v-if="inflateError && inflateError.code === c.code" class="error">
+              {{ inflateError.message }}
+            </p>
           </div>
           <div class="coupon-actions">
             <el-tag>{{ statusText(c.displayStatus) }}</el-tag>
@@ -98,10 +121,12 @@
               </el-button>
             </template>
           </div>
-          <span v-if="deltaBadge.code === c.code" class="inflate-delta">+ ￥{{ formatMoney(deltaBadge.delta) }}</span>
+          <span v-if="deltaBadge.code === c.code" class="inflate-delta"
+            >+ ￥{{ formatMoney(deltaBadge.delta) }}</span
+          >
         </div>
       </div>
-    </el-card>
+    </section>
 
     <Teleport to="body">
       <div
@@ -112,7 +137,7 @@
         aria-live="polite"
       >
         <div class="inflate-stage-card">
-          <div class="stage-ribbon">神券膨胀</div>
+          <div class="stage-ribbon">红包膨胀</div>
           <div class="stage-title">{{ inflateOverlay.phaseText }}</div>
           <div class="stage-ticket">
             <div class="ticket-main">
@@ -135,18 +160,22 @@
 </template>
 
 <script setup>
+import AppIcon from '../../components/ui/AppIcon.vue'
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import confetti from 'canvas-confetti'
 import { ElMessage } from 'element-plus'
 import CouponClaimAnimation from '../../components/CouponClaimAnimation.vue'
-import {
-  claimCoupon,
-  getClaimableTemplates,
-  getMyCoupons,
-  inflateCoupon,
-} from '../../api/coupon'
+import { claimCoupon, getClaimableTemplates, getMyCoupons, inflateCoupon } from '../../api/coupon'
 import { fenToYuan, newRequestId } from '../../utils/coupon'
 
+import MomentsCopyButton from '../../components/moments/MomentsCopyButton.vue'
+import './customer.css'
+
+const couponTabs = [
+  { value: 'unused', label: '未使用' },
+  { value: 'used', label: '已使用' },
+  { value: 'expired', label: '已过期' },
+]
 const tab = ref('unused')
 const coupons = ref([])
 const templates = ref([])
@@ -205,7 +234,9 @@ const loadTemplates = async () => {
 const claimAnimationRef = ref(null)
 
 const handleClaim = async (template, event) => {
-  if (isClaiming(template.id) || !canClaimTemplate(template)) return
+  if (isClaiming(template.id) || !canClaimTemplate(template)) {
+    return
+  }
   claimError.value = ''
   claimingById[template.id] = true
   const cardEl = event?.currentTarget?.closest?.('.coupon-item')
@@ -225,9 +256,15 @@ const handleClaim = async (template, event) => {
 
 const isClaiming = (id) => Boolean(claimingById[id])
 const claimButtonText = (template) => {
-  if (isClaiming(template.id)) return '领取中…'
-  if (isClaimLimitReached(template)) return '已领取'
-  if (template.claimable === false) return template.unavailableReason || '不可领取'
+  if (isClaiming(template.id)) {
+    return '领取中…'
+  }
+  if (isClaimLimitReached(template)) {
+    return '已领取'
+  }
+  if (template.claimable === false) {
+    return template.unavailableReason || '不可领取'
+  }
   return '领取'
 }
 
@@ -240,12 +277,17 @@ const applyClaimResult = (template, result) => {
   const limit = claimLimit(template)
   template.claimable = template.claimedCount < limit
   template.unavailableReason = template.claimable ? null : '已达领取上限'
-  if (result?.code && tab.value === 'unused' && !coupons.value.some((coupon) => coupon.code === result.code)) {
+  if (
+    result?.code &&
+    tab.value === 'unused' &&
+    !coupons.value.some((coupon) => coupon.code === result.code)
+  ) {
     coupons.value = [withDisplayStatus(result), ...coupons.value]
   }
 }
 
-const canClaimTemplate = (template) => template.claimable !== false && !isClaimLimitReached(template)
+const canClaimTemplate = (template) =>
+  template.claimable !== false && !isClaimLimitReached(template)
 const isClaimLimitReached = (template) => Number(template.claimedCount || 0) >= claimLimit(template)
 const claimLimit = (template) => Number(template.claimLimit ?? template.perUserLimit ?? 1)
 
@@ -273,11 +315,12 @@ const playClaimAnimation = async (template, cardEl) => {
 
 const claimAnimationCoupon = (template) => ({
   name: template.name || '',
-  valueText: template.type === 5
-    ? '免配送费'
-    : template.type === 3
-      ? `${template.discountRate} 折`
-      : `￥${fenToYuan(template.faceValue)}`,
+  valueText:
+    template.type === 5
+      ? '免配送费'
+      : template.type === 3
+        ? `${template.discountRate} 折`
+        : `￥${fenToYuan(template.faceValue)}`,
   thresholdText: thresholdText(fenToYuan(template.threshold)),
   typeText: typeText(template.type),
 })
@@ -292,7 +335,13 @@ const fallbackClaimRect = () => ({
 const findCouponNavRect = () => {
   const target = document.querySelector('a[href="/customer/coupons"]')
   const rect = target?.getBoundingClientRect?.()
-  if (!rect || rect.bottom < 0 || rect.top > window.innerHeight || rect.right < 0 || rect.left > window.innerWidth) {
+  if (
+    !rect ||
+    rect.bottom < 0 ||
+    rect.top > window.innerHeight ||
+    rect.right < 0 ||
+    rect.left > window.innerWidth
+  ) {
     return null
   }
   return rect
@@ -300,19 +349,19 @@ const findCouponNavRect = () => {
 
 const pulseCouponNav = () => {
   const target = document.querySelector('a[href="/customer/coupons"]')
-  if (!target?.animate) return
+  if (!target?.animate) {
+    return
+  }
   target.animate(
-    [
-      { transform: 'scale(1)' },
-      { transform: 'scale(1.08)' },
-      { transform: 'scale(1)' },
-    ],
+    [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }],
     { duration: reduceMotion.value ? 1 : 360, easing: 'ease-out' },
   )
 }
 
 const handleInflate = async (coupon, taskType) => {
-  if (isInflating(coupon.code)) return
+  if (isInflating(coupon.code)) {
+    return
+  }
   inflateResult.value = null
   inflateError.value = null
   inflatingByCode[coupon.code] = true
@@ -337,11 +386,17 @@ const canInflate = (c) =>
 
 const formatMoney = (value) => Number(value || 0).toFixed(2)
 const displayFaceValue = (coupon) => formatMoney(animatedValues[coupon.code] ?? coupon.faceValue)
-const formatTime = (value) => String(value || '').replace('T', ' ').slice(0, 16)
+const formatTime = (value) =>
+  String(value || '')
+    .replace('T', ' ')
+    .slice(0, 16)
 const thresholdText = (yuan) => (Number(yuan) > 0 ? `满 ${yuan} 可用` : '无门槛')
-const typeText = (type) => ({ 1: '无门槛券', 2: '满减券', 3: '折扣券', 4: '品类券', 5: '免配送费券' }[type] || '红包')
-const statusText = (status) => ({ unused: '未使用', used: '已使用', expired: '已过期' }[status] || status)
-const taskText = (taskType) => ({ BROWSE_SHOPS: '逛店', SHARE: '分享', ORDER: '下单' }[taskType] || taskType)
+const typeText = (type) =>
+  ({ 1: '无门槛券', 2: '满减券', 3: '折扣券', 4: '品类券', 5: '免配送费券' })[type] || '红包'
+const statusText = (status) =>
+  ({ unused: '未使用', used: '已使用', expired: '已过期' })[status] || status
+const taskText = (taskType) =>
+  ({ BROWSE_SHOPS: '逛店', SHARE: '分享', ORDER: '下单' })[taskType] || taskType
 
 const playInflateSuccess = async (coupon, result) => {
   const before = Number(result?.before ?? coupon.faceValue ?? 0)
@@ -370,26 +425,34 @@ const playInflateSuccess = async (coupon, result) => {
     return
   }
 
-  overlayTimers.push(window.setTimeout(() => {
-    inflateOverlay.phaseText = '膨胀中'
-  }, 950))
+  overlayTimers.push(
+    window.setTimeout(() => {
+      inflateOverlay.phaseText = '膨胀中'
+    }, 950),
+  )
 
-  overlayTimers.push(window.setTimeout(() => {
-    animateAmount(coupon.code, before, after, 850, (value) => {
-      inflateOverlay.amount = value
-    })
-  }, 950))
+  overlayTimers.push(
+    window.setTimeout(() => {
+      animateAmount(coupon.code, before, after, 850, (value) => {
+        inflateOverlay.amount = value
+      })
+    }, 950),
+  )
 
-  overlayTimers.push(window.setTimeout(() => {
-    inflateOverlay.amount = after
-    inflateOverlay.showDelta = true
-    deltaBadge.value = { code: coupon.code, delta }
-  }, 1800))
+  overlayTimers.push(
+    window.setTimeout(() => {
+      inflateOverlay.amount = after
+      inflateOverlay.showDelta = true
+      deltaBadge.value = { code: coupon.code, delta }
+    }, 1800),
+  )
 
-  overlayTimers.push(window.setTimeout(() => {
-    inflateOverlay.phaseText = '膨胀成功'
-    launchConfetti()
-  }, 1850))
+  overlayTimers.push(
+    window.setTimeout(() => {
+      inflateOverlay.phaseText = '膨胀成功'
+      launchConfetti()
+    }, 1850),
+  )
 
   ElMessage.success(`膨胀成功，红包已增至 ￥${formatMoney(after)}`)
 
@@ -438,16 +501,22 @@ const animateAmount = (code, from, to, duration, onValue) => {
     const eased = 1 - Math.pow(1 - progress, 3)
     const value = from + (to - from) * eased
     animatedValues[code] = value
-    if (onValue) onValue(value)
+    if (onValue) {
+      onValue(value)
+    }
     if (progress < 1) {
       animationFrame.value = requestAnimationFrame(step)
     } else {
       animatedValues[code] = to
-      if (onValue) onValue(to)
+      if (onValue) {
+        onValue(to)
+      }
     }
   }
   animatedValues[code] = from
-  if (onValue) onValue(from)
+  if (onValue) {
+    onValue(from)
+  }
   animationFrame.value = requestAnimationFrame(step)
 }
 
@@ -460,8 +529,12 @@ const cancelAmountAnimation = () => {
 
 const clearVisualTimers = () => {
   cancelAmountAnimation()
-  if (successTimer.value) window.clearTimeout(successTimer.value)
-  if (deltaTimer.value) window.clearTimeout(deltaTimer.value)
+  if (successTimer.value) {
+    window.clearTimeout(successTimer.value)
+  }
+  if (deltaTimer.value) {
+    window.clearTimeout(deltaTimer.value)
+  }
   while (overlayTimers.length) {
     window.clearTimeout(overlayTimers.pop())
   }
@@ -469,21 +542,23 @@ const clearVisualTimers = () => {
 
 const launchConfetti = () => {
   try {
-    if (navigator.userAgent.includes('jsdom')) return
+    if (navigator.userAgent.includes('jsdom')) {
+      return
+    }
     confetti({
-      particleCount: 60,
+      particleCount: 22,
       spread: 70,
       startVelocity: 28,
       origin: { x: 0.42, y: 0.58 },
-      colors: ['#ffb300', '#ff7043', '#ff5252'],
+      colors: ['#F5A524', '#F2ECE4', '#968C85'],
       disableForReducedMotion: true,
     })
     confetti({
-      particleCount: 42,
+      particleCount: 16,
       spread: 62,
       startVelocity: 24,
       origin: { x: 0.58, y: 0.58 },
-      colors: ['#ffb300', '#ff7043', '#ff5252'],
+      colors: ['#F5A524', '#F2ECE4', '#968C85'],
       disableForReducedMotion: true,
     })
   } catch {
@@ -510,273 +585,232 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.page { display: flex; flex-direction: column; gap: 16px; }
-.header h1 { margin: 0 0 4px; font-size: 22px; }
-.header p { margin: 0; color: #909399; }
-.claim-card h2, .section-head h2 { margin: 0 0 12px; font-size: 16px; }
-.section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.coupon-list { display: flex; flex-direction: column; gap: 12px; }
+.coupon-page {
+  display: grid;
+  gap: 20px;
+}
+
+.coupon-page .header {
+  margin-bottom: 0;
+}
+
+.claim-card h2 {
+  margin-bottom: 16px;
+}
+
+.coupon-tabs {
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--rail-bg);
+}
+
+.coupon-tabs label {
+  position: relative;
+  cursor: pointer;
+}
+
+.coupon-tabs input {
+  position: absolute;
+  opacity: 0;
+}
+
+.coupon-tabs span {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 9px;
+  color: var(--ink-secondary);
+  font-size: 13px;
+}
+
+.coupon-tabs input:checked + span {
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--ink-primary);
+}
+
+.coupon-tabs input:focus-visible + span {
+  outline: 2px solid var(--bg-espresso);
+}
+
+.coupon-list {
+  display: grid;
+  gap: 14px;
+}
+
 .coupon-item {
   position: relative;
-  display: flex; align-items: center; gap: 16px;
-  padding: 12px 16px; border: 1px solid #ebeef5; border-radius: 8px; background: #fff;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(96px, auto) minmax(0, 1fr) auto;
+  gap: 16px;
+  padding: 16px;
+  border: 1px dashed rgba(234, 88, 43, 0.35);
+  border-radius: 14px;
+  background: #FFF9F0;
 }
-.coupon-item.is-inflating { border-color: #ffd180; }
-.coupon-item.is-claiming { border-color: #ffc928; }
-.coupon-item.inflate-success {
-  animation: coupon-pop 900ms ease;
-  box-shadow: 0 10px 28px rgba(255, 179, 0, 0.24), 0 0 0 1px rgba(255, 179, 0, 0.3);
+
+.coupon-item.used,
+.coupon-item.expired {
+  background: var(--bg-canvas);
+  border-color: var(--border-strong);
 }
-.coupon-item.used, .coupon-item.expired { opacity: 0.6; }
-.coupon-value { min-width: 110px; text-align: center; color: #f56c6c; }
-.coupon-value strong { display: block; font-size: 22px; }
-.coupon-value span { font-size: 12px; color: #909399; }
-.coupon-info { flex: 1; }
-.coupon-info h3 { margin: 0 0 4px; font-size: 15px; }
-.coupon-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.claim-pressing { animation: claim-press 120ms ease-out 1; }
-.pulse-button { animation: pulse-soft 900ms ease-in-out infinite; }
+
+.coupon-item.used .coupon-value strong,
+.coupon-item.expired .coupon-value strong {
+  color: var(--ink-secondary);
+}
+
+.coupon-value {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  min-height: 62px;
+  padding-right: 16px;
+  border-right: 1px dashed var(--border-strong);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  text-align: center;
+}
+
+.coupon-value strong {
+  color: var(--accent-terracotta);
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.coupon-info h3 {
+  margin-bottom: 4px;
+}
+
+.coupon-code,
+.coupon-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.coupon-code span {
+  overflow-wrap: anywhere;
+}
+
+.coupon-actions {
+  justify-content: flex-end;
+}
+
 .inflate-delta {
   position: absolute;
-  right: 112px;
-  bottom: 10px;
-  z-index: 1;
-  color: #ff7043;
+  right: 16px;
+  bottom: 4px;
+  color: var(--status-sage);
   font-weight: 700;
-  font-size: 13px;
-  pointer-events: none;
-  animation: delta-float 1200ms ease forwards;
 }
-.meta { margin: 0; color: #909399; font-size: 12px; }
-.ok { margin: 4px 0 0; color: #67c23a; font-size: 13px; }
-.error { color: #f56c6c; }
-.state { padding: 12px 0; color: #909399; }
-.state.error { color: #f56c6c; }
+
 .inflate-overlay {
   position: fixed;
   inset: 0;
   z-index: 3000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: rgba(20, 18, 16, 0.58);
-  pointer-events: auto;
-  animation: overlay-fade-in 200ms ease forwards, overlay-fade-out 380ms ease 2420ms forwards;
-}
-.inflate-stage-card {
-  position: relative;
-  width: min(420px, 86vw);
-  padding: 22px 18px 18px;
-  color: #fff;
-  text-align: center;
-  border-radius: 22px;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(255, 213, 79, 0.42) 0 22%, transparent 48%),
-    linear-gradient(145deg, #ff7a2f 0%, #f23d2f 48%, #d91f2f 100%);
-  box-shadow: 0 26px 70px rgba(89, 34, 12, 0.38), 0 0 0 1px rgba(255, 236, 179, 0.22) inset;
-  overflow: hidden;
-  transform-origin: 50% 78%;
-  animation:
-    ticket-rise 750ms cubic-bezier(.2, 1.35, .32, 1) 200ms both,
-    ticket-breathe 300ms ease-in-out 650ms 1,
-    ticket-shake 360ms ease-in-out 760ms 1,
-    ticket-glow 850ms ease-in-out 950ms 1,
-    ticket-hold 500ms ease 2300ms 1;
-}
-.inflate-stage-card::before,
-.inflate-stage-card::after {
-  content: '';
-  position: absolute;
-  top: 58%;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: rgba(20, 18, 16, 0.58);
-  transform: translateY(-50%);
-}
-.inflate-stage-card::before { left: -17px; }
-.inflate-stage-card::after { right: -17px; }
-.stage-ribbon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 26px;
-  padding: 0 12px;
-  color: #7a2c00;
-  font-size: 13px;
-  font-weight: 700;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #fff4bf, #ffc94a);
-}
-.stage-title {
-  margin: 14px 0 16px;
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: 0;
-  text-shadow: 0 2px 10px rgba(92, 22, 12, 0.28);
-}
-.stage-ticket {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) 1px minmax(0, 0.9fr);
-  align-items: stretch;
-  min-height: 136px;
-  border-radius: 18px;
-  background: #fff8ec;
-  color: #8b2a14;
-  box-shadow: inset 0 -8px 18px rgba(255, 180, 68, 0.18);
+  place-items: center;
+  padding: 20px;
+  background: rgba(31, 26, 23, 0.48);
 }
+
+.inflate-stage-card {
+  width: min(390px, 100%);
+  padding: 24px;
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+  text-align: center;
+  animation: appear 380ms var(--spring);
+}
+
+.stage-ribbon {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.stage-title {
+  margin: 5px 0 18px;
+  color: var(--ink-primary);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.stage-ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) 1px minmax(0, 1fr);
+  padding: 18px 10px;
+  border: 1px dashed rgba(234, 88, 43, 0.35);
+  border-radius: 14px;
+  background: #FFF9F0;
+}
+
 .ticket-main,
 .ticket-side {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-width: 0;
-}
-.ticket-main span,
-.ticket-side span {
-  color: #b15f2a;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  color: var(--ink-secondary);
   font-size: 13px;
 }
+
 .ticket-main strong {
-  font-size: clamp(38px, 10vw, 58px);
-  line-height: 1;
-  color: #f0442e;
-  font-weight: 900;
-  animation: amount-pop 420ms ease 1800ms 1;
+  color: var(--accent-terracotta);
+  font-size: 36px;
 }
-.ticket-side strong {
-  font-size: 18px;
-  color: #8b2a14;
-}
+
 .ticket-side em {
-  min-height: 22px;
-  color: #ff5a24;
+  color: var(--status-sage);
   font-style: normal;
-  font-size: 18px;
-  font-weight: 800;
-  animation: delta-pop 380ms cubic-bezier(.2, 1.35, .32, 1) both;
 }
+
 .ticket-divider {
-  height: 78%;
-  align-self: center;
-  border-left: 1px dashed rgba(221, 99, 36, 0.56);
+  border-left: 1px dashed var(--border-strong);
 }
+
 .stage-meta {
-  margin-top: 14px;
-  color: rgba(255, 255, 255, 0.86);
+  margin-top: 12px;
+  color: var(--ink-secondary);
   font-size: 13px;
 }
-.inflate-overlay.is-reduced-motion {
-  animation: overlay-fade-in 120ms ease forwards, overlay-fade-out 180ms ease 820ms forwards;
-}
-.inflate-overlay.is-reduced-motion .inflate-stage-card,
-.inflate-overlay.is-reduced-motion .ticket-main strong,
-.inflate-overlay.is-reduced-motion .ticket-side em {
-  animation: none;
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-@keyframes coupon-pop {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.018); }
-  75% { transform: scale(0.996); }
-  100% { transform: scale(1); }
-}
+@media (max-width: 620px) {
+  .coupon-item {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+  }
 
-@keyframes pulse-soft {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 179, 0, 0); }
-  50% { transform: scale(1.02); box-shadow: 0 0 0 4px rgba(255, 179, 0, 0.16); }
-}
+  .coupon-item > button,
+  .coupon-actions {
+    grid-column: 2;
+    justify-self: start;
+  }
 
-@keyframes claim-press {
-  0% { transform: scale(1); }
-  55% { transform: scale(0.94); }
-  100% { transform: scale(1); }
-}
-
-@keyframes delta-float {
-  0% { opacity: 0; transform: translateY(6px); }
-  18% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-16px); }
-}
-
-@keyframes overlay-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes overlay-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes ticket-rise {
-  0% { opacity: 0; transform: translateY(120px) scale(0.55); }
-  74% { opacity: 1; transform: translateY(-12px) scale(1.08); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes ticket-breathe {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.025); }
-}
-
-@keyframes ticket-shake {
-  0%, 100% { transform: translateX(0) scale(1); }
-  22% { transform: translateX(-5px) scale(1.01); }
-  48% { transform: translateX(4px) scale(1.01); }
-  72% { transform: translateX(-2px) scale(1); }
-}
-
-@keyframes ticket-glow {
-  0%, 100% { box-shadow: 0 26px 70px rgba(89, 34, 12, 0.38), 0 0 0 1px rgba(255, 236, 179, 0.22) inset; }
-  50% { box-shadow: 0 28px 76px rgba(89, 34, 12, 0.4), 0 0 52px rgba(255, 205, 64, 0.68), 0 0 0 1px rgba(255, 236, 179, 0.3) inset; }
-}
-
-@keyframes ticket-hold {
-  from, to { transform: scale(1); }
-}
-
-@keyframes amount-pop {
-  0%, 100% { transform: scale(1); }
-  48% { transform: scale(1.18); }
-}
-
-@keyframes delta-pop {
-  from { opacity: 0; transform: translateY(8px) scale(0.8); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@media (max-width: 720px) {
-  .section-head { align-items: flex-start; flex-direction: column; }
-  .coupon-item { align-items: stretch; flex-direction: column; gap: 10px; }
-  .coupon-value { min-width: 0; text-align: left; }
-  .coupon-actions { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
-  .inflate-delta { right: 16px; bottom: 56px; }
-  .inflate-overlay { padding: 18px; }
-  .inflate-stage-card { width: min(88vw, 360px); padding: 20px 15px 16px; border-radius: 20px; }
-  .stage-title { font-size: 22px; }
-  .stage-ticket { min-height: 124px; grid-template-columns: minmax(0, 1.35fr) 1px minmax(0, 0.95fr); }
-  .ticket-side strong,
-  .ticket-side em { font-size: 16px; }
+  .coupon-value {
+    padding-right: 10px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .coupon-item,
-  .coupon-item.inflate-success,
-  .pulse-button,
-  .claim-pressing,
-  .inflate-delta,
-  .inflate-overlay,
-  .inflate-stage-card,
-  .ticket-main strong,
-  .ticket-side em {
+  .inflate-stage-card {
     animation: none;
-    transition: none;
   }
 }
 </style>

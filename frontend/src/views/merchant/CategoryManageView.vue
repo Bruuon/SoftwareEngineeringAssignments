@@ -1,22 +1,35 @@
 <template>
-  <div>
+  <div class="workspace-page">
+    <header class="workspace-heading">
+      <div>
+        <p class="eyebrow">Merchant studio</p>
+        <h1>分类管理</h1>
+      </div>
+    </header>
     <div class="toolbar">
       <div class="left">
-        <el-select v-model="shopId" placeholder="请选择店铺" style="width: 220px;" @change="loadCategories">
+        <el-select
+          v-model="shopId"
+          placeholder="请选择店铺"
+          class="shop-select"
+          @change="loadCategories"
+        >
           <el-option v-for="s in shops" :key="s.id" :label="s.shopName" :value="s.id" />
         </el-select>
-        <el-select v-model="type" placeholder="类型" style="width: 140px; margin-left: 12px;" @change="loadCategories">
+        <el-select v-model="type" placeholder="类型" class="type-select" @change="loadCategories">
           <el-option label="菜品分类" :value="1" />
           <el-option label="套餐分类" :value="2" />
         </el-select>
       </div>
       <div class="actions">
-        <el-button type="warning" :disabled="!shopId" @click="openDialog()">+ 新增分类</el-button>
+        <el-button type="primary" :disabled="!shopId" @click="openDialog()">
+          <AppIcon name="plus" :size="16" />新增分类
+        </el-button>
       </div>
     </div>
 
-    <el-table :data="categories" style="margin-top: 16px;" border v-loading="loading">
-      <el-table-column prop="name" label="分类名称" />
+    <WorkspaceTable :data="categories" v-loading="loading">
+      <el-table-column prop="name" label="分类名称" min-width="160" />
       <el-table-column label="类型" width="120">
         <template #default="{ row }">
           <el-tag :type="row.type === 1 ? 'primary' : 'success'">
@@ -31,17 +44,22 @@
           <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
         </template>
       </el-table-column>
-    </el-table>
+    </WorkspaceTable>
 
-    <el-dialog v-model="dialogVisible" :title="editId ? '修改分类' : '新增分类'" width="500px" align-center>
+    <el-dialog
+      v-model="dialogVisible"
+      :title="editId ? '修改分类' : '新增分类'"
+      width="500px"
+      align-center
+    >
       <el-form :model="form" label-width="80px">
         <el-form-item label="分类名称">
           <el-input v-model="form.name" />
         </el-form-item>
         <el-form-item label="类型">
           <el-radio-group v-model="form.type">
-            <el-radio :label="1">菜品分类</el-radio>
-            <el-radio :label="2">套餐分类</el-radio>
+            <el-radio :value="1">菜品分类</el-radio>
+            <el-radio :value="2">套餐分类</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="排序">
@@ -57,6 +75,8 @@
 </template>
 
 <script setup>
+import WorkspaceTable from '@/components/ui/WorkspaceTable.vue'
+import AppIcon from '@/components/ui/AppIcon.vue'
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/utils/request'
@@ -84,11 +104,13 @@ const loadShops = async () => {
 }
 
 const loadCategories = async () => {
-  if (!shopId.value) return
+  if (!shopId.value) {
+    return
+  }
   loading.value = true
   try {
     const list = await request.get(`/shops/${shopId.value}/categories`, {
-      params: { type: type.value }
+      params: { type: type.value },
     })
     categories.value = list || []
   } catch (e) {
@@ -114,7 +136,9 @@ const openDialog = (row) => {
 }
 
 const handleSubmit = async () => {
-  if (!form.name.trim()) return ElMessage.warning('请输入分类名称')
+  if (!form.name.trim()) {
+    return ElMessage.warning('请输入分类名称')
+  }
   try {
     if (editId.value) {
       await request.patch(`/merchant/shops/${shopId.value}/categories/${editId.value}`, form)
@@ -144,22 +168,4 @@ const handleDelete = async (row) => {
 onMounted(loadShops)
 </script>
 
-<style scoped>
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #fff;
-  padding: 16px;
-  border-radius: 8px;
-}
-.left {
-  display: flex;
-  align-items: center;
-}
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-</style>
+<style src="../../assets/workspace-pages.css"></style>

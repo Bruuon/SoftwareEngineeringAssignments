@@ -1,41 +1,53 @@
 <template>
-  <div>
+  <div class="workspace-page">
+    <header class="workspace-heading">
+      <div>
+        <p class="eyebrow">Platform admin</p>
+        <h1>店铺审核</h1>
+      </div>
+    </header>
     <el-tabs v-model="activeTab" @tab-change="onTabChange">
       <!-- Tab 1：店铺创建审核 -->
       <el-tab-pane label="店铺创建审核" name="create">
-        <div class="toolbar">
-          <span class="title">店铺审核</span>
-        </div>
-
-        <el-table :data="shops" style="margin-top: 16px;" border v-loading="loading">
-          <el-table-column prop="id" label="ID" width="100" />
-          <el-table-column prop="shopName" label="店铺名称" />
-          <el-table-column prop="address" label="地址" />
+        <WorkspaceTable :data="shops" v-loading="loading">
+          <el-table-column prop="id" label="编号" width="100" />
+          <el-table-column prop="shopName" label="店铺名称" min-width="160" />
+          <el-table-column prop="address" label="地址" min-width="170" />
           <el-table-column prop="phone" label="联系电话" width="160" />
           <el-table-column label="审核状态" width="120">
             <template #default="{ row }">
-              <el-tag :type="auditTagType(row.auditStatus)">{{ auditText(row.auditStatus) }}</el-tag>
+              <el-tag :type="auditTagType(row.auditStatus)">{{
+                auditText(row.auditStatus)
+              }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="200" fixed="right">
             <template #default="{ row }">
-              <el-button link type="success" v-if="row.auditStatus === 0" @click="handleAudit(row, 1)">通过</el-button>
-              <el-button link type="danger" v-if="row.auditStatus === 0" @click="handleAudit(row, 2)">拒绝</el-button>
-              <span v-else style="color:#909399;font-size:13px">已审核</span>
+              <el-button
+                link
+                type="success"
+                v-if="row.auditStatus === 0"
+                @click="handleAudit(row, 1)"
+                >通过</el-button
+              >
+              <el-button
+                link
+                type="danger"
+                v-if="row.auditStatus === 0"
+                @click="handleAudit(row, 2)"
+                >拒绝</el-button
+              >
+              <span v-else class="hint">已审核</span>
             </template>
           </el-table-column>
-        </el-table>
+        </WorkspaceTable>
       </el-tab-pane>
 
       <!-- Tab 2：店铺修改审核 -->
       <el-tab-pane label="店铺修改审核" name="modify">
-        <div class="toolbar">
-          <span class="title">店铺修改审核</span>
-        </div>
-
-        <el-table :data="shopAudits" style="margin-top: 16px;" border v-loading="shopAuditLoading">
-          <el-table-column prop="id" label="ID" width="80" />
-          <el-table-column prop="shopName" label="店铺名称" />
+        <WorkspaceTable :data="shopAudits" v-loading="shopAuditLoading">
+          <el-table-column prop="id" label="编号" width="80" />
+          <el-table-column prop="shopName" label="店铺名称" min-width="160" />
           <el-table-column label="修改内容" min-width="320">
             <template #default="{ row }">
               <div v-if="row.newShopName && row.newShopName !== row.shopName" class="diff-row">
@@ -62,20 +74,32 @@
           </el-table-column>
           <el-table-column prop="reason" label="拒绝原因" width="160">
             <template #default="{ row }">
-              <span style="color:#909399;font-size:13px">{{ row.reason || '-' }}</span>
+              <span class="hint">{{ row.reason || '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="200" fixed="right">
             <template #default="{ row }">
-              <el-button link type="success" v-if="row.status === 0" @click="handleShopAudit(row, 1)">通过</el-button>
-              <el-button link type="danger" v-if="row.status === 0" @click="openShopRejectDialog(row)">拒绝</el-button>
-              <span v-else style="color:#909399;font-size:13px">已审核</span>
+              <el-button
+                link
+                type="success"
+                v-if="row.status === 0"
+                @click="handleShopAudit(row, 1)"
+                >通过</el-button
+              >
+              <el-button
+                link
+                type="danger"
+                v-if="row.status === 0"
+                @click="openShopRejectDialog(row)"
+                >拒绝</el-button
+              >
+              <span v-else class="hint">已审核</span>
             </template>
           </el-table-column>
-        </el-table>
+        </WorkspaceTable>
 
         <el-pagination
-          style="margin-top: 16px; justify-content: flex-end;"
+          class="application-pages"
           layout="total, prev, pager, next"
           :total="shopAuditTotal"
           :page-size="shopAuditPageSize"
@@ -92,7 +116,12 @@
           <span>{{ currentShopRow?.shopName }}</span>
         </el-form-item>
         <el-form-item label="拒绝原因">
-          <el-input v-model="shopRejectReason" type="textarea" :rows="3" placeholder="请填写拒绝原因（可选）" />
+          <el-input
+            v-model="shopRejectReason"
+            type="textarea"
+            :rows="3"
+            placeholder="请填写拒绝原因（可选）"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -104,6 +133,7 @@
 </template>
 
 <script setup>
+import WorkspaceTable from '@/components/ui/WorkspaceTable.vue'
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import request from '@/utils/request'
@@ -154,7 +184,7 @@ const loadShopAudits = async () => {
   shopAuditLoading.value = true
   try {
     const res = await request.get('/admin/shop-audits', {
-      params: { status: 0, page: shopAuditPage.value, pageSize: shopAuditPageSize.value }
+      params: { status: 0, page: shopAuditPage.value, pageSize: shopAuditPageSize.value },
     })
     shopAudits.value = res.records || []
     shopAuditTotal.value = res.total || 0
@@ -171,11 +201,11 @@ const handleShopAuditPageChange = (page) => {
 }
 
 const handleShopAudit = async (row, status) => {
-  await ElMessageBox.confirm(
-    `确定通过「${row.shopName}」的修改申请？`,
-    '提示',
-    { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' }
-  )
+  await ElMessageBox.confirm(`确定通过「${row.shopName}」的修改申请？`, '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
   try {
     await request.post(`/admin/shop-audits/${row.id}`, { status, reason: '' })
     ElMessage.success('审核通过')
@@ -195,7 +225,7 @@ const confirmShopReject = async () => {
   try {
     await request.post(`/admin/shop-audits/${currentShopRow.value.id}`, {
       status: 2,
-      reason: shopRejectReason.value.trim()
+      reason: shopRejectReason.value.trim(),
     })
     ElMessage.success('已拒绝')
     shopRejectDialogVisible.value = false
@@ -218,35 +248,28 @@ onMounted(() => {
 })
 </script>
 
+<style src="../../assets/workspace-pages.css"></style>
+
 <style scoped>
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #fff;
-  padding: 16px 18px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-  box-shadow: var(--app-shadow);
-}
-.title {
-  font-size: 16px;
-  font-weight: bold;
-}
 .diff-row {
   font-size: 13px;
   line-height: 22px;
 }
 .old {
-  color: var(--app-muted);
+  color: var(--ink-muted);
   text-decoration: line-through;
 }
 .arrow {
-  color: #d87800;
+  color: var(--ink-muted);
   margin: 0 6px;
 }
 .new {
-  color: #0f9860;
+  color: var(--status-sage);
   font-weight: 500;
+}
+
+.application-pages {
+  margin-top: 16px;
+  justify-content: flex-end;
 }
 </style>
