@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS `shops` (
   `merchant_id` BIGINT NOT NULL COMMENT '所属商家ID',
   `shop_name` VARCHAR(100) NOT NULL COMMENT '店铺名称',
   `address` VARCHAR(255) NOT NULL COMMENT '店铺地址',
+  `longitude` DECIMAL(10,6) NULL COMMENT '高德 GCJ-02 经度',
+  `latitude` DECIMAL(10,6) NULL COMMENT '高德 GCJ-02 纬度',
   `phone` VARCHAR(20) NOT NULL COMMENT '店铺联系电话',
   `description` VARCHAR(500) NULL COMMENT '店铺描述',
   `logo` VARCHAR(255) NULL COMMENT '店铺Logo地址',
@@ -30,6 +32,10 @@ CREATE TABLE IF NOT EXISTS `shops` (
   KEY `idx_shops_customer_filter` (`audit_status`, `business_status`, `platform_status`),
   CONSTRAINT `chk_shops_audit_status` CHECK (`audit_status` IN (0, 1, 2)),
   CONSTRAINT `chk_shops_business_status` CHECK (`business_status` IN (0, 1, 2, 3)),
+  CONSTRAINT `chk_shops_location` CHECK (
+    (longitude IS NULL AND latitude IS NULL) OR
+    (longitude IS NOT NULL AND latitude IS NOT NULL AND longitude BETWEEN -180 AND 180 AND latitude BETWEEN -90 AND 90)
+  ),
   CONSTRAINT `chk_shops_platform_status` CHECK (`platform_status` IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='店铺及经营状态表';
 
@@ -134,6 +140,8 @@ CREATE TABLE IF NOT EXISTS `shop_audit` (
   `merchant_id` BIGINT NOT NULL,
   `new_shop_name` VARCHAR(100) NULL,
   `new_address` VARCHAR(255) NULL,
+  `new_longitude` DECIMAL(10,6) NULL COMMENT '待审核的高德 GCJ-02 经度',
+  `new_latitude` DECIMAL(10,6) NULL COMMENT '待审核的高德 GCJ-02 纬度',
   `new_phone` VARCHAR(20) NULL,
   `status` TINYINT NOT NULL DEFAULT 0 COMMENT '0 待审核 1 通过 2 拒绝',
   `reason` VARCHAR(255) NULL COMMENT '拒绝原因',
@@ -141,6 +149,10 @@ CREATE TABLE IF NOT EXISTS `shop_audit` (
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_shop_audit_shop_status` (`shop_id`, `status`),
+  CONSTRAINT `chk_shop_audit_location` CHECK (
+    (new_longitude IS NULL AND new_latitude IS NULL) OR
+    (new_longitude IS NOT NULL AND new_latitude IS NOT NULL AND new_longitude BETWEEN -180 AND 180 AND new_latitude BETWEEN -90 AND 90)
+  ),
   CONSTRAINT `fk_shop_audit_shop` FOREIGN KEY (`shop_id`) REFERENCES `shops` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='店铺信息变更审核表';
 
@@ -158,19 +170,21 @@ CREATE TABLE IF NOT EXISTS undo_log (
 START TRANSACTION;
 
 INSERT INTO shops (
-    id, merchant_id, shop_name, address, phone, description, logo,
+    id, merchant_id, shop_name, address, longitude, latitude, phone, description, logo,
     min_order_amount, delivery_fee,
     audit_status, business_status, platform_status, reject_reason, reviewed_by, reviewed_at, closed_at
 ) VALUES
-    (900001, 900001, '演示轻食店',   '演示市演示区幸福路100号', '13900000002', '用于交付演示的营业店铺',     '/images/shops/demo-shop.png', 20.00, 3.00, 1, 1, 1, NULL, 900001, CURRENT_TIMESTAMP, NULL),
-    (900002, 900001, '演示烧烤夜宵', '演示市演示区幸福路102号', '13900000002', '晚间营业的烧烤店，起送价较高', NULL, 40.00, 5.00, 1, 1, 1, NULL, 900001, CURRENT_TIMESTAMP, NULL),
-    (900003, 900001, '演示早餐铺',   '演示市演示区幸福路88号',  '13900000002', '临时闭店中，用于演示打烊不能下单', NULL, 0.00, 2.00, 1, 2, 1, NULL, 900001, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    (900004, 900002, '川香小馆',     '演示市新城区人民路8号',   '13900000004', '免配送费的川菜馆',           NULL, 30.00, 0.00, 1, 1, 1, NULL, 900001, CURRENT_TIMESTAMP, NULL),
-    (900005, 900002, '川香二店',     '演示市新城区人民路66号',  '13900000004', '刚提交、等待管理员审核的新店', NULL, 0.00, 0.00, 0, 0, 1, NULL, NULL, NULL, NULL)
+    (900001, 900001, '演示轻食店',   '广州市天河区（示例位置）', 113.327000, 23.129000, '13900000002', '用于交付演示的营业店铺',     '/images/shops/demo-shop.png', 20.00, 3.00, 1, 1, 1, NULL, 900001, CURRENT_TIMESTAMP, NULL),
+    (900002, 900001, '演示烧烤夜宵', '广州市天河区（示例位置）', 113.342000, 23.131000, '13900000002', '晚间营业的烧烤店，起送价较高', NULL, 40.00, 5.00, 1, 1, 1, NULL, 900001, CURRENT_TIMESTAMP, NULL),
+    (900003, 900001, '演示早餐铺',   '广州市海珠区（示例位置）', 113.315000, 23.099000,  '13900000002', '临时闭店中，用于演示打烊不能下单', NULL, 0.00, 2.00, 1, 2, 1, NULL, 900001, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    (900004, 900002, '川香小馆',     '广州市天河区（示例位置）', 113.331000, 23.135000,   '13900000004', '免配送费的川菜馆',           NULL, 30.00, 0.00, 1, 1, 1, NULL, 900001, CURRENT_TIMESTAMP, NULL),
+    (900005, 900002, '川香二店',     '广州市天河区（示例位置）', 113.335000, 23.125000,  '13900000004', '刚提交、等待管理员审核的新店', NULL, 0.00, 0.00, 0, 0, 1, NULL, NULL, NULL, NULL)
 ON DUPLICATE KEY UPDATE
     merchant_id = VALUES(merchant_id),
     shop_name = VALUES(shop_name),
     address = VALUES(address),
+    longitude = VALUES(longitude),
+    latitude = VALUES(latitude),
     phone = VALUES(phone),
     description = VALUES(description),
     logo = VALUES(logo),
