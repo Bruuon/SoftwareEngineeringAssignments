@@ -3,6 +3,7 @@ package elm.shop.controller;
 import elm.common.PageResult;
 import elm.common.Result;
 import elm.shop.dto.ShopListItemDTO;
+import elm.shop.dto.ShopMapPointDTO;
 import elm.shop.service.ShopCatalog;
 
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/shops")
@@ -32,6 +35,11 @@ public class ShopBrowseController {
             @RequestParam(required = false) Integer pageSize) {
         return ResponseEntity.ok(
                 Result.success(catalog.listAvailableShops(status, page, pageSize)));
+    }
+
+    @GetMapping("/map")
+    public ResponseEntity<Result<List<ShopMapPointDTO>>> mapPoints() {
+        return ResponseEntity.ok(Result.success(catalog.listMapPoints()));
     }
 
     /**

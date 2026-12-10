@@ -61,6 +61,7 @@ class GatewayRoutesTest {
                 "/merchant/products/3",
                 "/merchant/setmeals/2",
                 "/shops/1/categories",
+                "/shops/map",
                 "/products/3",
                 "/setmeals/2",
                 "/files/images");

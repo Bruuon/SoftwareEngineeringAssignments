@@ -33,6 +33,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 
 @ExtendWith(MockitoExtension.class)
@@ -64,6 +65,8 @@ class ShopAuditServiceTest {
         audit.setMerchantId(1L);
         audit.setNewShopName("新店名");
         audit.setNewAddress("新地址");
+        audit.setNewLongitude(new BigDecimal("116.420000"));
+        audit.setNewLatitude(new BigDecimal("39.910000"));
         audit.setNewPhone("13900139000");
         audit.setStatus(0);
 
@@ -89,6 +92,8 @@ class ShopAuditServiceTest {
         verify(shopMapper).updateById(shopCaptor.capture());
         assertEquals("新店名", shopCaptor.getValue().getShopName());
         assertEquals("新地址", shopCaptor.getValue().getAddress());
+        assertEquals(audit.getNewLongitude(), shopCaptor.getValue().getLongitude());
+        assertEquals(audit.getNewLatitude(), shopCaptor.getValue().getLatitude());
         assertEquals("13900139000", shopCaptor.getValue().getPhone());
         assertEquals(Integer.valueOf(1), shopCaptor.getValue().getAuditStatus());
         assertNull(shopCaptor.getValue().getRejectReason());
@@ -154,11 +159,15 @@ class ShopAuditServiceTest {
         audit.setId(1L);
         audit.setShopId(10L);
         audit.setNewShopName("新店名");
+        audit.setNewLongitude(new BigDecimal("116.420000"));
+        audit.setNewLatitude(new BigDecimal("39.910000"));
         audit.setStatus(0);
 
         Shop shop = new Shop();
         shop.setId(10L);
         shop.setAuditStatus(1);
+        shop.setLongitude(new BigDecimal("116.400000"));
+        shop.setLatitude(new BigDecimal("39.900000"));
 
         when(shopAuditMapper.lockById(1L)).thenReturn(audit);
         when(shopAuditMapper.updateById(any(ShopAudit.class))).thenReturn(1);
@@ -172,6 +181,8 @@ class ShopAuditServiceTest {
         assertEquals("资质不符", auditCaptor.getValue().getReason());
 
         verify(shopMapper, never()).updateById(any(Shop.class));
+        assertEquals(new BigDecimal("116.400000"), shop.getLongitude());
+        assertEquals(new BigDecimal("39.900000"), shop.getLatitude());
     }
 
     @Test

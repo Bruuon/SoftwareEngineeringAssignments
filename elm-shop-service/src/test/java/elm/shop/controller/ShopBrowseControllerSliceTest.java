@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import elm.common.PageResult;
 import elm.common.exception.NotFoundException;
 import elm.shop.dto.ShopListItemDTO;
+import elm.shop.dto.ShopMapPointDTO;
 import elm.shop.service.ShopCatalog;
 
 import org.junit.jupiter.api.DisplayName;
@@ -21,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 import java.util.Collections;
+import java.util.List;
 
 /** 顾客侧店铺浏览接口切片测试。列表与详情对游客开放，不做角色校验 */
 @WebMvcTest(ShopBrowseController.class)
@@ -68,6 +70,21 @@ class ShopBrowseControllerSliceTest {
                 .andExpect(jsonPath("$.data.total").value(0));
 
         verify(catalog).listAvailableShops(null, null, null);
+    }
+
+    @Test
+    void mapReturnsCoordinatesAndPublicDetails() throws Exception {
+        when(catalog.listMapPoints()).thenReturn(List.of(new ShopMapPointDTO(
+                7L, "测试小馆", "软件园一期", 2,
+                new BigDecimal("116.404000"), new BigDecimal("39.915000"))));
+
+        mockMvc.perform(get("/api/v1/shops/map"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].id").value(7))
+                .andExpect(jsonPath("$.data[0].businessStatus").value(2))
+                .andExpect(jsonPath("$.data[0].longitude").value(116.404))
+                .andExpect(jsonPath("$.data[0].latitude").value(39.915))
+                .andExpect(jsonPath("$.data[0].merchantId").doesNotExist());
     }
 
     @Test

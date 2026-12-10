@@ -11,6 +11,7 @@ import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.shop.domain.ShopAvailability;
+import elm.shop.domain.ShopLocation;
 import elm.shop.dto.ShopCreateDTO;
 import elm.shop.dto.ShopResponseDTO;
 import elm.shop.dto.ShopUpdateDTO;
@@ -50,11 +51,17 @@ public class ShopServiceImpl implements ShopService {
         }
 
         validatePhone(dto.getPhone());
+        String address = trimToNull(dto.getAddress());
+        if (address == null) {
+            throw new ParamException("店铺地址不能为空");
+        }
+        ShopLocation location = ShopLocation.from(dto.getLongitude(), dto.getLatitude(), true);
 
         Shop shop = new Shop();
         shop.setMerchantId(merchantId);
         shop.setShopName(dto.getShopName().trim());
-        shop.setAddress(dto.getAddress() != null ? dto.getAddress().trim() : null);
+        shop.setAddress(address);
+        location.applyTo(shop);
         shop.setPhone(dto.getPhone() != null ? dto.getPhone().trim() : null);
         shop.setAuditStatus(APPROVAL_PENDING);
         shop.setBusinessStatus(BUSINESS_RESTING);
@@ -68,7 +75,7 @@ public class ShopServiceImpl implements ShopService {
      * 商家修改店铺信息（CR-7 店铺信息变更审核 + B3 起送价配送费）。
      *
      * 分两类字段：
-     *   - 名称 / 地址：对外展示、需要平台把关。店铺已审核通过时不直接改 shops，
+     *   - 名称 / 地址 / 地图位置：对外展示、需要平台把关。店铺已审核通过时不直接改 shops，先
      *     而是写一条 shop_audit 待审记录，管理员通过后才同步（拒绝则 shops 原样）；
      *     店铺尚未通过（待审核 / 已拒绝）时还谈不上"变更"，直接改，已拒绝的重置为待审核（SRS：允许修改后重提）。
      *   - 电话 / 起送价 / 配送费：经营参数，商家自主，直接落 shops。
@@ -92,9 +99,11 @@ public class ShopServiceImpl implements ShopService {
         String newAddress = trimToNull(dto.getAddress());
         boolean nameChanged = newName != null && !newName.equals(shop.getShopName());
         boolean addressChanged = newAddress != null && !newAddress.equals(shop.getAddress());
+        ShopLocation location = ShopLocation.from(dto.getLongitude(), dto.getLatitude(), addressChanged);
+        boolean locationChanged = location != null && !location.matches(shop);
         boolean approved = shop.getAuditStatus() != null && shop.getAuditStatus() == AUDIT_APPROVED;
 
-        boolean needsAudit = approved && (nameChanged || addressChanged);
+        boolean needsAudit = approved && (nameChanged || addressChanged || locationChanged);
         if (needsAudit) {
             ShopAudit pending =
                     shopAuditMapper.selectOne(
@@ -111,17 +120,22 @@ public class ShopServiceImpl implements ShopService {
                 dto,
                 approved,
                 nameChanged ? newName : null,
-                addressChanged ? newAddress : null)) {
+                addressChanged ? newAddress : null,
+                locationChanged ? location : null)) {
             shopMapper.updateById(shop);
         }
 
-        // 进审核的部分：只放变了的名称 / 地址，审核通过时按非空字段同步
+        // 地址有变更时，即使商家确认了同一坐标，也将坐标和地址一起提交。
         if (needsAudit) {
             ShopAudit audit = new ShopAudit();
             audit.setShopId(shopId);
             audit.setMerchantId(merchantId);
             audit.setNewShopName(nameChanged ? newName : null);
             audit.setNewAddress(addressChanged ? newAddress : null);
+            if (addressChanged || locationChanged) {
+                audit.setNewLongitude(location.longitude());
+                audit.setNewLatitude(location.latitude());
+            }
             audit.setStatus(APPROVAL_PENDING);
             shopAuditMapper.insert(audit);
         }

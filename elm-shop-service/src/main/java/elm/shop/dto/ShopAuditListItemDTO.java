@@ -2,6 +2,7 @@ package elm.shop.dto;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -17,6 +18,11 @@ public class ShopAuditListItemDTO {
 
     private String oldAddress; // 旧地址
     private String newAddress; // 新地址
+
+    private BigDecimal oldLongitude;
+    private BigDecimal oldLatitude;
+    private BigDecimal newLongitude;
+    private BigDecimal newLatitude;
 
     private String oldPhone; // 旧电话
     private String newPhone; // 新电话

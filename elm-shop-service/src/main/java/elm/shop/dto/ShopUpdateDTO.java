@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 public class ShopUpdateDTO {
     private String shopName;
     private String address;
+    private BigDecimal longitude;
+    private BigDecimal latitude;
     private String phone;
 
     /** 起送价（元） */

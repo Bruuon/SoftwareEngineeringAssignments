@@ -13,7 +13,7 @@ public interface ShopMapper extends BaseMapper<Shop> {
 
     @Select(
             """
-            SELECT id, merchant_id, shop_name, address, phone,
+            SELECT id, merchant_id, shop_name, address, longitude, latitude, phone,
                    description, logo, min_order_amount, delivery_fee, audit_status,
                    business_status, platform_status, reject_reason, reviewed_by, reviewed_at,
                    closed_at, created_at, updated_at

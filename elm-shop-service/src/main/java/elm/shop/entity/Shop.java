@@ -24,6 +24,8 @@ public class Shop implements Serializable {
     private Long merchantId;
     private String shopName;
     private String address;
+    private BigDecimal longitude;
+    private BigDecimal latitude;
     private String phone;
     private String description;
     private String logo;
