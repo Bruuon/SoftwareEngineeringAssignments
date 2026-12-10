@@ -16,18 +16,13 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON \`elm_${domain}\`.* TO 'elm_${domain}'@'
 SQL
 }
 
-# 已有数据卷单独升级时，仅创建对应服务的账号并授予该库权限。
+# 已有数据卷单独升级时，仅创建钱包账号并授予钱包库权限。
 if [ "${1:-}" = "wallet" ]; then
     create_service_user wallet "$WALLET_DB_PASSWORD"
     exit 0
 fi
-if [ "${1:-}" = "alert" ]; then
-    create_service_user alert "$ALERT_DB_PASSWORD"
-    exit 0
-fi
 
 create_service_user wallet "$WALLET_DB_PASSWORD"
-create_service_user alert "$ALERT_DB_PASSWORD"
 create_service_user account "$ACCOUNT_DB_PASSWORD"
 create_service_user shop "$SHOP_DB_PASSWORD"
 create_service_user coupon "$COUPON_DB_PASSWORD"

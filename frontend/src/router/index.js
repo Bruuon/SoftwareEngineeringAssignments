@@ -55,7 +55,6 @@ const routes = [
     component: AdminLayout,
     children: [
       { path: 'wallet-rules', component: () => import('../views/admin/WalletRuleView.vue') },
-      { path: 'api-alerts', component: () => import('../views/admin/ApiAlertView.vue') },
       { path: '', redirect: '/admin/merchants' },
       { path: 'merchants', component: () => import('../views/admin/MerchantAuditView.vue') },
       { path: 'shops', component: () => import('../views/admin/ShopAuditView.vue') },
