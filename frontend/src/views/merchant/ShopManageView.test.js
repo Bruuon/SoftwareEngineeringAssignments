@@ -3,7 +3,7 @@ import { h } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ShopManageView from './ShopManageView.vue'
-import { getMerchantShopList, updateShop } from '../../api/shop'
+import { createShop, getMerchantShopList, updateShop } from '../../api/shop'
 
 vi.mock('../../api/shop', () => ({
   getMerchantShopList: vi.fn(),
@@ -63,6 +63,11 @@ function mountView() {
       stubs: {
         ElTable,
         ElTableColumn,
+        ShopLocationPicker: {
+          emits: ['select'],
+          template: `<button type="button"
+            @click="$emit('select', { longitude: 113.327, latitude: 23.129 })">选定地图位置</button>`,
+        },
         ElTag: { template: '<span><slot /></span>' },
         ElButton: { emits: ['click'], template: '<button @click="$emit(\'click\')"><slot /></button>' },
         ElDialog: { template: '<div><slot /><slot name="footer" /></div>' },
@@ -140,6 +145,51 @@ describe('ShopManageView', () => {
     expect(updateShop).toHaveBeenCalledWith(800001, expect.objectContaining({
       minOrderAmount: 25,
       deliveryFee: 4,
+    }))
+    expect(updateShop.mock.calls[0][1]).not.toHaveProperty('longitude')
+    expect(updateShop.mock.calls[0][1]).not.toHaveProperty('address')
+  })
+
+  it('requires a confirmed map point when creating a shop and submits both coordinates', async () => {
+    const wrapper = mountView()
+    await flushPromises()
+    await button(wrapper, '创建店铺').trigger('click')
+    await fieldInput(wrapper, '店铺名称').setValue('新店')
+    await fieldInput(wrapper, '地址').setValue('新地址')
+    await fieldInput(wrapper, '联系电话').setValue('13900000002')
+    await button(wrapper, '确定').trigger('click')
+    await flushPromises()
+    expect(createShop).not.toHaveBeenCalled()
+
+    await button(wrapper, '选定地图位置').trigger('click')
+    await button(wrapper, '确定').trigger('click')
+    await flushPromises()
+    expect(createShop).toHaveBeenCalledWith({
+      shopName: '新店',
+      address: '新地址',
+      longitude: 113.327,
+      latitude: 23.129,
+      phone: '13900000002',
+    })
+  })
+
+  it('requires the point to be confirmed again if the address is edited', async () => {
+    const wrapper = mountView()
+    await flushPromises()
+    await button(wrapper, '修改').trigger('click')
+    await button(wrapper, '选定地图位置').trigger('click')
+    await fieldInput(wrapper, '地址').setValue('更新地址')
+    await button(wrapper, '确定').trigger('click')
+    await flushPromises()
+    expect(updateShop).not.toHaveBeenCalled()
+
+    await button(wrapper, '选定地图位置').trigger('click')
+    await button(wrapper, '确定').trigger('click')
+    await flushPromises()
+    expect(updateShop).toHaveBeenCalledWith(800001, expect.objectContaining({
+      address: '更新地址',
+      longitude: 113.327,
+      latitude: 23.129,
     }))
   })
 })

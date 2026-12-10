@@ -9,7 +9,7 @@
           v-for="item in menu"
           :key="item.to"
           :to="item.to"
-          :class="{ active: currentSection === item.to }"
+          :class="{ active: currentSection === item.to, 'desktop-map-link': item === foodMap }"
           :aria-current="currentSection === item.to ? 'page' : undefined"
           :aria-label="item.label"
           :title="item.label"
@@ -18,6 +18,15 @@
           <span>{{ item.label }}</span>
         </RouterLink>
       </nav>
+      <RouterLink
+        :to="foodMap.to"
+        class="mobile-map-link"
+        :class="{ active: currentSection === foodMap.to }"
+        :aria-current="currentSection === foodMap.to ? 'page' : undefined"
+      >
+        <AppIcon :name="foodMap.icon" :size="16" />
+        {{ foodMap.label }}
+      </RouterLink>
       <SessionActions fallback="顾客" />
     </div>
   </header>
@@ -36,9 +45,11 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import SessionActions from '@/components/ui/SessionActions.vue'
 
 const route = useRoute()
+const foodMap = { to: '/customer/food-map', label: '美食地图', icon: 'map-pin' }
 const menu = [
   { to: '/customer/assistant', label: '点餐助手', icon: 'sparkle' },
   { to: '/customer/shops', label: '浏览店铺', icon: 'store' },
+  foodMap,
   { to: '/customer/cart', label: '购物车', icon: 'bag' },
   { to: '/customer/orders', label: '我的订单', icon: 'orders' },
   { to: '/customer/wallet', label: '我的钱包', icon: 'wallet' },
@@ -83,6 +94,8 @@ const currentSection = computed(() => {
   text-decoration: none;
 }
 
+.mobile-map-link { display: none; }
+
 .customer-nav {
   display: flex;
   align-items: center;
@@ -123,7 +136,7 @@ const currentSection = computed(() => {
   padding: 32px 28px 96px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .customer-header {
     position: relative;
     height: 60px;
@@ -133,6 +146,21 @@ const currentSection = computed(() => {
   .header-inner {
     padding-inline: 18px;
   }
+
+  .mobile-map-link {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    min-height: 40px;
+    margin-left: auto;
+    color: var(--ink-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-map-link.active { color: var(--ink-primary); text-decoration: underline; }
 
   .customer-content {
     padding: 24px 16px calc(100px + env(safe-area-inset-bottom));
@@ -159,6 +187,8 @@ const currentSection = computed(() => {
     color: var(--on-amber);
   }
 
+  .customer-nav a.desktop-map-link { display: none; }
+
   .customer-nav a.active {
     flex: 0 0 auto;
     padding-inline: clamp(8px, 2.8vw, 18px);
@@ -172,5 +202,16 @@ const currentSection = computed(() => {
     width: 19px;
     height: 19px;
   }
+}
+
+@media (max-width: 480px) {
+  .header-inner { gap: 8px; padding-inline: 12px; }
+  .brand-link :deep(.brand) { gap: 6px; font-size: 19px; }
+  .brand-link :deep(.brand-mark) { width: 32px; height: 32px; }
+  .header-inner :deep(.account-pill) { padding-inline: 8px; }
+}
+
+@media (max-width: 360px) {
+  .brand-link :deep(.brand > span:last-child) { display: none; }
 }
 </style>

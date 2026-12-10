@@ -32,6 +32,10 @@ describe('customer order routes', () => {
     await expectCustomerRoute('/customer/address', '/customer/address')
   })
 
+  it('resolves /customer/food-map under the customer layout', async () => {
+    await expectCustomerRoute('/customer/food-map', '/customer/food-map')
+  })
+
   it('resolves /customer/cart', async () => {
     await expectCustomerRoute('/customer/cart', '/customer/cart')
   })

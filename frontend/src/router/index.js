@@ -23,6 +23,7 @@ const routes = [
       { path: '', redirect: '/customer/shops' },
       { path: 'shops', component: () => import('../views/customer/ShopListView.vue') },
       { path: 'shops/:shopId', component: () => import('../views/customer/ShopDetailView.vue') },
+      { path: 'food-map', component: () => import('../views/customer/FoodMapView.vue') },
       { path: 'cart', component: () => import('../views/customer/CartView.vue') },
       { path: 'checkout/:shopId', component: () => import('../views/customer/PaymentView.vue') },
       { path: 'orders', component: () => import('../views/customer/OrderListView.vue') },
