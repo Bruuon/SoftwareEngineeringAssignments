@@ -2,8 +2,11 @@ package elm.account.controller;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -11,9 +14,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import elm.account.dto.AuthLoginDTO;
+import elm.account.dto.ChangePasswordDTO;
 import elm.account.service.AuthService;
 import elm.common.LoginUser;
 import elm.common.UserRole;
+import elm.common.auth.IdentityHeaders;
 import elm.common.auth.JwtTokens;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
@@ -253,6 +258,68 @@ public class AuthControllerTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.msg").value("账号已被禁用"))
+                .andExpect(header().doesNotExist("Set-Cookie"));
+    }
+
+    @Test
+    @DisplayName("已登录用户修改密码成功返回 200 并清除登录 Cookie")
+    void changePassword_success_returns200AndClearsCookie() throws Exception {
+        ChangePasswordDTO dto = new ChangePasswordDTO();
+        dto.setOldPassword("old123456");
+        dto.setNewPassword("new654321");
+
+        mockMvc.perform(
+                        put("/api/v1/auth/password")
+                                .header(IdentityHeaders.USER_ID, "1")
+                                .header(IdentityHeaders.USER_ROLE, "CUSTOMER")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(1))
+                .andExpect(jsonPath("$.msg").value("密码修改成功"))
+                .andExpect(
+                        header().string("Set-Cookie", containsString(JwtTokens.COOKIE_NAME + "=")))
+                .andExpect(header().string("Set-Cookie", containsString("Max-Age=0")));
+
+        verify(authService).changePassword(any(LoginUser.class), any(ChangePasswordDTO.class));
+    }
+
+    @Test
+    @DisplayName("未登录修改密码返回 401")
+    void changePassword_unauthenticated_returns401() throws Exception {
+        ChangePasswordDTO dto = new ChangePasswordDTO();
+        dto.setOldPassword("old123456");
+        dto.setNewPassword("new654321");
+
+        mockMvc.perform(
+                        put("/api/v1/auth/password")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value(0))
+                .andExpect(jsonPath("$.msg").value("未登录"));
+    }
+
+    @Test
+    @DisplayName("修改密码原密码错误返回 400")
+    void changePassword_wrongOldPassword_returns400() throws Exception {
+        ChangePasswordDTO dto = new ChangePasswordDTO();
+        dto.setOldPassword("wrong");
+        dto.setNewPassword("new654321");
+
+        doThrow(new ParamException("原密码错误"))
+                .when(authService)
+                .changePassword(any(LoginUser.class), any(ChangePasswordDTO.class));
+
+        mockMvc.perform(
+                        put("/api/v1/auth/password")
+                                .header(IdentityHeaders.USER_ID, "1")
+                                .header(IdentityHeaders.USER_ROLE, "CUSTOMER")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(0))
+                .andExpect(jsonPath("$.msg").value("原密码错误"))
                 .andExpect(header().doesNotExist("Set-Cookie"));
     }
 }

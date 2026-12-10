@@ -49,6 +49,11 @@ public class ShopCatalog {
         return new PageResult<>(records, pageObj.getTotal(), p, ps);
     }
 
+    public PageResult<ShopListItemDTO> listAvailableShops(
+            Integer status, String keyword, Integer page, Integer pageSize) {
+        throw new UnsupportedOperationException("TODO");
+    }
+
     public List<ShopMapPointDTO> listMapPoints() {
         return shopMapper.selectList(approvedEnabledShops()
                         .eq(Shop::getBusinessStatus, BUSINESS_OPEN)

@@ -4,9 +4,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import elm.account.dto.AuthLoginDTO;
+import elm.account.dto.ChangePasswordDTO;
 import elm.account.entity.Admin;
 import elm.account.entity.Merchant;
 import elm.account.entity.User;
@@ -56,6 +58,9 @@ class AuthServiceTest {
                             String encoded = invocation.getArgument(1);
                             return realEncoder.matches(raw, encoded);
                         });
+        lenient()
+                .when(passwordEncoder.encode(anyString()))
+                .thenAnswer(invocation -> realEncoder.encode(invocation.getArgument(0)));
     }
 
     // ==================== 顾客登录 ====================
@@ -367,5 +372,108 @@ class AuthServiceTest {
         dto.setPassword("");
 
         assertThrows(ParamException.class, () -> authService.login(dto));
+    }
+
+    // ==================== 修改密码 ====================
+
+    @Test
+    @DisplayName("顾客修改密码成功并加密保存")
+    void changePassword_customerSuccess() {
+        User mockUser = new User();
+        mockUser.setId(1L);
+        mockUser.setPassword(realEncoder.encode("old123456"));
+        when(userMapper.selectById(1L)).thenReturn(mockUser);
+
+        ChangePasswordDTO dto = new ChangePasswordDTO();
+        dto.setOldPassword("old123456");
+        dto.setNewPassword("new654321");
+
+        authService.changePassword(new LoginUser(1L, UserRole.CUSTOMER), dto);
+
+        verify(userMapper).updateById(mockUser);
+        assertTrue(realEncoder.matches("new654321", mockUser.getPassword()));
+    }
+
+    @Test
+    @DisplayName("商家修改密码成功并加密保存")
+    void changePassword_merchantSuccess() {
+        Merchant mockMerchant = new Merchant();
+        mockMerchant.setId(2L);
+        mockMerchant.setPassword(realEncoder.encode("old123456"));
+        when(merchantMapper.selectById(2L)).thenReturn(mockMerchant);
+
+        ChangePasswordDTO dto = new ChangePasswordDTO();
+        dto.setOldPassword("old123456");
+        dto.setNewPassword("new654321");
+
+        authService.changePassword(new LoginUser(2L, UserRole.MERCHANT), dto);
+
+        verify(merchantMapper).updateById(mockMerchant);
+        assertTrue(realEncoder.matches("new654321", mockMerchant.getPassword()));
+    }
+
+    @Test
+    @DisplayName("管理员修改密码成功并加密保存")
+    void changePassword_adminSuccess() {
+        Admin mockAdmin = new Admin();
+        mockAdmin.setId(900001L);
+        mockAdmin.setPassword(realEncoder.encode("old123456"));
+        when(adminMapper.selectById(900001L)).thenReturn(mockAdmin);
+
+        ChangePasswordDTO dto = new ChangePasswordDTO();
+        dto.setOldPassword("old123456");
+        dto.setNewPassword("new654321");
+
+        authService.changePassword(new LoginUser(900001L, UserRole.ADMIN), dto);
+
+        verify(adminMapper).updateById(mockAdmin);
+        assertTrue(realEncoder.matches("new654321", mockAdmin.getPassword()));
+    }
+
+    @Test
+    @DisplayName("修改密码：原密码错误抛出 ParamException")
+    void changePassword_wrongOldPassword() {
+        User mockUser = new User();
+        mockUser.setId(1L);
+        mockUser.setPassword(realEncoder.encode("old123456"));
+        when(userMapper.selectById(1L)).thenReturn(mockUser);
+
+        ChangePasswordDTO dto = new ChangePasswordDTO();
+        dto.setOldPassword("wrong123");
+        dto.setNewPassword("new654321");
+
+        ParamException ex =
+                assertThrows(
+                        ParamException.class,
+                        () -> authService.changePassword(new LoginUser(1L, UserRole.CUSTOMER), dto));
+        assertEquals("原密码错误", ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("修改密码：新密码长度不合规抛出 ParamException")
+    void changePassword_invalidNewPasswordLength() {
+        ChangePasswordDTO dto = new ChangePasswordDTO();
+        dto.setOldPassword("old123456");
+        dto.setNewPassword("12345");
+
+        ParamException ex =
+                assertThrows(
+                        ParamException.class,
+                        () -> authService.changePassword(new LoginUser(1L, UserRole.CUSTOMER), dto));
+        assertEquals("密码长度必须在6-20位之间", ex.getMessage());
+    }
+
+    @Test
+    @DisplayName("修改密码：新密码与原密码相同抛出 ParamException")
+    void changePassword_sameAsOldPassword() {
+        ChangePasswordDTO dto = new ChangePasswordDTO();
+        dto.setOldPassword("same123456");
+        dto.setNewPassword("same123456");
+
+        ParamException ex =
+                assertThrows(
+                        ParamException.class,
+                        () -> authService.changePassword(new LoginUser(1L, UserRole.CUSTOMER), dto));
+        assertEquals("新密码不能与原密码相同", ex.getMessage());
     }
 }

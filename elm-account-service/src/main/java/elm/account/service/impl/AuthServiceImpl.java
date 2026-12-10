@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import elm.account.domain.AccountStatus;
 import elm.account.domain.MerchantAuditStatus;
 import elm.account.dto.AuthLoginDTO;
+import elm.account.dto.ChangePasswordDTO;
 import elm.account.entity.Admin;
 import elm.account.entity.Merchant;
 import elm.account.entity.User;
@@ -151,5 +152,10 @@ public class AuthServiceImpl implements AuthService {
         }
 
         return new LoginUser(admin.getId(), UserRole.ADMIN);
+    }
+
+    @Override
+    public void changePassword(LoginUser loginUser, ChangePasswordDTO dto) {
+        throw new UnsupportedOperationException("TODO");
     }
 }
