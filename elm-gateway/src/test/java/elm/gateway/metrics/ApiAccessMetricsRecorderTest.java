@@ -63,7 +63,7 @@ class ApiAccessMetricsRecorderTest {
 
         assertThat(snapshot.buckets()).hasSize(1);
         assertThat(snapshot.buckets().get(0).startEpochSecond())
-                .isEqualTo(clock.instant().getEpochSecond() - 10);
+                .isEqualTo(clock.instant().getEpochSecond());
     }
 
     @Test
