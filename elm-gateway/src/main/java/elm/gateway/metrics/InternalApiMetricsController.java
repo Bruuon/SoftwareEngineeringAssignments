@@ -23,11 +23,12 @@ public class InternalApiMetricsController {
 
     @GetMapping
     public MetricSnapshot snapshot() {
-        throw new UnsupportedOperationException("待实现");
+        return recorder.snapshot();
     }
 
+    /** 演示与联调时用来清零基线，平时不需要调用。 */
     @DeleteMapping
     public void reset() {
-        throw new UnsupportedOperationException("待实现");
+        recorder.reset();
     }
 }
