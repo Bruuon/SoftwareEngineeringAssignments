@@ -1,0 +1,690 @@
+﻿mvn : Picked up JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8
+所在位置 行:15 字符: 2422
++ ... ing]::UTF8; mvn -B -pl elm-alert-service -am test "-Djacoco.skip=true ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Picked up JAVA_....encoding=UTF-8:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] eleme-lite                                                         [pom]
+[INFO] elm-common                                                         [jar]
+[INFO] elm-alert-service                                                  [jar]
+[INFO] 
+[INFO] ---------------------------< elm:eleme-lite >---------------------------
+[INFO] Building eleme-lite 1.0-SNAPSHOT                                   [1/3]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ eleme-lite ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- jacoco:0.8.11:report (report) @ eleme-lite ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] ---------------------------< elm:elm-common >---------------------------
+[INFO] Building elm-common 1.0-SNAPSHOT                                   [2/3]
+[INFO]   from elm-common\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ elm-common ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ elm-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\xiaoliu\Desktop\SoftwareEngineeringAssignments\elm-common\src\main\resources
+[INFO] skip non existing resourceDirectory C:\Users\xiaoliu\Desktop\SoftwareEngineeringAssignments\elm-common\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ elm-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ elm-common ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\xiaoliu\Desktop\SoftwareEngineeringAssignments\elm-common\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ elm-common ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ elm-common ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running elm.common.auth.IdentityFilterTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.448 s - in elm.common.auth.IdentityFilterTest
+[INFO] Running elm.common.auth.WalletLoginTokenTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.453 s - in elm.common.auth.WalletLoginTokenTest
+[INFO] Running elm.common.config.MybatisPlusConfigTest
+13:56:04.492 [main] DEBUG org.springframework.test.context.BootstrapUtils - Instantiating CacheAwareContextLoaderDelegate from class [org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate]
+13:56:04.528 [main] DEBUG org.springframework.test.context.BootstrapUtils - Instantiating BootstrapContext using constructor [public org.springframework.test.context.support.DefaultBootstrapContext(java.lang.Class,org.springframework.test.context.CacheAwareContextLoaderDelegate)]
+13:56:04.608 [main] DEBUG org.springframework.test.context.BootstrapUtils - Instantiating TestContextBootstrapper for test class [elm.common.config.MybatisPlusConfigTest] from class [org.springframework.test.context.support.DefaultTestContextBootstrapper]
+13:56:04.674 [main] DEBUG org.springframework.test.context.support.AbstractDelegatingSmartContextLoader - Delegating to AnnotationConfigContextLoader to process context configuration [ContextConfigurationAttributes@b016b4e declaringClass = 'elm.common.config.MybatisPlusConfigTest', classes = '{class elm.common.config.MybatisPlusConfig}', locations = '{}', inheritLocations = true, initializers = '{}', inheritInitializers = true, name = [null], contextLoaderClass = 'org.springframework.test.context.ContextLoader'].
+13:56:04.807 [main] DEBUG org.springframework.test.context.support.ActiveProfilesUtils - Could not find an 'annotation declaring class' for annotation type [org.springframework.test.context.ActiveProfiles] and class [elm.common.config.MybatisPlusConfigTest]
+13:56:04.809 [main] DEBUG org.springframework.test.context.support.DefaultTestContextBootstrapper - @TestExecutionListeners is not present for class [elm.common.config.MybatisPlusConfigTest]: using defaults.
+13:56:04.810 [main] INFO org.springframework.test.context.support.DefaultTestContextBootstrapper - Loaded default TestExecutionListener class names from location [META-INF/spring.factories]: [org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener, org.springframework.test.context.web.ServletTestExecutionListener, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener, org.springframework.test.context.event.ApplicationEventsTestExecutionListener, org.springframework.test.context.support.DependencyInjectionTestExecutionListener, org.springframework.test.context.support.DirtiesContextTestExecutionListener, org.springframework.test.context.transaction.TransactionalTestExecutionListener, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener, org.springframework.test.context.event.EventPublishingTestExecutionListener]
+13:56:04.871 [main] INFO org.springframework.test.context.support.DefaultTestContextBootstrapper - Using TestExecutionListeners: [org.springframework.test.context.web.ServletTestExecutionListener@5533dc72, org.springframework.test.context.support.DirtiesContextBeforeModesTestExecutionListener@7c447c76, org.springframework.test.context.event.ApplicationEventsTestExecutionListener@64fc097e, org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener@1640c151, org.springframework.test.context.support.DependencyInjectionTestExecutionListener@5d5b5fa7, org.springframework.test.context.support.DirtiesContextTestExecutionListener@2a32fb6, org.springframework.test.context.transaction.TransactionalTestExecutionListener@6107165, org.springframework.test.context.jdbc.SqlScriptsTestExecutionListener@164a62bf, org.springframework.test.context.event.EventPublishingTestExecutionListener@11ebb1b6, org.springframework.boot.test.mock.mockito.ResetMocksTestExecutionListener@aaee2a2, org.springframework.boot.test.autoconfigure.restdocs.RestDocsTestExecutionListener@f3021cb, org.springframework.boot.test.autoconfigure.web.client.MockRestServiceServerResetTestExecutionListener@4aaae508, org.springframework.boot.test.autoconfigure.web.servlet.MockMvcPrintOnlyOnFailureTestExecutionListener@6009bea, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverTestExecutionListener@7bc6d27a, org.springframework.boot.test.autoconfigure.webservices.client.MockWebServiceServerTestExecutionListener@75769ab0]
+13:56:04.874 [main] DEBUG org.springframework.test.context.support.AbstractDirtiesContextTestExecutionListener - Before test class: context [DefaultTestContext@cb03411 testClass = MybatisPlusConfigTest, testInstance = [null], testMethod = [null], testException = [null], mergedContextConfiguration = [MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]], attributes = map[[empty]]], class annotated with @DirtiesContext [false] with mode [null].
+13:56:04.892 [main] DEBUG org.springframework.test.context.support.DependencyInjectionTestExecutionListener - Performing dependency injection for test context [[DefaultTestContext@cb03411 testClass = MybatisPlusConfigTest, testInstance = elm.common.config.MybatisPlusConfigTest@3effd4f3, testMethod = [null], testException = [null], mergedContextConfiguration = [MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]], attributes = map['org.springframework.test.context.event.ApplicationEventsTestExecutionListener.recordApplicationEvents' -> false]]].
+13:56:04.892 [main] DEBUG org.springframework.test.context.support.AbstractDelegatingSmartContextLoader - Delegating to AnnotationConfigContextLoader to load context from [MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]].
+13:56:04.892 [main] DEBUG org.springframework.test.context.support.AbstractGenericContextLoader - Loading ApplicationContext for merged context configuration [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]].
+13:56:05.037 [main] DEBUG org.springframework.core.env.StandardEnvironment - Activating profiles []
+13:56:05.037 [main] DEBUG org.springframework.test.context.support.AnnotationConfigContextLoader - Registering component classes: {class elm.common.config.MybatisPlusConfig}
+13:56:05.163 [main] DEBUG org.springframework.context.support.GenericApplicationContext - Refreshing org.springframework.context.support.GenericApplicationContext@3e84111a
+13:56:05.205 [main] DEBUG org.springframework.beans.factory.support.DefaultListableBeanFactory - Creating shared instance of singleton bean 'org.springframework.context.annotation.internalConfigurationAnnotationProcessor'
+13:56:05.529 [main] DEBUG org.springframework.beans.factory.support.DefaultListableBeanFactory - Creating shared instance of singleton bean 'org.springframework.boot.test.mock.mockito.MockitoPostProcessor'
+13:56:05.563 [main] DEBUG org.springframework.beans.factory.support.DefaultListableBeanFactory - Creating shared instance of singleton bean 'org.springframework.context.event.internalEventListenerProcessor'
+13:56:05.565 [main] DEBUG org.springframework.beans.factory.support.DefaultListableBeanFactory - Creating shared instance of singleton bean 'org.springframework.context.event.internalEventListenerFactory'
+13:56:05.567 [main] DEBUG org.springframework.beans.factory.support.DefaultListableBeanFactory - Creating shared instance of singleton bean 'org.springframework.context.annotation.internalAutowiredAnnotationProcessor'
+13:56:05.572 [main] DEBUG org.springframework.beans.factory.support.DefaultListableBeanFactory - Creating shared instance of singleton bean 'org.springframework.context.annotation.internalCommonAnnotationProcessor'
+13:56:05.587 [main] DEBUG org.springframework.beans.factory.support.DefaultListableBeanFactory - Creating shared instance of singleton bean 'org.springframework.boot.test.mock.mockito.MockitoPostProcessor$SpyPostProcessor'
+13:56:05.629 [main] DEBUG org.springframework.beans.factory.support.DefaultListableBeanFactory - Creating shared instance of singleton bean 'mybatisPlusConfig'
+13:56:05.690 [main] DEBUG org.springframework.beans.factory.support.DefaultListableBeanFactory - Creating shared instance of singleton bean 'mybatisPlusInterceptor'
+13:56:05.743 [main] DEBUG org.apache.ibatis.logging.LogFactory - Logging initialized using 'class org.apache.ibatis.logging.slf4j.Slf4jImpl' adapter.
+13:56:05.803 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Storing ApplicationContext [1048842522] in cache under key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.803 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 0, missCount = 1]
+13:56:05.820 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.820 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 1, missCount = 1]
+13:56:05.822 [main] DEBUG org.springframework.test.context.support.AbstractDirtiesContextTestExecutionListener - Before test method: context [DefaultTestContext@cb03411 testClass = MybatisPlusConfigTest, testInstance = elm.common.config.MybatisPlusConfigTest@3effd4f3, testMethod = interceptor_usesMysqlDialect@MybatisPlusConfigTest, testException = [null], mergedContextConfiguration = [MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]], attributes = map['org.springframework.test.context.event.ApplicationEventsTestExecutionListener.recordApplicationEvents' -> false]], class annotated with @DirtiesContext [false] with mode [null], method annotated with @DirtiesContext [false] with mode [null].
+13:56:05.835 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.835 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 2, missCount = 1]
+13:56:05.835 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.835 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 3, missCount = 1]
+13:56:05.843 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.843 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 4, missCount = 1]
+13:56:05.845 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.845 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 5, missCount = 1]
+13:56:05.847 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.847 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 6, missCount = 1]
+13:56:05.847 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.847 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 7, missCount = 1]
+13:56:05.852 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.852 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 8, missCount = 1]
+13:56:05.855 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.855 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 9, missCount = 1]
+13:56:05.858 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.858 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 10, missCount = 1]
+13:56:05.858 [main] DEBUG org.springframework.test.context.support.AbstractDirtiesContextTestExecutionListener - After test method: context [DefaultTestContext@cb03411 testClass = MybatisPlusConfigTest, testInstance = elm.common.config.MybatisPlusConfigTest@3effd4f3, testMethod = interceptor_usesMysqlDialect@MybatisPlusConfigTest, testException = [null], mergedContextConfiguration = [MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]], attributes = map['org.springframework.test.context.event.ApplicationEventsTestExecutionListener.recordApplicationEvents' -> false]], class annotated with @DirtiesContext [false] with mode [null], method annotated with @DirtiesContext [false] with mode [null].
+13:56:05.859 [main] DEBUG org.springframework.test.context.support.DependencyInjectionTestExecutionListener - Performing dependency injection for test context [[DefaultTestContext@cb03411 testClass = MybatisPlusConfigTest, testInstance = elm.common.config.MybatisPlusConfigTest@17461db, testMethod = [null], testException = [null], mergedContextConfiguration = [MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]], attributes = map['org.springframework.test.context.event.ApplicationEventsTestExecutionListener.recordApplicationEvents' -> false]]].
+13:56:05.859 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.859 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 11, missCount = 1]
+13:56:05.859 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.859 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 12, missCount = 1]
+13:56:05.861 [main] DEBUG org.springframework.test.context.support.AbstractDirtiesContextTestExecutionListener - Before test method: context [DefaultTestContext@cb03411 testClass = MybatisPlusConfigTest, testInstance = elm.common.config.MybatisPlusConfigTest@17461db, testMethod = interceptor_containsPagination@MybatisPlusConfigTest, testException = [null], mergedContextConfiguration = [MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]], attributes = map['org.springframework.test.context.event.ApplicationEventsTestExecutionListener.recordApplicationEvents' -> false]], class annotated with @DirtiesContext [false] with mode [null], method annotated with @DirtiesContext [false] with mode [null].
+13:56:05.861 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.861 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 13, missCount = 1]
+13:56:05.861 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.861 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 14, missCount = 1]
+13:56:05.864 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.864 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 15, missCount = 1]
+13:56:05.866 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.866 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 16, missCount = 1]
+13:56:05.868 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.868 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 17, missCount = 1]
+13:56:05.868 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.868 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 18, missCount = 1]
+13:56:05.868 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.868 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 19, missCount = 1]
+13:56:05.871 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.871 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 20, missCount = 1]
+13:56:05.871 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.871 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 21, missCount = 1]
+13:56:05.872 [main] DEBUG org.springframework.test.context.support.AbstractDirtiesContextTestExecutionListener - After test method: context [DefaultTestContext@cb03411 testClass = MybatisPlusConfigTest, testInstance = elm.common.config.MybatisPlusConfigTest@17461db, testMethod = interceptor_containsPagination@MybatisPlusConfigTest, testException = [null], mergedContextConfiguration = [MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]], attributes = map['org.springframework.test.context.event.ApplicationEventsTestExecutionListener.recordApplicationEvents' -> false]], class annotated with @DirtiesContext [false] with mode [null], method annotated with @DirtiesContext [false] with mode [null].
+13:56:05.874 [main] DEBUG org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate - Retrieved ApplicationContext [1048842522] from cache with key [[MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]]]
+13:56:05.874 [main] DEBUG org.springframework.test.context.cache - Spring test ApplicationContext cache statistics: [DefaultContextCache@4527f70a size = 1, maxSize = 32, parentContextCount = 0, hitCount = 22, missCount = 1]
+13:56:05.874 [main] DEBUG org.springframework.test.context.support.AbstractDirtiesContextTestExecutionListener - After test class: context [DefaultTestContext@cb03411 testClass = MybatisPlusConfigTest, testInstance = [null], testMethod = [null], testException = [null], mergedContextConfiguration = [MergedContextConfiguration@4c59e45e testClass = MybatisPlusConfigTest, locations = '{}', classes = '{class elm.common.config.MybatisPlusConfig}', contextInitializerClasses = '[]', activeProfiles = '{}', propertySourceLocations = '{}', propertySourceProperties = '{}', contextCustomizers = set[org.springframework.boot.test.context.filter.ExcludeFilterContextCustomizer@5f18f9d2, org.springframework.boot.test.json.DuplicateJsonObjectContextCustomizerFactory$DuplicateJsonObjectContextCustomizer@281ce6bb, org.springframework.boot.test.mock.mockito.MockitoContextCustomizer@0, org.springframework.boot.test.autoconfigure.actuate.metrics.MetricsExportContextCustomizerFactory$DisableMetricExportContextCustomizer@778db7c5, org.springframework.boot.test.autoconfigure.properties.PropertyMappingContextCustomizer@0, org.springframework.boot.test.autoconfigure.web.servlet.WebDriverContextCustomizerFactory$Customizer@540b0448], contextLoader = 'org.springframework.test.context.support.DelegatingSmartContextLoader', parent = [null]], attributes = map['org.springframework.test.context.event.ApplicationEventsTestExecutionListener.recordApplicationEvents' -> false]], class annotated with @DirtiesContext [false] with mode [null].
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.405 s - in elm.common.config.MybatisPlusConfigTest
+[INFO] Running elm.common.GlobalExceptionHandlerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.186 s - in elm.common.GlobalExceptionHandlerTest
+[INFO] Running elm.common.PageQueryTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s - in elm.common.PageQueryTest
+[INFO] Running elm.common.PaginationContractTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.158 s - in elm.common.PaginationContractTest
+[INFO] Running elm.common.ResultTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s - in elm.common.ResultTest
+[INFO] Running elm.common.UserContextTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in elm.common.UserContextTest
+13:56:06.273 [SpringContextShutdownHook] DEBUG org.springframework.context.support.GenericApplicationContext - Closing org.springframework.context.support.GenericApplicationContext@3e84111a, started on Thu Dec 10 13:56:05 CST 2026
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.11:report (report) @ elm-common ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] 
+[INFO] -----------------------< elm:elm-alert-service >------------------------
+[INFO] Building elm-alert-service 1.0-SNAPSHOT                            [3/3]
+[INFO]   from elm-alert-service\pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] The artifact mysql:mysql-connector-java:jar:8.0.31 has been relocated to com.mysql:mysql-connector-j:jar:8.0.31: MySQL Connector/J artifacts moved to reverse-DNS compliant Maven 2+ coordinates.
+[INFO] 
+[INFO] --- jacoco:0.8.11:prepare-agent (prepare-agent) @ elm-alert-service ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] argLine set to empty
+[INFO] 
+[INFO] --- resources:3.2.0:resources (default-resources) @ elm-alert-service ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] Copying 1 resource
+[INFO] Copying 0 resource
+[INFO] 
+[INFO] --- compiler:3.8.1:compile (default-compile) @ elm-alert-service ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 38 source files to C:\Users\xiaoliu\Desktop\SoftwareEngineeringAssignments\elm-alert-service\target\classes
+[INFO] 
+[INFO] --- resources:3.2.0:testResources (default-testResources) @ elm-alert-service ---
+[INFO] Using 'UTF-8' encoding to copy filtered resources.
+[INFO] Using 'UTF-8' encoding to copy filtered properties files.
+[INFO] skip non existing resourceDirectory C:\Users\xiaoliu\Desktop\SoftwareEngineeringAssignments\elm-alert-service\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.8.1:testCompile (default-testCompile) @ elm-alert-service ---
+[INFO] Changes detected - recompiling the module!
+[INFO] Compiling 18 source files to C:\Users\xiaoliu\Desktop\SoftwareEngineeringAssignments\elm-alert-service\target\test-classes
+[INFO] 
+[INFO] --- surefire:2.22.2:test (default-test) @ elm-alert-service ---
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running elm.alert.collect.GatewayMetricsClientTest
+13:56:28.028 [main] DEBUG org.springframework.web.client.RestTemplate - HTTP GET http://gateway:8080/internal/api-metrics
+13:56:28.367 [main] DEBUG org.springframework.web.client.RestTemplate - Accept=[application/json, application/*+json]
+13:56:28.386 [main] DEBUG org.springframework.web.client.RestTemplate - Response 200 OK
+13:56:28.399 [main] DEBUG org.springframework.web.client.RestTemplate - Reading to [elm.common.metrics.MetricSnapshot]
+13:56:28.872 [main] DEBUG org.springframework.web.client.RestTemplate - HTTP GET http://gateway:8080/internal/api-metrics
+13:56:28.874 [main] DEBUG org.springframework.web.client.RestTemplate - Accept=[application/json, application/*+json]
+13:56:28.874 [main] DEBUG org.springframework.web.client.RestTemplate - Response 503 SERVICE_UNAVAILABLE
+13:56:28.895 [main] WARN elm.alert.collect.GatewayMetricsClient - 拉取网关指标失败：503 Service Unavailable: [no body]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.197 s - in elm.alert.collect.GatewayMetricsClientTest
+[INFO] Running elm.alert.collect.MetricCollectorTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.491 s - in elm.alert.collect.MetricCollectorTest
+[INFO] Running elm.alert.collect.MetricWindowTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s - in elm.alert.collect.MetricWindowTest
+[INFO] Running elm.alert.controller.AdminAlertControllerSliceTest
+13:56:32.668 [main] DEBUG _org.springframework.web.servlet.HandlerMapping.Mappings - 
+	e.a.c.AdminAlertController:
+	{DELETE [/api/v1/admin/api-alerts/rules/{id}]}: remove(long)
+	{PATCH [/api/v1/admin/api-alerts/rules/{id}/status]}: status(long,Status)
+	{POST [/api/v1/admin/api-alerts/rules]}: create(AlertRule)
+	{GET [/api/v1/admin/api-alerts/events]}: events(PageQuery,String,Long)
+	{GET [/api/v1/admin/api-alerts/rules]}: rules()
+	{POST [/api/v1/admin/api-alerts/evaluate]}: evaluate()
+	{GET [/api/v1/admin/api-alerts/overview]}: overview()
+	{PATCH [/api/v1/admin/api-alerts/events/{id}/ack]}: ack(long)
+	{PUT [/api/v1/admin/api-alerts/rules/{id}]}: edit(long,AlertRule)
+13:56:32.686 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 9 mappings in org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+13:56:32.907 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+13:56:33.089 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+13:56:33.181 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+13:56:33.182 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+13:56:33.204 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+13:56:33.204 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+13:56:33.207 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@1b956cfa
+13:56:33.207 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@315f09ef
+13:56:33.207 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+13:56:33.207 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 25 ms
+13:56:33.318 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - GET "/api/v1/admin/api-alerts/events", parameters={masked}
+13:56:33.336 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#events(PageQuery, String, Long)
+13:56:33.622 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:33.622 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Writing [elm.common.Result@1cdc1bbc]
+13:56:33.688 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 200 OK
+13:56:33.936 [main] DEBUG com.jayway.jsonpath.internal.path.CompiledPath - Evaluating path: $['data']['total']
+13:56:34.162 [main] DEBUG _org.springframework.web.servlet.HandlerMapping.Mappings - 
+	e.a.c.AdminAlertController:
+	{DELETE [/api/v1/admin/api-alerts/rules/{id}]}: remove(long)
+	{PATCH [/api/v1/admin/api-alerts/rules/{id}/status]}: status(long,Status)
+	{POST [/api/v1/admin/api-alerts/rules]}: create(AlertRule)
+	{GET [/api/v1/admin/api-alerts/events]}: events(PageQuery,String,Long)
+	{GET [/api/v1/admin/api-alerts/rules]}: rules()
+	{POST [/api/v1/admin/api-alerts/evaluate]}: evaluate()
+	{GET [/api/v1/admin/api-alerts/overview]}: overview()
+	{PATCH [/api/v1/admin/api-alerts/events/{id}/ack]}: ack(long)
+	{PUT [/api/v1/admin/api-alerts/rules/{id}]}: edit(long,AlertRule)
+13:56:34.162 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 9 mappings in org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+13:56:34.182 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+13:56:34.191 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+13:56:34.191 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+13:56:34.191 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+13:56:34.191 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+13:56:34.191 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+13:56:34.191 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@33379242
+13:56:34.191 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@2e32fc22
+13:56:34.191 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+13:56:34.191 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 0 ms
+13:56:34.225 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - GET "/api/v1/admin/api-alerts/rules", parameters={}
+13:56:34.225 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#rules()
+13:56:34.226 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.226 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Writing [elm.common.Result@22c53d82]
+13:56:34.227 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 200 OK
+13:56:34.227 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - GET "/api/v1/admin/api-alerts/rules", parameters={}
+13:56:34.227 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#rules()
+13:56:34.230 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Using @ExceptionHandler elm.common.GlobalExceptionHandler#handleForbidden(ForbiddenException)
+13:56:34.234 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.235 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Writing [elm.common.Result@7fd987ef]
+13:56:34.235 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Resolved [elm.common.exception.ForbiddenException: 仅管理员可操作接口告警]
+13:56:34.235 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 403 FORBIDDEN
+13:56:34.246 [main] DEBUG _org.springframework.web.servlet.HandlerMapping.Mappings - 
+	e.a.c.AdminAlertController:
+	{DELETE [/api/v1/admin/api-alerts/rules/{id}]}: remove(long)
+	{PATCH [/api/v1/admin/api-alerts/rules/{id}/status]}: status(long,Status)
+	{POST [/api/v1/admin/api-alerts/rules]}: create(AlertRule)
+	{GET [/api/v1/admin/api-alerts/events]}: events(PageQuery,String,Long)
+	{GET [/api/v1/admin/api-alerts/rules]}: rules()
+	{POST [/api/v1/admin/api-alerts/evaluate]}: evaluate()
+	{GET [/api/v1/admin/api-alerts/overview]}: overview()
+	{PATCH [/api/v1/admin/api-alerts/events/{id}/ack]}: ack(long)
+	{PUT [/api/v1/admin/api-alerts/rules/{id}]}: edit(long,AlertRule)
+13:56:34.247 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 9 mappings in org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+13:56:34.267 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+13:56:34.276 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+13:56:34.276 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+13:56:34.276 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+13:56:34.276 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+13:56:34.276 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+13:56:34.276 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@650c405c
+13:56:34.276 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@20eaeaf8
+13:56:34.276 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+13:56:34.276 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 0 ms
+13:56:34.278 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - POST "/api/v1/admin/api-alerts/rules", parameters={}
+13:56:34.278 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#create(AlertRule)
+13:56:34.296 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Read "application/json" to [AlertRule(id=null, name=下单接口错误率, metric=ERROR_RATE, endpointPattern=null, threshold=5.0, windowSecon (truncated)...]
+13:56:34.303 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.303 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Writing [elm.common.Result@2262d6d5]
+13:56:34.304 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 200 OK
+13:56:34.304 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - POST "/api/v1/admin/api-alerts/rules", parameters={}
+13:56:34.305 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#create(AlertRule)
+13:56:34.306 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Read "application/json" to [AlertRule(id=null, name=下单接口错误率, metric=ERROR_RATE, endpointPattern=null, threshold=5.0, windowSecon (truncated)...]
+13:56:34.306 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Using @ExceptionHandler elm.common.GlobalExceptionHandler#handleForbidden(ForbiddenException)
+13:56:34.306 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.306 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Writing [elm.common.Result@40de8f93]
+13:56:34.306 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Resolved [elm.common.exception.ForbiddenException: 仅管理员可操作接口告警]
+13:56:34.306 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 403 FORBIDDEN
+13:56:34.315 [main] DEBUG _org.springframework.web.servlet.HandlerMapping.Mappings - 
+	e.a.c.AdminAlertController:
+	{DELETE [/api/v1/admin/api-alerts/rules/{id}]}: remove(long)
+	{PATCH [/api/v1/admin/api-alerts/rules/{id}/status]}: status(long,Status)
+	{POST [/api/v1/admin/api-alerts/rules]}: create(AlertRule)
+	{GET [/api/v1/admin/api-alerts/events]}: events(PageQuery,String,Long)
+	{GET [/api/v1/admin/api-alerts/rules]}: rules()
+	{POST [/api/v1/admin/api-alerts/evaluate]}: evaluate()
+	{GET [/api/v1/admin/api-alerts/overview]}: overview()
+	{PATCH [/api/v1/admin/api-alerts/events/{id}/ack]}: ack(long)
+	{PUT [/api/v1/admin/api-alerts/rules/{id}]}: edit(long,AlertRule)
+13:56:34.316 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 9 mappings in org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+13:56:34.338 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+13:56:34.347 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+13:56:34.347 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+13:56:34.347 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+13:56:34.347 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+13:56:34.347 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+13:56:34.347 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@28a9494b
+13:56:34.347 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@a09303
+13:56:34.347 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+13:56:34.347 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 0 ms
+13:56:34.350 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - PUT "/api/v1/admin/api-alerts/rules/1", parameters={}
+13:56:34.351 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#edit(long, AlertRule)
+13:56:34.353 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Read "application/json" to [AlertRule(id=null, name=下单接口错误率, metric=ERROR_RATE, endpointPattern=null, threshold=5.0, windowSecon (truncated)...]
+13:56:34.355 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.355 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Writing [elm.common.Result@92d1782]
+13:56:34.357 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 200 OK
+13:56:34.357 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - PUT "/api/v1/admin/api-alerts/rules/1", parameters={}
+13:56:34.357 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#edit(long, AlertRule)
+13:56:34.358 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Read "application/json" to [AlertRule(id=null, name=下单接口错误率, metric=ERROR_RATE, endpointPattern=null, threshold=5.0, windowSecon (truncated)...]
+13:56:34.358 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Using @ExceptionHandler elm.common.GlobalExceptionHandler#handleForbidden(ForbiddenException)
+13:56:34.358 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.358 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Writing [elm.common.Result@6a1ef65c]
+13:56:34.358 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Resolved [elm.common.exception.ForbiddenException: 仅管理员可操作接口告警]
+13:56:34.358 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 403 FORBIDDEN
+13:56:34.369 [main] DEBUG _org.springframework.web.servlet.HandlerMapping.Mappings - 
+	e.a.c.AdminAlertController:
+	{DELETE [/api/v1/admin/api-alerts/rules/{id}]}: remove(long)
+	{PATCH [/api/v1/admin/api-alerts/rules/{id}/status]}: status(long,Status)
+	{POST [/api/v1/admin/api-alerts/rules]}: create(AlertRule)
+	{GET [/api/v1/admin/api-alerts/events]}: events(PageQuery,String,Long)
+	{GET [/api/v1/admin/api-alerts/rules]}: rules()
+	{POST [/api/v1/admin/api-alerts/evaluate]}: evaluate()
+	{GET [/api/v1/admin/api-alerts/overview]}: overview()
+	{PATCH [/api/v1/admin/api-alerts/events/{id}/ack]}: ack(long)
+	{PUT [/api/v1/admin/api-alerts/rules/{id}]}: edit(long,AlertRule)
+13:56:34.369 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 9 mappings in org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+13:56:34.396 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+13:56:34.407 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+13:56:34.407 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+13:56:34.407 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+13:56:34.407 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+13:56:34.407 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+13:56:34.407 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@798dad3d
+13:56:34.407 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@27abb6ca
+13:56:34.407 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+13:56:34.407 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 0 ms
+13:56:34.410 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - PATCH "/api/v1/admin/api-alerts/rules/1/status", parameters={}
+13:56:34.410 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#status(long, Status)
+13:56:34.420 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Read "application/json" to [Status[enabled=true]]
+13:56:34.421 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.421 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Writing [elm.common.Result@36e43829]
+13:56:34.421 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 200 OK
+13:56:34.422 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - PATCH "/api/v1/admin/api-alerts/rules/1/status", parameters={}
+13:56:34.422 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#status(long, Status)
+13:56:34.422 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Read "application/json" to [Status[enabled=true]]
+13:56:34.423 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Using @ExceptionHandler elm.common.GlobalExceptionHandler#handleForbidden(ForbiddenException)
+13:56:34.423 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.423 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Writing [elm.common.Result@152c4495]
+13:56:34.423 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Resolved [elm.common.exception.ForbiddenException: 仅管理员可操作接口告警]
+13:56:34.423 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 403 FORBIDDEN
+13:56:34.434 [main] DEBUG _org.springframework.web.servlet.HandlerMapping.Mappings - 
+	e.a.c.AdminAlertController:
+	{DELETE [/api/v1/admin/api-alerts/rules/{id}]}: remove(long)
+	{PATCH [/api/v1/admin/api-alerts/rules/{id}/status]}: status(long,Status)
+	{POST [/api/v1/admin/api-alerts/rules]}: create(AlertRule)
+	{GET [/api/v1/admin/api-alerts/events]}: events(PageQuery,String,Long)
+	{GET [/api/v1/admin/api-alerts/rules]}: rules()
+	{POST [/api/v1/admin/api-alerts/evaluate]}: evaluate()
+	{GET [/api/v1/admin/api-alerts/overview]}: overview()
+	{PATCH [/api/v1/admin/api-alerts/events/{id}/ack]}: ack(long)
+	{PUT [/api/v1/admin/api-alerts/rules/{id}]}: edit(long,AlertRule)
+13:56:34.434 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 9 mappings in org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+13:56:34.456 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+13:56:34.466 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+13:56:34.466 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+13:56:34.466 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+13:56:34.466 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+13:56:34.466 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+13:56:34.466 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@3f96f020
+13:56:34.466 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@32eae6f2
+13:56:34.466 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+13:56:34.466 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 0 ms
+13:56:34.469 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - DELETE "/api/v1/admin/api-alerts/rules/1", parameters={}
+13:56:34.469 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#remove(long)
+13:56:34.470 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.470 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Writing [elm.common.Result@73a0f2b]
+13:56:34.470 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 200 OK
+13:56:34.470 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - DELETE "/api/v1/admin/api-alerts/rules/1", parameters={}
+13:56:34.471 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#remove(long)
+13:56:34.471 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Using @ExceptionHandler elm.common.GlobalExceptionHandler#handleForbidden(ForbiddenException)
+13:56:34.471 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.471 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Writing [elm.common.Result@fa5f81c]
+13:56:34.471 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Resolved [elm.common.exception.ForbiddenException: 仅管理员可操作接口告警]
+13:56:34.471 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 403 FORBIDDEN
+13:56:34.479 [main] DEBUG _org.springframework.web.servlet.HandlerMapping.Mappings - 
+	e.a.c.AdminAlertController:
+	{DELETE [/api/v1/admin/api-alerts/rules/{id}]}: remove(long)
+	{PATCH [/api/v1/admin/api-alerts/rules/{id}/status]}: status(long,Status)
+	{POST [/api/v1/admin/api-alerts/rules]}: create(AlertRule)
+	{GET [/api/v1/admin/api-alerts/events]}: events(PageQuery,String,Long)
+	{GET [/api/v1/admin/api-alerts/rules]}: rules()
+	{POST [/api/v1/admin/api-alerts/evaluate]}: evaluate()
+	{GET [/api/v1/admin/api-alerts/overview]}: overview()
+	{PATCH [/api/v1/admin/api-alerts/events/{id}/ack]}: ack(long)
+	{PUT [/api/v1/admin/api-alerts/rules/{id}]}: edit(long,AlertRule)
+13:56:34.479 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 9 mappings in org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+13:56:34.505 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+13:56:34.515 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+13:56:34.516 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+13:56:34.516 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+13:56:34.516 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+13:56:34.516 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+13:56:34.516 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@fb0a08c
+13:56:34.516 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@1faf386c
+13:56:34.516 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+13:56:34.516 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 0 ms
+13:56:34.517 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - GET "/api/v1/admin/api-alerts/events", parameters={}
+13:56:34.519 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#events(PageQuery, String, Long)
+13:56:34.520 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.520 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Writing [elm.common.Result@4debbf0]
+13:56:34.522 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 200 OK
+13:56:34.522 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - GET "/api/v1/admin/api-alerts/events", parameters={}
+13:56:34.523 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#events(PageQuery, String, Long)
+13:56:34.523 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Using @ExceptionHandler elm.common.GlobalExceptionHandler#handleForbidden(ForbiddenException)
+13:56:34.523 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.523 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Writing [elm.common.Result@60e06f7d]
+13:56:34.523 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Resolved [elm.common.exception.ForbiddenException: 仅管理员可操作接口告警]
+13:56:34.523 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 403 FORBIDDEN
+13:56:34.531 [main] DEBUG _org.springframework.web.servlet.HandlerMapping.Mappings - 
+	e.a.c.AdminAlertController:
+	{DELETE [/api/v1/admin/api-alerts/rules/{id}]}: remove(long)
+	{PATCH [/api/v1/admin/api-alerts/rules/{id}/status]}: status(long,Status)
+	{POST [/api/v1/admin/api-alerts/rules]}: create(AlertRule)
+	{GET [/api/v1/admin/api-alerts/events]}: events(PageQuery,String,Long)
+	{GET [/api/v1/admin/api-alerts/rules]}: rules()
+	{POST [/api/v1/admin/api-alerts/evaluate]}: evaluate()
+	{GET [/api/v1/admin/api-alerts/overview]}: overview()
+	{PATCH [/api/v1/admin/api-alerts/events/{id}/ack]}: ack(long)
+	{PUT [/api/v1/admin/api-alerts/rules/{id}]}: edit(long,AlertRule)
+13:56:34.531 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 9 mappings in org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+13:56:34.555 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+13:56:34.564 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+13:56:34.564 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+13:56:34.564 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+13:56:34.564 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+13:56:34.564 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+13:56:34.564 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@5649d11a
+13:56:34.564 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@294f9d50
+13:56:34.564 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+13:56:34.564 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 0 ms
+13:56:34.566 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - PATCH "/api/v1/admin/api-alerts/events/5/ack", parameters={}
+13:56:34.566 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#ack(long)
+13:56:34.567 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.567 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Writing [elm.common.Result@3ddb774f]
+13:56:34.567 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 200 OK
+13:56:34.567 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - PATCH "/api/v1/admin/api-alerts/events/5/ack", parameters={}
+13:56:34.567 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#ack(long)
+13:56:34.568 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Using @ExceptionHandler elm.common.GlobalExceptionHandler#handleForbidden(ForbiddenException)
+13:56:34.568 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.568 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Writing [elm.common.Result@2582b0ef]
+13:56:34.568 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Resolved [elm.common.exception.ForbiddenException: 仅管理员可操作接口告警]
+13:56:34.568 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 403 FORBIDDEN
+13:56:34.574 [main] DEBUG _org.springframework.web.servlet.HandlerMapping.Mappings - 
+	e.a.c.AdminAlertController:
+	{DELETE [/api/v1/admin/api-alerts/rules/{id}]}: remove(long)
+	{PATCH [/api/v1/admin/api-alerts/rules/{id}/status]}: status(long,Status)
+	{POST [/api/v1/admin/api-alerts/rules]}: create(AlertRule)
+	{GET [/api/v1/admin/api-alerts/events]}: events(PageQuery,String,Long)
+	{GET [/api/v1/admin/api-alerts/rules]}: rules()
+	{POST [/api/v1/admin/api-alerts/evaluate]}: evaluate()
+	{GET [/api/v1/admin/api-alerts/overview]}: overview()
+	{PATCH [/api/v1/admin/api-alerts/events/{id}/ack]}: ack(long)
+	{PUT [/api/v1/admin/api-alerts/rules/{id}]}: edit(long,AlertRule)
+13:56:34.575 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 9 mappings in org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+13:56:34.598 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+13:56:34.608 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+13:56:34.608 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+13:56:34.608 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+13:56:34.608 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+13:56:34.608 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+13:56:34.608 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@682abca7
+13:56:34.608 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@1d858300
+13:56:34.608 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+13:56:34.608 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 0 ms
+13:56:34.610 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - GET "/api/v1/admin/api-alerts/overview", parameters={}
+13:56:34.610 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#overview()
+13:56:34.611 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.611 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Writing [elm.common.Result@76f881d9]
+13:56:34.612 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 200 OK
+13:56:34.612 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - GET "/api/v1/admin/api-alerts/overview", parameters={}
+13:56:34.612 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#overview()
+13:56:34.613 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Using @ExceptionHandler elm.common.GlobalExceptionHandler#handleForbidden(ForbiddenException)
+13:56:34.613 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.613 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Writing [elm.common.Result@7ae0cc89]
+13:56:34.613 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Resolved [elm.common.exception.ForbiddenException: 仅管理员可操作接口告警]
+13:56:34.613 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 403 FORBIDDEN
+13:56:34.618 [main] DEBUG _org.springframework.web.servlet.HandlerMapping.Mappings - 
+	e.a.c.AdminAlertController:
+	{DELETE [/api/v1/admin/api-alerts/rules/{id}]}: remove(long)
+	{PATCH [/api/v1/admin/api-alerts/rules/{id}/status]}: status(long,Status)
+	{POST [/api/v1/admin/api-alerts/rules]}: create(AlertRule)
+	{GET [/api/v1/admin/api-alerts/events]}: events(PageQuery,String,Long)
+	{GET [/api/v1/admin/api-alerts/rules]}: rules()
+	{POST [/api/v1/admin/api-alerts/evaluate]}: evaluate()
+	{GET [/api/v1/admin/api-alerts/overview]}: overview()
+	{PATCH [/api/v1/admin/api-alerts/events/{id}/ack]}: ack(long)
+	{PUT [/api/v1/admin/api-alerts/rules/{id}]}: edit(long,AlertRule)
+13:56:34.618 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 9 mappings in org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+13:56:34.646 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+13:56:34.655 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+13:56:34.655 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+13:56:34.655 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+13:56:34.655 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+13:56:34.655 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+13:56:34.655 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@46046c06
+13:56:34.655 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@93824eb
+13:56:34.655 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+13:56:34.655 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 0 ms
+13:56:34.656 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - POST "/api/v1/admin/api-alerts/evaluate", parameters={}
+13:56:34.657 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#evaluate()
+13:56:34.658 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.658 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Writing [elm.common.Result@7af52ec7]
+13:56:34.658 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 200 OK
+13:56:34.658 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - POST "/api/v1/admin/api-alerts/evaluate", parameters={}
+13:56:34.658 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#evaluate()
+13:56:34.659 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Using @ExceptionHandler elm.common.GlobalExceptionHandler#handleForbidden(ForbiddenException)
+13:56:34.660 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.660 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor - Writing [elm.common.Result@77c1e611]
+13:56:34.660 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - Resolved [elm.common.exception.ForbiddenException: 仅管理员可操作接口告警]
+13:56:34.660 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 403 FORBIDDEN
+13:56:34.668 [main] DEBUG _org.springframework.web.servlet.HandlerMapping.Mappings - 
+	e.a.c.AdminAlertController:
+	{DELETE [/api/v1/admin/api-alerts/rules/{id}]}: remove(long)
+	{PATCH [/api/v1/admin/api-alerts/rules/{id}/status]}: status(long,Status)
+	{POST [/api/v1/admin/api-alerts/rules]}: create(AlertRule)
+	{GET [/api/v1/admin/api-alerts/events]}: events(PageQuery,String,Long)
+	{GET [/api/v1/admin/api-alerts/rules]}: rules()
+	{POST [/api/v1/admin/api-alerts/evaluate]}: evaluate()
+	{GET [/api/v1/admin/api-alerts/overview]}: overview()
+	{PATCH [/api/v1/admin/api-alerts/events/{id}/ack]}: ack(long)
+	{PUT [/api/v1/admin/api-alerts/rules/{id}]}: edit(long,AlertRule)
+13:56:34.669 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 9 mappings in org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+13:56:34.696 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+13:56:34.708 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+13:56:34.708 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+13:56:34.708 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+13:56:34.708 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+13:56:34.708 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+13:56:34.708 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@32ec9c90
+13:56:34.708 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@36ab3814
+13:56:34.708 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+13:56:34.708 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 0 ms
+13:56:34.710 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - PATCH "/api/v1/admin/api-alerts/events/5/ack", parameters={}
+13:56:34.711 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#ack(long)
+13:56:34.713 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.713 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Writing [elm.common.Result@2abbd0d9]
+13:56:34.713 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 200 OK
+13:56:34.719 [main] DEBUG _org.springframework.web.servlet.HandlerMapping.Mappings - 
+	e.a.c.AdminAlertController:
+	{DELETE [/api/v1/admin/api-alerts/rules/{id}]}: remove(long)
+	{PATCH [/api/v1/admin/api-alerts/rules/{id}/status]}: status(long,Status)
+	{POST [/api/v1/admin/api-alerts/rules]}: create(AlertRule)
+	{GET [/api/v1/admin/api-alerts/events]}: events(PageQuery,String,Long)
+	{GET [/api/v1/admin/api-alerts/rules]}: rules()
+	{POST [/api/v1/admin/api-alerts/evaluate]}: evaluate()
+	{GET [/api/v1/admin/api-alerts/overview]}: overview()
+	{PATCH [/api/v1/admin/api-alerts/events/{id}/ack]}: ack(long)
+	{PUT [/api/v1/admin/api-alerts/rules/{id}]}: edit(long,AlertRule)
+13:56:34.720 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 9 mappings in org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+13:56:34.749 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+13:56:34.759 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+13:56:34.760 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+13:56:34.760 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+13:56:34.760 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+13:56:34.760 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+13:56:34.760 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@6025d790
+13:56:34.760 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@af7e376
+13:56:34.760 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+13:56:34.760 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 0 ms
+13:56:34.762 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - PATCH "/api/v1/admin/api-alerts/rules/1/status", parameters={}
+13:56:34.763 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#status(long, Status)
+13:56:34.765 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Read "application/json" to [Status[enabled=false]]
+13:56:34.765 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.766 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Writing [elm.common.Result@1e79d43]
+13:56:34.766 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 200 OK
+13:56:34.774 [main] DEBUG _org.springframework.web.servlet.HandlerMapping.Mappings - 
+	e.a.c.AdminAlertController:
+	{DELETE [/api/v1/admin/api-alerts/rules/{id}]}: remove(long)
+	{PATCH [/api/v1/admin/api-alerts/rules/{id}/status]}: status(long,Status)
+	{POST [/api/v1/admin/api-alerts/rules]}: create(AlertRule)
+	{GET [/api/v1/admin/api-alerts/events]}: events(PageQuery,String,Long)
+	{GET [/api/v1/admin/api-alerts/rules]}: rules()
+	{POST [/api/v1/admin/api-alerts/evaluate]}: evaluate()
+	{GET [/api/v1/admin/api-alerts/overview]}: overview()
+	{PATCH [/api/v1/admin/api-alerts/events/{id}/ack]}: ack(long)
+	{PUT [/api/v1/admin/api-alerts/rules/{id}]}: edit(long,AlertRule)
+13:56:34.775 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - 9 mappings in org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping
+13:56:34.821 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter - ControllerAdvice beans: 0 @ModelAttribute, 0 @InitBinder, 1 RequestBodyAdvice, 1 ResponseBodyAdvice
+13:56:34.833 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver - ControllerAdvice beans: 1 @ExceptionHandler, 1 ResponseBodyAdvice
+13:56:34.833 [main] INFO org.springframework.mock.web.MockServletContext - Initializing Spring TestDispatcherServlet ''
+13:56:34.833 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Initializing Servlet ''
+13:56:34.833 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected AcceptHeaderLocaleResolver
+13:56:34.833 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected FixedThemeResolver
+13:56:34.833 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.view.DefaultRequestToViewNameTranslator@36aab105
+13:56:34.833 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Detected org.springframework.web.servlet.support.SessionFlashMapManager@889a8a8
+13:56:34.833 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - enableLoggingRequestDetails='false': request parameters and headers will be masked to prevent unsafe logging of potentially sensitive data
+13:56:34.833 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet - Completed initialization in 0 ms
+13:56:34.836 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - POST "/api/v1/admin/api-alerts/evaluate", parameters={}
+13:56:34.836 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping - Mapped to elm.alert.controller.AdminAlertController#evaluate()
+13:56:34.837 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Using 'application/json', given [*/*] and supported [application/json, application/*+json]
+13:56:34.837 [main] DEBUG org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor - Writing [elm.common.Result@f29353f]
+13:56:34.837 [main] DEBUG org.springframework.test.web.servlet.TestDispatcherServlet - Completed 200 OK
+13:56:34.838 [main] DEBUG com.jayway.jsonpath.internal.path.CompiledPath - Evaluating path: $['data']
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.39 s - in elm.alert.controller.AdminAlertControllerSliceTest
+[INFO] Running elm.alert.engine.AlertCooldownTrackerTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s - in elm.alert.engine.AlertCooldownTrackerTest
+[INFO] Running elm.alert.engine.AlertEngineTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s - in elm.alert.engine.AlertEngineTest
+[INFO] Running elm.alert.engine.AlertRaisedPublisherTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.084 s - in elm.alert.engine.AlertRaisedPublisherTest
+[INFO] Running elm.alert.evaluate.AlertEvaluatorFactoryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s - in elm.alert.evaluate.AlertEvaluatorFactoryTest
+[INFO] Running elm.alert.evaluate.AlertEvaluatorsTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.01 s - in elm.alert.evaluate.AlertEvaluatorsTest
+[INFO] Running elm.alert.notify.AlertEventRecorderListenerTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s - in elm.alert.notify.AlertEventRecorderListenerTest
+[INFO] Running elm.alert.notify.AlertNotifierListenerTest
+13:56:35.027 [main] DEBUG elm.alert.notify.AlertNotifierListener - 告警 9 处于抑制状态，仅落库
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s - in elm.alert.notify.AlertNotifierListenerTest
+[INFO] Running elm.alert.notify.NotificationDispatcherTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.01 s - in elm.alert.notify.NotificationDispatcherTest
+[INFO] Running elm.alert.notify.SuppressionChainTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s - in elm.alert.notify.SuppressionChainTest
+[INFO] Running elm.alert.notify.SuppressionLinksTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.01 s - in elm.alert.notify.SuppressionLinksTest
+[INFO] Running elm.alert.notify.WebhookNotificationChannelTest
+13:56:35.133 [main] DEBUG org.springframework.web.client.RestTemplate - HTTP POST https://hook.example/alert
+13:56:35.133 [main] DEBUG org.springframework.web.client.RestTemplate - Accept=[text/plain, application/json, application/*+json, */*]
+13:56:35.136 [main] DEBUG org.springframework.web.client.RestTemplate - Writing [{content={text=【严重】GET /api/v1/orders/{id} 最近 60 秒错误率为 12.50%，达到告警阈值 5.00%}, msg_type=text}] with org.springframework.http.converter.json.MappingJackson2HttpMessageConverter
+13:56:35.149 [main] DEBUG com.jayway.jsonpath.internal.path.CompiledPath - Evaluating path: $['msg_type']
+13:56:35.149 [main] DEBUG com.jayway.jsonpath.internal.path.CompiledPath - Evaluating path: $['content']['text']
+13:56:35.151 [main] DEBUG com.jayway.jsonpath.internal.path.CompiledPath - Evaluating path: $['content']['text']
+13:56:35.151 [main] DEBUG org.springframework.web.client.RestTemplate - Response 200 OK
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.074 s - in elm.alert.notify.WebhookNotificationChannelTest
+[INFO] Running elm.alert.service.AlertEventQueryTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.048 s - in elm.alert.service.AlertEventQueryTest
+[INFO] Running elm.alert.service.AlertEventServiceTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s - in elm.alert.service.AlertEventServiceTest
+[INFO] Running elm.alert.service.AlertRuleServiceTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s - in elm.alert.service.AlertRuleServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 79, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.11:report (report) @ elm-alert-service ---
+[INFO] Skipping JaCoCo execution because property jacoco.skip is set.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for eleme-lite 1.0-SNAPSHOT:
+[INFO] 
+[INFO] eleme-lite ......................................... SUCCESS [  0.844 s]
+[INFO] elm-common ......................................... SUCCESS [ 12.363 s]
+[INFO] elm-alert-service .................................. SUCCESS [ 28.968 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  43.565 s
+[INFO] Finished at: 2026-12-10T13:56:35+08:00
+[INFO] ------------------------------------------------------------------------
