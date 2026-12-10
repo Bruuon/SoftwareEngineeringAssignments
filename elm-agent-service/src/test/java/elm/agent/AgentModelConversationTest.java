@@ -67,7 +67,9 @@ class AgentModelConversationTest extends ToolFixtures {
                             URI.create("http://localhost:" + server.getAddress().getPort() + "/v1"),
                             "local-test",
                             Duration.ofSeconds(5));
-            var service = new AgentServiceImpl(port, tools, new ConversationStore(10, 16), 5);
+            var store = mock(ConversationStore.class);
+            when(store.lock(8, "lunch")).thenReturn(new Object());
+            var service = new AgentServiceImpl(port, tools, store, 5);
             var response = service.reply(8, "lunch", "两份牛肉饭多少钱", 7L);
             assertEquals(5, requests.get(0).required("tools").size());
             assertEquals(2, requests.size());

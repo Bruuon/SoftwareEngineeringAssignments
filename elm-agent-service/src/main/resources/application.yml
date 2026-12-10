@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: elm-agent-service
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    database: ${AGENT_REDIS_DATABASE:1}
   cloud:
     nacos:
       discovery:

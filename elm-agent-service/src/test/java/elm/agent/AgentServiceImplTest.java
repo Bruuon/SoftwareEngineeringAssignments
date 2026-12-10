@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import elm.common.exception.BusinessException;
 
@@ -15,10 +16,11 @@ import java.util.List;
 class AgentServiceImplTest extends ToolFixtures {
     final LlmChatPort model = mock(LlmChatPort.class);
     final AgentTool tool = mock(AgentTool.class);
-    final ConversationStore store = new ConversationStore(20, 16);
+    final ConversationStore store = mock(ConversationStore.class);
 
     AgentServiceImpl service() {
         when(tool.name()).thenReturn("inspect_current_cart");
+        when(store.lock(anyLong(), anyString())).thenReturn(new Object());
         return new AgentServiceImpl(model, List.of(tool), store, 5);
     }
 
@@ -63,7 +65,9 @@ class AgentServiceImplTest extends ToolFixtures {
         assertEquals("试试牛肉饭", reply.required("reply").asText());
         assertEquals("lunch", reply.required("sessionId").asText());
         assertEquals(0, reply.required("cards").size());
-        assertTrue(store.history(1, "lunch").toString().contains("试试牛肉饭"));
+        ObjectNode answer = reply.deepCopy();
+        answer.put("role", "assistant").put("content", "试试牛肉饭");
+        verify(store).appendTurn(1, "lunch", AgentJson.message("user", "推荐"), answer);
     }
 
     @Test
@@ -113,27 +117,5 @@ class AgentServiceImplTest extends ToolFixtures {
         }
         verify(tool, times(5)).execute(any());
         verify(model, atMost(6)).complete(anyList(), anyList());
-    }
-
-    @Test
-    void sameSessionIdIsIsolatedByCustomerAndClearingAffectsOnlyOwner() throws Exception {
-        store.append(1, "same", json("{\"content\":\"first\"}"));
-        assertTrue(store.history(2, "same").isEmpty());
-        store.append(2, "same", json("{\"content\":\"second\"}"));
-        store.clear(1, "same");
-        assertTrue(store.history(1, "same").isEmpty());
-        assertEquals("second", store.history(2, "same").get(0).get("content").asText());
-    }
-
-    @Test
-    void historyAndSessionCountAreBounded() throws Exception {
-        var limited = new ConversationStore(1, 2);
-        for (int number = 0; number < 3; number++) {
-            limited.append(1, "first", json("{\"content\":" + number + "}"));
-        }
-        assertEquals(2, limited.history(1, "first").size());
-        assertEquals(1, limited.history(1, "first").get(0).path("content").asInt());
-        limited.append(1, "next", json("{}"));
-        assertTrue(limited.history(1, "first").isEmpty());
     }
 }

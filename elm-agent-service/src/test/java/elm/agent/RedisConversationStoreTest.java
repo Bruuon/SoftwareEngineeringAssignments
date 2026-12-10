@@ -4,12 +4,34 @@ import static elm.agent.AgentJson.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.mockito.ArgumentCaptor;
+import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.util.List;
 
+@EnabledIfEnvironmentVariable(named = "AGENT_TEST_REDIS_PORT", matches = "[0-9]+")
 class RedisConversationStoreTest {
+    private LettuceConnectionFactory connection;
+
+    @BeforeEach
+    void connect() {
+        int port = Integer.parseInt(System.getenv("AGENT_TEST_REDIS_PORT"));
+        connection =
+                new LettuceConnectionFactory(new RedisStandaloneConfiguration("127.0.0.1", port));
+        connection.afterPropertiesSet();
+    }
+
+    @AfterEach
+    void disconnect() {
+        connection.destroy();
+    }
+
     @Test
     void restoresHistoryAndUsesItForTheNextTurnWithANewConnection() {
         var first = store(3, 16);
@@ -19,6 +41,8 @@ class RedisConversationStoreTest {
         answer.putArray("toolTraces").add("已查询菜单");
         first.appendTurn(1, "lunch", question, answer);
 
+        disconnect();
+        connect();
         var restarted = store(3, 16);
         try {
             assertEquals(List.of(question, answer), restarted.history(1, "lunch"));
@@ -64,6 +88,6 @@ class RedisConversationStoreTest {
     }
 
     private ConversationStore store(int maxSessions, int maxMessages) {
-        return new ConversationStore(maxSessions, maxMessages);
+        return new ConversationStore(new StringRedisTemplate(connection), maxSessions, maxMessages);
     }
 }
