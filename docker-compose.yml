@@ -221,6 +221,9 @@ services:
 
   web:
     build: ./frontend
+    environment:
+      AMAP_KEY: ${AMAP_KEY:-}
+      AMAP_SECURITY_JS_CODE: ${AMAP_SECURITY_JS_CODE:-}
     depends_on:
       elm-gateway:
         condition: service_healthy
