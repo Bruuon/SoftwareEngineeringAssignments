@@ -43,8 +43,8 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
-import { loadAMap, lookupMapAddress, mapCoordinates, searchMapPlaces } from '@/utils/amap'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { loadAMap, lookupMapAddress, mapCoordinates, mapLifecycle, searchMapPlaces } from '@/utils/amap'
 
 const props = defineProps({
   longitude: { type: Number, default: null },
@@ -63,6 +63,7 @@ const markerPositioned = ref(false)
 const suggestedAddress = ref('')
 let amap
 let map
+let lifecycle
 let marker
 let selection = 0
 let mounted = true
@@ -74,7 +75,7 @@ function setMarker(longitude, latitude) {
   } else {
     marker = new amap.Marker({ position, draggable: true, anchor: 'bottom-center' })
     marker.setDraggable(true)
-    marker.on('dragend', () => choosePosition(marker.getPosition()))
+    marker.on('dragend', onMarkerDragEnd)
     map.add(marker)
   }
   markerPositioned.value = true
@@ -93,6 +94,23 @@ async function choosePosition(lngLat) {
   } catch {
     // 已确认的图钉仍然有效，经营地址可以在表单里手动填写。
   }
+}
+
+function onMarkerDragEnd() {
+  choosePosition(marker.getPosition())
+}
+
+function onMapClick({ lnglat }) {
+  choosePosition(lnglat)
+}
+
+function destroyMap() {
+  marker?.off('dragend', onMarkerDragEnd)
+  map?.off('click', onMapClick)
+  lifecycle?.destroy()
+  lifecycle = null
+  marker = null
+  map = null
 }
 
 function confirmPosition() {
@@ -144,21 +162,22 @@ async function initMap() {
       center: hasLocation ? [longitude, latitude] : [113.33, 23.13],
       zoom: hasLocation ? 16 : 12,
     })
+    lifecycle = mapLifecycle(map)
+    await lifecycle.ready
+    if (!mounted) return
     if (hasLocation) setMarker(longitude, latitude)
-    map.on('click', ({ lnglat }) => choosePosition(lnglat))
+    map.on('click', onMapClick)
     ready.value = true
   } catch (cause) {
-    map?.destroy()
-    map = null
-    marker = null
+    destroyMap()
     if (mounted) error.value = cause.message || '地图加载失败，请重试'
   }
 }
 
 onMounted(initMap)
-onUnmounted(() => {
+onBeforeUnmount(() => {
   mounted = false
-  map?.destroy()
+  destroyMap()
 })
 </script>
 

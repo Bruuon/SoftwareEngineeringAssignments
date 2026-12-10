@@ -33,7 +33,8 @@ public class ShopCatalog {
         int p = (page == null || page < 1) ? 1 : page;
         int ps = (pageSize == null || pageSize < 1) ? 10 : pageSize;
 
-        LambdaQueryWrapper<Shop> wrapper = customerVisibleShops()
+        LambdaQueryWrapper<Shop> wrapper = approvedEnabledShops()
+                .ne(Shop::getBusinessStatus, BUSINESS_SHUT_DOWN)
                 .eq(status != null, Shop::getBusinessStatus, status)
                 .orderByDesc(Shop::getCreatedAt);
 
@@ -49,7 +50,8 @@ public class ShopCatalog {
     }
 
     public List<ShopMapPointDTO> listMapPoints() {
-        return shopMapper.selectList(customerVisibleShops()
+        return shopMapper.selectList(approvedEnabledShops()
+                        .eq(Shop::getBusinessStatus, BUSINESS_OPEN)
                         .select(Shop::getId, Shop::getShopName, Shop::getAddress, Shop::getBusinessStatus,
                                 Shop::getLongitude, Shop::getLatitude)
                         .isNotNull(Shop::getLongitude)
@@ -60,11 +62,10 @@ public class ShopCatalog {
                 .toList();
     }
 
-    private LambdaQueryWrapper<Shop> customerVisibleShops() {
+    private LambdaQueryWrapper<Shop> approvedEnabledShops() {
         return new LambdaQueryWrapper<Shop>()
                 .eq(Shop::getAuditStatus, AUDIT_APPROVED)
-                .eq(Shop::getPlatformStatus, PLATFORM_ENABLED)
-                .ne(Shop::getBusinessStatus, BUSINESS_SHUT_DOWN);
+                .eq(Shop::getPlatformStatus, PLATFORM_ENABLED);
     }
 
     public ShopListItemDTO getCustomerShopDetail(Long shopId) {

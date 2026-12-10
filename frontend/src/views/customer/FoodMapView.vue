@@ -12,19 +12,14 @@
           <button type="button" class="map-button" @click="load">重试</button>
         </div>
         <div v-else-if="!shops.length" class="map-message" role="status">
-          <p>暂无已标注位置的店铺</p>
+          <p>暂无已标注位置的营业店铺</p>
           <RouterLink class="map-button" to="/customer/shops">浏览店铺</RouterLink>
         </div>
       </div>
 
       <aside v-if="shops.length" class="shop-panel" aria-label="地图店铺">
         <div v-if="selectedShop" class="selected-shop" aria-live="polite">
-          <div class="selected-name">
-            <h2>{{ selectedShop.shopName }}</h2>
-            <span class="shop-status" :class="{ open: selectedShop.businessStatus === 1 }">
-              {{ businessStatusLabel[selectedShop.businessStatus] }}
-            </span>
-          </div>
+          <h2>{{ selectedShop.shopName }}</h2>
           <p>{{ selectedShop.address }}</p>
           <RouterLink class="map-button detail-link" :to="`/customer/shops/${selectedShop.id}`">
             查看店铺详情 <AppIcon name="arrow-right" :size="16" />
@@ -40,7 +35,6 @@
             >
               <AppIcon name="map-pin" :size="18" />
               <span>{{ shop.shopName }}</span>
-              <small>{{ businessStatusLabel[shop.businessStatus] }}</small>
             </button>
           </li>
         </ul>
@@ -50,29 +44,30 @@
 </template>
 
 <script setup>
-import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { getShopMapPoints } from '@/api/customerShop'
 import AppIcon from '@/components/ui/AppIcon.vue'
-import { loadAMap } from '@/utils/amap'
+import { loadAMap, mapLifecycle } from '@/utils/amap'
 
 const mapElement = ref(null)
 const shops = ref([])
 const selectedShop = ref(null)
 const loading = ref(true)
 const error = ref('')
-const businessStatusLabel = ['休息中', '营业中', '临时闭店']
 let map
+let lifecycle
 let mounted = true
 
 const position = (shop) => [Number(shop.longitude), Number(shop.latitude)]
 
 function selectShop(shop) {
   selectedShop.value = shop
-  map?.panTo(position(shop))
+  map?.setCenter(position(shop), true)
 }
 
 function destroyMap() {
-  map?.destroy()
+  lifecycle?.destroy()
+  lifecycle = null
   map = null
 }
 
@@ -91,14 +86,24 @@ async function load() {
     await nextTick()
     if (!mounted) return
     map = new amap.Map(mapElement.value, { center: position(shops.value[0]), zoom: 15 })
+    lifecycle = mapLifecycle(map)
+    await lifecycle.ready
+    if (!mounted) return
     const markers = shops.value.map((shop) => {
-      const marker = new amap.Marker({
+      const pin = document.createElement('button')
+      pin.type = 'button'
+      pin.className = 'food-map-pin'
+      pin.title = shop.shopName
+      pin.setAttribute('aria-label', `查看店铺位置 · ${shop.shopName}`)
+      pin.addEventListener('click', (event) => {
+        event.stopPropagation()
+        selectedShop.value = shop
+      })
+      return new amap.Marker({
         position: position(shop),
-        title: shop.shopName,
+        content: pin,
         anchor: 'bottom-center',
       })
-      marker.on('click', () => selectShop(shop))
-      return marker
     })
     map.add(markers)
     if (markers.length > 1) map.setFitView(markers, true, [48, 48, 48, 48], 16)
@@ -111,7 +116,7 @@ async function load() {
 }
 
 onMounted(load)
-onUnmounted(() => {
+onBeforeUnmount(() => {
   mounted = false
   destroyMap()
 })
@@ -132,6 +137,42 @@ onUnmounted(() => {
 }
 .map-frame { height: clamp(375px, 65vh, 650px); }
 .map-canvas, .map-message { position: absolute; inset: 0; }
+.map-canvas :deep(.food-map-pin) {
+  position: relative;
+  display: grid;
+  width: 32px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.map-canvas :deep(.food-map-pin::before) {
+  position: absolute;
+  top: 3px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--bg-surface);
+  border-radius: 50% 50% 50% 0;
+  background: var(--accent-terracotta);
+  box-shadow: var(--shadow-card);
+  content: '';
+  transform: rotate(-45deg);
+}
+.map-canvas :deep(.food-map-pin::after) {
+  position: absolute;
+  top: 11px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  content: '';
+}
+.map-canvas :deep(.food-map-pin:focus-visible) {
+  border-radius: var(--radius-control);
+  outline: 2px solid var(--bg-espresso);
+}
 .map-message {
   display: grid;
   align-content: center;
@@ -150,15 +191,8 @@ onUnmounted(() => {
   border-bottom: 1px solid var(--border-hairline);
 }
 .selected-shop p { color: var(--ink-secondary); overflow-wrap: anywhere; }
-.selected-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.selected-name h2 { margin: 0; font-size: 1.125rem; overflow-wrap: anywhere; }
-.shop-status, .shop-list-title span { color: var(--ink-secondary); font-size: 0.8rem; }
-.shop-status.open { font-weight: 600; color: var(--ink-primary); }
+.selected-shop h2 { margin: 0; font-size: 1.125rem; overflow-wrap: anywhere; }
+.shop-list-title span { color: var(--ink-secondary); font-size: 0.8rem; }
 .shop-list-title {
   display: flex;
   align-items: center;
@@ -170,7 +204,7 @@ onUnmounted(() => {
 .map-shop-list { overflow: auto; margin: 0; padding: 0 10px 10px; list-style: none; }
 .map-shop-list button {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 8px;
   width: 100%;
@@ -183,7 +217,6 @@ onUnmounted(() => {
   text-align: left;
 }
 .map-shop-list button span { overflow-wrap: anywhere; }
-.map-shop-list button small { color: var(--ink-secondary); }
 .map-shop-list button[aria-pressed='true'], .map-shop-list button:hover {
   background: var(--rail-bg);
 }

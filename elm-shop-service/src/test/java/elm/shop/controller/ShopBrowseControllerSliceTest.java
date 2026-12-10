@@ -75,13 +75,13 @@ class ShopBrowseControllerSliceTest {
     @Test
     void mapReturnsCoordinatesAndPublicDetails() throws Exception {
         when(catalog.listMapPoints()).thenReturn(List.of(new ShopMapPointDTO(
-                7L, "测试小馆", "软件园一期", 2,
+                7L, "测试小馆", "软件园一期", 1,
                 new BigDecimal("116.404000"), new BigDecimal("39.915000"))));
 
         mockMvc.perform(get("/api/v1/shops/map"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[0].id").value(7))
-                .andExpect(jsonPath("$.data[0].businessStatus").value(2))
+                .andExpect(jsonPath("$.data[0].businessStatus").value(1))
                 .andExpect(jsonPath("$.data[0].longitude").value(116.404))
                 .andExpect(jsonPath("$.data[0].latitude").value(39.915))
                 .andExpect(jsonPath("$.data[0].merchantId").doesNotExist());

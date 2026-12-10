@@ -3,7 +3,7 @@ import { h } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ShopManageView from './ShopManageView.vue'
-import { createShop, getMerchantShopList, updateShop } from '../../api/shop'
+import { createShop, getMerchantShopList, openShop, updateShop } from '../../api/shop'
 
 vi.mock('../../api/shop', () => ({
   getMerchantShopList: vi.fn(),
@@ -129,6 +129,17 @@ describe('ShopManageView', () => {
 
     expect(fieldInput(wrapper, '起送价').element.value).toBe('20')
     expect(fieldInput(wrapper, '配送费').element.value).toBe('3')
+  })
+
+  it('allows an approved resting shop to start business', async () => {
+    getMerchantShopList.mockResolvedValue([{ ...shops[0], businessStatus: 0 }])
+    const wrapper = mountView()
+    await flushPromises()
+
+    await button(wrapper, '开始营业').trigger('click')
+    await flushPromises()
+
+    expect(openShop).toHaveBeenCalledWith(800001)
   })
 
   it('submits min order amount and delivery fee on update', async () => {

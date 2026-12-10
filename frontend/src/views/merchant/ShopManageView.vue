@@ -43,13 +43,10 @@
               >
                 {{ row.businessStatus === 1 ? '临时闭店' : '恢复营业' }}
               </MomentsInkSwitch>
-              <el-button
-                v-else-if="row.businessStatus === 0"
-                link
-                type="warning"
-                @click="handleClose(row)"
-                >临时闭店</el-button
-              >
+              <template v-else-if="row.businessStatus === 0">
+                <el-button link type="success" @click="handleOpen(row)">开始营业</el-button>
+                <el-button link type="warning" @click="handleClose(row)">临时闭店</el-button>
+              </template>
             </template>
             <span v-else class="hint">
               {{ row.auditStatus === 0 ? '待审核，暂不可营业' : '审核未通过' }}
@@ -245,7 +242,7 @@ const handleClose = async (row) => {
 const handleOpen = async (row) => {
   try {
     await openShop(row.id)
-    ElMessage.success('已恢复营业')
+    ElMessage.success(row.businessStatus === 0 ? '已开始营业' : '已恢复营业')
     loadShops()
   } catch (e) {
     ElMessage.error(e.message || '操作失败')

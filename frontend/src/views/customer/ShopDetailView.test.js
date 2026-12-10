@@ -3,13 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ShopDetailView from './ShopDetailView.vue'
 import { addCartItem, getCartItems } from '../../api/cart'
-import { getCategories, getProducts } from '../../api/customerShop'
+import { getCategories, getProducts, getShopDetail } from '../../api/customerShop'
 import { getSetmeals } from '../../api/setmeal'
 import { claimCoupon, getClaimableTemplates } from '../../api/coupon'
 
 vi.mock('../../api/customerShop', () => ({
   getCategories: vi.fn(),
   getProducts: vi.fn(),
+  getShopDetail: vi.fn(),
 }))
 
 vi.mock('../../api/cart', () => ({
@@ -106,9 +107,31 @@ function mountView() {
 describe('ShopDetailView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    getShopDetail.mockResolvedValue({ shopName: '演示轻食店', businessStatus: 1 })
     getSetmeals.mockResolvedValue({ records: [], total: 0 })
     getClaimableTemplates.mockResolvedValue([])
     getCartItems.mockResolvedValue([])
+  })
+
+  it.each([
+    [0, '店铺休息中'],
+    [2, '店铺临时闭店'],
+  ])('keeps the menu readable and disables ordering for shop status %s', async (status, label) => {
+    getShopDetail.mockResolvedValue({ shopName: '演示早餐铺', businessStatus: status })
+    getCategories.mockResolvedValue(categories)
+    getProducts.mockResolvedValue(productPage)
+    getSetmeals.mockResolvedValue(setmealPage)
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain(label)
+    for (const name of ['招牌牛肉饭', '双人套餐']) {
+      const button = wrapper.get(`button[aria-label="${label} · ${name}"]`)
+      expect(button.element.disabled).toBe(true)
+      await button.trigger('click')
+    }
+    expect(addCartItem).not.toHaveBeenCalled()
   })
 
   it('loads dish categories on mount', async () => {

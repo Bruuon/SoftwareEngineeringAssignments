@@ -130,10 +130,10 @@ public class ShopServiceTest {
     }
 
     @Test
-    void mapPointsUseCustomerVisibilityAndRequireBothCoordinates() {
+    void mapPointsRequireCoordinatesApprovalPlatformEnablementAndAnOpenShop() {
         Shop shop = new Shop();
         shop.setId(8L);
-        shop.setBusinessStatus(2);
+        shop.setBusinessStatus(1);
         shop.setLongitude(new BigDecimal("116.404"));
         shop.setLatitude(new BigDecimal("39.915"));
         when(shopMapper.selectList(any())).thenAnswer(invocation -> {
@@ -141,17 +141,17 @@ public class ShopServiceTest {
             String filter = query.getSqlSegment();
             assertTrue(filter.contains("audit_status = #{ew.paramNameValuePairs.MPGENVAL1}"), filter);
             assertTrue(filter.contains("platform_status = #{ew.paramNameValuePairs.MPGENVAL2}"), filter);
-            assertTrue(filter.contains("business_status <> #{ew.paramNameValuePairs.MPGENVAL3}"), filter);
+            assertTrue(filter.contains("business_status = #{ew.paramNameValuePairs.MPGENVAL3}"), filter);
             assertTrue(filter.contains("longitude IS NOT NULL AND latitude IS NOT NULL"), filter);
             assertEquals(1, query.getParamNameValuePairs().get("MPGENVAL1"));
             assertEquals(1, query.getParamNameValuePairs().get("MPGENVAL2"));
-            assertEquals(3, query.getParamNameValuePairs().get("MPGENVAL3"));
+            assertEquals(1, query.getParamNameValuePairs().get("MPGENVAL3"));
             return List.of(shop);
         });
 
         ShopMapPointDTO point = catalog.listMapPoints().get(0);
         assertEquals(8L, point.id());
-        assertEquals(2, point.businessStatus());
+        assertEquals(1, point.businessStatus());
         assertEquals(shop.getLongitude(), point.longitude());
         assertEquals(shop.getLatitude(), point.latitude());
     }
@@ -343,12 +343,35 @@ public class ShopServiceTest {
         shop.setId(shopId);
         shop.setMerchantId(merchantId);
         shop.setBusinessStatus(2);
+        shop.setAuditStatus(1);
+        shop.setPlatformStatus(1);
 
         when(shopMapper.lockById(shopId)).thenReturn(shop);
         when(shopMapper.updateById(any())).thenReturn(1);
 
         shopService.openShop(shopId, merchantId);
 
+        verify(shopMapper).updateById(argThat(s -> s.getBusinessStatus() == 1));
+    }
+
+    @Test
+    void restingShopCanOnlyOpenWhenApprovedAndEnabled() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setMerchantId(1L);
+        shop.setBusinessStatus(0);
+        shop.setAuditStatus(0);
+        shop.setPlatformStatus(1);
+        when(shopMapper.lockById(1L)).thenReturn(shop);
+
+        assertThrows(ParamException.class, () -> shopService.openShop(1L, 1L));
+        shop.setAuditStatus(1);
+        shop.setPlatformStatus(0);
+        assertThrows(ParamException.class, () -> shopService.openShop(1L, 1L));
+        verify(shopMapper, never()).updateById(any());
+
+        shop.setPlatformStatus(1);
+        shopService.openShop(1L, 1L);
         verify(shopMapper).updateById(argThat(s -> s.getBusinessStatus() == 1));
     }
 

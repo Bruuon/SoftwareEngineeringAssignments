@@ -29,12 +29,15 @@ function mountPicker(props) {
 }
 
 describe('ShopLocationPicker', () => {
-  const map = { on: vi.fn(), add: vi.fn(), setZoomAndCenter: vi.fn(), destroy: vi.fn() }
-  const marker = { on: vi.fn(), getPosition: vi.fn(), setPosition: vi.fn(), setDraggable: vi.fn() }
+  const map = { on: vi.fn(), off: vi.fn(), add: vi.fn(), setZoomAndCenter: vi.fn(), destroy: vi.fn() }
+  const marker = { on: vi.fn(), off: vi.fn(), getPosition: vi.fn(), setPosition: vi.fn(), setDraggable: vi.fn() }
   const createMarker = vi.fn(function () { return marker })
 
   beforeEach(() => {
     vi.clearAllMocks()
+    map.on.mockImplementation((event, callback) => {
+      if (event === 'complete') callback()
+    })
     loadAMap.mockResolvedValue({ Map: function () { return map }, Marker: createMarker })
     lookupMapAddress.mockResolvedValue('')
   })
@@ -55,6 +58,8 @@ describe('ShopLocationPicker', () => {
       [{ longitude: 113.328, latitude: 23.13 }],
     ])
     wrapper.unmount()
+    expect(map.off).toHaveBeenCalledWith('click', expect.any(Function))
+    expect(marker.off).toHaveBeenCalledWith('dragend', expect.any(Function))
     expect(map.destroy).toHaveBeenCalledTimes(1)
   })
 

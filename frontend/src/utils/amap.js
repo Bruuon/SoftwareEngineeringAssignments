@@ -33,6 +33,34 @@ export function loadAMap() {
   return loadingSdk
 }
 
+export function mapLifecycle(map) {
+  let settled = false
+  const ready = new Promise((resolve, reject) => {
+    const onComplete = () => finish()
+    const timeout = setTimeout(() => finish(new Error('地图底图加载超时，请重试')), 15000)
+
+    function finish(error) {
+      settled = true
+      clearTimeout(timeout)
+      map.off('complete', onComplete)
+      if (error) reject(error)
+      else resolve()
+    }
+
+    map.on('complete', onComplete)
+  })
+
+  return {
+    ready,
+    destroy() {
+      const dispose = () => map.destroy()
+      // SDK 加载底图时仍会访问地图实例，等待初始化完成后再释放。
+      if (settled) dispose()
+      else ready.then(dispose, dispose)
+    },
+  }
+}
+
 function queryAMap(AMap, plugin, query) {
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error('高德地址服务超时，请重试')), 8000)

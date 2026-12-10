@@ -165,8 +165,14 @@ public class ShopServiceImpl implements ShopService {
         if (shop.getBusinessStatus() == BUSINESS_SHUT_DOWN) {
             throw new ParamException("已关店不可恢复营业");
         }
-        if (shop.getBusinessStatus() != BUSINESS_TEMP_CLOSED) {
-            throw new ParamException("当前店铺不是临时闭店状态，无需恢复");
+        if (shop.getBusinessStatus() == BUSINESS_OPEN) {
+            throw new ParamException("店铺已处于营业状态");
+        }
+        if (!Objects.equals(shop.getAuditStatus(), AUDIT_APPROVED)) {
+            throw new ParamException("店铺审核通过后才能营业");
+        }
+        if (!Objects.equals(shop.getPlatformStatus(), PLATFORM_ENABLED)) {
+            throw new ParamException("该店铺已被平台停用");
         }
 
         shop.setBusinessStatus(BUSINESS_OPEN);
