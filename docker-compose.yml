@@ -52,6 +52,22 @@ services:
         export MYSQL_PWD="$${MYSQL_ROOT_PASSWORD}"
         exec mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/02-shop-map.sql
 
+  trade-schema-upgrade:
+    image: mysql:8.0
+    network_mode: "service:mysql"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-local-root}
+    volumes:
+      - ./deploy/mysql/upgrades/03-order-refunds.sql:/upgrade/03-order-refunds.sql:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export MYSQL_PWD="$${MYSQL_ROOT_PASSWORD}"
+        exec mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/03-order-refunds.sql
+
   nacos:
     image: nacos/nacos-server:v2.2.0-slim
     environment:
@@ -187,6 +203,10 @@ services:
     build:
       context: .
       args: { SERVICE: elm-trade-service }
+    depends_on:
+      <<: *business-dependencies
+      trade-schema-upgrade:
+        condition: service_completed_successfully
     environment:
       <<: *backend-env
       DB_URL: jdbc:mysql://mysql:3306/elm_trade?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
