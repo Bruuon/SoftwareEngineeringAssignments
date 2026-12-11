@@ -17,18 +17,39 @@
           <span class="eyebrow">DISCOVER &amp; ORDER</span>
           <h1>浏览店铺</h1>
         </div>
-        <div class="filters" aria-label="店铺筛选">
-          <button
-            v-for="filter in filters"
-            :key="filter.key"
-            type="button"
-            :aria-pressed="activeFilters.includes(filter.key)"
-            :title="filter.hint"
-            @click="toggleFilter(filter.key)"
-          >
-            <AppIcon :name="filter.icon" :size="15" />
-            {{ filter.label }}
-          </button>
+        <div class="toolbar">
+          <form class="shop-search" role="search" @submit.prevent="submitSearch">
+            <AppIcon name="search" :size="16" class="search-icon" />
+            <input
+              v-model="searchInput"
+              type="search"
+              placeholder="搜索店铺名称、地址或特色"
+              aria-label="搜索店铺"
+            />
+            <button
+              v-if="searchInput || activeKeyword"
+              type="button"
+              class="search-clear"
+              aria-label="清空搜索"
+              @click="clearSearch"
+            >
+              <AppIcon name="close" :size="14" />
+            </button>
+            <button type="submit" class="search-submit">搜索</button>
+          </form>
+          <div class="filters" aria-label="店铺筛选">
+            <button
+              v-for="filter in filters"
+              :key="filter.key"
+              type="button"
+              :aria-pressed="activeFilters.includes(filter.key)"
+              :title="filter.hint"
+              @click="toggleFilter(filter.key)"
+            >
+              <AppIcon :name="filter.icon" :size="15" />
+              {{ filter.label }}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -37,6 +58,10 @@
         <button type="button" class="action" @click="loadPages(failedPages)">重试</button>
       </div>
       <div v-if="loading && !shops.length" class="state" role="status">加载中</div>
+      <div v-else-if="!shops.length && !failedPages.length && activeKeyword" class="state">
+        <p>没有找到与「{{ activeKeyword }}」相关的店铺</p>
+        <button type="button" class="action" @click="clearSearch">清空搜索</button>
+      </div>
       <el-empty v-else-if="!shops.length && !failedPages.length" description="暂无店铺">
         <template #image><AppIcon name="store" :size="30" /></template>
       </el-empty>
@@ -134,6 +159,9 @@ const catalogPages = reactive(
   })),
 )
 const activeFilters = ref([])
+const searchInput = ref('')
+const activeKeyword = ref('')
+let requestVersion = 0
 const filters = [
   {
     key: 'open',
@@ -195,7 +223,7 @@ function browseShops() {
   directory.value?.scrollIntoView?.({ behavior: reduceMotion ? 'instant' : 'smooth' })
 }
 
-async function loadPage(group) {
+async function loadPage(group, version = requestVersion) {
   if (group.pending || !group.hasMore) {
     return
   }
@@ -203,20 +231,64 @@ async function loadPage(group) {
   group.pending = true
   group.error = ''
   try {
-    const page = await getShops({ status: group.status, page: group.nextPage, pageSize })
+    const params = { status: group.status, page: group.nextPage, pageSize }
+    if (activeKeyword.value) {
+      params.keyword = activeKeyword.value
+    }
+    const page = await getShops(params)
+    if (version !== requestVersion) {
+      return
+    }
     const records = page?.records || []
     group.records.push(...records.filter((shop) => shop.businessStatus === group.status))
     group.hasMore = records.length > 0 && group.nextPage * pageSize < Number(page?.total)
     group.nextPage += 1
   } catch (error) {
+    if (version !== requestVersion) {
+      return
+    }
     group.error = error?.message || `${businessStatuses[group.status]}店铺加载失败`
   } finally {
-    group.pending = false
+    if (version === requestVersion) {
+      group.pending = false
+    }
   }
 }
 
 function loadPages(groups) {
-  return Promise.all(groups.map(loadPage))
+  const version = requestVersion
+  return Promise.all(groups.map((group) => loadPage(group, version)))
+}
+
+function resetAndLoad() {
+  requestVersion += 1
+  for (const group of catalogPages) {
+    group.records = []
+    group.nextPage = 1
+    group.hasMore = true
+    group.pending = false
+    group.error = ''
+  }
+  return loadPages(catalogPages)
+}
+
+function submitSearch() {
+  const normalized = searchInput.value.trim()
+  searchInput.value = normalized
+  if (normalized === activeKeyword.value) {
+    return
+  }
+  activeKeyword.value = normalized
+  resetAndLoad()
+}
+
+function clearSearch() {
+  searchInput.value = ''
+  if (!activeKeyword.value) {
+    return
+  }
+  activeKeyword.value = ''
+  resetAndLoad()
 }
 
 function enterShop(shop) {
@@ -280,6 +352,80 @@ onMounted(() => loadPages(catalogPages))
 .directory {
   margin-top: 32px;
   scroll-margin-top: 86px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.shop-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: min(300px, 100%);
+  min-height: 38px;
+  padding: 3px 4px 3px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+}
+
+.shop-search:focus-within {
+  border-color: var(--bg-espresso);
+  box-shadow: 0 0 0 2px var(--accent-amber-soft);
+}
+
+.search-icon {
+  color: var(--ink-muted);
+}
+
+.shop-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 13px;
+}
+
+.shop-search input::placeholder {
+  color: var(--ink-muted);
+}
+
+.search-clear {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.search-clear:hover {
+  background: var(--bg-subtle);
+}
+
+.search-submit {
+  min-height: 30px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--bg-espresso);
+  color: var(--on-espresso);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .filters,

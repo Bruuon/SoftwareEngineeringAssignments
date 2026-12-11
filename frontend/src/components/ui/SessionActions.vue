@@ -4,16 +4,34 @@
       <AppIcon name="user" :size="15" />
       <span>{{ account }}</span>
     </span>
-    <button type="button" class="logout" title="退出登录" aria-label="退出登录" @click="logout">
+    <button
+      type="button"
+      class="session-icon-btn"
+      title="修改密码"
+      aria-label="修改密码"
+      @click="passwordDialogVisible = true"
+    >
+      <AppIcon name="lock" :size="16" />
+    </button>
+    <button
+      type="button"
+      class="session-icon-btn logout"
+      title="退出登录"
+      aria-label="退出登录"
+      @click="logout"
+    >
       <AppIcon name="logout" :size="17" />
     </button>
+    <ChangePasswordDialog v-model="passwordDialogVisible" :login-path="loginPath" />
   </div>
 </template>
 
 <script setup>
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import AppIcon from './AppIcon.vue'
+import ChangePasswordDialog from './ChangePasswordDialog.vue'
 
 const props = defineProps({
   fallback: { type: String, required: true },
@@ -22,6 +40,7 @@ const props = defineProps({
 
 const router = useRouter()
 const account = JSON.parse(sessionStorage.getItem('loginUser') || 'null')?.account || props.fallback
+const passwordDialogVisible = ref(false)
 
 function logout() {
   sessionStorage.removeItem('loginUser')
@@ -33,7 +52,7 @@ function logout() {
 <style scoped>
 .session-actions,
 .account-pill,
-.logout {
+.session-icon-btn {
   display: inline-flex;
   align-items: center;
 }
@@ -60,7 +79,7 @@ function logout() {
   white-space: nowrap;
 }
 
-.logout {
+.session-icon-btn {
   justify-content: center;
   width: 34px;
   height: 34px;
@@ -68,9 +87,10 @@ function logout() {
   border-radius: 50%;
   background: transparent;
   color: var(--ink-secondary);
+  cursor: pointer;
 }
 
-.logout:hover {
+.session-icon-btn:hover {
   background: var(--rail-bg);
 }
 </style>
