@@ -13,11 +13,6 @@
           <el-table-column prop="id" label="编号" width="100" />
           <el-table-column prop="shopName" label="店铺名称" min-width="160" />
           <el-table-column prop="address" label="地址" min-width="170" />
-          <el-table-column label="地图位置" min-width="180">
-            <template #default="{ row }">
-              {{ locationText(row.longitude, row.latitude) }}
-            </template>
-          </el-table-column>
           <el-table-column prop="phone" label="联系电话" width="160" />
           <el-table-column label="审核状态" width="120">
             <template #default="{ row }">
@@ -66,12 +61,7 @@
                 <span class="new">{{ row.newAddress }}</span>
               </div>
               <div v-if="row.newLongitude != null && row.newLatitude != null" class="diff-row">
-                地图位置：
-                <template v-if="row.status === 0">
-                  <span class="old">{{ locationText(row.oldLongitude, row.oldLatitude) }}</span>
-                  <span class="arrow">→</span>
-                </template>
-                <span class="new">{{ locationText(row.newLongitude, row.newLatitude) }}</span>
+                已提交地图位置
               </div>
               <div v-if="row.newPhone && row.newPhone !== row.oldPhone" class="diff-row">
                 电话：<span class="old">{{ row.oldPhone }}</span>
@@ -168,10 +158,6 @@ const shopRejectReason = ref('')
 const currentShopRow = ref(null)
 
 const auditText = (s) => ['待审核', '已通过', '已拒绝'][s] ?? '未知'
-const locationText = (longitude, latitude) =>
-  longitude == null || latitude == null
-    ? '未标注'
-    : `${Number(longitude).toFixed(6)}, ${Number(latitude).toFixed(6)}`
 const auditTagType = (s) => ['warning', 'success', 'danger'][s] ?? 'info'
 
 // ==================== 店铺创建审核 ====================
