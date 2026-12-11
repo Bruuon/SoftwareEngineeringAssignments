@@ -21,6 +21,9 @@
             <p>总可用余额</p>
             <strong><small>¥</small>{{ money(availableBalance) }}</strong>
           </div>
+          <p v-if="merchant && balance.principalBalance < 0" class="wallet-debt">
+            后续结算货款将冲抵负余额。
+          </p>
           <div class="wallet-actions">
             <button
               v-for="(title, key) in actions"
@@ -30,7 +33,7 @@
               :aria-expanded="action === key"
               :aria-controls="action === key ? 'wallet-action-panel' : undefined"
               :class="{ primary: key === (merchant ? 'withdraw' : 'recharge') }"
-              :disabled="busy"
+              :disabled="busy || (merchant && key === 'withdraw' && balance.principalBalance < 0)"
               @click="open(key, $event.currentTarget)"
             >
               {{ title }}
@@ -211,7 +214,7 @@ const transactionFilters = [
 const metrics = computed(() =>
   props.merchant
     ? [
-        { key: 'principalBalance', label: '可提现余额' },
+        { key: 'principalBalance', label: balance.value?.principalBalance < 0 ? '钱包本金' : '可提现余额' },
         { key: 'frozenBalance', label: '待结算冻结货款' },
       ]
     : [
@@ -514,6 +517,12 @@ onMounted(refresh)
 .card-balance p {
   color: rgba(250, 247, 242, 0.76);
   font-size: 13px;
+}
+
+.wallet-debt {
+  color: var(--on-espresso);
+  font-size: 13px;
+  margin: 0;
 }
 
 .card-balance strong {

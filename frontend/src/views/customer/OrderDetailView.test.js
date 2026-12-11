@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ElMessageBox } from 'element-plus'
 import { confirmOrder, cancelOrder, getOrderDetail } from '../../api/order'
+import { applyForRefund, getCustomerRefund } from '../../api/refund'
 
 const routerMocks = vi.hoisted(() => ({
   push: vi.fn(),
@@ -29,6 +30,10 @@ vi.mock('../../api/order', () => ({
   confirmOrder: vi.fn(),
   cancelOrder: vi.fn(),
   getOrderDetail: vi.fn(),
+}))
+
+vi.mock('../../api/refund', () => ({
+  applyForRefund: vi.fn(), getCustomerRefund: vi.fn(), appealRefund: vi.fn(), withdrawRefund: vi.fn(),
 }))
 
 const orderDetail = {
@@ -78,6 +83,7 @@ async function mountView() {
           template: '<button @click="$emit(\'click\')"><slot /></button>',
         },
         ElCard: { template: '<section><slot /></section>' },
+        ElDrawer: { template: '<section><slot /></section>' },
       },
     },
   })
@@ -223,5 +229,26 @@ describe('OrderDetailView', () => {
     expect(wrapper.text()).toContain('配送费')
     expect(wrapper.text()).toContain('3.00')
     expect(wrapper.text()).toContain('39.00')
+  })
+
+  it('changes the existing refund entry to progress after submitting the application', async () => {
+    getOrderDetail.mockResolvedValue({ ...orderDetail, canApplyRefund: true, payableAmount: 36, paymentMethod: 2 })
+    applyForRefund.mockResolvedValue(null)
+    getCustomerRefund.mockResolvedValue({
+      order: { orderStatus: 3, refundStatus: 'MERCHANT_PENDING', amount: 36, paymentMethod: 2 },
+      appliedAt: '2026-12-11T12:00:00', merchantDueAt: '2026-12-11T14:00:00', category: 'NOT_RECEIVED',
+    })
+    const wrapper = await mountView()
+    await flushPromises()
+    await wrapper.findAll('button').find((button) => button.text() === '申请退款').trigger('click')
+    await wrapper.get('select').setValue('NOT_RECEIVED')
+    await wrapper.get('textarea').setValue('尚未收到餐品')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(applyForRefund).toHaveBeenCalledWith(990001, { category: 'NOT_RECEIVED', reason: '尚未收到餐品' })
+    const buttons = wrapper.findAll('button').map((button) => button.text())
+    expect(buttons.filter((label) => label === '查看退款进度')).toHaveLength(1)
+    expect(buttons).not.toContain('申请退款')
   })
 })

@@ -60,6 +60,7 @@ const routes = [
       { path: '', redirect: '/admin/merchants' },
       { path: 'merchants', component: () => import('../views/admin/MerchantAuditView.vue') },
       { path: 'shops', component: () => import('../views/admin/ShopAuditView.vue') },
+      { path: 'refunds', component: () => import('../views/admin/RefundAppealView.vue') },
       { path: 'accounts', component: () => import('../views/admin/AccountManageView.vue') },
       { path: 'coupon-templates', component: () => import('../views/admin/CouponTemplateView.vue') }
     ]

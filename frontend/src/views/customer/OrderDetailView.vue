@@ -24,7 +24,10 @@
         <section class="panel">
           <div class="section-head">
             <h2>{{ order.shopName }}</h2>
-            <span class="pill-tag" :data-status="order.status">{{ statusText(order) }}</span>
+            <div class="order-status">
+              <span class="pill-tag" :data-status="order.status">{{ statusText(order) }}</span>
+              <RefundStatusTag :status="order.refundStatus" />
+            </div>
           </div>
           <dl class="facts">
             <dt>订单号</dt>
@@ -77,14 +80,14 @@
         </div>
         <div class="bill-row">
           <span>支付方式</span
-          ><span>{{ order.paymentMethod === 2 ? '钱包支付' : '第三方直接支付' }}</span>
+          ><span>{{ order.paymentMethod === 2 ? '钱包支付' : '第三方模拟支付' }}</span>
         </div>
         <div class="bill-row bill-total">
           <span>实付金额</span
           ><strong>￥{{ formatMoney(order.payableAmount ?? order.amount) }}</strong>
         </div>
         <button
-          v-if="order.status === 3"
+          v-if="order.status === 3 && order.refundStatus !== 'REFUNDED'"
           type="button"
           class="action primary receive"
           :disabled="confirming"
@@ -92,8 +95,15 @@
         >
           确认收货
         </button>
+        <button
+          v-if="order.canApplyRefund || order.refundStatus"
+          type="button"
+          class="action receive"
+          @click="refundOpen = true"
+        >{{ order.refundStatus ? '查看退款进度' : '申请退款' }}</button>
       </aside>
     </div>
+    <CustomerRefundDrawer v-if="order && refundOpen" v-model="refundOpen" :order="order" @changed="refundChanged" />
   </div>
 </template>
 
@@ -107,6 +117,8 @@ import { getOrderStatusText } from '../../utils/orderStatus'
 import AppIcon from '../../components/ui/AppIcon.vue'
 import MomentsCopyButton from '../../components/moments/MomentsCopyButton.vue'
 import MomentsHoldButton from '../../components/moments/MomentsHoldButton.vue'
+import CustomerRefundDrawer from '../../components/refund/CustomerRefundDrawer.vue'
+import RefundStatusTag from '../../components/refund/RefundStatusTag.vue'
 import './customer.css'
 
 const route = useRoute()
@@ -116,6 +128,7 @@ const errorMessage = ref('')
 const order = ref(null)
 const cancelling = ref(false)
 const cancelError = ref('')
+const refundOpen = ref(false)
 
 // 与后端一致：只有待派送（2）可取消
 const canCancel = computed(() => order.value?.status === 2)
@@ -163,6 +176,10 @@ const goList = () => {
 const formatMoney = (value) => Number(value || 0).toFixed(2)
 
 const statusText = (order) => order.statusText || getOrderStatusText(order.status)
+
+function refundChanged(status) {
+  order.value = { ...order.value, canApplyRefund: false, refundStatus: status }
+}
 
 const confirming = ref(false)
 

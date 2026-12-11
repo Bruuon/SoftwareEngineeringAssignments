@@ -12,7 +12,7 @@
           v-model="shopId"
           placeholder="请选择店铺"
           class="shop-select"
-          @change="loadOrders"
+          @change="reloadFirstPage"
         >
           <el-option v-for="s in shops" :key="s.id" :label="s.shopName" :value="s.id" />
         </el-select>
@@ -21,7 +21,8 @@
           placeholder="请输入订单号"
           class="search-input"
           clearable
-          @keyup.enter="loadOrders"
+          @keyup.enter="reloadFirstPage"
+          @clear="reloadFirstPage"
         >
           <template #prefix>
             <AppIcon name="search" :size="16" />
@@ -31,7 +32,7 @@
           v-model="statusFilter"
           placeholder="全部状态"
           class="type-select"
-          @change="loadOrders"
+          @change="reloadFirstPage"
         >
           <el-option label="全部状态" :value="null" />
           <el-option label="待付款" :value="1" />
@@ -40,6 +41,9 @@
           <el-option label="已完成" :value="4" />
           <el-option label="已取消" :value="5" />
         </el-select>
+        <el-button :type="pendingOnly ? 'danger' : ''" :aria-pressed="pendingOnly" @click="togglePending">
+          待处理退款
+        </el-button>
       </div>
     </div>
 
@@ -53,29 +57,42 @@
         </template>
       </el-table-column>
       <el-table-column prop="consignee" label="顾客" width="120" />
-      <el-table-column label="金额" width="120">
-        <template #default="{ row }">¥{{ row.amount?.toFixed(2) }}</template>
+      <el-table-column label="实付金额" width="120">
+        <template #default="{ row }">{{ refundMoney(row.payableAmount ?? row.amount) }}</template>
       </el-table-column>
-      <el-table-column label="状态" width="120">
+      <el-table-column label="状态" min-width="230">
         <template #default="{ row }">
-          <el-tag :type="getOrderStatusTagType(row.status)">{{
-            getOrderStatusText(row.status)
-          }}</el-tag>
+          <div class="merchant-order-status">
+            <el-tag :type="getOrderStatusTagType(row.status)">{{ getOrderStatusText(row.status) }}</el-tag>
+            <RefundStatusTag :status="row.refundStatus" />
+          </div>
         </template>
       </el-table-column>
       <el-table-column prop="createdAt" label="下单时间" width="180" />
-      <el-table-column label="操作" width="180">
+      <el-table-column label="操作" min-width="180">
         <template #default="{ row }">
           <el-button link type="primary" v-if="row.status === 2" @click="handleDispatch(row)"
             >派送</el-button
           >
-          <el-button link type="success" v-if="row.status === 3" @click="handleComplete(row)"
+          <el-button link type="success" v-if="row.status === 3 && row.refundStatus !== 'REFUNDED'" @click="handleComplete(row)"
             >完成</el-button
           >
-          <span v-if="row.status !== 2 && row.status !== 3" class="hint">不可操作</span>
+          <el-button v-if="row.refundStatus" link type="danger" @click="selectedRefund = row.id">
+            {{ refundAction(row.refundStatus) }}
+          </el-button>
+          <span v-if="!row.refundStatus && row.status !== 2 && row.status !== 3" class="hint">不可操作</span>
         </template>
       </el-table-column>
     </WorkspaceTable>
+    <el-pagination
+      v-if="total > pageSize"
+      :current-page="page"
+      :page-size="pageSize"
+      :total="total"
+      layout="total, prev, pager, next"
+      @current-change="changePage"
+    />
+    <RefundReviewDrawer v-if="selectedRefund" :order-id="selectedRefund" merchant @close="selectedRefund = null" @changed="loadOrders" />
   </div>
 </template>
 
@@ -83,11 +100,14 @@
 import WorkspaceTable from '@/components/ui/WorkspaceTable.vue'
 import MomentsCopyButton from '@/components/moments/MomentsCopyButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
+import RefundStatusTag from '@/components/refund/RefundStatusTag.vue'
+import RefundReviewDrawer from '@/components/refund/RefundReviewDrawer.vue'
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import request from '@/utils/request'
 import { getMerchantShopList } from '@/api/shop'
 import { getOrderStatusTagType, getOrderStatusText } from '@/utils/orderStatus'
+import { refundMoney } from '@/utils/refund'
 
 const shops = ref([])
 const shopId = ref(null)
@@ -95,6 +115,12 @@ const keyword = ref('')
 const statusFilter = ref(null)
 const orders = ref([])
 const loading = ref(false)
+const pendingOnly = ref(false)
+const selectedRefund = ref(null)
+const page = ref(1)
+const total = ref(0)
+const pageSize = 20
+let latestRequest = 0
 
 const loadShops = async () => {
   try {
@@ -112,34 +138,63 @@ const loadOrders = async () => {
   if (!shopId.value) {
     return
   }
+  const version = ++latestRequest
   loading.value = true
   try {
     const result = await request.get(`/merchant/shops/${shopId.value}/orders`, {
       params: {
         status: statusFilter.value,
-        page: 1,
-        pageSize: 20,
+        orderNo: keyword.value.trim() || undefined,
+        refundStatus: pendingOnly.value ? 'MERCHANT_PENDING' : undefined,
+        page: page.value,
+        pageSize,
       },
     })
+    if (version !== latestRequest) return
     orders.value = result.records || []
+    total.value = result.total || 0
+    if (!orders.value.length && page.value > 1) {
+      page.value = Math.max(1, Math.ceil(total.value / pageSize))
+      return loadOrders()
+    }
   } catch (e) {
-    ElMessage.error(e.message || '加载失败')
+    if (version === latestRequest) ElMessage.error(e.message || '加载失败')
   } finally {
-    loading.value = false
+    if (version === latestRequest) loading.value = false
   }
 }
 
-const handleDispatch = async (row) => {
-  await request.post(`/merchant/orders/${row.id}/dispatch`)
-  ElMessage.success('已派送')
-  loadOrders()
+function changePage(value) {
+  page.value = value
+  return loadOrders()
 }
 
-const handleComplete = async (row) => {
-  await request.post(`/merchant/orders/${row.id}/complete`)
-  ElMessage.success('已完成')
-  loadOrders()
+function reloadFirstPage() {
+  return changePage(1)
 }
+
+function togglePending() {
+  pendingOnly.value = !pendingOnly.value
+  return reloadFirstPage()
+}
+
+function refundAction(status) {
+  if (status === 'MERCHANT_PENDING') return '处理退款'
+  return status === 'REFUNDED' ? '查看退款记录' : '查看退款进度'
+}
+
+async function updateOrder(row, action, message) {
+  try {
+    await request.post(`/merchant/orders/${row.id}/${action}`)
+    ElMessage.success(message)
+  } catch (error) {
+    ElMessage.error(error.message || '订单操作失败')
+  }
+  await loadOrders()
+}
+
+const handleDispatch = (row) => updateOrder(row, 'dispatch', '已派送')
+const handleComplete = (row) => updateOrder(row, 'complete', '已完成')
 
 onMounted(loadShops)
 </script>
@@ -147,6 +202,15 @@ onMounted(loadShops)
 <style src="../../assets/workspace-pages.css"></style>
 
 <style scoped>
+.merchant-order-status {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.el-pagination { margin-top: 16px; }
+
 .order-reference {
   display: flex;
   align-items: center;

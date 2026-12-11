@@ -102,4 +102,18 @@ describe('OrderManageView', () => {
     expect(wrapper.text()).toContain('未知状态（6）')
     expect(wrapper.text()).not.toContain('状态：2')
   })
+
+  it('puts every refund tag immediately after the fulfilment tag and removes completion after refund', async () => {
+    request.get.mockResolvedValue({ records: [
+      { ...orders.records[0], status: 3, refundStatus: 'MERCHANT_PENDING' },
+      { ...orders.records[1], status: 3, refundStatus: 'REFUNDED' },
+    ] })
+    const wrapper = mountView()
+    await flushPromises()
+
+    const statuses = wrapper.findAll('.merchant-order-status')
+    expect(Array.from(statuses[0].element.children).map((tag) => tag.textContent.trim())).toEqual(['已派送', '待售后'])
+    expect(Array.from(statuses[1].element.children).map((tag) => tag.textContent.trim())).toEqual(['已派送', '已退款'])
+    expect(wrapper.findAll('button').filter((button) => button.text() === '完成')).toHaveLength(1)
+  })
 })

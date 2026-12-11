@@ -207,7 +207,7 @@ const walletSummary = computed(() => {
 })
 const paymentOptions = computed(() => [
   { value: 2, label: '虚拟钱包支付', description: walletSummary.value },
-  { value: 1, label: '第三方直接支付' },
+  { value: 1, label: '第三方模拟支付' },
 ])
 
 const insufficient = computed(
