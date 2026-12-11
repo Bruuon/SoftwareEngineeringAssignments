@@ -1,6 +1,7 @@
 package elm.trade.dto;
 
 import elm.common.PageQuery;
+import elm.trade.domain.RefundStatus;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -15,4 +16,8 @@ public class OrderQuery extends PageQuery {
 
     /** 按店铺过滤；null 查全部 */
     private Long shopId;
+
+    private RefundStatus refundStatus;
+
+    private String orderNo;
 }

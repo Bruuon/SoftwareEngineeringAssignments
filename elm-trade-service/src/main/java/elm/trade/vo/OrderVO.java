@@ -1,5 +1,7 @@
 package elm.trade.vo;
 
+import elm.trade.domain.RefundStatus;
+
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -20,6 +22,11 @@ public class OrderVO {
     /** 见 OrderStatus */
     private Integer status;
     private Integer paymentMethod;
+    private RefundStatus refundStatus;
+    private boolean canApplyRefund;
+    private LocalDateTime paidAt;
+    private LocalDateTime dispatchedAt;
+    private LocalDateTime completedAt;
 
     /** 商品总额 */
     private BigDecimal amount;

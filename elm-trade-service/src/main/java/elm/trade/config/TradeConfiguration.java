@@ -7,10 +7,12 @@ import elm.api.client.ShopClient;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 import java.time.Clock;
 
 @Configuration
+@EnableScheduling
 @EnableFeignClients(clients = {AccountClient.class, ShopClient.class, CouponClient.class, elm.api.client.WalletClient.class})
 public class TradeConfiguration {
 

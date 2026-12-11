@@ -73,6 +73,13 @@ class GatewayRoutesTest {
     void exposesWalletPublicRoutesOnly() {
         assertRoute("wallet", "/wallets/me", "/admin/wallet-rules", "/admin/wallets/1/overdraft-limit");
         assertTrue(match("/internal/wallets/escrow-pay").isEmpty());
+        assertTrue(match("/internal/wallets/after-sale-refund").isEmpty());
+    }
+
+    @Test
+    void routesRefundApisToTrade() {
+        assertRoute("trade", "/orders/4/refund", "/orders/4/refund/appeal",
+                "/merchant/orders/4/refund/review", "/admin/refunds", "/admin/refunds/4/review");
     }
 
     @Test

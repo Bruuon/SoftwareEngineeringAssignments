@@ -132,10 +132,9 @@ public class OrderCheckoutService {
             Checkout checkout,
             CouponEvaluationDTO coupon) {
         Order order = new Order();
-        order.setPaymentMethod(dto.getPaymentMethod());
-        if (PaymentMethod.usesWallet(dto.getPaymentMethod())) {
-            order.setPaidAt(java.time.LocalDateTime.now(clock));
-        }
+        order.setPaymentMethod(dto.getPaymentMethod() == null
+                ? PaymentMethod.THIRD_PARTY : dto.getPaymentMethod());
+        order.setPaidAt(java.time.LocalDateTime.now(clock));
         order.setOrderNo(IdWorker.getIdStr());
         order.setUserId(UserContext.getCurrentId());
         order.setShopId(dto.getShopId());

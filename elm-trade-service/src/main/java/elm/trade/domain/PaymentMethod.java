@@ -14,6 +14,10 @@ public final class PaymentMethod {
         return Objects.equals(method, WALLET);
     }
 
+    public static boolean supportsRefund(Integer method) {
+        return usesWallet(method) || Objects.equals(method, THIRD_PARTY);
+    }
+
     public static void validate(Integer method) {
         if (method != null && method != THIRD_PARTY && method != WALLET) {
             throw new ParamException("未知支付方式");
