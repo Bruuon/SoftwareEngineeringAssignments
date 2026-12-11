@@ -1,12 +1,13 @@
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getShopMapPoints } from '@/api/customerShop'
-import { loadAMap } from '@/utils/amap'
+import { BEIYANGYUAN_CENTER, getCurrentMapPosition, loadAMap } from '@/utils/amap'
 import FoodMapView from './FoodMapView.vue'
 
 vi.mock('@/api/customerShop', () => ({ getShopMapPoints: vi.fn() }))
 vi.mock('@/utils/amap', async (importOriginal) => ({
   ...(await importOriginal()),
+  getCurrentMapPosition: vi.fn(),
   loadAMap: vi.fn(),
 }))
 
@@ -49,19 +50,45 @@ describe('FoodMapView', () => {
     expect(wrapper.text()).not.toContain('营业中')
     expect(wrapper.getComponent(RouterLinkStub).props('to')).toBe('/customer/shops/12')
     expect(map.setCenter).not.toHaveBeenCalled()
-    await wrapper.get('.map-shop-list li:last-child button').trigger('click')
-    expect(map.setCenter).toHaveBeenCalledWith([113.327, 23.129], true)
+    expect(wrapper.text()).not.toContain('地图上的店铺')
     wrapper.unmount()
     expect(map.destroy).toHaveBeenCalledTimes(1)
   })
 
-  it('shows a usable empty state without loading the SDK', async () => {
+  it('renders an empty map centered on Beiyangyuan with locating still available', async () => {
     getShopMapPoints.mockResolvedValue([])
     const wrapper = mountView()
     await flushPromises()
 
     expect(wrapper.text()).toContain('暂无已标注位置的营业店铺')
-    expect(loadAMap).not.toHaveBeenCalled()
+    expect(createMap).toHaveBeenCalledWith(expect.anything(), { center: BEIYANGYUAN_CENTER, zoom: 15 })
+    expect(wrapper.get('.locate-button').element.disabled).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('asks for location on click and centers the map on the result', async () => {
+    getCurrentMapPosition.mockResolvedValue([117.31, 39.01])
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(getCurrentMapPosition).not.toHaveBeenCalled()
+    await wrapper.get('.locate-button').trigger('click')
+    await flushPromises()
+    expect(getCurrentMapPosition).toHaveBeenCalledOnce()
+    expect(map.setCenter).toHaveBeenCalledWith([117.31, 39.01], true)
+    wrapper.unmount()
+  })
+
+  it('shows a location failure without moving the map and allows a retry', async () => {
+    getCurrentMapPosition.mockRejectedValue(new Error('请允许定位'))
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.get('.locate-button').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('.location-error').text()).toBe('请允许定位')
+    expect(map.setCenter).not.toHaveBeenCalled()
+    expect(wrapper.get('.locate-button').element.disabled).toBe(false)
     wrapper.unmount()
   })
 

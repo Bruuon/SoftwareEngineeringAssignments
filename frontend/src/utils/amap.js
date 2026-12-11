@@ -1,5 +1,7 @@
 import AMapLoader from '@amap/amap-jsapi-loader'
 
+export const BEIYANGYUAN_CENTER = [117.314542, 38.997899]
+
 const servicePath = '/_AMapService'
 let loadingSdk
 
@@ -93,6 +95,46 @@ export function mapCoordinates(lngLat) {
     longitude: Number(lngLat.getLng().toFixed(6)),
     latitude: Number(lngLat.getLat().toFixed(6)),
   }
+}
+
+export async function getCurrentMapPosition(AMap) {
+  if (!window.isSecureContext) {
+    throw new Error('请通过 HTTPS 或 localhost 打开页面后定位')
+  }
+  if (!navigator.geolocation) {
+    throw new Error('当前浏览器不支持定位')
+  }
+
+  const { longitude, latitude } = await new Promise((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => resolve(coords),
+      ({ code }) => {
+        const message = {
+          1: '请在浏览器中允许此网站获取位置后重试',
+          2: '暂时无法获取当前位置，请检查设备定位设置',
+          3: '定位超时，请重试',
+        }[code]
+        reject(new Error(message || '定位失败，请重试'))
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+    )
+  })
+
+  // 浏览器返回 GPS 坐标，高德地图使用 GCJ-02 坐标。
+  return new Promise((resolve, reject) => {
+    const conversionError = () => new Error('地图坐标转换失败，请重试')
+    const timeout = setTimeout(() => reject(conversionError()), 8000)
+    try {
+      AMap.convertFrom([longitude, latitude], 'gps', (status, result) => {
+        clearTimeout(timeout)
+        if (status === 'complete' && result?.locations?.[0]) resolve(result.locations[0])
+        else reject(conversionError())
+      })
+    } catch {
+      clearTimeout(timeout)
+      reject(conversionError())
+    }
+  })
 }
 
 export async function searchMapPlaces(AMap, keyword) {

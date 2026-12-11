@@ -3,66 +3,72 @@
     <header class="map-heading">
       <h1 id="food-map-title">美食地图</h1>
     </header>
-    <div class="map-layout" :class="{ 'has-shops': shops.length }">
-      <div class="map-frame">
-        <div ref="mapElement" class="map-canvas" role="region" aria-label="店铺位置地图" />
-        <div v-if="loading" class="map-message" role="status">正在加载美食地图</div>
-        <div v-else-if="error" class="map-message" role="alert">
-          <p>{{ error }}</p>
-          <button type="button" class="map-button" @click="load">重试</button>
-        </div>
-        <div v-else-if="!shops.length" class="map-message" role="status">
-          <p>暂无已标注位置的营业店铺</p>
-          <RouterLink class="map-button" to="/customer/shops">浏览店铺</RouterLink>
-        </div>
+    <div class="map-frame">
+      <div ref="mapElement" class="map-canvas" role="region" aria-label="店铺位置地图" />
+      <div v-if="loading" class="map-message" role="status">正在加载美食地图</div>
+      <div v-else-if="error" class="map-message" role="alert">
+        <p>{{ error }}</p>
+        <button type="button" class="map-button" @click="load">重试</button>
       </div>
-
-      <aside v-if="shops.length" class="shop-panel" aria-label="地图店铺">
-        <div v-if="selectedShop" class="selected-shop" aria-live="polite">
-          <h2>{{ selectedShop.shopName }}</h2>
-          <p>{{ selectedShop.address }}</p>
-          <RouterLink class="map-button detail-link" :to="`/customer/shops/${selectedShop.id}`">
-            查看店铺详情 <AppIcon name="arrow-right" :size="16" />
-          </RouterLink>
+      <template v-else>
+        <div class="location-controls">
+          <button type="button" class="map-button locate-button" :disabled="locating" @click="locateMe">
+            <AppIcon name="locate" :size="19" />
+            {{ locating ? '正在定位…' : '定位到我' }}
+          </button>
+          <p v-if="locationError" class="location-error" role="alert">{{ locationError }}</p>
         </div>
-        <h2 class="shop-list-title">地图上的店铺 <span>{{ shops.length }} 家</span></h2>
-        <ul class="map-shop-list">
-          <li v-for="shop in shops" :key="shop.id">
-            <button
-              type="button"
-              :aria-pressed="selectedShop?.id === shop.id"
-              @click="selectShop(shop)"
-            >
-              <AppIcon name="map-pin" :size="18" />
-              <span>{{ shop.shopName }}</span>
-            </button>
-          </li>
-        </ul>
-      </aside>
+        <div v-if="!shops.length" class="map-empty" role="status">
+          <span>暂无已标注位置的营业店铺</span>
+          <RouterLink to="/customer/shops">浏览店铺</RouterLink>
+        </div>
+      </template>
     </div>
+    <aside v-if="selectedShop" class="selected-shop" aria-live="polite">
+      <div class="selected-shop-address">
+        <h2>{{ selectedShop.shopName }}</h2>
+        <p>{{ selectedShop.address }}</p>
+      </div>
+      <RouterLink class="map-button" :to="`/customer/shops/${selectedShop.id}`">
+        查看店铺详情 <AppIcon name="arrow-right" :size="16" />
+      </RouterLink>
+    </aside>
   </section>
 </template>
 
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { getShopMapPoints } from '@/api/customerShop'
 import AppIcon from '@/components/ui/AppIcon.vue'
-import { loadAMap, mapLifecycle } from '@/utils/amap'
+import { BEIYANGYUAN_CENTER, getCurrentMapPosition, loadAMap, mapLifecycle } from '@/utils/amap'
 
 const mapElement = ref(null)
 const shops = ref([])
 const selectedShop = ref(null)
 const loading = ref(true)
 const error = ref('')
+const locating = ref(false)
+const locationError = ref('')
+let amap
 let map
 let lifecycle
 let mounted = true
 
 const position = (shop) => [Number(shop.longitude), Number(shop.latitude)]
 
-function selectShop(shop) {
-  selectedShop.value = shop
-  map?.setCenter(position(shop), true)
+async function locateMe() {
+  if (!map || locating.value) return
+  const activeMap = map
+  locating.value = true
+  locationError.value = ''
+  try {
+    const currentPosition = await getCurrentMapPosition(amap)
+    if (map === activeMap) activeMap.setCenter(currentPosition, true)
+  } catch (cause) {
+    if (map === activeMap) locationError.value = cause.message || '定位失败，请重试'
+  } finally {
+    if (map === activeMap) locating.value = false
+  }
 }
 
 function destroyMap() {
@@ -74,18 +80,20 @@ function destroyMap() {
 async function load() {
   loading.value = true
   error.value = ''
+  locating.value = false
+  locationError.value = ''
   selectedShop.value = null
   destroyMap()
   try {
     const points = await getShopMapPoints()
     if (!mounted) return
     shops.value = points ?? []
-    if (!shops.value.length) return
-
-    const amap = await loadAMap()
-    await nextTick()
+    amap = await loadAMap()
     if (!mounted) return
-    map = new amap.Map(mapElement.value, { center: position(shops.value[0]), zoom: 15 })
+    map = new amap.Map(mapElement.value, {
+      center: shops.value.length ? position(shops.value[0]) : BEIYANGYUAN_CENTER,
+      zoom: 15,
+    })
     lifecycle = mapLifecycle(map)
     await lifecycle.ready
     if (!mounted) return
@@ -105,8 +113,8 @@ async function load() {
         anchor: 'bottom-center',
       })
     })
-    map.add(markers)
-    if (markers.length > 1) map.setFitView(markers, true, [48, 48, 48, 48], 16)
+    if (markers.length) map.add(markers)
+    if (markers.length > 1) map.setFitView(markers, true, [62, 62, 62, 62], 16)
   } catch (cause) {
     destroyMap()
     if (mounted) error.value = cause.message || '地图加载失败，请重试'
@@ -125,23 +133,21 @@ onBeforeUnmount(() => {
 <style scoped>
 .map-heading { margin-bottom: 20px; }
 .map-heading h1 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); }
-.map-layout { display: grid; gap: 16px; }
-.map-layout.has-shops { grid-template-columns: minmax(0, 1fr) minmax(245px, 295px); }
-.map-frame, .shop-panel {
+.map-frame {
   position: relative;
-  min-width: 0;
+  height: clamp(375px, 65vh, 650px);
   overflow: hidden;
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-card);
   background: var(--bg-subtle);
 }
-.map-frame { height: clamp(375px, 65vh, 650px); }
 .map-canvas, .map-message { position: absolute; inset: 0; }
+.map-canvas { isolation: isolate; }
 .map-canvas :deep(.food-map-pin) {
   position: relative;
   display: grid;
-  width: 32px;
-  height: 34px;
+  width: 44px;
+  height: 48px;
   place-items: center;
   padding: 0;
   border: 0;
@@ -150,10 +156,10 @@ onBeforeUnmount(() => {
 }
 .map-canvas :deep(.food-map-pin::before) {
   position: absolute;
-  top: 3px;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--bg-surface);
+  top: 4px;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--bg-surface);
   border-radius: 50% 50% 50% 0;
   background: var(--accent-terracotta);
   box-shadow: var(--shadow-card);
@@ -162,9 +168,9 @@ onBeforeUnmount(() => {
 }
 .map-canvas :deep(.food-map-pin::after) {
   position: absolute;
-  top: 11px;
-  width: 8px;
-  height: 8px;
+  top: 15px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--bg-surface);
   content: '';
@@ -183,43 +189,21 @@ onBeforeUnmount(() => {
   text-align: center;
 }
 .map-message p, .selected-shop p { margin: 0; }
-.shop-panel { display: flex; flex-direction: column; max-height: clamp(375px, 65vh, 650px); }
 .selected-shop {
-  display: grid;
-  gap: 10px;
-  padding: 18px;
-  border-bottom: 1px solid var(--border-hairline);
-}
-.selected-shop p { color: var(--ink-secondary); overflow-wrap: anywhere; }
-.selected-shop h2 { margin: 0; font-size: 1.125rem; overflow-wrap: anywhere; }
-.shop-list-title span { color: var(--ink-secondary); font-size: 0.8rem; }
-.shop-list-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  margin: 0;
-  padding: 16px 18px 10px;
-  font-size: 1rem;
-}
-.map-shop-list { overflow: auto; margin: 0; padding: 0 10px 10px; list-style: none; }
-.map-shop-list button {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 12px 8px;
-  border: 0;
+  gap: 12px 18px;
+  margin-top: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--ink-primary);
-  cursor: pointer;
-  text-align: left;
+  background: var(--bg-surface);
 }
-.map-shop-list button span { overflow-wrap: anywhere; }
-.map-shop-list button[aria-pressed='true'], .map-shop-list button:hover {
-  background: var(--rail-bg);
-}
+.selected-shop-address { min-width: 0; }
+.selected-shop p { margin-top: 4px; color: var(--ink-secondary); overflow-wrap: anywhere; }
+.selected-shop h2 { margin: 0; font-size: 1.125rem; overflow-wrap: anywhere; }
 .map-button {
   display: inline-flex;
   align-items: center;
@@ -235,10 +219,44 @@ onBeforeUnmount(() => {
   text-decoration: none;
 }
 .map-message .map-button { justify-self: center; }
+.location-controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  max-width: min(270px, calc(100% - 24px));
+}
+.locate-button {
+  justify-self: end;
+  min-height: 44px;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-card);
+  white-space: nowrap;
+}
+.locate-button:disabled { cursor: wait; }
+.location-error, .map-empty {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  font-size: 0.875rem;
+}
+.location-error { color: var(--ink-secondary); }
+.map-empty {
+  position: absolute;
+  right: 12px;
+  bottom: 42px;
+  left: 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+}
+.map-empty a { margin-left: 8px; font-weight: 600; }
 @media (max-width: 720px) {
-  .map-layout.has-shops { grid-template-columns: minmax(0, 1fr); }
   .map-frame { height: clamp(290px, 48vh, 480px); }
-  .shop-panel { max-height: none; }
-  .map-shop-list { max-height: 240px; }
 }
 </style>

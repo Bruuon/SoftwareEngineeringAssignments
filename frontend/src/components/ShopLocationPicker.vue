@@ -44,7 +44,7 @@
 
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { loadAMap, lookupMapAddress, mapCoordinates, mapLifecycle, searchMapPlaces } from '@/utils/amap'
+import { BEIYANGYUAN_CENTER, loadAMap, lookupMapAddress, mapCoordinates, mapLifecycle, searchMapPlaces } from '@/utils/amap'
 
 const props = defineProps({
   longitude: { type: Number, default: null },
@@ -159,7 +159,7 @@ async function initMap() {
     const { longitude, latitude } = props
     const hasLocation = longitude != null && latitude != null
     map = new amap.Map(mapElement.value, {
-      center: hasLocation ? [longitude, latitude] : [113.33, 23.13],
+      center: hasLocation ? [longitude, latitude] : BEIYANGYUAN_CENTER,
       zoom: hasLocation ? 16 : 12,
     })
     lifecycle = mapLifecycle(map)
