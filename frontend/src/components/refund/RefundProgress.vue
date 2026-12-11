@@ -1,108 +1,134 @@
 <template>
-  <div class="refund-progress">
-    <div class="refund-overview">
-      <div>
-        <strong>{{ refund.order.shopName || '订单' }}</strong>
-        <p class="refund-muted">{{ refund.order.orderNo }}</p>
-      </div>
-      <RefundStatusTag :status="refund.order.refundStatus" />
-    </div>
-
-    <dl class="refund-facts">
-      <div><dt>订单状态</dt><dd>{{ getOrderStatusText(refund.order.orderStatus) }}</dd></div>
-      <div><dt>退款金额</dt><dd>{{ refundMoney(refund.order.amount) }}</dd></div>
-      <div><dt>退款去向</dt><dd>{{ refundDestination(refund.order.paymentMethod, refund.order.amount) }}</dd></div>
-      <div v-if="refund.order.dispatchedAt"><dt>派送时间</dt><dd>{{ refundTime(refund.order.dispatchedAt) }}</dd></div>
-      <div v-if="refund.order.completedAt"><dt>完成时间</dt><dd>{{ refundTime(refund.order.completedAt) }}</dd></div>
-    </dl>
-
-    <details v-if="refund.items?.length" class="refund-items">
-      <summary>查看商品明细</summary>
-      <ul>
-        <li v-for="item in refund.items" :key="item.id">
-          <span>{{ item.itemName }} ×{{ item.quantity }}</span>
-          <span>{{ refundMoney(item.amount) }}</span>
-        </li>
-      </ul>
-    </details>
-
-    <p v-if="refund.order.refundStatus === 'MERCHANT_PENDING'" class="refund-muted">
-      商家处理截止时间 {{ refundTime(refund.merchantDueAt) }}，逾期转平台处理。
-    </p>
-    <ol class="refund-timeline" aria-label="退款处理记录">
-      <li v-for="entry in timeline" :key="entry.title">
+  <section class="refund-panel" aria-labelledby="refund-history-title">
+    <header class="panel-heading">
+      <h2 id="refund-history-title">处理记录</h2>
+    </header>
+    <ol class="refund-timeline">
+      <li v-for="entry in timeline" :key="entry.key">
         <div class="refund-event">
-          <strong>{{ entry.title }}</strong>
+          <h3>{{ entry.title }}</h3>
           <time :datetime="entry.at">{{ refundTime(entry.at) }}</time>
         </div>
-        <p v-if="entry.reason">{{ entry.reason }}</p>
+        <p v-if="entry.category" class="event-category">{{ entry.category }}</p>
+        <p v-if="entry.reason" class="event-reason">{{ entry.reason }}</p>
       </li>
     </ol>
-  </div>
+  </section>
 </template>
 
 <script setup>
 import { computed } from 'vue'
-import RefundStatusTag from './RefundStatusTag.vue'
-import { REFUND_REASONS, refundDestination, refundMoney, refundTime } from '../../utils/refund'
-import { getOrderStatusText } from '../../utils/orderStatus'
+import { REFUND_REASONS, refundTime } from '../../utils/refund'
 
 const props = defineProps({ refund: { type: Object, required: true } })
 
 const timeline = computed(() => {
   const record = props.refund
-  let result
-  if (record.refundedAt) {
-    const notes = []
-    if (record.order.paymentMethod === 1) notes.push('模拟退款完成')
-    if (record.couponReturned === true) notes.push('原红包已退回')
-    if (record.couponReturned === false) notes.push('原红包已过期')
-    result = notes.join(' · ')
-  }
+  const refundNotes = []
+  if (record.order.paymentMethod === 1) refundNotes.push('模拟退款完成')
+  if (record.couponReturned === true) refundNotes.push('原红包已退回')
+  if (record.couponReturned === false) refundNotes.push('原红包已过期')
+
   return [
     {
-      title: REFUND_REASONS[record.category] || '申请退款',
+      key: 'application',
+      title: '顾客提交退款申请',
       at: record.appliedAt,
+      category: REFUND_REASONS[record.category],
       reason: record.customerReason,
     },
     {
+      key: 'merchant',
       title: record.merchantApproved ? '商家同意退款' : '拒绝退款',
       at: record.merchantReviewedAt,
       reason: record.merchantReason,
     },
     {
+      key: 'received',
       title: record.appealReason ? '顾客申请平台介入' : '商家处理逾期，系统转平台',
       at: record.platformReceivedAt,
       reason: record.appealReason,
     },
     {
+      key: 'platform',
       title: record.platformApproved ? '平台支持退款' : '平台驳回退款申请',
       at: record.platformReviewedAt,
       reason: record.platformReason,
     },
-    { title: '已退款', at: record.refundedAt, reason: result },
-    { title: '顾客撤回申请', at: record.withdrawnAt },
+    { key: 'refund', title: '已退款', at: record.refundedAt, reason: refundNotes.join(' · ') },
+    { key: 'withdrawal', title: '顾客撤回申请', at: record.withdrawnAt },
   ].filter((entry) => entry.at).reverse()
 })
 </script>
 
 <style scoped>
-.refund-progress { display: grid; gap: 1rem; }
-.refund-overview, .refund-event {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.75rem;
+.refund-timeline {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
 }
-.refund-muted { margin: 0.25rem 0 0; color: #536275; }
-.refund-facts { margin: 0; display: grid; gap: 0.5rem; }
-.refund-facts div { display: flex; gap: 0.75rem; justify-content: space-between; }
-.refund-facts dd { margin: 0; text-align: right; }
-.refund-items summary { cursor: pointer; }
-.refund-items ul { margin: 0.5rem 0; padding: 0; list-style: none; }
-.refund-items li { display: flex; justify-content: space-between; gap: 0.75rem; padding-block: 0.25rem; }
-.refund-timeline { margin: 0; padding: 0; list-style: none; }
-.refund-timeline li { padding: 0.75rem 0; border-top: 1px solid #e4e7ec; }
-.refund-timeline time { flex-shrink: 0; color: #536275; font-size: 0.78rem; }
-.refund-timeline p { margin: 0.35rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.refund-timeline li {
+  position: relative;
+  padding: 0 0 22px 25px;
+}
+
+.refund-timeline li:not(:last-child)::before {
+  position: absolute;
+  top: 11px;
+  bottom: -7px;
+  left: 4px;
+  width: 1px;
+  background: #ded3c8;
+  content: '';
+}
+
+.refund-timeline li::after {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #a89789;
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+}
+
+.refund-timeline li:first-child::after {
+  border-color: #9e622d;
+  background: #b97739;
+  box-shadow: 0 0 0 3px #f8eadb;
+}
+
+.refund-timeline li:last-child { padding-bottom: 0; }
+
+.refund-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+}
+
+.refund-event h3 {
+  margin: 0;
+  color: var(--ink-primary);
+  font-size: 0.95rem;
+}
+
+.refund-event time {
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+}
+
+.event-category,
+.event-reason {
+  margin: 0.35rem 0 0;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.event-category { color: #805125; font-size: 0.83rem; font-weight: 600; }
 </style>

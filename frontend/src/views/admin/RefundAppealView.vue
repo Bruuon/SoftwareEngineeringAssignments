@@ -34,9 +34,12 @@
       </el-table-column>
       <el-table-column label="操作" width="100">
         <template #default="{ row }">
-          <el-button link type="primary" @click="selected = row.orderId">
+          <RouterLink
+            class="refund-case-link"
+            :to="{ name: 'platform-refund', params: { id: row.orderId }, query: refundListQuery }"
+          >
             {{ row.refundStatus === 'PLATFORM_PENDING' ? '处理申诉' : '查看结果' }}
-          </el-button>
+          </RouterLink>
         </template>
       </el-table-column>
     </WorkspaceTable>
@@ -49,31 +52,36 @@
       :page-size="pageSize"
       @current-change="changePage"
     />
-    <RefundReviewDrawer v-if="selected" :order-id="selected" @close="selected = null" @changed="load" />
   </div>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import WorkspaceTable from '../../components/ui/WorkspaceTable.vue'
 import RefundStatusTag from '../../components/refund/RefundStatusTag.vue'
-import RefundReviewDrawer from '../../components/refund/RefundReviewDrawer.vue'
 import { getPlatformRefunds } from '../../api/refund'
 import { refundMoney, refundTime } from '../../utils/refund'
 import request from '../../utils/request'
 
-const tab = ref('pending')
-const orderNo = ref('')
-const shopId = ref(null)
+const query = useRoute().query
+const tab = ref(query.tab === 'resolved' ? 'resolved' : 'pending')
+const orderNo = ref(typeof query.orderNo === 'string' ? query.orderNo : '')
+const shopId = ref(Number(query.shopId) || null)
 const rows = ref([])
 const shops = ref([])
 const loading = ref(false)
 const error = ref('')
-const selected = ref(null)
-const page = ref(1)
+const page = ref(Math.max(1, Number.parseInt(query.page, 10) || 1))
 const pageSize = 15
 const total = ref(0)
 let latestRequest = 0
+const refundListQuery = computed(() => ({
+  tab: tab.value,
+  shopId: shopId.value || undefined,
+  orderNo: orderNo.value.trim() || undefined,
+  page: page.value > 1 ? page.value : undefined,
+}))
 
 async function load() {
   const version = ++latestRequest
@@ -121,4 +129,11 @@ onMounted(async () => {
 <style scoped>
 .el-pagination { margin-top: 16px; }
 .queue-error { color: #a61b16; }
+.refund-case-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
 </style>

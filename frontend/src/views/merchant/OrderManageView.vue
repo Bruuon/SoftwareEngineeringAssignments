@@ -77,9 +77,13 @@
           <el-button link type="success" v-if="row.status === 3 && row.refundStatus !== 'REFUNDED'" @click="handleComplete(row)"
             >完成</el-button
           >
-          <el-button v-if="row.refundStatus" link type="danger" @click="selectedRefund = row.id">
+          <RouterLink
+            v-if="row.refundStatus"
+            class="merchant-refund-link"
+            :to="{ name: 'merchant-refund', params: { id: row.id }, query: refundListQuery }"
+          >
             {{ refundAction(row.refundStatus) }}
-          </el-button>
+          </RouterLink>
           <span v-if="!row.refundStatus && row.status !== 2 && row.status !== 3" class="hint">不可操作</span>
         </template>
       </el-table-column>
@@ -92,7 +96,6 @@
       layout="total, prev, pager, next"
       @current-change="changePage"
     />
-    <RefundReviewDrawer v-if="selectedRefund" :order-id="selectedRefund" merchant @close="selectedRefund = null" @changed="loadOrders" />
   </div>
 </template>
 
@@ -101,32 +104,39 @@ import WorkspaceTable from '@/components/ui/WorkspaceTable.vue'
 import MomentsCopyButton from '@/components/moments/MomentsCopyButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import RefundStatusTag from '@/components/refund/RefundStatusTag.vue'
-import RefundReviewDrawer from '@/components/refund/RefundReviewDrawer.vue'
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import request from '@/utils/request'
 import { getMerchantShopList } from '@/api/shop'
 import { getOrderStatusTagType, getOrderStatusText } from '@/utils/orderStatus'
 import { refundMoney } from '@/utils/refund'
 
+const query = useRoute().query
 const shops = ref([])
 const shopId = ref(null)
-const keyword = ref('')
-const statusFilter = ref(null)
+const keyword = ref(typeof query.orderNo === 'string' ? query.orderNo : '')
+const statusFilter = ref([1, 2, 3, 4, 5].includes(Number(query.status)) ? Number(query.status) : null)
 const orders = ref([])
 const loading = ref(false)
-const pendingOnly = ref(false)
-const selectedRefund = ref(null)
-const page = ref(1)
+const pendingOnly = ref(query.pending === '1')
+const page = ref(Math.max(1, Number.parseInt(query.page, 10) || 1))
 const total = ref(0)
 const pageSize = 20
 let latestRequest = 0
+const refundListQuery = computed(() => ({
+  shopId: shopId.value,
+  status: statusFilter.value ?? undefined,
+  orderNo: keyword.value.trim() || undefined,
+  pending: pendingOnly.value ? '1' : undefined,
+  page: page.value > 1 ? page.value : undefined,
+}))
 
 const loadShops = async () => {
   try {
     shops.value = await getMerchantShopList()
     if (shops.value.length > 0) {
-      shopId.value = shops.value[0].id
+      shopId.value = (shops.value.find((shop) => String(shop.id) === query.shopId) || shops.value[0]).id
       loadOrders()
     }
   } catch (e) {
@@ -210,6 +220,18 @@ onMounted(loadShops)
   white-space: nowrap;
 }
 .el-pagination { margin-top: 16px; }
+
+.merchant-refund-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  margin-inline: 6px;
+  color: #a61b16;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.merchant-refund-link:hover { text-decoration: underline; }
 
 .order-reference {
   display: flex;

@@ -95,15 +95,13 @@
         >
           确认收货
         </button>
-        <button
+        <RouterLink
           v-if="order.canApplyRefund || order.refundStatus"
-          type="button"
-          class="action receive"
-          @click="refundOpen = true"
-        >{{ order.refundStatus ? '查看退款进度' : '申请退款' }}</button>
+          :to="{ name: 'customer-refund', params: { id: order.id } }"
+          class="action receive refund-link"
+        >{{ order.refundStatus ? '查看退款进度' : '申请退款' }}</RouterLink>
       </aside>
     </div>
-    <CustomerRefundDrawer v-if="order && refundOpen" v-model="refundOpen" :order="order" @changed="refundChanged" />
   </div>
 </template>
 
@@ -117,7 +115,6 @@ import { getOrderStatusText } from '../../utils/orderStatus'
 import AppIcon from '../../components/ui/AppIcon.vue'
 import MomentsCopyButton from '../../components/moments/MomentsCopyButton.vue'
 import MomentsHoldButton from '../../components/moments/MomentsHoldButton.vue'
-import CustomerRefundDrawer from '../../components/refund/CustomerRefundDrawer.vue'
 import RefundStatusTag from '../../components/refund/RefundStatusTag.vue'
 import { refundMoney } from '../../utils/refund'
 import './customer.css'
@@ -129,7 +126,6 @@ const errorMessage = ref('')
 const order = ref(null)
 const cancelling = ref(false)
 const cancelError = ref('')
-const refundOpen = ref(false)
 
 // 与后端一致：只有待派送（2）可取消
 const canCancel = computed(() => order.value?.status === 2)
@@ -185,10 +181,6 @@ const goList = () => {
 const formatMoney = (value) => Number(value || 0).toFixed(2)
 
 const statusText = (order) => order.statusText || getOrderStatusText(order.status)
-
-function refundChanged(status) {
-  order.value = { ...order.value, canApplyRefund: false, refundStatus: status }
-}
 
 const confirming = ref(false)
 
@@ -262,6 +254,11 @@ onMounted(loadOrder)
 .receive {
   width: 100%;
   margin-top: 16px;
+}
+
+.refund-link {
+  justify-content: center;
+  text-decoration: none;
 }
 
 @media (max-width: 760px) {
