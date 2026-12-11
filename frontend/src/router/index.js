@@ -31,6 +31,7 @@ const routes = [
       { path: 'orders', component: () => import('../views/customer/OrderListView.vue') },
       { path: 'orders/:id', component: () => import('../views/customer/OrderDetailView.vue') },
       { path: 'orders/:id/refund', name: 'customer-refund', component: refundCase, props: { audience: 'customer' } },
+      { path: 'profile', component: () => import('../views/customer/ProfileView.vue') },
       { path: 'address', component: () => import('../views/customer/AddressView.vue') },
       { path: 'coupons', component: () => import('../views/customer/CouponView.vue') }
     ]

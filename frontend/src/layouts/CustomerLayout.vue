@@ -46,20 +46,22 @@ import SessionActions from '@/components/ui/SessionActions.vue'
 
 const route = useRoute()
 const foodMap = { to: '/customer/food-map', label: '美食地图', icon: 'map-pin' }
+const profileSubRoutes = ['/customer/profile', '/customer/wallet', '/customer/coupons', '/customer/address']
 const menu = [
   { to: '/customer/assistant', label: '点餐助手', icon: 'sparkle' },
   { to: '/customer/shops', label: '浏览店铺', icon: 'store' },
   foodMap,
   { to: '/customer/cart', label: '购物车', icon: 'bag' },
   { to: '/customer/orders', label: '我的订单', icon: 'orders' },
-  { to: '/customer/wallet', label: '我的钱包', icon: 'wallet' },
-  { to: '/customer/coupons', label: '我的红包', icon: 'ticket' },
-  { to: '/customer/address', label: '收货地址', icon: 'map-pin' },
+  { to: '/customer/profile', label: '个人中心', icon: 'user' },
 ]
 
 const currentSection = computed(() => {
   if (route.path.startsWith('/customer/checkout/')) {
     return '/customer/cart'
+  }
+  if (profileSubRoutes.some((prefix) => route.path === prefix || route.path.startsWith(prefix + '/'))) {
+    return '/customer/profile'
   }
   return menu.find((item) => route.path === item.to || route.path.startsWith(item.to + '/'))?.to
 })
