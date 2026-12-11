@@ -55,6 +55,16 @@ describe('request response handling', () => {
         ).rejects.toThrow('库存不足')
     })
 
+    it('surfaces the gateway message when a request is rate limited', async () => {
+        const response = { status: 429, data: { code: 0, msg: '系统繁忙', data: null } }
+        const error = Object.assign(new Error('Request failed with status code 429'), { response })
+        const adapter = async () => {
+            throw error
+        }
+
+        await expect(request.post('/auth/login', {}, { adapter })).rejects.toThrow('系统繁忙')
+    })
+
     /**
      * HTTP状态码为204时，最终结果应该是null。
      */
