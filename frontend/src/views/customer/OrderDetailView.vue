@@ -24,7 +24,10 @@
         <section class="panel">
           <div class="section-head">
             <h2>{{ order.shopName }}</h2>
-            <span class="pill-tag" :data-status="order.status">{{ statusText(order) }}</span>
+            <div class="order-status">
+              <span class="pill-tag" :data-status="order.status">{{ statusText(order) }}</span>
+              <RefundStatusTag :status="order.refundStatus" />
+            </div>
           </div>
           <dl class="facts">
             <dt>订单号</dt>
@@ -77,14 +80,14 @@
         </div>
         <div class="bill-row">
           <span>支付方式</span
-          ><span>{{ order.paymentMethod === 2 ? '钱包支付' : '第三方直接支付' }}</span>
+          ><span>{{ order.paymentMethod === 2 ? '钱包支付' : '第三方模拟支付' }}</span>
         </div>
         <div class="bill-row bill-total">
           <span>实付金额</span
           ><strong>￥{{ formatMoney(order.payableAmount ?? order.amount) }}</strong>
         </div>
         <button
-          v-if="order.status === 3"
+          v-if="order.status === 3 && order.refundStatus !== 'REFUNDED'"
           type="button"
           class="action primary receive"
           :disabled="confirming"
@@ -92,6 +95,11 @@
         >
           确认收货
         </button>
+        <RouterLink
+          v-if="order.canApplyRefund || order.refundStatus"
+          :to="{ name: 'customer-refund', params: { id: order.id } }"
+          class="action receive refund-link"
+        >{{ order.refundStatus ? '查看退款进度' : '申请退款' }}</RouterLink>
       </aside>
     </div>
   </div>
@@ -107,6 +115,8 @@ import { getOrderStatusText } from '../../utils/orderStatus'
 import AppIcon from '../../components/ui/AppIcon.vue'
 import MomentsCopyButton from '../../components/moments/MomentsCopyButton.vue'
 import MomentsHoldButton from '../../components/moments/MomentsHoldButton.vue'
+import RefundStatusTag from '../../components/refund/RefundStatusTag.vue'
+import { refundMoney } from '../../utils/refund'
 import './customer.css'
 
 const route = useRoute()
@@ -121,8 +131,16 @@ const cancelError = ref('')
 const canCancel = computed(() => order.value?.status === 2)
 
 const handleCancel = async () => {
+  const current = order.value
+  const notes = ['确定取消这笔订单吗？']
+  if (current.paymentMethod === 2 && Number(current.payableAmount) > 0) {
+    notes.push(`实付 ${refundMoney(current.payableAmount)} 将退回原付款钱包。`)
+  } else if (current.paymentMethod === 1 && current.paidAt) {
+    notes.push('本单使用模拟支付，取消后结束该笔模拟交易。')
+  }
+  if (current.couponCode) notes.push('红包按原有效期退回。')
   try {
-    await ElMessageBox.confirm('库存与红包会退回，确定取消这笔订单吗？', '取消订单', {
+    await ElMessageBox.confirm(notes.join(''), '取消订单', {
       confirmButtonText: '确定取消',
       cancelButtonText: '再想想',
       type: 'warning',
@@ -236,6 +254,11 @@ onMounted(loadOrder)
 .receive {
   width: 100%;
   margin-top: 16px;
+}
+
+.refund-link {
+  justify-content: center;
+  text-decoration: none;
 }
 
 @media (max-width: 760px) {

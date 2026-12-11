@@ -54,6 +54,21 @@ describe('customer order routes', () => {
     expect(router.currentRoute.value.params.id).toBe('990001')
   })
 
+  it.each([
+    ['/customer/orders/990001/refund', '/customer', 'customer-refund', 'customer'],
+    ['/merchant/orders/990001/refund', '/merchant', 'merchant-refund', 'merchant'],
+    ['/admin/refunds/990001', '/admin', 'platform-refund', 'platform'],
+  ])('loads the standalone refund page under the correct layout for %s', async (path, layout, name, audience) => {
+    await router.push(path)
+    await flushPromises()
+
+    const current = router.currentRoute.value
+    expect(current.name).toBe(name)
+    expect(current.params.id).toBe('990001')
+    expect(current.matched[0].path).toBe(layout)
+    expect(current.matched.at(-1).props.default).toEqual({ audience })
+  })
+
   it('resolves /customer/coupons', async () => {
     await expectCustomerRoute('/customer/coupons', '/customer/coupons')
   })

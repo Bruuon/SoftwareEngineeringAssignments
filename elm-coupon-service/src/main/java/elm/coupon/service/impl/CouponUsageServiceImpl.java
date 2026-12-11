@@ -128,6 +128,21 @@ public class CouponUsageServiceImpl implements CouponUsageService {
     @Override
     @Transactional
     public void release(String couponCode, Long orderId) {
+        releaseCoupon(requireUsedCoupon(couponCode, orderId), orderId);
+    }
+
+    @Override
+    @Transactional
+    public boolean releaseAfterRefund(String couponCode, Long orderId) {
+        Coupon coupon = requireUsedCoupon(couponCode, orderId);
+        if (LocalDateTime.now(clock).isAfter(coupon.getValidTo())) {
+            return false;
+        }
+        releaseCoupon(coupon, orderId);
+        return true;
+    }
+
+    private Coupon requireUsedCoupon(String couponCode, Long orderId) {
         Coupon coupon =
                 couponMapper.selectOne(
                         new LambdaQueryWrapper<Coupon>().eq(Coupon::getCode, couponCode));
@@ -138,7 +153,10 @@ public class CouponUsageServiceImpl implements CouponUsageService {
         if (coupon.getStatus() != CouponStatus.USED || !orderId.equals(coupon.getOrderId())) {
             throw new BusinessException("红包不是由该订单核销的，不能退回");
         }
+        return coupon;
+    }
 
+    private void releaseCoupon(Coupon coupon, Long orderId) {
         coupon.setStatus(CouponStatus.UNUSED);
         coupon.setOrderId(null);
         if (couponMapper.updateById(coupon) == 0) {

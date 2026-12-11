@@ -6,7 +6,14 @@
       </RouterLink>
       <p class="workspace-name">{{ title }}</p>
       <nav ref="navigation" class="workspace-menu" :aria-label="title">
-        <RouterLink v-for="item in menu" :key="item.to" :to="item.to" active-class="active">
+        <RouterLink
+          v-for="item in menu"
+          :key="item.to"
+          :to="item.to"
+          active-class="active"
+          :class="{ active: route.path.startsWith(item.to + '/') }"
+          :aria-current="route.path.startsWith(item.to + '/') ? 'location' : undefined"
+        >
           <AppIcon :name="item.icon" :size="17" />
           {{ item.label }}
         </RouterLink>
@@ -41,7 +48,7 @@ function revealCurrentLink() {
   if (!nav || nav.scrollWidth <= nav.clientWidth) {
     return
   }
-  const link = nav.querySelector('[aria-current="page"]')
+  const link = nav.querySelector('[aria-current]')
   if (!link) {
     return
   }

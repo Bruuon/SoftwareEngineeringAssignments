@@ -45,6 +45,7 @@ import elm.trade.entity.OrderDetail;
 import elm.trade.entity.ShoppingCartItem;
 import elm.trade.mapper.OrderDetailMapper;
 import elm.trade.mapper.OrderMapper;
+import elm.trade.mapper.OrderRefundMapper;
 import elm.trade.service.impl.OrderCheckoutService;
 import elm.trade.service.impl.OrderReader;
 import elm.trade.service.impl.OrderServiceImpl;
@@ -94,6 +95,8 @@ class OrderServiceImplTest {
 
     @Mock private OrderDetailMapper orderDetailMapper;
 
+    @Mock private OrderRefundMapper refundMapper;
+
     @Mock private CartService cartService;
 
     @Mock private ShopClient shopClient;
@@ -140,7 +143,7 @@ class OrderServiceImplTest {
     }
 
     private OrderServiceImpl serviceWithCoupons(boolean enabled) {
-        OrderReader reader = new OrderReader(orderMapper, orderDetailMapper, shopClient);
+        OrderReader reader = new OrderReader(orderMapper, orderDetailMapper, shopClient, refundMapper);
         OrderCheckoutService checkout =
                 new OrderCheckoutService(
                         orderMapper,
@@ -157,7 +160,7 @@ class OrderServiceImplTest {
                 checkout,
                 couponClient,
                 reader,
-                Clock.systemUTC(), walletClient);
+                Clock.systemUTC(), walletClient, refundMapper);
     }
 
     @AfterEach

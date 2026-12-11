@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import elm.api.client.CouponClient;
 import elm.api.dto.EscrowOrder;
 import elm.trade.domain.PaymentMethod;
+import elm.trade.domain.RefundStatus;
 import elm.api.client.ShopClient;
 import elm.api.dto.CouponOptionDTO;
 import elm.common.ItemType;
@@ -19,8 +20,10 @@ import elm.trade.dto.CreateOrderDTO;
 import elm.trade.dto.OrderQuery;
 import elm.trade.entity.Order;
 import elm.trade.entity.OrderDetail;
+import elm.trade.entity.OrderRefund;
 import elm.trade.mapper.OrderDetailMapper;
 import elm.trade.mapper.OrderMapper;
+import elm.trade.mapper.OrderRefundMapper;
 import elm.trade.service.OrderService;
 import elm.trade.vo.OrderDetailVO;
 import elm.trade.vo.OrderVO;
@@ -51,6 +54,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderReader orderReader;
     private final Clock clock;
     private final elm.api.client.WalletClient walletClient;
+    private final OrderRefundMapper refunds;
 
     @Override
     @GlobalTransactional(name = "trade-confirm-order", rollbackFor = Exception.class)
@@ -143,6 +147,7 @@ public class OrderServiceImpl implements OrderService {
         }
         Order changes = new Order();
         changes.setStatus(OrderStatus.DISPATCHED);
+        changes.setDispatchedAt(LocalDateTime.now(clock));
         changeStatus(order, changes);
     }
 
@@ -171,7 +176,13 @@ public class OrderServiceImpl implements OrderService {
         changes.setStatus(OrderStatus.COMPLETED);
         changes.setCompletedAt(LocalDateTime.now(clock));
         changeStatus(order, changes);
-        if (PaymentMethod.usesWallet(order.getPaymentMethod())) {
+        // 条件更新已锁定订单行，退款操作也先锁定同一行。
+        OrderRefund refund = refunds.lockByOrderId(order.getId());
+        if (refund != null && refund.getStatus() == RefundStatus.REFUNDED) {
+            throw new BusinessException("订单已退款");
+        }
+        if (PaymentMethod.usesWallet(order.getPaymentMethod())
+                && (refund == null || !refund.getStatus().reviewing())) {
             walletClient.settleOrderEscrow(new EscrowOrder(order.getOrderNo()));
         }
     }

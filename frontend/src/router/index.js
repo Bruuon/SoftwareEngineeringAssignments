@@ -7,6 +7,8 @@ import CustomerLayout from '../layouts/CustomerLayout.vue'
 import MerchantLayout from '../layouts/MerchantLayout.vue'
 import AdminLayout from '../layouts/AdminLayout.vue'
 
+const refundCase = () => import('../views/refund/RefundCaseView.vue')
+
 const routes = [
   { path: '/', redirect: '/login' },
   { path: '/login', component: LoginView },
@@ -28,6 +30,7 @@ const routes = [
       { path: 'checkout/:shopId', component: () => import('../views/customer/PaymentView.vue') },
       { path: 'orders', component: () => import('../views/customer/OrderListView.vue') },
       { path: 'orders/:id', component: () => import('../views/customer/OrderDetailView.vue') },
+      { path: 'orders/:id/refund', name: 'customer-refund', component: refundCase, props: { audience: 'customer' } },
       { path: 'address', component: () => import('../views/customer/AddressView.vue') },
       { path: 'coupons', component: () => import('../views/customer/CouponView.vue') }
     ]
@@ -45,6 +48,7 @@ const routes = [
       { path: 'dishes', component: () => import('../views/merchant/DishManageView.vue') },
       { path: 'setmeals', component: () => import('../views/merchant/SetmealManageView.vue') },
       { path: 'orders', component: () => import('../views/merchant/OrderManageView.vue') },
+      { path: 'orders/:id/refund', name: 'merchant-refund', component: refundCase, props: { audience: 'merchant' } },
       { path: 'coupons', component: () => import('../views/merchant/ShopCouponView.vue') }
     ]
   },
@@ -60,6 +64,8 @@ const routes = [
       { path: '', redirect: '/admin/merchants' },
       { path: 'merchants', component: () => import('../views/admin/MerchantAuditView.vue') },
       { path: 'shops', component: () => import('../views/admin/ShopAuditView.vue') },
+      { path: 'refunds', component: () => import('../views/admin/RefundAppealView.vue') },
+      { path: 'refunds/:id', name: 'platform-refund', component: refundCase, props: { audience: 'platform' } },
       { path: 'accounts', component: () => import('../views/admin/AccountManageView.vue') },
       { path: 'coupon-templates', component: () => import('../views/admin/CouponTemplateView.vue') }
     ]

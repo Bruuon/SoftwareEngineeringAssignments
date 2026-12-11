@@ -30,4 +30,7 @@ public interface CouponClient {
 
     @PostMapping("/internal/coupon/coupons/{code}/release")
     void release(@PathVariable("code") String code, @RequestParam("orderId") Long orderId);
+
+    @PostMapping("/internal/coupon/coupons/{code}/refund-release")
+    boolean releaseAfterRefund(@PathVariable("code") String code, @RequestParam("orderId") Long orderId);
 }

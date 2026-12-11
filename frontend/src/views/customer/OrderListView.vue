@@ -26,7 +26,10 @@
         <div class="order-main">
           <div class="title-row">
             <h2>{{ order.shopName }}</h2>
-            <span class="pill-tag" :data-status="order.status">{{ statusText(order) }}</span>
+            <div class="order-status">
+              <span class="pill-tag" :data-status="order.status">{{ statusText(order) }}</span>
+              <RefundStatusTag :status="order.refundStatus" />
+            </div>
           </div>
           <p class="meta">收货人 {{ order.consignee }} · {{ order.createdAt }}</p>
           <div class="order-no meta">
@@ -36,10 +39,10 @@
         </div>
         <div class="order-side">
           <strong class="numeric">￥{{ formatMoney(order.payableAmount ?? order.amount) }}</strong>
-          <span class="meta">{{ order.paymentMethod === 2 ? '钱包支付' : '第三方直接支付' }}</span>
+          <span class="meta">{{ order.paymentMethod === 2 ? '钱包支付' : '第三方模拟支付' }}</span>
           <div class="order-actions">
             <button
-              v-if="order.status === 3"
+              v-if="order.status === 3 && order.refundStatus !== 'REFUNDED'"
               type="button"
               class="action primary"
               :disabled="confirming"
@@ -65,12 +68,14 @@ import { getOrderStatusText } from '../../utils/orderStatus'
 import AppIcon from '../../components/ui/AppIcon.vue'
 import MomentsCopyButton from '../../components/moments/MomentsCopyButton.vue'
 import MomentsLeafTabs from '../../components/moments/MomentsLeafTabs.vue'
+import RefundStatusTag from '../../components/refund/RefundStatusTag.vue'
 import './customer.css'
 
 const activeStatus = ref('all')
 const statusOptions = [
   { value: 'all', label: '全部' },
   ...[2, 3, 4, 5].map((value) => ({ value, label: getOrderStatusText(value) })),
+  { value: 'refunded', label: '已退款' },
 ]
 let latestRequest = 0
 
@@ -85,7 +90,9 @@ const loadOrders = async () => {
   errorMessage.value = ''
   try {
     const params = { page: 1, pageSize: 10 }
-    if (activeStatus.value !== 'all') {
+    if (activeStatus.value === 'refunded') {
+      params.refundStatus = 'REFUNDED'
+    } else if (activeStatus.value !== 'all') {
       params.status = activeStatus.value
     }
     const page = await getOrders(params)

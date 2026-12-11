@@ -27,4 +27,7 @@ public interface CouponUsageService {
 
     /** 订单取消时退券（CR-9）：券必须是被该订单核销的，退回未使用并写 RELEASE 流水。 */
     void release(String couponCode, Long orderId);
+
+    /** 退还有效的原订单红包，已过期时返回 false。 */
+    boolean releaseAfterRefund(String couponCode, Long orderId);
 }

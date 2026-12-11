@@ -28,7 +28,8 @@ public class GatewayConfiguration {
                         route ->
                                 route.path(
                                                 "/api/v1/merchant/shops/*/orders/**",
-                                                        "/api/v1/merchant/orders/**",
+                                                "/api/v1/merchant/orders/**",
+                                                "/api/v1/admin/refunds/**",
                                                 "/api/v1/orders/**", "/api/v1/cart-items/**")
                                         .uri("lb://elm-trade-service"))
                 .route(

@@ -85,6 +85,7 @@ abstract class TradeIntegrationTest {
 
     @BeforeEach
     void prepare() {
+        jdbc.update("DELETE FROM order_refunds");
         jdbc.update("DELETE FROM order_details");
         jdbc.update("DELETE FROM orders");
         jdbc.update("DELETE FROM shopping_cart_items");
@@ -108,9 +109,13 @@ abstract class TradeIntegrationTest {
     }
 
     protected RequestPostProcessor as(long userId) {
+        return as(userId, UserRole.CUSTOMER);
+    }
+
+    protected RequestPostProcessor as(long userId, UserRole role) {
         return request -> {
             request.addHeader(IdentityHeaders.USER_ID, String.valueOf(userId));
-            request.addHeader(IdentityHeaders.USER_ROLE, UserRole.CUSTOMER.name());
+            request.addHeader(IdentityHeaders.USER_ROLE, role.name());
             return request;
         };
     }
