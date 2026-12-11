@@ -9,24 +9,17 @@
   max-width: 1120px;
   margin-inline: auto;
   padding-bottom: 16px;
-  font-family: 'Plus Jakarta Sans', Inter, 'PingFang SC', 'Microsoft YaHei',
-    'Source Han Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif;
-}
-
-.case-heading {
-  display: grid;
-  gap: 10px;
 }
 
 .case-back {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   width: fit-content;
-  min-height: 32px;
+  min-height: 40px;
   color: var(--case-text-muted);
-  font-size: 0.83rem;
-  font-weight: 500;
+  font-size: 0.88rem;
+  font-weight: 650;
   text-decoration: none;
 }
 
@@ -36,32 +29,39 @@
   text-underline-offset: 4px;
 }
 
-.case-heading-row {
+.case-hero {
+  display: grid;
+  gap: clamp(19px, 3vw, 28px);
+  padding: clamp(20px, 4vw, 34px);
+  border: 1px solid #52392b;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 96% 0%, rgb(193 118 60 / 36%), transparent 60%),
+    linear-gradient(127deg, #30251e, #493125 100%);
+  box-shadow: 0 12px 30px rgb(56 36 24 / 14%);
+  color: #fff4e6;
+}
+
+.case-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-}
-
-.case-heading-text {
-  flex: 1 1 132px;
-  min-width: 0;
+  gap: 12px;
 }
 
 .case-heading h1 {
+  flex: 1 1 128px;
+  min-width: 0;
   margin: 0;
-  font-size: clamp(1.6rem, 3vw, 2.15rem);
-  font-weight: 700;
-  line-height: 1.25;
+  color: #fff7ec;
+  font-size: clamp(1.65rem, 4vw, 2.55rem);
+  font-weight: 730;
+  line-height: 1.2;
 }
 
-.case-heading p {
-  margin: 5px 0 0;
-  color: var(--case-text-muted);
-  font-size: 0.85rem;
-  overflow-wrap: anywhere;
-}
+.case-heading h1:focus-visible { outline-color: #ffd28f; }
+
+.case-heading-status { margin-left: auto; }
 
 .case-columns {
   display: grid;
@@ -363,11 +363,13 @@
 
 @media (max-width: 720px) {
   .refund-case { gap: 14px; }
+  .case-hero { border-radius: 19px; }
   .case-columns { grid-template-columns: minmax(0, 1fr); }
   .case-summary { position: static; }
   .case-columns.applying .case-summary { grid-row: 1; }
 }
 
 @media (max-width: 365px) {
+  .case-heading { column-gap: 9px; }
   .case-option { padding-inline: 8px; }
 }

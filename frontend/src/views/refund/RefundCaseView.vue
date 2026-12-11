@@ -1,22 +1,20 @@
 <template>
   <div class="refund-case">
-    <header class="case-heading">
-      <RouterLink :to="backLocation" class="case-back">
-        <AppIcon name="arrow-left" :size="14" /> {{ configuration.backLabel }}
-      </RouterLink>
-      <div class="case-heading-row">
-        <div class="case-heading-text">
-          <h1 ref="heading" tabindex="-1">{{ title }}</h1>
-          <p v-if="summary?.shopName">{{ summary.shopName }}</p>
-        </div>
-        <RefundStatusTag :status="status" />
+    <RouterLink :to="backLocation" class="case-back">
+      <AppIcon name="arrow-left" :size="17" /> {{ configuration.backLabel }}
+    </RouterLink>
+
+    <header class="case-hero">
+      <div class="case-heading">
+        <h1 ref="heading" tabindex="-1">{{ title }}</h1>
+        <RefundStatusTag class="case-heading-status" :status="status" />
       </div>
+      <RefundStepper
+        v-if="canApply || hasCase"
+        :status="status"
+        :platform-received="Boolean(refund?.platformReceivedAt)"
+      />
     </header>
-    <RefundStepper
-      v-if="canApply || hasCase"
-      :status="status"
-      :platform-received="Boolean(refund?.platformReceivedAt)"
-    />
 
     <p v-if="notice" class="case-notice" role="status">
       <AppIcon name="check" :size="17" /> {{ notice }}
@@ -239,7 +237,6 @@ const backLocation = computed(() => isCustomer.value
   : { path: configuration.value.backPath, query: route.query })
 const summary = computed(() => refund.value?.order ?? (order.value && {
   orderNo: order.value.orderNo,
-  shopName: order.value.shopName,
   paymentMethod: order.value.paymentMethod,
   orderStatus: order.value.status,
   amount: order.value.payableAmount ?? order.value.amount,
