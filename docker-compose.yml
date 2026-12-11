@@ -23,6 +23,7 @@ services:
       SHOP_DB_PASSWORD: ${SHOP_DB_PASSWORD:-local-shop}
       COUPON_DB_PASSWORD: ${COUPON_DB_PASSWORD:-local-coupon}
       WALLET_DB_PASSWORD: ${WALLET_DB_PASSWORD:-local-wallet}
+      ALERT_DB_PASSWORD: ${ALERT_DB_PASSWORD:-local-alert}
       TRADE_DB_PASSWORD: ${TRADE_DB_PASSWORD:-local-trade}
       TZ: Asia/Shanghai
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
@@ -201,6 +202,22 @@ services:
       <<: *backend-env
       DB_URL: jdbc:mysql://mysql:3306/elm_wallet?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_PASSWORD: ${WALLET_DB_PASSWORD:-local-wallet}
+
+  elm-alert-service:
+    <<: *backend
+    build:
+      context: .
+      args: { SERVICE: elm-alert-service }
+    environment:
+      <<: *backend-env
+      DB_URL: jdbc:mysql://mysql:3306/elm_alert?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
+      DB_PASSWORD: ${ALERT_DB_PASSWORD:-local-alert}
+      GATEWAY_URL: http://elm-gateway:8080
+    depends_on:
+      mysql:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
 
   elm-agent-service:
     restart: unless-stopped

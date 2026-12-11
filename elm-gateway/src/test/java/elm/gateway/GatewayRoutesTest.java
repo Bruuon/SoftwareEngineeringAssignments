@@ -76,6 +76,16 @@ class GatewayRoutesTest {
     }
 
     @Test
+    void routesAdminAlertApisToAlertServiceOnly() {
+        for (String suffix : new String[] {"/rules", "/rules/3", "/events", "/overview", "/evaluate"}) {
+            var route = match("/api/v1/admin/api-alerts" + suffix).orElseThrow();
+            assertEquals("alert", route.getId());
+            assertEquals("lb://elm-alert-service", route.getUri().toString());
+        }
+        assertTrue(match("/internal/api-metrics").isEmpty());
+    }
+
+    @Test
     void routesPublicAgentRequestsToAgentServiceOnly() {
         for (String suffix : new String[] {"/status", "/sessions/s", "/sessions/s/messages"}) {
             var route = match("/api/v1/agent" + suffix).orElseThrow();

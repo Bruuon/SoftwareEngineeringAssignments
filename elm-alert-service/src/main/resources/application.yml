@@ -1,0 +1,26 @@
+server:
+  port: ${SERVER_PORT:8087}
+
+spring:
+  application:
+    name: elm-alert-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:localhost:8848}
+  datasource:
+    url: "${DB_URL:jdbc:mysql://localhost:3306/elm_alert?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}"
+    username: ${DB_USERNAME:elm_alert}
+    password: ${DB_PASSWORD:}
+
+elm:
+  alert:
+    # 网关的内部指标快照地址；服务部署在容器内时改为 http://elm-gateway:8080
+    gateway-url: ${GATEWAY_URL:http://localhost:8080}
+    collect-interval-ms: ${ALERT_COLLECT_INTERVAL_MS:10000}
+    evaluate-interval-ms: ${ALERT_EVALUATE_INTERVAL_MS:10000}
+    # 未配置时只落告警事件、不对外发送通知
+    webhook-url: ${ALERT_WEBHOOK_URL:}
+    webhook-timeout-ms: ${ALERT_WEBHOOK_TIMEOUT_MS:3000}
+    # 免打扰时段，例如 23:00-07:00；留空表示全天可通知
+    quiet-hours: ${ALERT_QUIET_HOURS:}
