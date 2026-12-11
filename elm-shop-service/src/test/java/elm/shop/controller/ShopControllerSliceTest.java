@@ -194,7 +194,7 @@ class ShopControllerSliceTest {
 
         mockMvc.perform(post("/api/v1/merchant/shops/7/open"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.msg").value("已恢复营业"));
+                .andExpect(jsonPath("$.msg").value("店铺已营业"));
 
         verify(shopService).openShop(7L, 5L);
     }

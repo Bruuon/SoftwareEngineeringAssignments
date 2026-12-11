@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
@@ -15,6 +16,7 @@ import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.shop.dto.ShopCreateDTO;
 import elm.shop.dto.ShopListItemDTO;
+import elm.shop.dto.ShopMapPointDTO;
 import elm.shop.dto.ShopResponseDTO;
 import elm.shop.dto.ShopUpdateDTO;
 import elm.shop.entity.Shop;
@@ -31,6 +33,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -60,8 +63,10 @@ public class ShopServiceTest {
 
     @BeforeAll
     static void initMybatisPlusMeta() {
+        Configuration configuration = new Configuration();
+        configuration.setMapUnderscoreToCamelCase(true);
         TableInfoHelper.initTableInfo(
-                new MapperBuilderAssistant(new Configuration(), ""), Shop.class);
+                new MapperBuilderAssistant(configuration, ""), Shop.class);
     }
 
     @Test
@@ -83,6 +88,8 @@ public class ShopServiceTest {
         dto.setShopName("TestShop");
         dto.setAddress("Beijing Chaoyang");
         dto.setPhone("13900139000");
+        dto.setLongitude(new BigDecimal("116.4040002"));
+        dto.setLatitude(new BigDecimal("39.915"));
         when(shopMapper.insert(any()))
                 .thenAnswer(
                         invocation -> {
@@ -101,9 +108,52 @@ public class ShopServiceTest {
                                 shop ->
                                         shop.getMerchantId().equals(merchantId)
                                                 && shop.getShopName().equals("TestShop")
+                                                && new BigDecimal("116.404000").equals(shop.getLongitude())
+                                                && new BigDecimal("39.915000").equals(shop.getLatitude())
                                                 && shop.getAuditStatus() == 0
                                                 && shop.getBusinessStatus() == 0
                                                 && shop.getPlatformStatus() == 1));
+    }
+
+    @Test
+    void createShopRejectsMissingPartialOrOutOfRangeLocation() {
+        ShopCreateDTO dto = new ShopCreateDTO();
+        dto.setShopName("测试小馆");
+        dto.setAddress("旧地址");
+
+        assertThrows(ParamException.class, () -> shopService.createShop(dto, 1L));
+        dto.setLongitude(new BigDecimal("116.404"));
+        assertThrows(ParamException.class, () -> shopService.createShop(dto, 1L));
+        dto.setLatitude(new BigDecimal("90.0000001"));
+        assertThrows(ParamException.class, () -> shopService.createShop(dto, 1L));
+        verify(shopMapper, never()).insert(any());
+    }
+
+    @Test
+    void mapPointsRequireCoordinatesApprovalPlatformEnablementAndAnOpenShop() {
+        Shop shop = new Shop();
+        shop.setId(8L);
+        shop.setBusinessStatus(1);
+        shop.setLongitude(new BigDecimal("116.404"));
+        shop.setLatitude(new BigDecimal("39.915"));
+        when(shopMapper.selectList(any())).thenAnswer(invocation -> {
+            LambdaQueryWrapper<Shop> query = invocation.getArgument(0);
+            String filter = query.getSqlSegment();
+            assertTrue(filter.contains("audit_status = #{ew.paramNameValuePairs.MPGENVAL1}"), filter);
+            assertTrue(filter.contains("platform_status = #{ew.paramNameValuePairs.MPGENVAL2}"), filter);
+            assertTrue(filter.contains("business_status = #{ew.paramNameValuePairs.MPGENVAL3}"), filter);
+            assertTrue(filter.contains("longitude IS NOT NULL AND latitude IS NOT NULL"), filter);
+            assertEquals(1, query.getParamNameValuePairs().get("MPGENVAL1"));
+            assertEquals(1, query.getParamNameValuePairs().get("MPGENVAL2"));
+            assertEquals(1, query.getParamNameValuePairs().get("MPGENVAL3"));
+            return List.of(shop);
+        });
+
+        ShopMapPointDTO point = catalog.listMapPoints().get(0);
+        assertEquals(8L, point.id());
+        assertEquals(1, point.businessStatus());
+        assertEquals(shop.getLongitude(), point.longitude());
+        assertEquals(shop.getLatitude(), point.latitude());
     }
 
     @Test
@@ -293,12 +343,35 @@ public class ShopServiceTest {
         shop.setId(shopId);
         shop.setMerchantId(merchantId);
         shop.setBusinessStatus(2);
+        shop.setAuditStatus(1);
+        shop.setPlatformStatus(1);
 
         when(shopMapper.lockById(shopId)).thenReturn(shop);
         when(shopMapper.updateById(any())).thenReturn(1);
 
         shopService.openShop(shopId, merchantId);
 
+        verify(shopMapper).updateById(argThat(s -> s.getBusinessStatus() == 1));
+    }
+
+    @Test
+    void restingShopCanOnlyOpenWhenApprovedAndEnabled() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setMerchantId(1L);
+        shop.setBusinessStatus(0);
+        shop.setAuditStatus(0);
+        shop.setPlatformStatus(1);
+        when(shopMapper.lockById(1L)).thenReturn(shop);
+
+        assertThrows(ParamException.class, () -> shopService.openShop(1L, 1L));
+        shop.setAuditStatus(1);
+        shop.setPlatformStatus(0);
+        assertThrows(ParamException.class, () -> shopService.openShop(1L, 1L));
+        verify(shopMapper, never()).updateById(any());
+
+        shop.setPlatformStatus(1);
+        shopService.openShop(1L, 1L);
         verify(shopMapper).updateById(argThat(s -> s.getBusinessStatus() == 1));
     }
 
@@ -778,6 +851,58 @@ public class ShopServiceTest {
     }
 
     @Test
+    void approvedShopSubmitsLocationChangeWithOrWithoutAnAddressChange() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setMerchantId(1L);
+        shop.setAddress("旧地址");
+        shop.setAuditStatus(1);
+        shop.setLongitude(new BigDecimal("116.4"));
+        shop.setLatitude(new BigDecimal("39.9"));
+        when(shopMapper.lockById(1L)).thenReturn(shop);
+
+        ShopUpdateDTO dto = new ShopUpdateDTO();
+        dto.setLongitude(new BigDecimal("116.5"));
+        dto.setLatitude(new BigDecimal("39.9"));
+        shopService.updateShop(dto, 1L, 1L);
+        verify(shopAuditMapper).insert(argThat(a -> a.getNewAddress() == null
+                && new BigDecimal("116.500000").equals(a.getNewLongitude())
+                && new BigDecimal("39.900000").equals(a.getNewLatitude())));
+
+        dto.setAddress("新地址");
+        dto.setLongitude(shop.getLongitude());
+        shopService.updateShop(dto, 1L, 1L);
+        verify(shopAuditMapper).insert(argThat(a -> "新地址".equals(a.getNewAddress())
+                && new BigDecimal("116.400000").equals(a.getNewLongitude())));
+        verify(shopMapper, never()).updateById(any());
+        assertEquals("旧地址", shop.getAddress());
+        assertEquals(new BigDecimal("116.4"), shop.getLongitude());
+    }
+
+    @Test
+    void pendingLegacyShopCanAddLocationButCannotChangeAddressWithoutOne() {
+        Shop shop = new Shop();
+        shop.setId(1L);
+        shop.setMerchantId(1L);
+        shop.setAddress("旧地址");
+        shop.setAuditStatus(0);
+        when(shopMapper.lockById(1L)).thenReturn(shop);
+
+        ShopUpdateDTO dto = new ShopUpdateDTO();
+        dto.setAddress("新地址");
+        assertThrows(ParamException.class, () -> shopService.updateShop(dto, 1L, 1L));
+        assertEquals("旧地址", shop.getAddress());
+
+        dto.setLongitude(new BigDecimal("116.4"));
+        dto.setLatitude(new BigDecimal("39.9"));
+        shopService.updateShop(dto, 1L, 1L);
+        verify(shopMapper).updateById(shop);
+        assertEquals("新地址", shop.getAddress());
+        assertEquals(new BigDecimal("116.400000"), shop.getLongitude());
+        verify(shopAuditMapper, never()).insert(any());
+    }
+
+    @Test
     @DisplayName("CR-7 已通过店铺同时改名和改配送费：名称进审核，配送费直接生效")
     void updateShop_approvedNameAndFee_splitsAuditAndDirect() {
         Shop shop = new Shop();
@@ -905,7 +1030,10 @@ public class ShopServiceTest {
     void createShop_validMobilePhone_success() {
         ShopCreateDTO dto = new ShopCreateDTO();
         dto.setShopName("测试店铺");
+        dto.setAddress("测试地址");
         dto.setPhone("13900139000");
+        dto.setLongitude(new BigDecimal("116.404"));
+        dto.setLatitude(new BigDecimal("39.915"));
 
         when(shopMapper.insert(any()))
                 .thenAnswer(

@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import elm.common.PageResult;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
+import elm.shop.domain.ShopLocation;
 import elm.shop.dto.ShopAuditListItemDTO;
 import elm.shop.entity.Shop;
 import elm.shop.entity.ShopAudit;
@@ -68,6 +69,11 @@ public class ShopAuditServiceImpl implements ShopAuditService {
             if (audit.getNewAddress() != null && !audit.getNewAddress().trim().isEmpty()) {
                 shop.setAddress(audit.getNewAddress().trim());
             }
+            ShopLocation location =
+                    ShopLocation.from(audit.getNewLongitude(), audit.getNewLatitude(), false);
+            if (location != null) {
+                location.applyTo(shop);
+            }
             if (audit.getNewPhone() != null && !audit.getNewPhone().trim().isEmpty()) {
                 shop.setPhone(audit.getNewPhone().trim());
             }
@@ -114,6 +120,8 @@ public class ShopAuditServiceImpl implements ShopAuditService {
         dto.setShopId(audit.getShopId());
         dto.setNewShopName(audit.getNewShopName());
         dto.setNewAddress(audit.getNewAddress());
+        dto.setNewLongitude(audit.getNewLongitude());
+        dto.setNewLatitude(audit.getNewLatitude());
         dto.setNewPhone(audit.getNewPhone());
         dto.setStatus(audit.getStatus());
         dto.setReason(audit.getReason());
@@ -124,6 +132,8 @@ public class ShopAuditServiceImpl implements ShopAuditService {
         if (shop != null) {
             dto.setShopName(shop.getShopName());
             dto.setOldAddress(shop.getAddress());
+            dto.setOldLongitude(shop.getLongitude());
+            dto.setOldLatitude(shop.getLatitude());
             dto.setOldPhone(shop.getPhone());
         }
 

@@ -13,7 +13,7 @@ public interface ShopAuditMapper extends BaseMapper<ShopAudit> {
 
     @Select(
             """
-            SELECT id, shop_id, merchant_id, new_shop_name, new_address,
+            SELECT id, shop_id, merchant_id, new_shop_name, new_address, new_longitude, new_latitude,
                    new_phone, status, reason, created_at, updated_at
               FROM shop_audit
              WHERE id = #{id}

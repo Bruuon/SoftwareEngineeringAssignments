@@ -60,6 +60,9 @@
                 <span class="arrow">→</span>
                 <span class="new">{{ row.newAddress }}</span>
               </div>
+              <div v-if="row.newLongitude != null && row.newLatitude != null" class="diff-row">
+                已提交地图位置
+              </div>
               <div v-if="row.newPhone && row.newPhone !== row.oldPhone" class="diff-row">
                 电话：<span class="old">{{ row.oldPhone }}</span>
                 <span class="arrow">→</span>

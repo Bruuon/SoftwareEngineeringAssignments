@@ -9,6 +9,7 @@ import elm.common.PageResult;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
 import elm.shop.dto.ShopListItemDTO;
+import elm.shop.dto.ShopMapPointDTO;
 import elm.shop.entity.Shop;
 import elm.shop.mapper.ShopMapper;
 
@@ -32,9 +33,7 @@ public class ShopCatalog {
         int p = (page == null || page < 1) ? 1 : page;
         int ps = (pageSize == null || pageSize < 1) ? 10 : pageSize;
 
-        LambdaQueryWrapper<Shop> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(Shop::getAuditStatus, AUDIT_APPROVED)
-                .eq(Shop::getPlatformStatus, PLATFORM_ENABLED)
+        LambdaQueryWrapper<Shop> wrapper = approvedEnabledShops()
                 .ne(Shop::getBusinessStatus, BUSINESS_SHUT_DOWN)
                 .eq(status != null, Shop::getBusinessStatus, status)
                 .orderByDesc(Shop::getCreatedAt);
@@ -48,6 +47,25 @@ public class ShopCatalog {
                         .collect(Collectors.toList());
 
         return new PageResult<>(records, pageObj.getTotal(), p, ps);
+    }
+
+    public List<ShopMapPointDTO> listMapPoints() {
+        return shopMapper.selectList(approvedEnabledShops()
+                        .eq(Shop::getBusinessStatus, BUSINESS_OPEN)
+                        .select(Shop::getId, Shop::getShopName, Shop::getAddress, Shop::getBusinessStatus,
+                                Shop::getLongitude, Shop::getLatitude)
+                        .isNotNull(Shop::getLongitude)
+                        .isNotNull(Shop::getLatitude)
+                        .orderByAsc(Shop::getId))
+                .stream()
+                .map(ShopMapPointDTO::from)
+                .toList();
+    }
+
+    private LambdaQueryWrapper<Shop> approvedEnabledShops() {
+        return new LambdaQueryWrapper<Shop>()
+                .eq(Shop::getAuditStatus, AUDIT_APPROVED)
+                .eq(Shop::getPlatformStatus, PLATFORM_ENABLED);
     }
 
     public ShopListItemDTO getCustomerShopDetail(Long shopId) {

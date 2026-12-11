@@ -11,6 +11,7 @@
             · <a :href="'tel:' + shop.phone">{{ shop.phone }}</a>
           </template>
         </p>
+        <p v-if="shopUnavailable" class="meta warn">{{ shopUnavailable }}</p>
       </div>
       <div class="header-actions">
         <button type="button" class="action" @click="router.push('/customer/shops')">
@@ -83,8 +84,9 @@
             :key="setmeal.id"
             :item="setmeal"
             setmeal
-            :label="isAdding(cartKey('setmeal', setmeal.id)) ? '加入中…' : '套餐加入购物车'"
+            :label="setmealButtonText(setmeal)"
             :loading="isAdding(cartKey('setmeal', setmeal.id))"
+            :disabled="Boolean(shopUnavailable)"
             @add="addSetmealToCart(setmeal, $event)"
           />
         </div>
@@ -154,6 +156,9 @@ const claimingById = reactive({})
 const claimNotice = ref('')
 const activeCategoryId = ref('all')
 const shop = ref(null)
+const shopUnavailable = computed(
+  () => ['店铺休息中', '', '店铺临时闭店', '店铺已关店'][shop.value?.businessStatus] ?? '',
+)
 const categoryOptions = computed(() => {
   const options = [
     { value: 'all', label: '全部' },
@@ -373,7 +378,7 @@ const selectCategory = (categoryId) => {
   return loadProducts(categoryId)
 }
 
-const canAdd = (product) => product.stock > 0 && product.status === 1
+const canAdd = (product) => !shopUnavailable.value && product.stock > 0 && product.status === 1
 
 const cartKey = (type, id) => `${type}:${id}`
 const isAdding = (key) => Boolean(addingByKey[key])
@@ -409,7 +414,7 @@ const addToCart = async (product, event) => {
 // 套餐没有独立库存，能否成单由后端按所含菜品库存判断
 const addSetmealToCart = async (setmeal, event) => {
   const key = cartKey('setmeal', setmeal.id)
-  if (isAdding(key)) {
+  if (shopUnavailable.value || isAdding(key)) {
     return
   }
   notice.value = ''
@@ -612,6 +617,9 @@ const cleanupCartAnimations = () => {
 const formatMoney = (value) => Number(value || 0).toFixed(2)
 
 const addButtonText = (product) => {
+  if (shopUnavailable.value) {
+    return shopUnavailable.value
+  }
   if (product.stock <= 0) {
     return '已售罄'
   }
@@ -623,6 +631,9 @@ const addButtonText = (product) => {
   }
   return '加入购物车'
 }
+
+const setmealButtonText = (setmeal) =>
+  shopUnavailable.value || (isAdding(cartKey('setmeal', setmeal.id)) ? '加入中…' : '套餐加入购物车')
 
 onMounted(() => {
   reduceMotion.value = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false

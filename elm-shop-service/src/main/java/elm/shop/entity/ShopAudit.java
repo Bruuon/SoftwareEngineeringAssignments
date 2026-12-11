@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -27,6 +28,9 @@ public class ShopAudit implements Serializable {
     private String newShopName;
 
     private String newAddress;
+
+    private BigDecimal newLongitude;
+    private BigDecimal newLatitude;
 
     private String newPhone;
 

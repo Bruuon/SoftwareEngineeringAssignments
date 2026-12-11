@@ -2,6 +2,8 @@ import request from '../utils/request'
 
 export const getShops = (params) => request.get('/shops', { params })
 
+export const getShopMapPoints = () => request.get('/shops/map')
+
 export const getShopDetail = (shopId) => request.get(`/shops/${shopId}`)
 
 export const getCategories = (shopId, type) =>

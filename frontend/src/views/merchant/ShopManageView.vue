@@ -43,13 +43,10 @@
               >
                 {{ row.businessStatus === 1 ? '临时闭店' : '恢复营业' }}
               </MomentsInkSwitch>
-              <el-button
-                v-else-if="row.businessStatus === 0"
-                link
-                type="warning"
-                @click="handleClose(row)"
-                >临时闭店</el-button
-              >
+              <template v-else-if="row.businessStatus === 0">
+                <el-button link type="success" @click="handleOpen(row)">开始营业</el-button>
+                <el-button link type="warning" @click="handleClose(row)">临时闭店</el-button>
+              </template>
             </template>
             <span v-else class="hint">
               {{ row.auditStatus === 0 ? '待审核，暂不可营业' : '审核未通过' }}
@@ -59,13 +56,29 @@
       </el-table-column>
     </WorkspaceTable>
 
-    <el-dialog v-model="dialogVisible" :title="editId ? '修改店铺' : '创建店铺'" width="500px">
-      <el-form :model="form" :rules="rules" ref="formRef" label-width="80px">
+    <el-dialog
+      v-model="dialogVisible"
+      :title="editId ? '修改店铺' : '创建店铺'"
+      width="min(680px, calc(100vw - 24px))"
+    >
+      <el-form :model="form" :rules="rules" ref="formRef" label-width="80px" @submit.prevent>
         <el-form-item label="店铺名称" prop="shopName">
           <el-input v-model="form.shopName" />
         </el-form-item>
         <el-form-item label="地址" prop="address">
           <el-input v-model="form.address" />
+        </el-form-item>
+        <el-form-item label="地图位置" :required="requiresLocation" :error="locationError">
+          <ShopLocationPicker
+            v-if="dialogVisible"
+            :longitude="form.longitude"
+            :latitude="form.latitude"
+            @select="confirmLocation"
+          />
+          <span v-if="requiresLocation && !hasConfirmedLocation" class="hint">
+            请在地图上确认与经营地址对应的位置
+          </span>
+          <span v-else-if="hasConfirmedLocation" class="hint">已确认店铺位置</span>
         </el-form-item>
         <el-form-item label="联系电话" prop="phone">
           <el-input v-model="form.phone" placeholder="请输入 11 位手机号" />
@@ -79,7 +92,7 @@
       </el-form>
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit">确定</el-button>
+        <el-button type="primary" :loading="submitting" @click="handleSubmit">确定</el-button>
       </template>
     </el-dialog>
   </div>
@@ -88,21 +101,39 @@
 <script setup>
 import WorkspaceTable from '@/components/ui/WorkspaceTable.vue'
 import MomentsInkSwitch from '@/components/moments/MomentsInkSwitch.vue'
+import ShopLocationPicker from '@/components/ShopLocationPicker.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
-import { ref, reactive, onMounted } from 'vue'
+import { computed, ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getMerchantShopList, createShop, updateShop, closeShop, openShop } from '@/api/shop'
 
 const shops = ref([])
 const loading = ref(false)
 const dialogVisible = ref(false)
-const editId = ref(null)
+const editedShop = ref(null)
+const editId = computed(() => editedShop.value?.id)
 const formRef = ref(null)
-const form = reactive({ shopName: '', address: '', phone: '', minOrderAmount: 0, deliveryFee: 0 })
+const submitting = ref(false)
+const locationError = ref('')
+const confirmedAddress = ref(null)
+const form = reactive({
+  shopName: '',
+  address: '',
+  longitude: null,
+  latitude: null,
+  phone: '',
+  minOrderAmount: 0,
+  deliveryFee: 0,
+})
+const addressChanged = computed(() => editId.value && form.address.trim() !== editedShop.value.address)
+const requiresLocation = computed(() => !editId.value || addressChanged.value)
+const hasConfirmedLocation = computed(() =>
+  form.longitude != null && form.latitude != null && confirmedAddress.value === form.address.trim(),
+)
 
 const rules = {
-  shopName: [{ required: true, message: '请输入店铺名称', trigger: 'blur' }],
-  address: [{ required: true, message: '请输入地址', trigger: 'blur' }],
+  shopName: [{ required: true, whitespace: true, message: '请输入店铺名称', trigger: 'blur' }],
+  address: [{ required: true, whitespace: true, message: '请输入地址', trigger: 'blur' }],
   phone: [
     { required: true, message: '请输入联系电话', trigger: 'blur' },
     {
@@ -135,46 +166,65 @@ const loadShops = async () => {
 }
 
 const openDialog = (row) => {
-  if (row) {
-    editId.value = row.id
-    form.shopName = row.shopName
-    form.address = row.address
-    form.phone = row.phone
-    form.minOrderAmount = Number(row.minOrderAmount ?? 0)
-    form.deliveryFee = Number(row.deliveryFee ?? 0)
-  } else {
-    editId.value = null
-    form.shopName = ''
-    form.address = ''
-    form.phone = ''
-    form.minOrderAmount = 0
-    form.deliveryFee = 0
-  }
+  editedShop.value = row ?? null
+  Object.assign(form, {
+    shopName: row?.shopName ?? '',
+    address: row?.address ?? '',
+    longitude: row?.longitude == null ? null : Number(row.longitude),
+    latitude: row?.latitude == null ? null : Number(row.latitude),
+    phone: row?.phone ?? '',
+    minOrderAmount: Number(row?.minOrderAmount ?? 0),
+    deliveryFee: Number(row?.deliveryFee ?? 0),
+  })
+  confirmedAddress.value = form.address.trim()
+  locationError.value = ''
   dialogVisible.value = true
   formRef.value?.clearValidate()
 }
 
-const handleSubmit = async () => {
-  try {
-    await formRef.value.validate()
-  } catch {
-    return
-  }
+function confirmLocation({ longitude, latitude, address }) {
+  if (address) form.address = address
+  form.longitude = longitude
+  form.latitude = latitude
+  confirmedAddress.value = form.address.trim()
+  locationError.value = ''
+}
 
+const handleSubmit = async () => {
+  if (submitting.value) return
+  submitting.value = true
   try {
+    const valid = await formRef.value.validate().catch(() => false)
+    if (!valid) return
+    if (requiresLocation.value && !hasConfirmedLocation.value) {
+      locationError.value = '请在高德地图上确认店铺位置'
+      return
+    }
+
+    const { shopName, longitude, latitude, phone, minOrderAmount, deliveryFee } = form
+    const address = form.address.trim()
     if (editId.value) {
-      // 修改店铺信息 —— 提交审核申请，等待管理员审核
-      await updateShop(editId.value, { ...form })
-      ElMessage.success('修改申请已提交，等待管理员审核')
+      const row = editedShop.value
+      const nameChanged = shopName.trim() !== row.shopName
+      const locationChanged = longitude != null && latitude != null
+        && (longitude !== Number(row.longitude ?? NaN) || latitude !== Number(row.latitude ?? NaN))
+      const fields = { phone, minOrderAmount, deliveryFee }
+      if (nameChanged) fields.shopName = shopName
+      if (addressChanged.value || locationChanged) Object.assign(fields, { address, longitude, latitude })
+      const needsReview = row.auditStatus === 2 || (row.auditStatus === 1
+        && (nameChanged || addressChanged.value || locationChanged))
+      await updateShop(editId.value, fields)
+      ElMessage.success(needsReview ? '修改申请已提交，等待管理员审核' : '已保存修改')
     } else {
-      // 创建接口不收费用字段，审核通过后再在"修改"里设置
-      await createShop({ shopName: form.shopName, address: form.address, phone: form.phone })
+      await createShop({ shopName, address, longitude, latitude, phone })
       ElMessage.success('创建成功，等待审核')
     }
     dialogVisible.value = false
     loadShops()
   } catch (e) {
     ElMessage.error(e.message || '操作失败')
+  } finally {
+    submitting.value = false
   }
 }
 
@@ -192,7 +242,7 @@ const handleClose = async (row) => {
 const handleOpen = async (row) => {
   try {
     await openShop(row.id)
-    ElMessage.success('已恢复营业')
+    ElMessage.success(row.businessStatus === 0 ? '已开始营业' : '已恢复营业')
     loadShops()
   } catch (e) {
     ElMessage.error(e.message || '操作失败')

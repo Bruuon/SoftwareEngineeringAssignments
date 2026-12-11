@@ -23,7 +23,12 @@ public final class ShopChanges {
     }
 
     public static boolean applyDirectChanges(
-            Shop shop, ShopUpdateDTO dto, boolean approved, String newName, String newAddress) {
+            Shop shop,
+            ShopUpdateDTO dto,
+            boolean approved,
+            String newName,
+            String newAddress,
+            ShopLocation newLocation) {
         boolean direct = false;
         if (!approved && newName != null) {
             shop.setShopName(newName);
@@ -31,6 +36,10 @@ public final class ShopChanges {
         }
         if (!approved && newAddress != null) {
             shop.setAddress(newAddress);
+            direct = true;
+        }
+        if (!approved && newLocation != null) {
+            newLocation.applyTo(shop);
             direct = true;
         }
         if (dto.getPhone() != null && !dto.getPhone().trim().isEmpty()) {

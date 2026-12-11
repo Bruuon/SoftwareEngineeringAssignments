@@ -74,7 +74,7 @@ public class ShopController {
     }
 
     /**
-     * 恢复营业
+     * 开始或恢复营业
      * POST /api/v1/merchant/shops/{shopId}/open
      */
     @PostMapping("/{shopId}/open")
@@ -82,6 +82,6 @@ public class ShopController {
         Long userId = UserContext.requireRole(UserRole.MERCHANT, "仅商家可操作");
 
         shopService.openShop(shopId, userId);
-        return ResponseEntity.ok(Result.success(null, "已恢复营业"));
+        return ResponseEntity.ok(Result.success(null, "店铺已营业"));
     }
 }

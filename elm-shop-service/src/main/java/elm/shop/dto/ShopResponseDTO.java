@@ -12,6 +12,8 @@ public class ShopResponseDTO {
     private Long merchantId;
     private String shopName;
     private String address;
+    private BigDecimal longitude;
+    private BigDecimal latitude;
     private String phone;
     private Integer auditStatus;
     private Integer businessStatus;
@@ -29,6 +31,8 @@ public class ShopResponseDTO {
         dto.setMerchantId(shop.getMerchantId());
         dto.setShopName(shop.getShopName());
         dto.setAddress(shop.getAddress());
+        dto.setLongitude(shop.getLongitude());
+        dto.setLatitude(shop.getLatitude());
         dto.setPhone(shop.getPhone());
         dto.setAuditStatus(shop.getAuditStatus());
         dto.setBusinessStatus(shop.getBusinessStatus());
