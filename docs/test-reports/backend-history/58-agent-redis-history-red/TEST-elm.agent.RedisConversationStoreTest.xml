@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuite name="elm.agent.RedisConversationStoreTest" tests="2" failures="1" errors="0" skipped="0" time="1.113">
+  <testcase name="restoresHistoryAndUsesItForTheNextTurnWithANewConnection()" classname="elm.agent.RedisConversationStoreTest" time="0.948">
+    <failure message="expected: &lt;[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;不要辣&quot;}, {&quot;role&quot;:&quot;assistant&quot;,&quot;content&quot;:&quot;推荐牛肉饭&quot;,&quot;cards&quot;:[{&quot;shopId&quot;:42}],&quot;toolTraces&quot;:[&quot;已查询菜单&quot;]}]&gt; but was: &lt;[]&gt;" type="org.opentest4j.AssertionFailedError" />
+  </testcase>
+  <testcase name="trimsHistoryAndEvictsTheLeastRecentlyUsedSessionAcrossCustomers()" classname="elm.agent.RedisConversationStoreTest" time="0.116" />
+</testsuite>
