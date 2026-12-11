@@ -23,6 +23,6 @@ public final class PointSpend {
 
     /** 本次消费的总积分。 */
     public int points() {
-        return 0;
+        return allocations.stream().mapToInt(PointAllocation::points).sum();
     }
 }

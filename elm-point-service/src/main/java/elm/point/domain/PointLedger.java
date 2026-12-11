@@ -1,7 +1,10 @@
 package elm.point.domain;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 /** 顾客积分批次账本：余额与各批次剩余积分保持一致。 */
 public final class PointLedger {
@@ -13,7 +16,7 @@ public final class PointLedger {
     public PointLedger(long userId, int balance, List<PointLot> lots) {
         this.userId = userId;
         this.balance = balance;
-        this.lots = lots;
+        this.lots = new ArrayList<>(lots);
     }
 
     public static PointLedger open(long userId) {
@@ -34,19 +37,58 @@ public final class PointLedger {
 
     /** 按规则入账，生成新批次。 */
     public PointLot earn(String sourceType, String sourceNo, int points, LocalDateTime expiresAt) {
-        return new PointLot(null, sourceType, sourceNo, 0, 0, null);
+        PointLot lot = new PointLot(null, sourceType, sourceNo, points, points, expiresAt);
+        lots.add(lot);
+        balance += points;
+        return lot;
     }
 
     /** 按 expiresAt 升序扣减，并记录每批次的分摊。 */
     public PointSpend spend(String bizNo, int points, LocalDateTime now) {
-        return new PointSpend(bizNo, List.of());
+        List<PointAllocation> allocations = new ArrayList<>();
+        int left = points;
+        List<PointLot> ordered =
+                lots.stream()
+                        .filter(lot -> lot.remaining() > 0)
+                        .sorted(Comparator.comparing(PointLot::expiresAt))
+                        .toList();
+        for (PointLot lot : ordered) {
+            if (left == 0) {
+                break;
+            }
+            int used = lot.consume(left);
+            if (used > 0) {
+                allocations.add(new PointAllocation(lot.id(), used, lot.expiresAt()));
+                left -= used;
+                balance -= used;
+            }
+        }
+        return new PointSpend(bizNo, allocations);
     }
 
     /** 作废所有已过期批次的剩余积分，返回被作废的批次。 */
     public List<PointLot> expire(LocalDateTime now) {
-        return List.of();
+        List<PointLot> voided = new ArrayList<>();
+        for (PointLot lot : lots) {
+            if (lot.remaining() > 0 && !lot.expiresAt().isAfter(now)) {
+                int points = lot.consume(lot.remaining());
+                balance -= points;
+                voided.add(lot);
+            }
+        }
+        return voided;
     }
 
     /** 取消订单时按原分摊退回各批次。 */
-    public void refund(List<PointAllocation> allocations) {}
+    public void refund(List<PointAllocation> allocations) {
+        for (PointAllocation allocation : allocations) {
+            PointLot lot =
+                    lots.stream()
+                            .filter(candidate -> Objects.equals(candidate.id(), allocation.lotId()))
+                            .findFirst()
+                            .orElseThrow();
+            lot.restore(allocation.points());
+            balance += allocation.points();
+        }
+    }
 }

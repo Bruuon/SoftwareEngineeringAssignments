@@ -58,9 +58,13 @@ public final class PointLot {
 
     /** 从本批次扣减积分，返回实际扣减数量。 */
     public int consume(int points) {
-        return 0;
+        int used = Math.min(points, remaining);
+        remaining -= used;
+        return used;
     }
 
     /** 退回积分，有效期保持原批次的 expiresAt。 */
-    public void restore(int points) {}
+    public void restore(int points) {
+        remaining += points;
+    }
 }
