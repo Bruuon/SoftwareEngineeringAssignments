@@ -119,6 +119,7 @@ import MomentsCopyButton from '../../components/moments/MomentsCopyButton.vue'
 import MomentsHoldButton from '../../components/moments/MomentsHoldButton.vue'
 import CustomerRefundDrawer from '../../components/refund/CustomerRefundDrawer.vue'
 import RefundStatusTag from '../../components/refund/RefundStatusTag.vue'
+import { refundMoney } from '../../utils/refund'
 import './customer.css'
 
 const route = useRoute()
@@ -134,8 +135,16 @@ const refundOpen = ref(false)
 const canCancel = computed(() => order.value?.status === 2)
 
 const handleCancel = async () => {
+  const current = order.value
+  const notes = ['确定取消这笔订单吗？']
+  if (current.paymentMethod === 2 && Number(current.payableAmount) > 0) {
+    notes.push(`实付 ${refundMoney(current.payableAmount)} 将退回原付款钱包。`)
+  } else if (current.paymentMethod === 1 && current.paidAt) {
+    notes.push('本单使用模拟支付，取消后结束该笔模拟交易。')
+  }
+  if (current.couponCode) notes.push('红包按原有效期退回。')
   try {
-    await ElMessageBox.confirm('库存与红包会退回，确定取消这笔订单吗？', '取消订单', {
+    await ElMessageBox.confirm(notes.join(''), '取消订单', {
       confirmButtonText: '确定取消',
       cancelButtonText: '再想想',
       type: 'warning',

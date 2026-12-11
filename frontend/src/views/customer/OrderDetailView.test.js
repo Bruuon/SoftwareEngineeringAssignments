@@ -170,7 +170,9 @@ describe('OrderDetailView', () => {
   })
 
   it('cancels a pending-dispatch order after confirmation and reloads', async () => {
-    getOrderDetail.mockResolvedValue({ ...orderDetail, status: 2 })
+    getOrderDetail.mockResolvedValue({
+      ...orderDetail, status: 2, paymentMethod: 2, payableAmount: 36, couponCode: 'ORDER-COUPON',
+    })
     cancelOrder.mockResolvedValue(null)
     ElMessageBox.confirm.mockResolvedValue('confirm')
 
@@ -183,6 +185,8 @@ describe('OrderDetailView', () => {
     await flushPromises()
 
     expect(cancelOrder).toHaveBeenCalledWith(990001, null)
+    expect(ElMessageBox.confirm.mock.lastCall[0]).toContain('实付 ¥36.00 将退回原付款钱包')
+    expect(ElMessageBox.confirm.mock.lastCall[0]).toContain('红包按原有效期退回')
     expect(getOrderDetail.mock.calls.length).toBe(loadsBeforeCancel + 1)
   })
 
