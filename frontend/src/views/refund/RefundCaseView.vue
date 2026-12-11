@@ -1,24 +1,22 @@
 <template>
   <div class="refund-case">
-    <RouterLink :to="backLocation" class="case-back">
-      <AppIcon name="arrow-left" :size="17" /> {{ configuration.backLabel }}
-    </RouterLink>
-
-    <header class="case-hero">
-      <div class="case-heading">
-        <span class="case-heading-icon"><AppIcon name="receipt" :size="24" /></span>
+    <header class="case-heading">
+      <RouterLink :to="backLocation" class="case-back">
+        <AppIcon name="arrow-left" :size="14" /> {{ configuration.backLabel }}
+      </RouterLink>
+      <div class="case-heading-row">
         <div class="case-heading-text">
           <h1 ref="heading" tabindex="-1">{{ title }}</h1>
           <p v-if="summary?.shopName">{{ summary.shopName }}</p>
         </div>
-        <RefundStatusTag class="case-heading-status" :status="status" />
+        <RefundStatusTag :status="status" />
       </div>
-      <RefundStepper
-        v-if="canApply || hasCase"
-        :status="status"
-        :platform-received="Boolean(refund?.platformReceivedAt)"
-      />
     </header>
+    <RefundStepper
+      v-if="canApply || hasCase"
+      :status="status"
+      :platform-received="Boolean(refund?.platformReceivedAt)"
+    />
 
     <p v-if="notice" class="case-notice" role="status">
       <AppIcon name="check" :size="17" /> {{ notice }}

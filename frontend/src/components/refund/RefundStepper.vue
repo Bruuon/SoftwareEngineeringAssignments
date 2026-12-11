@@ -7,7 +7,7 @@
       :aria-current="index === activeIndex ? 'step' : undefined"
     >
       <span class="step-marker" aria-hidden="true">
-        <AppIcon v-if="isComplete(index)" name="check" :size="15" />
+        <AppIcon v-if="isComplete(index)" name="check" :size="13" />
       </span>
       <span class="step-label">{{ step.label }}</span>
       <span v-if="isComplete(index)" class="sr-only">已完成</span>
@@ -49,15 +49,18 @@ function isComplete(index) {
 
 <style scoped>
 .refund-stepper {
-  --marker-size: 30px;
+  --marker-size: 24px;
+  --step-accent: #315e48;
+  --step-line: #ded8d0;
+  --step-gap: 8px;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   margin: 0;
-  padding: 15px 4px;
-  border: 1px solid rgb(255 255 255 / 12%);
-  border-radius: 16px;
-  background: rgb(30 21 15 / 26%);
+  padding: clamp(15px, 2.4vw, 22px) clamp(6px, 2vw, 24px);
+  border: 1px solid var(--case-border);
+  border-radius: 18px;
+  background: var(--bg-surface);
   list-style: none;
 }
 
@@ -65,24 +68,23 @@ function isComplete(index) {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
   text-align: center;
 }
 
 .refund-stepper li:not(:last-child)::after {
   position: absolute;
-  top: calc(var(--marker-size) / 2 - 1px);
-  left: calc(50% + var(--marker-size) / 2 + 7px);
-  width: calc(100% - var(--marker-size) - 14px);
-  height: 2px;
-  border-radius: 2px;
-  background: rgb(255 255 255 / 20%);
+  top: calc(var(--marker-size) / 2 - 0.5px);
+  inset-inline-start: calc(50% + var(--marker-size) / 2 + var(--step-gap));
+  width: calc(100% - var(--marker-size) - 2 * var(--step-gap));
+  height: 1px;
+  background: var(--step-line);
   content: '';
 }
 
 .refund-stepper li.complete::after {
-  background: #e7ae61;
+  background: #829f8c;
 }
 
 .step-marker {
@@ -90,31 +92,37 @@ function isComplete(index) {
   width: var(--marker-size);
   height: var(--marker-size);
   place-items: center;
-  border: 2px solid #b7a696;
+  border: 1px solid #c8c0b6;
   border-radius: 50%;
-  color: #282018;
+  background: var(--bg-surface);
 }
 
 .current .step-marker {
-  border-color: #ffd28f;
-  background: #ffd28f;
-  box-shadow: inset 0 0 0 6px #493326, 0 0 0 4px rgb(255 210 143 / 15%);
+  border: 1.5px solid var(--step-accent);
+}
+
+.current:not(.complete) .step-marker::after {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--step-accent);
+  content: '';
 }
 
 .complete .step-marker {
-  border-color: #ffd28f;
-  background: #ffd28f;
-  box-shadow: none;
+  border-color: var(--step-accent);
+  background: var(--step-accent);
+  color: #fff;
 }
 
 .step-label {
-  color: #e4d6ca;
-  font-size: clamp(0.72rem, 1.8vw, 0.86rem);
-  line-height: 1.35;
+  color: var(--case-text-muted);
+  font-size: clamp(0.73rem, 1.8vw, 0.85rem);
+  line-height: 1.45;
 }
 
 .current .step-label {
-  color: #fff2d9;
-  font-weight: 700;
+  color: var(--step-accent);
+  font-weight: 650;
 }
 </style>
