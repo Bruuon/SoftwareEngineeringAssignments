@@ -6,11 +6,7 @@
 
     <header class="case-hero">
       <div class="case-heading">
-        <span class="case-heading-icon"><AppIcon name="receipt" :size="24" /></span>
-        <div class="case-heading-text">
-          <h1 ref="heading" tabindex="-1">{{ title }}</h1>
-          <p v-if="summary?.shopName">{{ summary.shopName }}</p>
-        </div>
+        <h1 ref="heading" tabindex="-1">{{ title }}</h1>
         <RefundStatusTag class="case-heading-status" :status="status" />
       </div>
       <RefundStepper
@@ -241,7 +237,6 @@ const backLocation = computed(() => isCustomer.value
   : { path: configuration.value.backPath, query: route.query })
 const summary = computed(() => refund.value?.order ?? (order.value && {
   orderNo: order.value.orderNo,
-  shopName: order.value.shopName,
   paymentMethod: order.value.paymentMethod,
   orderStatus: order.value.status,
   amount: order.value.payableAmount ?? order.value.amount,
