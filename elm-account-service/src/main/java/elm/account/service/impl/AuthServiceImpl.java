@@ -4,7 +4,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
 import elm.account.domain.AccountStatus;
 import elm.account.domain.MerchantAuditStatus;
+import elm.account.domain.RegistrationRules;
 import elm.account.dto.AuthLoginDTO;
+import elm.account.dto.ChangePasswordDTO;
 import elm.account.entity.Admin;
 import elm.account.entity.Merchant;
 import elm.account.entity.User;
@@ -151,5 +153,69 @@ public class AuthServiceImpl implements AuthService {
         }
 
         return new LoginUser(admin.getId(), UserRole.ADMIN);
+    }
+
+    @Override
+    public void changePassword(LoginUser loginUser, ChangePasswordDTO dto) {
+        if (loginUser == null || loginUser.getId() == null || loginUser.getRole() == null) {
+            throw new ParamException("用户信息无效");
+        }
+        if (dto == null || dto.getOldPassword() == null || dto.getOldPassword().isEmpty()) {
+            throw new ParamException("原密码不能为空");
+        }
+        RegistrationRules.requirePassword(dto.getNewPassword());
+        if (Objects.equals(dto.getOldPassword(), dto.getNewPassword())) {
+            throw new ParamException("新密码不能与原密码相同");
+        }
+
+        switch (loginUser.getRole()) {
+            case CUSTOMER:
+                changeCustomerPassword(loginUser.getId(), dto.getOldPassword(), dto.getNewPassword());
+                break;
+            case MERCHANT:
+                changeMerchantPassword(loginUser.getId(), dto.getOldPassword(), dto.getNewPassword());
+                break;
+            case ADMIN:
+                changeAdminPassword(loginUser.getId(), dto.getOldPassword(), dto.getNewPassword());
+                break;
+            default:
+                throw new ParamException("不支持的账号角色");
+        }
+    }
+
+    private void changeCustomerPassword(Long userId, String oldPassword, String newPassword) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new NotFoundException("用户不存在");
+        }
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new ParamException("原密码错误");
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userMapper.updateById(user);
+    }
+
+    private void changeMerchantPassword(Long merchantId, String oldPassword, String newPassword) {
+        Merchant merchant = merchantMapper.selectById(merchantId);
+        if (merchant == null) {
+            throw new NotFoundException("商家不存在");
+        }
+        if (!passwordEncoder.matches(oldPassword, merchant.getPassword())) {
+            throw new ParamException("原密码错误");
+        }
+        merchant.setPassword(passwordEncoder.encode(newPassword));
+        merchantMapper.updateById(merchant);
+    }
+
+    private void changeAdminPassword(Long adminId, String oldPassword, String newPassword) {
+        Admin admin = adminMapper.selectById(adminId);
+        if (admin == null) {
+            throw new NotFoundException("管理员不存在");
+        }
+        if (!passwordEncoder.matches(oldPassword, admin.getPassword())) {
+            throw new ParamException("原密码错误");
+        }
+        admin.setPassword(passwordEncoder.encode(newPassword));
+        adminMapper.updateById(admin);
     }
 }

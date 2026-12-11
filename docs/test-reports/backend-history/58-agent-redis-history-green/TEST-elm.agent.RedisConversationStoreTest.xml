@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuite name="elm.agent.RedisConversationStoreTest" tests="2" failures="0" errors="0" skipped="0" time="3.557">
+  <testcase name="restoresHistoryAndUsesItForTheNextTurnWithANewConnection()" classname="elm.agent.RedisConversationStoreTest" time="3.29" />
+  <testcase name="trimsHistoryAndEvictsTheLeastRecentlyUsedSessionAcrossCustomers()" classname="elm.agent.RedisConversationStoreTest" time="0.194" />
+</testsuite>

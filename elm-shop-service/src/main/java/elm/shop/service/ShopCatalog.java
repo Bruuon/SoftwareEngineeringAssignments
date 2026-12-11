@@ -30,13 +30,30 @@ public class ShopCatalog {
 
     public PageResult<ShopListItemDTO> listAvailableShops(
             Integer status, Integer page, Integer pageSize) {
+        return listAvailableShops(status, null, page, pageSize);
+    }
+
+    public PageResult<ShopListItemDTO> listAvailableShops(
+            Integer status, String keyword, Integer page, Integer pageSize) {
         int p = (page == null || page < 1) ? 1 : page;
         int ps = (pageSize == null || pageSize < 1) ? 10 : pageSize;
+        String trimmedKeyword = keyword == null ? null : keyword.trim();
 
         LambdaQueryWrapper<Shop> wrapper = approvedEnabledShops()
                 .ne(Shop::getBusinessStatus, BUSINESS_SHUT_DOWN)
-                .eq(status != null, Shop::getBusinessStatus, status)
-                .orderByDesc(Shop::getCreatedAt);
+                .eq(status != null, Shop::getBusinessStatus, status);
+
+        if (trimmedKeyword != null && !trimmedKeyword.isEmpty()) {
+            wrapper.and(
+                    q ->
+                            q.like(Shop::getShopName, trimmedKeyword)
+                                    .or()
+                                    .like(Shop::getAddress, trimmedKeyword)
+                                    .or()
+                                    .like(Shop::getDescription, trimmedKeyword));
+        }
+
+        wrapper.orderByDesc(Shop::getCreatedAt);
 
         Page<Shop> pageObj = new Page<>(p, ps);
         shopMapper.selectPage(pageObj, wrapper);

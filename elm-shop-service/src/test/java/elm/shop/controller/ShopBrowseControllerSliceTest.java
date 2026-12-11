@@ -42,7 +42,7 @@ class ShopBrowseControllerSliceTest {
     @Test
     @DisplayName("店铺列表返回分页结果，起送价与配送费一并带出")
     void list_returnsPagedShops() throws Exception {
-        when(catalog.listAvailableShops(1, 1, 10))
+        when(catalog.listAvailableShops(1, null, 1, 10))
                 .thenReturn(new PageResult<>(Collections.singletonList(item()), 1L, 1, 10));
 
         mockMvc.perform(
@@ -56,20 +56,39 @@ class ShopBrowseControllerSliceTest {
                 .andExpect(jsonPath("$.data.records[0].minOrderAmount").value(20.00))
                 .andExpect(jsonPath("$.data.records[0].deliveryFee").value(3.00));
 
-        verify(catalog).listAvailableShops(1, 1, 10);
+        verify(catalog).listAvailableShops(1, null, 1, 10);
     }
 
     @Test
-    @DisplayName("店铺列表：不传参数时三个筛选值都为 null，由 Service 兜默认值")
+    @DisplayName("店铺列表支持按关键词搜索")
+    void list_passesKeywordToCatalog() throws Exception {
+        when(catalog.listAvailableShops(1, "轻食", 1, 10))
+                .thenReturn(new PageResult<>(Collections.singletonList(item()), 1L, 1, 10));
+
+        mockMvc.perform(
+                        get("/api/v1/shops")
+                                .param("status", "1")
+                                .param("keyword", "轻食")
+                                .param("page", "1")
+                                .param("pageSize", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.records[0].shopName").value("测试小馆"));
+
+        verify(catalog).listAvailableShops(1, "轻食", 1, 10);
+    }
+
+    @Test
+    @DisplayName("店铺列表：不传参数时筛选值都为 null，由 Service 兜默认值")
     void list_passesNullsWhenParamsOmitted() throws Exception {
-        when(catalog.listAvailableShops(null, null, null))
+        when(catalog.listAvailableShops(null, null, null, null))
                 .thenReturn(new PageResult<>(Collections.emptyList(), 0L, 1, 10));
 
         mockMvc.perform(get("/api/v1/shops"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.total").value(0));
 
-        verify(catalog).listAvailableShops(null, null, null);
+        verify(catalog).listAvailableShops(null, null, null, null);
     }
 
     @Test

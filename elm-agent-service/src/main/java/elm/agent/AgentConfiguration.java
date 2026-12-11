@@ -8,6 +8,7 @@ import elm.common.auth.IdentityFilter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.*;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -32,8 +33,10 @@ public class AgentConfiguration {
     }
 
     @Bean
-    ConversationStore conversations(@Value("${elm.agent.max-history-messages}") int maxMessages) {
-        return new ConversationStore(1000, maxMessages);
+    ConversationStore conversations(
+            StringRedisTemplate redis,
+            @Value("${elm.agent.max-history-messages}") int maxMessages) {
+        return new ConversationStore(redis, 1000, maxMessages);
     }
 
     @Bean

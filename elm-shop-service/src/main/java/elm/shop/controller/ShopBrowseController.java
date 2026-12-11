@@ -25,16 +25,17 @@ public class ShopBrowseController {
     private final ShopCatalog catalog;
 
     /**
-     * 顾客浏览店铺列表
-     * GET /api/v1/shops?status=&page=1&pageSize=10
+     * 顾客浏览与搜索店铺列表
+     * GET /api/v1/shops?status=&keyword=&page=1&pageSize=10
      */
     @GetMapping
     public ResponseEntity<Result<PageResult<ShopListItemDTO>>> list(
             @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer pageSize) {
         return ResponseEntity.ok(
-                Result.success(catalog.listAvailableShops(status, page, pageSize)));
+                Result.success(catalog.listAvailableShops(status, keyword, page, pageSize)));
     }
 
     @GetMapping("/map")

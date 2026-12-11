@@ -100,6 +100,61 @@ describe('店铺浏览和筛选', () => {
     expect(view.find('[role="alert"]').exists()).toBe(false)
   })
 
+  it('支持按关键词搜索店铺，并可清空搜索恢复列表', async () => {
+    getShops.mockImplementation(async ({ status, keyword }) => {
+      if (keyword === '面馆') {
+        return status === 1
+          ? { records: [{ ...shop(88, 1), shopName: '川味面馆' }], total: 1 }
+          : { records: [], total: 0 }
+      }
+      return status === 1
+        ? { records: [shop(1, 1)], total: 1 }
+        : { records: [], total: 0 }
+    })
+
+    const view = mountList()
+    await flushPromises()
+    expect(view.text()).toContain('店铺 1')
+
+    getShops.mockClear()
+    await view.get('input[type="search"]').setValue('  面馆  ')
+    await view.get('form[role="search"]').trigger('submit')
+    await flushPromises()
+
+    expect(getShops).toHaveBeenCalledWith({ status: 1, page: 1, pageSize: 10, keyword: '面馆' })
+    expect(view.text()).toContain('川味面馆')
+    expect(view.text()).not.toContain('店铺 1')
+
+    getShops.mockClear()
+    await view.get('button[aria-label="清空搜索"]').trigger('click')
+    await flushPromises()
+
+    expect(getShops).toHaveBeenCalledWith({ status: 1, page: 1, pageSize: 10 })
+    expect(view.text()).toContain('店铺 1')
+  })
+
+  it('搜索无结果时显示提示并可一键清空搜索', async () => {
+    getShops.mockImplementation(async ({ status, keyword }) => {
+      if (keyword) {
+        return { records: [], total: 0 }
+      }
+      return status === 1 ? { records: [shop(1, 1)], total: 1 } : { records: [], total: 0 }
+    })
+
+    const view = mountList()
+    await flushPromises()
+
+    await view.get('input[type="search"]').setValue('不存在的店')
+    await view.get('form[role="search"]').trigger('submit')
+    await flushPromises()
+
+    expect(view.text()).toContain('没有找到与「不存在的店」相关的店铺')
+    await button(view, '清空搜索').trigger('click')
+    await flushPromises()
+
+    expect(view.text()).toContain('店铺 1')
+  })
+
   it.each(['成功', '失败'])('上一个分类的请求稍后%s时，仍显示当前分类', async (result) => {
     getShopDetail.mockResolvedValue({ shopName: '面馆' })
     getCategories.mockResolvedValue([

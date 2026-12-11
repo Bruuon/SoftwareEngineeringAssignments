@@ -7,6 +7,7 @@ const amapService = '/_AMapService'
 
 export default defineConfig(({ mode }) => {
   const { AMAP_KEY, AMAP_SECURITY_JS_CODE } = loadEnv(mode, projectRoot, 'AMAP_')
+  const apiTarget = process.env.VITE_API_TARGET || 'http://127.0.0.1:8080'
   const serveMapConfig = (server) => {
     server.middlewares.use('/amap-config.json', (_request, response) => {
       response.setHeader('Content-Type', 'application/json')
@@ -32,11 +33,11 @@ export default defineConfig(({ mode }) => {
     server: {
       proxy: {
         '/api': {
-          target: 'http://127.0.0.1:8080',
+          target: apiTarget,
           changeOrigin: true,
         },
         '/uploads': {
-          target: 'http://127.0.0.1:8080',
+          target: apiTarget,
           changeOrigin: true,
         },
         ...(AMAP_KEY && AMAP_SECURITY_JS_CODE && {
