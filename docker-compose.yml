@@ -284,6 +284,8 @@ services:
       JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=2 -Dnacos.remote.client.grpc.server.check.timeout=15000 -DnamingRequestTimeout=15000 -Xms64m -Xmx256m"
       SPRING_CONFIG_IMPORT: configtree:/run/elm-key/
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080}
+      GATEWAY_RATE_LIMIT_ENABLED: ${GATEWAY_RATE_LIMIT_ENABLED:-true}
+      GATEWAY_RATE_LIMIT_REQUESTS_PER_SECOND: ${GATEWAY_RATE_LIMIT_REQUESTS_PER_SECOND:-100}
     volumes:
       - signing-key:/run/elm-key:ro
     healthcheck:

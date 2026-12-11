@@ -81,6 +81,12 @@ public class GatewayConfiguration {
     }
 
     @Bean
+    SlidingWindowRateLimiter gatewayRateLimiter(
+            @Value("${elm.rate-limit.requests-per-second}") int requestsPerSecond) {
+        return new SlidingWindowRateLimiter(requestsPerSecond, System::nanoTime);
+    }
+
+    @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE)
     CorsWebFilter corsFilter(@Value("${elm.cors.allowed-origins}") List<String> origins) {
         CorsConfiguration cors = new CorsConfiguration();
