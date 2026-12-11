@@ -29,4 +29,9 @@ public class InternalWalletController implements WalletClient {
     public void refundOrderEscrow(EscrowOrder order) {
         wallets.refundOrderEscrow(order.orderNo());
     }
+
+    @Override
+    public void refundAfterSale(EscrowOrder order) {
+        wallets.refundAfterSale(order.orderNo());
+    }
 }

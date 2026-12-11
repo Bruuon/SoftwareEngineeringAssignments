@@ -104,6 +104,10 @@ public class VirtualWallet {
         frozen = frozen.subtract(requested);
     }
 
+    public void reverseSettledSale(BigDecimal amount) {
+        principal = principal.subtract(positive(amount));
+    }
+
     public void refundToBuyer(DebitAllocation allocation) {
         BigDecimal credit = allocation.overdraftUsed().min(debt);
         debt = debt.subtract(credit);

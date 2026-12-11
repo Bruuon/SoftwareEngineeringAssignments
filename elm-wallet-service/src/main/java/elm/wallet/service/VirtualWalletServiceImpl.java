@@ -120,9 +120,12 @@ public class VirtualWalletServiceImpl {
     }
 
     public void settleOrderEscrow(String orderNo) {
-        WalletTransaction pay = pending(orderNo, "SUCCESS");
-        if (pay == null) {
+        WalletTransaction pay = requirePayment(orderNo);
+        if ("SUCCESS".equals(pay.getStatus())) {
             return;
+        }
+        if (!"FROZEN".equals(pay.getStatus())) {
+            throw new BusinessException("该笔订单已结算或退回");
         }
         WalletAccount seller = accounts.lockId(pay.getToWalletId());
         VirtualWallet wallet = seller.toDomain();
@@ -142,9 +145,21 @@ public class VirtualWalletServiceImpl {
     }
 
     public void refundOrderEscrow(String orderNo) {
-        WalletTransaction pay = pending(orderNo, "REFUNDED");
-        if (pay == null) {
+        refundOrder(orderNo, false);
+    }
+
+    public void refundAfterSale(String orderNo) {
+        refundOrder(orderNo, true);
+    }
+
+    private void refundOrder(String orderNo, boolean allowSettled) {
+        WalletTransaction pay = requirePayment(orderNo);
+        if ("REFUNDED".equals(pay.getStatus())) {
             return;
+        }
+        boolean frozen = "FROZEN".equals(pay.getStatus());
+        if (!frozen && !(allowSettled && "SUCCESS".equals(pay.getStatus()))) {
+            throw new BusinessException("该笔订单已结算或退回");
         }
         WalletAccount buyer = accounts.lockId(pay.getFromWalletId());
         WalletAccount seller = accounts.lockId(pay.getToWalletId());
@@ -152,7 +167,11 @@ public class VirtualWalletServiceImpl {
         VirtualWallet destination = buyer.toDomain();
         applyInterest(buyer, destination, LocalDate.now(clock));
         if (pay.getAmount().signum() > 0) {
-            source.deductFrozenForRefund(pay.getAmount());
+            if (frozen) {
+                source.deductFrozenForRefund(pay.getAmount());
+            } else {
+                source.reverseSettledSale(pay.getAmount());
+            }
         }
         destination.refundToBuyer(
                 new DebitAllocation(
@@ -168,16 +187,10 @@ public class VirtualWalletServiceImpl {
         finish(pay, "REFUNDED", refund);
     }
 
-    private WalletTransaction pending(String orderNo, String target) {
+    private WalletTransaction requirePayment(String orderNo) {
         WalletTransaction pay = ledger.find(orderNo, PAYMENT);
         if (pay == null) {
             throw new NotFoundException("订单付款流水不存在");
-        }
-        if (target.equals(pay.getStatus())) {
-            return null;
-        }
-        if (!"FROZEN".equals(pay.getStatus())) {
-            throw new BusinessException("该笔订单已结算或退回");
         }
         return pay;
     }

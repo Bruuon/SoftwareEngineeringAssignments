@@ -17,4 +17,7 @@ public interface WalletClient {
 
     @PostMapping("/internal/wallets/escrow-refund")
     void refundOrderEscrow(@RequestBody EscrowOrder order);
+
+    @PostMapping("/internal/wallets/after-sale-refund")
+    void refundAfterSale(@RequestBody EscrowOrder order);
 }

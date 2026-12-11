@@ -112,6 +112,23 @@ class VirtualWalletServiceImplTest {
     }
 
     @Test
+    void afterSaleRefundCanDebitAnAlreadyWithdrawnPaymentWithoutTouchingOtherEscrow() {
+        WalletTransaction original = pending();
+        wallets.settleOrderEscrow("ord1");
+        seller.setPrincipalBalance(new BigDecimal("5"));
+        seller.setFrozenBalance(new BigDecimal("40"));
+
+        wallets.refundAfterSale("ord1");
+        wallets.refundAfterSale("ord1");
+
+        assertThat(original.getStatus()).isEqualTo("REFUNDED");
+        assertThat(buyer.getPrincipalBalance()).isEqualByComparingTo("130");
+        assertThat(seller.getPrincipalBalance()).isEqualByComparingTo("-25");
+        assertThat(seller.getFrozenBalance()).isEqualByComparingTo("40");
+        verify(ledger).insert(argThat(row -> "ORDER_REFUND".equals(row.getTxType())));
+    }
+
+    @Test
     void activatingVipTwicePreservesAdjustedLimit() {
         when(accounts.lockOwner(7L, "CUSTOMER")).thenReturn(buyer);
         when(accounts.lockId(101L)).thenReturn(buyer);

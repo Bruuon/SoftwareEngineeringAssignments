@@ -46,6 +46,11 @@ public class InternalCouponController implements CouponClient {
         usage.release(code, orderId);
     }
 
+    @Override
+    public boolean releaseAfterRefund(String code, Long orderId) {
+        return usage.releaseAfterRefund(code, orderId);
+    }
+
     private static OrderSnapshot snapshot(OrderSnapshotDTO request) {
         List<OrderSnapshot.Line> lines =
                 request.getLines().stream()
