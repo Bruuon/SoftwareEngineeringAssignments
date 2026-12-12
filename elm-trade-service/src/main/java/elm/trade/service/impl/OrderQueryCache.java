@@ -2,6 +2,11 @@ package elm.trade.service.impl;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.type.TypeReference;
+
+import elm.common.PageResult;
+import elm.trade.dto.OrderQuery;
+import elm.trade.vo.OrderVO;
 
 import elm.trade.vo.OrderDetailVO;
 
@@ -26,7 +31,7 @@ import java.util.function.Supplier;
 
 @Slf4j
 @Component
-public class OrderDetailCache {
+public class OrderQueryCache {
 
     private static final Duration TTL = Duration.ofSeconds(30);
     private static final String LOADING = "loading:";
@@ -39,17 +44,22 @@ public class OrderDetailCache {
 
     private final StringRedisTemplate redis;
     private final ObjectMapper json;
-    private final boolean enabled;
+    private final boolean detailEnabled;
+    private final boolean listEnabled;
 
-    public OrderDetailCache(StringRedisTemplate redis, ObjectMapper json,
-            @Value("${elm.order-detail-cache.enabled:false}") boolean enabled) {
+    private static final TypeReference<PageResult<OrderVO>> ORDER_PAGE = new TypeReference<>() {};
+
+    public OrderQueryCache(StringRedisTemplate redis, ObjectMapper json,
+            @Value("${elm.order-detail-cache.enabled:false}") boolean detailEnabled,
+            @Value("${elm.order-list-cache.enabled:false}") boolean listEnabled) {
         this.redis = redis;
         this.json = json;
-        this.enabled = enabled;
+        this.detailEnabled = detailEnabled;
+        this.listEnabled = listEnabled;
     }
 
     OrderDetailVO read(Long userId, Long orderId, Supplier<OrderDetailVO> database) {
-        if (!enabled || userId == null) {
+        if (!detailEnabled || userId == null) {
             return database.get();
         }
         String key = key(userId, orderId);
@@ -78,15 +88,77 @@ public class OrderDetailCache {
         return detail;
     }
 
-    void invalidateAfterCommit(Long userId, Long orderId) {
-        if (!enabled) {
-            return;
+    PageResult<OrderVO> readList(Long userId, OrderQuery query, Supplier<PageResult<OrderVO>> database) {
+        if (!listEnabled || userId == null) {
+            return database.get();
         }
+
+        query.normalize();
+        String orderNo = query.getOrderNo() == null ? "" : query.getOrderNo().strip();
+        if (orderNo.length() > 128) {
+            return database.get();
+        }
+
+        String versionKey = listVersionKey(userId);
+        String cacheKey;
+        try {
+            String version = redis.opsForValue().get(versionKey);
+            if (version == null) {
+                String candidate = UUID.randomUUID().toString();
+                if (Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(versionKey, candidate, TTL))) {
+                    version = candidate;
+                } else {
+                    version = redis.opsForValue().get(versionKey);
+                }
+            }
+            cacheKey = version == null ? null : versionKey + ":" + version + ":"
+                    + query.getPage() + ":" + query.getPageSize() + ":" + query.getStatus() + ":"
+                    + query.getShopId() + ":" + query.getRefundStatus() + ":" + orderNo;
+            if (cacheKey != null) {
+                String cached = redis.opsForValue().get(cacheKey);
+                if (cached != null) {
+                    return json.readValue(cached, ORDER_PAGE);
+                }
+            }
+        } catch (DataAccessException | JsonProcessingException unavailable) {
+            log.debug("Order list cache read failed", unavailable);
+            cacheKey = null;
+        }
+
+        PageResult<OrderVO> page = database.get();
+        if (cacheKey != null) {
+            try {
+                // An in-flight fill may write to an old version, which subsequent requests cannot reach.
+                redis.opsForValue().set(cacheKey, json.writeValueAsString(page), TTL);
+            } catch (DataAccessException | JsonProcessingException unavailable) {
+                log.debug("Order list cache write failed", unavailable);
+            }
+        }
+        return page;
+    }
+
+    void invalidateAfterCommit(Long userId, Long orderId) {
+        if (detailEnabled && listEnabled) {
+            invalidateAfterCommit(List.of(key(userId, orderId), listVersionKey(userId)));
+        } else if (detailEnabled) {
+            invalidateAfterCommit(List.of(key(userId, orderId)));
+        } else {
+            invalidateListAfterCommit(userId);
+        }
+    }
+
+    void invalidateListAfterCommit(Long userId) {
+        if (listEnabled) {
+            invalidateAfterCommit(List.of(listVersionKey(userId)));
+        }
+    }
+
+    private void invalidateAfterCommit(List<String> keys) {
         Runnable invalidate = () -> {
             try {
-                redis.delete(key(userId, orderId));
+                redis.delete(keys);
             } catch (DataAccessException unavailable) {
-                log.warn("Order detail cache invalidation failed for order {}", orderId, unavailable);
+                log.warn("Order cache invalidation failed for keys {}", keys, unavailable);
             }
         };
         if (RootContext.inGlobalTransaction()) {
@@ -111,6 +183,10 @@ public class OrderDetailCache {
         } else {
             invalidate.run();
         }
+    }
+
+    static String listVersionKey(Long userId) {
+        return "trade:order-list:v1:" + userId;
     }
 
     private static String key(Long userId, Long orderId) {

@@ -60,7 +60,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRefundMapper refunds;
     private final OrderCompletedOutboxMapper completedOutbox;
     private final PointClient points;
-    private final OrderDetailCache detailCache;
+    private final OrderQueryCache orderCache;
 
     @Override
     @GlobalTransactional(name = "trade-confirm-order", rollbackFor = Exception.class)
@@ -78,7 +78,9 @@ public class OrderServiceImpl implements OrderService {
     @GlobalTransactional(name = "trade-create-order", rollbackFor = Exception.class)
     @Transactional
     public OrderVO create(CreateOrderDTO dto) {
-        return checkout.create(dto);
+        OrderVO order = checkout.create(dto);
+        orderCache.invalidateListAfterCommit(UserContext.getCurrentId());
+        return order;
     }
 
     @Override
@@ -125,7 +127,8 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public PageResult<OrderVO> pageByUser(OrderQuery query) {
-        return orderReader.forUser(UserContext.getCurrentId(), query);
+        Long userId = UserContext.getCurrentId();
+        return orderCache.readList(userId, query, () -> orderReader.forUser(userId, query));
     }
 
     @Override
@@ -141,7 +144,7 @@ public class OrderServiceImpl implements OrderService {
     @Override
     public OrderDetailVO getDetail(Long orderId) {
         Long userId = UserContext.getCurrentId();
-        return detailCache.read(userId, orderId, () -> {
+        return orderCache.read(userId, orderId, () -> {
             Order order = requireOrder(orderId);
             if (!Objects.equals(order.getUserId(), userId)) {
                 throw new ForbiddenException("无权查看他人的订单");
@@ -226,6 +229,6 @@ public class OrderServiceImpl implements OrderService {
         if (updated == 0) {
             throw new BusinessException("订单状态已变化，请刷新后重试");
         }
-        detailCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
     }
 }

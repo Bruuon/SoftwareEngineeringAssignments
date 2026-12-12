@@ -7,7 +7,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import elm.common.OrderStatus;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.MediaType;
+
+import java.util.List;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.ResultActions;
@@ -19,6 +26,14 @@ import org.springframework.test.web.servlet.ResultActions;
     "spring.redis.port=${ORDER_CACHE_TEST_REDIS_PORT}"
 })
 class OrderListCacheIT extends TradeIntegrationTest {
+
+    @Autowired private StringRedisTemplate redis;
+
+    @BeforeEach
+    @AfterEach
+    void clearListVersions() {
+        redis.delete(List.of("trade:order-list:v1:" + ALICE, "trade:order-list:v1:" + BOB));
+    }
 
     @Test
     void identicalRequestUsesCachedList() throws Exception {
@@ -58,6 +73,25 @@ class OrderListCacheIT extends TradeIntegrationTest {
 
         list(ALICE, "").andExpect(jsonPath("$.data.records[0].status").value(OrderStatus.CANCELLED));
         list(ALICE, "?status=" + OrderStatus.CANCELLED).andExpect(jsonPath("$.data.total").value(1));
+    }
+
+    @Test
+    void refundApplicationRefreshesFilteredList() throws Exception {
+        create(ALICE, SHOP_A, DISH_A);
+        long orderId = orders.selectList(null).get(0).getId();
+        jdbc.update("UPDATE orders SET status = ?, payment_method = 2, paid_at = CURRENT_TIMESTAMP WHERE id = ?",
+                OrderStatus.DISPATCHED, orderId);
+        list(ALICE, "?refundStatus=MERCHANT_PENDING").andExpect(jsonPath("$.data.total").value(0));
+
+        mvc.perform(post("/api/v1/orders/{id}/refund", orderId).with(as(ALICE))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"category":"NOT_RECEIVED","reason":"订单未送达"}
+                                """))
+                .andExpect(status().isCreated());
+
+        list(ALICE, "?refundStatus=MERCHANT_PENDING").andExpect(jsonPath("$.data.total").value(1))
+                .andExpect(jsonPath("$.data.records[0].refundStatus").value("MERCHANT_PENDING"));
     }
 
     private void create(long userId, long shopId, long dishId) throws Exception {

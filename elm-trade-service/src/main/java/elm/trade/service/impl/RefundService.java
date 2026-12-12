@@ -55,7 +55,7 @@ public class RefundService {
     private final OrderReader reader;
     private final ShopClient shops;
     private final WalletClient wallet;
-    private final OrderDetailCache detailCache;
+    private final OrderQueryCache orderCache;
     private final CouponClient coupons;
     private final PointClient points;
     private final Clock clock;
@@ -81,7 +81,7 @@ public class RefundService {
         refund.setAppliedAt(now);
         refund.setMerchantDueAt(now.plusHours(MERCHANT_RESPONSE_HOURS));
         refunds.insert(refund);
-        detailCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
     }
 
     @GlobalTransactional(name = "trade-withdraw-refund", rollbackFor = Exception.class)
@@ -93,7 +93,7 @@ public class RefundService {
         refund.setWithdrawnAt(LocalDateTime.now(clock));
         settleCompleted(order);
         refunds.updateById(refund);
-        detailCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
     }
 
     @Transactional
@@ -104,7 +104,7 @@ public class RefundService {
         refund.setAppealReason(requireReason(reason));
         refund.setPlatformReceivedAt(LocalDateTime.now(clock));
         refunds.updateById(refund);
-        detailCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
     }
 
     @GlobalTransactional(name = "trade-merchant-refund-review", rollbackFor = Exception.class)
@@ -155,7 +155,7 @@ public class RefundService {
             refund.setStatus(rejected);
         }
         refunds.updateById(refund);
-        detailCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
     }
 
     private void settleCompleted(Order order) {
@@ -181,7 +181,7 @@ public class RefundService {
                     .set(OrderRefund::getPlatformReceivedAt, now));
             if (updated > 0) {
                 Order order = requireOrder(orderId, false);
-                detailCache.invalidateAfterCommit(order.getUserId(), orderId);
+                orderCache.invalidateAfterCommit(order.getUserId(), orderId);
             }
         }
     }

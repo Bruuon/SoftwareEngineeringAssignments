@@ -33,6 +33,8 @@ seata:
       default: ${SEATA_ADDR:localhost:8091}
 
 elm:
+  order-list-cache:
+    enabled: ${TRADE_ORDER_LIST_CACHE_ENABLED:false}
   order-detail-cache:
     enabled: ${TRADE_ORDER_DETAIL_CACHE_ENABLED:false}
   coupon:

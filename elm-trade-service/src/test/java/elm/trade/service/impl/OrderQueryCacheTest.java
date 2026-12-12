@@ -6,19 +6,34 @@ import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import elm.common.PageResult;
+import elm.trade.dto.OrderQuery;
 import elm.trade.vo.OrderDetailVO;
+import elm.trade.vo.OrderVO;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
-class OrderDetailCacheTest {
+class OrderQueryCacheTest {
+
+    @Test
+    void listReadFallsBackToDatabaseWhenRedisIsUnavailable() {
+        StringRedisTemplate redis = mock(StringRedisTemplate.class);
+        when(redis.opsForValue()).thenThrow(new RedisConnectionFailureException("Redis unavailable"));
+        OrderQueryCache cache = new OrderQueryCache(redis, new ObjectMapper(), false, true);
+        PageResult<OrderVO> pageFromDatabase = new PageResult<>(List.of(), 0L, 1, 10);
+
+        assertThat(cache.readList(1L, new OrderQuery(), () -> pageFromDatabase)).isSameAs(pageFromDatabase);
+    }
 
     @Test
     void redisConnectionFailureFallsBackToDatabase() {
         StringRedisTemplate redis = mock(StringRedisTemplate.class);
         when(redis.opsForValue()).thenThrow(new RedisConnectionFailureException("Redis unavailable"));
-        OrderDetailCache cache = new OrderDetailCache(redis, new ObjectMapper(), true);
+        OrderQueryCache cache = new OrderQueryCache(redis, new ObjectMapper(), true, true);
         OrderDetailVO detailFromDatabase = new OrderDetailVO();
 
         assertThat(cache.read(1L, 9L, () -> detailFromDatabase)).isSameAs(detailFromDatabase);

@@ -164,7 +164,7 @@ class OrderServiceImplTest {
                 reader,
                 Clock.systemUTC(), walletClient, refundMapper,
                 org.mockito.Mockito.mock(OrderCompletedOutboxMapper.class), org.mockito.Mockito.mock(PointClient.class),
-                new elm.trade.service.impl.OrderDetailCache(null, null, false));
+                new elm.trade.service.impl.OrderQueryCache(null, null, false, false));
     }
 
     @AfterEach
