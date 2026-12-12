@@ -82,6 +82,8 @@ abstract class TradeIntegrationTest {
 
     @MockBean protected elm.api.client.WalletClient wallets;
 
+    @MockBean protected elm.api.client.PointClient points;
+
     protected ItemPriceSnapshotDTO dish;
     protected ShopTradeSnapshotDTO shop;
 

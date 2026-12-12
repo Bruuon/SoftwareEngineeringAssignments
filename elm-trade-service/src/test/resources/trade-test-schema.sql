@@ -24,6 +24,8 @@ CREATE TABLE IF NOT EXISTS orders (
     `discount_amount` DECIMAL(10, 2) NOT NULL DEFAULT 0,
     `delivery_fee` DECIMAL(10, 2) NOT NULL DEFAULT 0,
     `payable_amount` DECIMAL(10, 2) NOT NULL DEFAULT 0,
+    point_count INT NOT NULL DEFAULT 0,
+    point_discount_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
     `payment_method` TINYINT NULL,
     `paid_at` DATETIME NULL,
     `dispatched_at` DATETIME NULL,
