@@ -11,5 +11,6 @@ const menu = [
   { to: '/admin/accounts', label: '账号治理', icon: 'user' },
   { to: '/admin/coupon-templates', label: '红包模板', icon: 'ticket' },
   { to: '/admin/wallet-rules', label: '钱包规则', icon: 'sliders' },
+  { to: '/admin/api-alerts', label: '接口告警', icon: 'eye' },
 ]
 </script>
