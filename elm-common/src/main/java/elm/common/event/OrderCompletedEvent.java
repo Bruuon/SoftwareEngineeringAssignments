@@ -15,6 +15,7 @@ public class OrderCompletedEvent {
 
     /** 参与积分计算的商品金额，单位分 */
     private Long amountCents;
+    private String completedAt;
 
     public OrderCompletedEvent() {}
 
@@ -22,6 +23,19 @@ public class OrderCompletedEvent {
         this.orderNo = orderNo;
         this.userId = userId;
         this.amountCents = amountCents;
+    }
+
+    public OrderCompletedEvent(String orderNo, Long userId, Long amountCents, String completedAt) {
+        this(orderNo, userId, amountCents);
+        this.completedAt = completedAt;
+    }
+
+    public String getCompletedAt() {
+        return completedAt;
+    }
+
+    public void setCompletedAt(String completedAt) {
+        this.completedAt = completedAt;
     }
 
     public String getOrderNo() {

@@ -85,6 +85,7 @@ abstract class TradeIntegrationTest {
 
     @BeforeEach
     void prepare() {
+        jdbc.update("DELETE FROM order_completed_outbox");
         jdbc.update("DELETE FROM order_refunds");
         jdbc.update("DELETE FROM order_details");
         jdbc.update("DELETE FROM orders");

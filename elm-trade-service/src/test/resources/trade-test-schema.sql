@@ -85,3 +85,11 @@ CREATE TABLE IF NOT EXISTS order_refunds (
                    'PLATFORM_REJECTED', 'REFUNDED', 'WITHDRAWN')
     )
 );
+
+CREATE TABLE IF NOT EXISTS order_completed_outbox (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    order_no VARCHAR(32) NOT NULL UNIQUE,
+    user_id BIGINT NOT NULL,
+    amount_cents BIGINT NOT NULL,
+    completed_at DATETIME NOT NULL
+);

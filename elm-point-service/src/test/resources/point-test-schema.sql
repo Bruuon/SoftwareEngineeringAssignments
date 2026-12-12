@@ -1,3 +1,4 @@
+DROP TABLE IF EXISTS point_rules;
 DROP TABLE IF EXISTS point_transactions;
 DROP TABLE IF EXISTS point_lots;
 DROP TABLE IF EXISTS point_accounts;
@@ -32,4 +33,18 @@ CREATE TABLE point_transactions (
     remark VARCHAR(255),
     created_at DATETIME NOT NULL,
     UNIQUE (biz_no, tx_type)
+);
+
+CREATE TABLE point_rules (
+    id BIGINT PRIMARY KEY,
+    rule_type VARCHAR(16) NOT NULL,
+    channel VARCHAR(16) NOT NULL,
+    earn_type VARCHAR(16) NOT NULL,
+    ratio DECIMAL(10,4),
+    fixed_points INT,
+    valid_days INT NOT NULL,
+    min_order_amount DECIMAL(10,2) NOT NULL DEFAULT 0,
+    effective_from DATE,
+    effective_to DATE,
+    enabled BOOLEAN NOT NULL
 );
