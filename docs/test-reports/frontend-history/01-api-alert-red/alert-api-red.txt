@@ -1,0 +1,72 @@
+﻿
+[1m[30m[46m RUN [49m[39m[22m [36mv5.0.0 [39m[90mC:/Users/xiaoliu/Desktop/SoftwareEngineeringAssignments/frontend[39m
+
+ [31m❯[39m src/api/alert.test.js [2m([22m[2m4 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[32m 6[2mms[22m[39m
+   [31m❯[39m 接口告警请求 [2m(4)[22m
+[31m     [31m×[31m 读取规则、事件与概览[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m 新增与编辑规则[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m 启停、删除规则并确认事件[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m 手动触发评估[39m[32m 0[2mms[22m[39m
+node.exe : 
+所在位置 行:1 字符: 1
++ & "D:\nodejs/node.exe" "D:\nodejs/node_modules/npm/bin/npx-cli.js" vi ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/api/alert.test.js[2m > [22m接口告警请求[2m > [22m读取规则、事件与概览
+[31m[1mTypeError[22m: getRules is not a function[39m
+[36m [2m❯[22m src/api/alert.test.js:[2m11:11[22m[39m
+    [90m  9|[39m describe('接口告警请求', () => {
+    [90m 10|[39m   it('读取规则、事件与概览', () => {
+    [90m 11|[39m     alert.getRules()
+    [90m   |[39m           [31m^[39m
+    [90m 12|[39m     expect(request.get).toHaveBeenCalledWith('/admin/api-alerts/rules')
+    [90m 13|[39m     const filters = { page: 2, severity: 'CRITICAL' }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/api/alert.test.js[2m > [22m接口告警请求[2m > [22m新增与编辑规则
+[31m[1mTypeError[22m: saveRule is not a function[39m
+[36m [2m❯[22m src/api/alert.test.js:[2m22:11[22m[39m
+    [90m 20|[39m   it('新增与编辑规则', () => {
+    [90m 21|[39m     const data = { name: '下单接口错误率' }
+    [90m 22|[39m     alert.saveRule(null, data)
+    [90m   |[39m           [31m^[39m
+    [90m 23|[39m     expect(request.post).toHaveBeenCalledWith('/admin/api-alerts/rules…
+    [90m 24|[39m     alert.saveRule(3, data)
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/api/alert.test.js[2m > [22m接口告警请求[2m > [22m启停、删除规则并确认事件
+[31m[1mTypeError[22m: changeRuleStatus is not a function[39m
+[36m [2m❯[22m src/api/alert.test.js:[2m29:11[22m[39m
+    [90m 27|[39m
+    [90m 28|[39m   it('启停、删除规则并确认事件', () => {
+    [90m 29|[39m     alert.changeRuleStatus(1, false)
+    [90m   |[39m           [31m^[39m
+    [90m 30|[39m     expect(request.patch).toHaveBeenCalledWith('/admin/api-alerts/rule…
+    [90m 31|[39m     alert.removeRule(1)
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/api/alert.test.js[2m > [22m接口告警请求[2m > [22m手动触发评估
+[31m[1mTypeError[22m: evaluateNow is not a function[39m
+[36m [2m❯[22m src/api/alert.test.js:[2m38:11[22m[39m
+    [90m 36|[39m
+    [90m 37|[39m   it('手动触发评估', () => {
+    [90m 38|[39m     alert.evaluateNow()
+    [90m   |[39m           [31m^[39m
+    [90m 39|[39m     expect(request.post).toHaveBeenCalledWith('/admin/api-alerts/evalu…
+    [90m 40|[39m   })
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[90m (4)[39m
+[2m   Start at [22m 13:38:04
+[2m   Duration [22m 5.50s[2m (environment 96%, import 1%, transform 1%, worker 1%)[22m
+
