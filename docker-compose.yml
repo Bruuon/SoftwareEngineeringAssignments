@@ -37,6 +37,7 @@ services:
       WALLET_DB_PASSWORD: ${WALLET_DB_PASSWORD:-local-wallet}
       ALERT_DB_PASSWORD: ${ALERT_DB_PASSWORD:-local-alert}
       TRADE_DB_PASSWORD: ${TRADE_DB_PASSWORD:-local-trade}
+      POINT_DB_PASSWORD: ${POINT_DB_PASSWORD:-local-point}
       TZ: Asia/Shanghai
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     volumes:
@@ -224,6 +225,16 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/elm_trade?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_PASSWORD: ${TRADE_DB_PASSWORD:-local-trade}
       COUPON_ENABLED: ${COUPON_ENABLED:-true}
+
+  elm-point-service:
+    <<: *backend
+    build:
+      context: .
+      args: { SERVICE: elm-point-service }
+    environment:
+      <<: *backend-env
+      DB_URL: jdbc:mysql://mysql:3306/elm_point?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
+      DB_PASSWORD: ${POINT_DB_PASSWORD:-local-point}
 
   elm-wallet-service:
     <<: *backend

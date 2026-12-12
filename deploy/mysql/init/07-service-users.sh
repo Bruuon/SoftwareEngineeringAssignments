@@ -26,6 +26,12 @@ if [ "${1:-}" = "alert" ]; then
     exit 0
 fi
 
+if [ "${1:-}" = "point" ]; then
+    create_service_user point "$POINT_DB_PASSWORD"
+    exit 0
+fi
+
+create_service_user point "$POINT_DB_PASSWORD"
 create_service_user wallet "$WALLET_DB_PASSWORD"
 create_service_user alert "$ALERT_DB_PASSWORD"
 create_service_user account "$ACCOUNT_DB_PASSWORD"
