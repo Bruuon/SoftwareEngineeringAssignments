@@ -16,6 +16,10 @@ public class PlatformRulesTool implements AgentTool {
                     "coupon_stacking", "同一笔订单最多使用一张红包，能否使用以结算校验为准。",
                     "free_delivery",
                     "免配送费券的使用门槛按商品小计判断。面额为 0 时全免，否则最多减去券面额，抵扣不超过本单配送费。",
+                    "category_coupon",
+                    "品类券门槛只计算指定品类的商品小计，其他品类不能凑单。达到门槛后按面额抵扣，不超过该品类的商品小计。",
+                    "discount_coupon",
+                    "商品小计达到门槛后，按商品小计乘以（1 减去折扣率）计算优惠。优惠金额向下取整到分，不超过封顶金额和商品小计。",
                     "coupon_and_points",
                     "红包和积分可以同用。先算红包优惠，仍需付款时可申请用积分抵扣剩余应付金额，实际抵扣以结算为准。");
 
@@ -30,6 +34,7 @@ public class PlatformRulesTool implements AgentTool {
                 + "coupon_minimum_order 是用红包是否影响起送门槛，"
                 + "payable_amount 是应付金额计算方式，coupon_stacking 是红包能否叠加，"
                 + "free_delivery 是免配送费券的使用门槛和抵扣上限，"
+                + "category_coupon 是品类券门槛和抵扣范围，discount_coupon 是折扣券计算和封顶方式，"
                 + "coupon_and_points 是红包与积分能否同用以及抵扣顺序。";
     }
 
