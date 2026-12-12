@@ -8,6 +8,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import elm.common.exception.BusinessException;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -132,5 +134,54 @@ class DashScopeOpenAiClientTest extends ToolFixtures {
     void convertsTimeoutToBusinessError() throws Exception {
         when(http.send(any(), any())).thenThrow(new HttpTimeoutException("test timeout"));
         assertThrows(BusinessException.class, () -> client("dummy").complete(List.of(), List.of()));
+    }
+
+    @Test
+    void recordsLatencyAndTokenUsagePerModel() throws Exception {
+        var registry = new SimpleMeterRegistry();
+        var response = mock(HttpResponse.class);
+        when(response.statusCode()).thenReturn(200);
+        when(response.body())
+                .thenReturn(
+                        """
+                        {"choices":[{"message":{"role":"assistant","content":"好"}}],
+                         "usage":{"prompt_tokens":120,"completion_tokens":30,"total_tokens":150}}
+                        """);
+        when(http.send(any(), any())).thenReturn(response);
+
+        meteredClient(registry).complete(List.of(), List.of());
+
+        var calls =
+                registry.get("elm.agent.llm.calls")
+                        .tag("model", "qwen4-max")
+                        .tag("outcome", "success")
+                        .timer();
+        assertEquals(1, calls.count());
+        var prompt = registry.get("elm.agent.llm.tokens").tag("type", "prompt").counter();
+        var completion = registry.get("elm.agent.llm.tokens").tag("type", "completion").counter();
+        assertEquals(120, prompt.count());
+        assertEquals(30, completion.count());
+    }
+
+    @Test
+    void recordsFailedCallsAsErrors() throws Exception {
+        var registry = new SimpleMeterRegistry();
+        when(http.send(any(), any())).thenThrow(new HttpTimeoutException("test timeout"));
+
+        assertThrows(
+                BusinessException.class,
+                () -> meteredClient(registry).complete(List.of(), List.of()));
+
+        var errors = registry.get("elm.agent.llm.calls").tag("outcome", "error").timer();
+        assertEquals(1, errors.count());
+    }
+
+    DashScopeOpenAiClient meteredClient(SimpleMeterRegistry registry) {
+        return new DashScopeOpenAiClient(
+                http,
+                URI.create("https://model.invalid/v1"),
+                "dummy",
+                Duration.ofSeconds(2),
+                new AgentMetrics(registry));
     }
 }

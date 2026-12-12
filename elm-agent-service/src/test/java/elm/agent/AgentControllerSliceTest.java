@@ -57,7 +57,7 @@ class AgentControllerSliceTest {
 
     @Test
     void postsAuthenticatedUserAndCurrentShop() throws Exception {
-        when(agent.reply(9, "lunch", "推荐", 7L))
+        when(agent.reply(9, "lunch", "推荐", 7L, false))
                 .thenReturn(
                         json.readTree(
                                 """
@@ -69,6 +69,19 @@ class AgentControllerSliceTest {
                 .andExpect(jsonPath("$.data.toolTraces[0]").value("查看菜单"));
     }
 
+    @Test
+    void forwardsEvaluationRequestForRetrievedContexts() throws Exception {
+        when(agent.reply(9, "lunch", "推荐", null, true))
+                .thenReturn(
+                        json.readTree(
+                                """
+                                {"sessionId":"lunch","reply":"牛肉饭","contexts":[{"id":"dish:1"}]}
+                                """));
+        mvc.perform(customer(send("{\"message\":\"推荐\",\"includeContexts\":true}")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.contexts[0].id").value("dish:1"));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"{}", "{\"message\":\"\"}", "{\"message\":\"  \"}"})
     void rejectsEmptyMessageBeforeCallingModel(String body) throws Exception {
@@ -78,7 +91,7 @@ class AgentControllerSliceTest {
 
     @Test
     void missingKeyProducesConflictWithRemediation() throws Exception {
-        when(agent.reply(9, "lunch", "test", null))
+        when(agent.reply(9, "lunch", "test", null, false))
                 .thenThrow(new BusinessException("请配置 DASHSCOPE_API_KEY"));
         mvc.perform(customer(send("{\"message\":\"test\"}")))
                 .andExpect(status().isConflict())

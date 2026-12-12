@@ -37,6 +37,10 @@ services:
       WALLET_DB_PASSWORD: ${WALLET_DB_PASSWORD:-local-wallet}
       ALERT_DB_PASSWORD: ${ALERT_DB_PASSWORD:-local-alert}
       TRADE_DB_PASSWORD: ${TRADE_DB_PASSWORD:-local-trade}
+      # 指标库账号，见 deploy/mysql/init/07-metrics-users.sh
+      METRICS_DB_PASSWORD: ${METRICS_DB_PASSWORD:-local-metrics}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-local-grafana-db}
+      EXPORTER_DB_PASSWORD: ${EXPORTER_DB_PASSWORD:-local-exporter}
       TZ: Asia/Shanghai
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     volumes:

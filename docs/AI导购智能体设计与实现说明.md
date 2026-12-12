@@ -104,5 +104,6 @@ sequenceDiagram
 | 55 | 百炼协议、真实 HTTP 往返、会话隔离与容量、连续调用和轮数限制 | [后端模型与会话测试](test-reports/backend-history/55-agent-orchestrator-dashscope-green/) |
 | 56 | 网关路由、身份校验、请求验证、空密钥启动及 409 响应 | [后端接口测试](test-reports/backend-history/56-agent-api-gateway-green/) |
 | 57 | 顾客双入口、店铺上下文、历史、按顾客操作加购或领券、原有页面回归 | [前端全量测试](../frontend/docs/test-reports/57-frontend-agent-assistant-green/TEST-vitest.xml) |
+| 58 | 评测请求附带检索证据且不写入会话历史，回复、模型调用、token、工具调用和空检索计入运行指标 | [后端指标与证据测试](test-reports/backend-history/58-agent-metrics-evidence-green/) |
 
 模型协议的联调使用本机模拟服务。测试让模型先返回报价工具调用，助手按菜单计算出 39 元，再将结果传回模拟服务生成回答。真实百炼账号的联网推理仍需在部署时配置有效密钥后验证。

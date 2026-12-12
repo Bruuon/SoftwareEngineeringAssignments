@@ -59,6 +59,28 @@ class SearchMenuToolTest extends ToolFixtures {
     }
 
     @Test
+    void exposesEachMatchedItemAsRetrievedContextInRankOrder() throws Exception {
+        when(menu.snapshot(7L)).thenReturn(shops());
+        var contexts = tool.execute(json("{\"shopId\":7,\"keyword\":\"牛肉\"}")).contexts();
+
+        assertTrue(tool.retrieval());
+        assertEquals(
+                java.util.List.of("dish:11", "setmeal:14"),
+                contexts.stream().map(RetrievedContext::id).toList());
+        var dish = contexts.get(0).text();
+        assertTrue(dish.contains("轻食"));
+        assertTrue(dish.contains("牛肉饭"));
+        assertTrue(dish.contains("18"));
+    }
+
+    @Test
+    void reportsNoContextsWhenNothingMatches() throws Exception {
+        when(menu.snapshot(null)).thenReturn(shops());
+        var result = tool.execute(json("{\"keyword\":\"寿司\"}"));
+        assertTrue(result.contexts().isEmpty());
+    }
+
+    @Test
     void reportsSinglePortionMinimumBeforeAddingDeliveryFee() throws Exception {
         when(menu.snapshot(7L)).thenReturn(shops());
         var data =

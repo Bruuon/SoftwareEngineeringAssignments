@@ -46,9 +46,14 @@ public class SearchMenuTool implements AgentTool {
                         Map.of("type", "boolean")));
     }
 
+    public boolean retrieval() {
+        return true;
+    }
+
     public ToolExecutionResult execute(JsonNode args) {
         var matches = array();
         var cards = new ArrayList<JsonNode>();
+        var contexts = new ArrayList<RetrievedContext>();
         String keyword = args.path("keyword").asText("").strip().toLowerCase(Locale.ROOT);
         for (var shop : menu.snapshot(shopId(args))) {
             if (!shop.path("open").asBoolean()
@@ -93,6 +98,7 @@ public class SearchMenuTool implements AgentTool {
                                 price.add(shop.path("deliveryFee").decimalValue()));
                     }
                     selected.add(option);
+                    contexts.add(context(shop, item));
                 }
                 if (selected.size() == 20) {
                     break;
@@ -108,7 +114,39 @@ public class SearchMenuTool implements AgentTool {
                 break;
             }
         }
-        return new ToolExecutionResult(matches, cards, "已检索 " + matches.size() + " 家营业店铺");
+        return new ToolExecutionResult(
+                matches, cards, "已检索 " + matches.size() + " 家营业店铺", contexts);
+    }
+
+    /** 把一条命中的商品写成评测可读的证据文本，id 区分菜品和套餐。 */
+    static RetrievedContext context(JsonNode shop, JsonNode item) {
+        boolean setmeal = item.path("itemType").asInt(1) == 2;
+        String id = (setmeal ? "setmeal:" : "dish:") + item.path("itemId").asText();
+        var text =
+                new StringBuilder()
+                        .append("店铺：")
+                        .append(shop.path("shopName").asText())
+                        .append("（起送价 ")
+                        .append(shop.path("minOrderAmount").asText("0"))
+                        .append(" 元，配送费 ")
+                        .append(shop.path("deliveryFee").asText("0"))
+                        .append(" 元）；")
+                        .append(setmeal ? "套餐：" : "菜品：")
+                        .append(item.path("name").asText())
+                        .append("，价格 ")
+                        .append(item.path("price").asText())
+                        .append(" 元");
+        String description = item.path("description").asText("");
+        if (!description.isBlank()) {
+            text.append("；描述：").append(description);
+        }
+        for (var flavor : item.path("flavors")) {
+            text.append("；")
+                    .append(flavor.path("name").asText())
+                    .append("可选")
+                    .append(flavor.path("value").asText());
+        }
+        return new RetrievedContext(id, text.toString());
     }
 
     static boolean available(JsonNode item) {

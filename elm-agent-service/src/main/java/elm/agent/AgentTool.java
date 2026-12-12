@@ -12,4 +12,8 @@ public interface AgentTool {
     Map<String, Object> parametersSchema();
 
     ToolExecutionResult execute(JsonNode arguments);
+
+    default boolean retrieval() {
+        return false;
+    }
 }

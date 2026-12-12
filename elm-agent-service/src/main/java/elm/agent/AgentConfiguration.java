@@ -5,6 +5,8 @@ import elm.api.config.FeignConfiguration;
 import elm.common.GlobalExceptionHandler;
 import elm.common.auth.IdentityFilter;
 
+import io.micrometer.core.instrument.MeterRegistry;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.*;
@@ -21,15 +23,22 @@ import java.util.List;
 @Import({FeignConfiguration.class, IdentityFilter.class, GlobalExceptionHandler.class})
 public class AgentConfiguration {
     @Bean
+    AgentMetrics agentMetrics(MeterRegistry registry) {
+        return new AgentMetrics(registry);
+    }
+
+    @Bean
     LlmChatPort model(
             @Value("${elm.agent.dashscope.api-key}") String key,
-            @Value("${elm.agent.dashscope.timeout-seconds}") int seconds) {
+            @Value("${elm.agent.dashscope.timeout-seconds}") int seconds,
+            AgentMetrics metrics) {
         Duration timeout = Duration.ofSeconds(seconds);
         return new DashScopeOpenAiClient(
                 HttpClient.newBuilder().connectTimeout(timeout).build(),
                 URI.create("https://dashscope.aliyuncs.com/compatible-mode/v1"),
                 key,
-                timeout);
+                timeout,
+                metrics);
     }
 
     @Bean
@@ -44,7 +53,8 @@ public class AgentConfiguration {
             LlmChatPort model,
             List<AgentTool> tools,
             ConversationStore store,
-            @Value("${elm.agent.max-tool-steps}") int steps) {
-        return new AgentServiceImpl(model, tools, store, steps);
+            @Value("${elm.agent.max-tool-steps}") int steps,
+            AgentMetrics metrics) {
+        return new AgentServiceImpl(model, tools, store, steps, metrics);
     }
 }

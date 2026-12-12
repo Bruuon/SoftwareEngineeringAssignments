@@ -23,12 +23,19 @@ public class DashScopeOpenAiClient implements LlmChatPort {
     private final String key;
     private static final String MODEL = "qwen4-max";
     private final Duration timeout;
+    private final AgentMetrics metrics;
 
     public DashScopeOpenAiClient(HttpClient http, URI base, String key, Duration timeout) {
+        this(http, base, key, timeout, AgentMetrics.standalone());
+    }
+
+    public DashScopeOpenAiClient(
+            HttpClient http, URI base, String key, Duration timeout, AgentMetrics metrics) {
         this.http = http;
         endpoint = URI.create(base.toString().replaceAll("/+$", "") + "/chat/completions");
         this.key = key.trim();
         this.timeout = timeout;
+        this.metrics = metrics;
     }
 
     public boolean configured() {
@@ -58,6 +65,8 @@ public class DashScopeOpenAiClient implements LlmChatPort {
                         .header("Content-Type", "application/json")
                         .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
                         .build();
+        long started = System.nanoTime();
+        String outcome = AgentMetrics.ERROR;
         try {
             var response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) {
@@ -75,17 +84,25 @@ public class DashScopeOpenAiClient implements LlmChatPort {
                         usage.path("prompt_tokens").asLong(),
                         usage.path("completion_tokens").asLong(),
                         usage.path("total_tokens").asLong());
+                metrics.recordTokens(
+                        MODEL,
+                        usage.path("prompt_tokens").asLong(),
+                        usage.path("completion_tokens").asLong());
             }
             var message = completion.at("/choices/0/message");
             if (!message.isObject()) {
                 throw new BusinessException("百炼未返回有效回复");
             }
+            outcome = AgentMetrics.SUCCESS;
             return message;
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             throw new BusinessException("百炼请求已中断");
         } catch (IOException unavailable) {
             throw new BusinessException("暂时无法连接百炼，请稍后重试");
+        } finally {
+            metrics.recordLlmCall(
+                    MODEL, outcome, Duration.ofNanos(System.nanoTime() - started));
         }
     }
 

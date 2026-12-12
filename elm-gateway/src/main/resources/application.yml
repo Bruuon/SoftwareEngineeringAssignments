@@ -19,3 +19,21 @@ elm:
     # 接口指标按 10 秒一个桶累计，保留 5 分钟，够告警服务按分钟级窗口评估。
     bucket-seconds: ${METRICS_BUCKET_SECONDS:10}
     retention-seconds: ${METRICS_RETENTION_SECONDS:300}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # 只开放健康检查和指标；/actuator 不经过网关和 nginx 对外，只在容器网络内被 Prometheus 抓取。
+        include: health,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        spring.cloud.gateway.requests: true
+      minimum-expected-value:
+        http.server.requests: 1ms
+      maximum-expected-value:
+        http.server.requests: 60s
