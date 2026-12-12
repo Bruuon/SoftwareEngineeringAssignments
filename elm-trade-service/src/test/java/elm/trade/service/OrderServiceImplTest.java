@@ -43,6 +43,7 @@ import elm.trade.dto.OrderQuery;
 import elm.trade.entity.Order;
 import elm.trade.entity.OrderDetail;
 import elm.trade.entity.ShoppingCartItem;
+import elm.trade.mapper.OrderCompletedOutboxMapper;
 import elm.trade.mapper.OrderDetailMapper;
 import elm.trade.mapper.OrderMapper;
 import elm.trade.mapper.OrderRefundMapper;
@@ -160,7 +161,8 @@ class OrderServiceImplTest {
                 checkout,
                 couponClient,
                 reader,
-                Clock.systemUTC(), walletClient, refundMapper);
+                Clock.systemUTC(), walletClient, refundMapper,
+                org.mockito.Mockito.mock(OrderCompletedOutboxMapper.class));
     }
 
     @AfterEach

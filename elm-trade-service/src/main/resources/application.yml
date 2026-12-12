@@ -25,3 +25,8 @@ seata:
 elm:
   coupon:
     enabled: ${COUPON_ENABLED:true}
+
+rocketmq:
+  name-server: ${ROCKETMQ_NAMESRV_ADDR:localhost:9876}
+  producer:
+    group: elm-trade-order-completed

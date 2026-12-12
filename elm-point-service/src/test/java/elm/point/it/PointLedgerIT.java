@@ -28,6 +28,8 @@ import java.time.LocalDateTime;
     "spring.cloud.nacos.discovery.enabled=false",
     "spring.cloud.discovery.enabled=false",
     "spring.cloud.service-registry.auto-registration.enabled=false",
+    "spring.autoconfigure.exclude=org.apache.rocketmq.spring.autoconfigure.RocketMQAutoConfiguration",
+    "elm.points.expiry.cron=-",
     "seata.enabled=false",
     "spring.cloud.alibaba.seata.enabled=false"
 })

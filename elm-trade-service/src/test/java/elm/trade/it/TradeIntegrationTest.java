@@ -46,6 +46,8 @@ import javax.annotation.Resource;
             "spring.cloud.nacos.discovery.enabled=false",
             "spring.cloud.discovery.enabled=false",
             "spring.cloud.service-registry.auto-registration.enabled=false",
+            "elm.order-completed.publisher.enabled=false",
+            "spring.autoconfigure.exclude=org.apache.rocketmq.spring.autoconfigure.RocketMQAutoConfiguration",
             "seata.enabled=false",
             "spring.cloud.alibaba.seata.enabled=false"
         })

@@ -2,6 +2,8 @@ package elm.point.mapper;
 
 import elm.point.domain.PointLot;
 
+import org.apache.ibatis.annotations.Arg;
+import org.apache.ibatis.annotations.ConstructorArgs;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -40,16 +42,56 @@ public interface PointLedgerMapper {
     @Insert("""
             INSERT INTO point_transactions
                 (tx_no, biz_no, user_id, tx_type, source_type, points, balance_after, created_at)
-            VALUES (#{txNo}, #{bizNo}, #{userId}, 'EARN', #{sourceType}, #{points}, #{balance}, #{now})
+            VALUES (#{txNo}, #{bizNo}, #{userId}, #{type}, #{sourceType}, #{points}, #{balance}, #{now})
             """)
-    void insertEarn(
+    void insertTransaction(
             @Param("txNo") String txNo,
             @Param("bizNo") String bizNo,
             @Param("userId") long userId,
+            @Param("type") String type,
             @Param("sourceType") String sourceType,
             @Param("points") int points,
             @Param("balance") int balance,
             @Param("now") LocalDateTime now);
+
+    @Select("SELECT user_id FROM point_transactions WHERE biz_no = #{bizNo} AND tx_type = 'EARN'")
+    Long findEarnOwner(@Param("bizNo") String bizNo);
+
+    @Select("""
+            SELECT id FROM point_lots
+            WHERE id > #{afterId} AND remaining > 0 AND expires_at <= #{cutoff}
+            ORDER BY id LIMIT #{limit}
+            """)
+    List<Long> listDueLotIds(
+            @Param("cutoff") LocalDateTime cutoff, @Param("afterId") long afterId, @Param("limit") int limit);
+
+    @Select("""
+            SELECT a.user_id FROM point_lots l JOIN point_accounts a ON a.id = l.account_id
+            WHERE l.id = #{lotId}
+            """)
+    Long findLotOwner(@Param("lotId") long lotId);
+
+    @ConstructorArgs({
+        @Arg(column = "id", javaType = Long.class),
+        @Arg(column = "source_type", javaType = String.class),
+        @Arg(column = "source_no", javaType = String.class),
+        @Arg(column = "points", javaType = int.class),
+        @Arg(column = "remaining", javaType = int.class),
+        @Arg(column = "expires_at", javaType = LocalDateTime.class)
+    })
+    @Select("""
+            SELECT id, source_type, source_no, points, remaining, expires_at
+            FROM point_lots WHERE id = #{lotId} AND account_id = #{accountId}
+              AND remaining > 0 AND expires_at <= #{cutoff} FOR UPDATE
+            """)
+    PointLot lockDueLot(@Param("lotId") long lotId, @Param("accountId") long accountId,
+            @Param("cutoff") LocalDateTime cutoff);
+
+    @Update("UPDATE point_lots SET remaining = 0 WHERE id = #{lotId}")
+    void clearRemaining(@Param("lotId") long lotId);
+
+    @Update("UPDATE point_accounts SET balance = #{balance} WHERE id = #{accountId}")
+    void updateBalance(@Param("accountId") long accountId, @Param("balance") int balance);
 
     @Select("SELECT COUNT(*) FROM point_transactions WHERE user_id = #{userId}")
     long countTransactions(@Param("userId") long userId);

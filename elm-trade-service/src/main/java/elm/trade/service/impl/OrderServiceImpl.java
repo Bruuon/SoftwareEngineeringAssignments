@@ -21,6 +21,7 @@ import elm.trade.dto.OrderQuery;
 import elm.trade.entity.Order;
 import elm.trade.entity.OrderDetail;
 import elm.trade.entity.OrderRefund;
+import elm.trade.mapper.OrderCompletedOutboxMapper;
 import elm.trade.mapper.OrderDetailMapper;
 import elm.trade.mapper.OrderMapper;
 import elm.trade.mapper.OrderRefundMapper;
@@ -55,6 +56,7 @@ public class OrderServiceImpl implements OrderService {
     private final Clock clock;
     private final elm.api.client.WalletClient walletClient;
     private final OrderRefundMapper refunds;
+    private final OrderCompletedOutboxMapper completedOutbox;
 
     @Override
     @GlobalTransactional(name = "trade-confirm-order", rollbackFor = Exception.class)
@@ -185,6 +187,8 @@ public class OrderServiceImpl implements OrderService {
                 && (refund == null || !refund.getStatus().reviewing())) {
             walletClient.settleOrderEscrow(new EscrowOrder(order.getOrderNo()));
         }
+        completedOutbox.enqueue(order.getOrderNo(), order.getUserId(),
+                order.getAmount().movePointRight(2).longValueExact(), changes.getCompletedAt());
     }
 
     private static void requireMerchant(Long merchantId) {

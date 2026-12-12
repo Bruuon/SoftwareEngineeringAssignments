@@ -75,11 +75,13 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-local-root}
     volumes:
       - ./deploy/mysql/upgrades/03-order-refunds.sql:/upgrade/03-order-refunds.sql:ro
+      - ./deploy/mysql/init/09-order-completed-outbox.sql:/upgrade/09-order-completed-outbox.sql:ro
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
         export MYSQL_PWD="$${MYSQL_ROOT_PASSWORD}"
-        exec mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/03-order-refunds.sql
+        mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/03-order-refunds.sql
+        exec mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/09-order-completed-outbox.sql
 
   nacos:
     image: nacos/nacos-server:v2.2.0-slim
@@ -218,6 +220,8 @@ services:
       args: { SERVICE: elm-trade-service }
     depends_on:
       <<: *business-dependencies
+      rocketmq-broker:
+        condition: service_healthy
       trade-schema-upgrade:
         condition: service_completed_successfully
     environment:
@@ -231,6 +235,10 @@ services:
     build:
       context: .
       args: { SERVICE: elm-point-service }
+    depends_on:
+      <<: *business-dependencies
+      rocketmq-broker:
+        condition: service_healthy
     environment:
       <<: *backend-env
       DB_URL: jdbc:mysql://mysql:3306/elm_point?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
