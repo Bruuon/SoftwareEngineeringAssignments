@@ -222,6 +222,9 @@ services:
       <<: *backend-env
       DB_URL: jdbc:mysql://mysql:3306/elm_coupon?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_PASSWORD: ${COUPON_DB_PASSWORD:-local-coupon}
+      REDIS_HOST: redis
+      COUPON_REDIS_DATABASE: ${COUPON_REDIS_DATABASE:-2}
+      COUPON_CLAIMABLE_CACHE_ENABLED: ${COUPON_CLAIMABLE_CACHE_ENABLED:-true}
 
   elm-trade-service:
     <<: *backend

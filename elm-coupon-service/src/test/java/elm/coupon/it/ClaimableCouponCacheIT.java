@@ -6,10 +6,32 @@ import elm.coupon.constant.CouponType;
 import elm.coupon.service.CouponTemplateService;
 import elm.coupon.vo.ClaimableCouponTemplateVO;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
+import org.springframework.context.annotation.Import;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.beans.factory.annotation.Autowired;
 
+@EnabledIfEnvironmentVariable(named = "ORDER_CACHE_TEST_REDIS_PORT", matches = "[0-9]+")
+@Import(RedisAutoConfiguration.class)
+@TestPropertySource(properties = {
+    "elm.coupon.claimable-cache.enabled=true",
+    "spring.redis.port=${ORDER_CACHE_TEST_REDIS_PORT}",
+    "spring.redis.database=2"
+})
 class ClaimableCouponCacheIT extends CouponDatabaseFixture {
+
+    @Autowired private StringRedisTemplate redis;
+
+    @BeforeEach
+    @AfterEach
+    void clearCacheVersion() {
+        redis.delete("coupon:claimable:v1");
+    }
 
     @Autowired private CouponTemplateService offers;
 

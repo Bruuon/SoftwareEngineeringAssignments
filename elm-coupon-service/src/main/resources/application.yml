@@ -12,6 +12,12 @@ spring:
     nacos:
       discovery:
         server-addr: ${NACOS_ADDR:localhost:8848}
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    database: ${COUPON_REDIS_DATABASE:2}
+    connect-timeout: 150ms
+    timeout: 150ms
   datasource:
     url: "${DB_URL:jdbc:mysql://localhost:3306/elm_coupon?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}"
     username: ${DB_USERNAME:elm_coupon}
@@ -31,6 +37,8 @@ rocketmq:
 
 elm:
   coupon:
+    claimable-cache:
+      enabled: ${COUPON_CLAIMABLE_CACHE_ENABLED:false}
     new-user-pack:
       template-ids: ${NEW_USER_COUPON_TEMPLATE_IDS:900002}
 

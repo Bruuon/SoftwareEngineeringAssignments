@@ -58,6 +58,10 @@ class CouponTemplateServiceImplTest {
 
     @Mock private CouponMapper couponMapper;
 
+    @org.mockito.Spy
+    private elm.coupon.service.impl.ClaimableCouponCache cache =
+            new elm.coupon.service.impl.ClaimableCouponCache(null, false);
+
     @InjectMocks private CouponTemplateServiceImpl templateService;
 
     @BeforeAll

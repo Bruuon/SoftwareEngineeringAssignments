@@ -90,7 +90,7 @@ class CouponGrantServiceImplTest {
                 Clock.fixed(NOW.atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault());
         grantService =
                 new CouponGrantServiceImpl(
-                        templateMapper, couponMapper, logMapper, new SecureRandom(), clock);
+                        templateMapper, couponMapper, logMapper, new SecureRandom(), clock, new elm.coupon.service.impl.ClaimableCouponCache(null, false));
         UserContext.setCurrentUser(new LoginUser(CURRENT_USER, UserRole.CUSTOMER));
 
         when(templateMapper.lockForGrant(TEMPLATE_ID)).thenReturn(activeRelative());
