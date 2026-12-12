@@ -55,6 +55,7 @@ public class RefundService {
     private final OrderReader reader;
     private final ShopClient shops;
     private final WalletClient wallet;
+    private final OrderDetailCache detailCache;
     private final CouponClient coupons;
     private final PointClient points;
     private final Clock clock;
@@ -80,6 +81,7 @@ public class RefundService {
         refund.setAppliedAt(now);
         refund.setMerchantDueAt(now.plusHours(MERCHANT_RESPONSE_HOURS));
         refunds.insert(refund);
+        detailCache.invalidateAfterCommit(order.getUserId(), order.getId());
     }
 
     @GlobalTransactional(name = "trade-withdraw-refund", rollbackFor = Exception.class)
@@ -91,6 +93,7 @@ public class RefundService {
         refund.setWithdrawnAt(LocalDateTime.now(clock));
         settleCompleted(order);
         refunds.updateById(refund);
+        detailCache.invalidateAfterCommit(order.getUserId(), order.getId());
     }
 
     @Transactional
@@ -101,6 +104,7 @@ public class RefundService {
         refund.setAppealReason(requireReason(reason));
         refund.setPlatformReceivedAt(LocalDateTime.now(clock));
         refunds.updateById(refund);
+        detailCache.invalidateAfterCommit(order.getUserId(), order.getId());
     }
 
     @GlobalTransactional(name = "trade-merchant-refund-review", rollbackFor = Exception.class)
@@ -151,6 +155,7 @@ public class RefundService {
             refund.setStatus(rejected);
         }
         refunds.updateById(refund);
+        detailCache.invalidateAfterCommit(order.getUserId(), order.getId());
     }
 
     private void settleCompleted(Order order) {
@@ -162,11 +167,23 @@ public class RefundService {
 
     public void escalateExpired() {
         LocalDateTime now = LocalDateTime.now(clock);
-        refunds.update(null, new LambdaUpdateWrapper<OrderRefund>()
+        List<OrderRefund> due = refunds.selectList(new LambdaQueryWrapper<OrderRefund>()
+                .select(OrderRefund::getOrderId)
                 .eq(OrderRefund::getStatus, RefundStatus.MERCHANT_PENDING)
-                .le(OrderRefund::getMerchantDueAt, now)
-                .set(OrderRefund::getStatus, RefundStatus.PLATFORM_PENDING)
-                .set(OrderRefund::getPlatformReceivedAt, now));
+                .le(OrderRefund::getMerchantDueAt, now));
+        for (OrderRefund refund : due) {
+            Long orderId = refund.getOrderId();
+            int updated = refunds.update(null, new LambdaUpdateWrapper<OrderRefund>()
+                    .eq(OrderRefund::getOrderId, orderId)
+                    .eq(OrderRefund::getStatus, RefundStatus.MERCHANT_PENDING)
+                    .le(OrderRefund::getMerchantDueAt, now)
+                    .set(OrderRefund::getStatus, RefundStatus.PLATFORM_PENDING)
+                    .set(OrderRefund::getPlatformReceivedAt, now));
+            if (updated > 0) {
+                Order order = requireOrder(orderId, false);
+                detailCache.invalidateAfterCommit(order.getUserId(), orderId);
+            }
+        }
     }
 
     public RefundDetailVO customerDetail(Long orderId) {

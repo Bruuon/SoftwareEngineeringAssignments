@@ -233,6 +233,9 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/elm_trade?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_PASSWORD: ${TRADE_DB_PASSWORD:-local-trade}
       COUPON_ENABLED: ${COUPON_ENABLED:-true}
+      REDIS_HOST: redis
+      TRADE_REDIS_DATABASE: ${TRADE_REDIS_DATABASE:-2}
+      TRADE_ORDER_DETAIL_CACHE_ENABLED: ${TRADE_ORDER_DETAIL_CACHE_ENABLED:-true}
 
   elm-point-service:
     <<: *backend

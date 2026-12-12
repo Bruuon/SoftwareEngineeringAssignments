@@ -8,6 +8,12 @@ spring:
     nacos:
       discovery:
         server-addr: ${NACOS_ADDR:localhost:8848}
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    database: ${TRADE_REDIS_DATABASE:2}
+    connect-timeout: 150ms
+    timeout: 150ms
   datasource:
     url: "${DB_URL:jdbc:mysql://localhost:3306/elm_trade?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}"
     username: ${DB_USERNAME:elm_trade}
@@ -23,6 +29,8 @@ seata:
       default: ${SEATA_ADDR:localhost:8091}
 
 elm:
+  order-detail-cache:
+    enabled: ${TRADE_ORDER_DETAIL_CACHE_ENABLED:false}
   coupon:
     enabled: ${COUPON_ENABLED:true}
 
