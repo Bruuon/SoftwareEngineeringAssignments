@@ -85,6 +85,13 @@ class GatewayRoutesTest {
     }
 
     @Test
+    void routesPointBalanceToPointService() {
+        var route = match("/api/v1/points/balance").orElse(null);
+        assertTrue(route != null, "Missing route for point balance");
+        assertEquals("lb://elm-point-service", route.getUri().toString());
+    }
+
+    @Test
     void routesRefundApisToTrade() {
         assertRoute("trade", "/orders/4/refund", "/orders/4/refund/appeal",
                 "/merchant/orders/4/refund/review", "/admin/refunds", "/admin/refunds/4/review");

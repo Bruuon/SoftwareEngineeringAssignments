@@ -105,6 +105,33 @@ class PointLedgerIT {
     }
 
     @Test
+    void balanceOnlyCountsTheAuthenticatedCustomersUnexpiredPoints() throws Exception {
+        ledger.earn(1L, "ORDER", "ORD-A1", 50, LocalDateTime.now().plusDays(30));
+        ledger.earn(1L, "ORDER", "ORD-A2", 20, LocalDateTime.now().minusDays(1));
+        ledger.earn(2L, "ORDER", "ORD-B1", 99, LocalDateTime.now().plusDays(30));
+
+        mvc.perform(get("/api/v1/points/balance").param("userId", "2")
+                        .header(IdentityHeaders.USER_ID, "1").header(IdentityHeaders.USER_ROLE, "CUSTOMER"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.availablePoints").value(50));
+        assertThat(jdbc.queryForObject("SELECT balance FROM point_accounts WHERE user_id = 1", Integer.class))
+                .isEqualTo(70);
+    }
+
+    @Test
+    void balanceRequiresCustomerIdentityAndReturnsZeroWithoutOpeningAnAccount() throws Exception {
+        mvc.perform(get("/api/v1/points/balance")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/points/balance")
+                        .header(IdentityHeaders.USER_ID, "1").header(IdentityHeaders.USER_ROLE, "MERCHANT"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/points/balance")
+                        .header(IdentityHeaders.USER_ID, "99").header(IdentityHeaders.USER_ROLE, "CUSTOMER"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.availablePoints").value(0));
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM point_accounts", Long.class)).isZero();
+    }
+
+    @Test
     void transactionsRequiresCustomerIdentity() throws Exception {
         mvc.perform(get(TRANSACTIONS)).andExpect(status().isUnauthorized());
         mvc.perform(get(TRANSACTIONS)
