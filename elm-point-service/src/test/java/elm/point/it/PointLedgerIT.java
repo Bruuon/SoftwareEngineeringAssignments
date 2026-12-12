@@ -3,6 +3,7 @@ package elm.point.it;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -38,6 +39,40 @@ import java.time.LocalDateTime;
 class PointLedgerIT {
 
     private static final LocalDateTime EXPIRY = LocalDateTime.of(2027, 12, 31, 0, 0);
+    @Test
+    void signInAwardsConfiguredPointsOnceAndReportsTodaysResult() throws Exception {
+        jdbc.update("""
+                INSERT INTO point_rules (rule_type, channel, earn_type, fixed_points, valid_days, enabled)
+                VALUES ('EARN','ACTIVITY','FIXED',12,30,TRUE)
+                """);
+        String path = "/api/v1/points/sign-in";
+        mvc.perform(post(path)).andExpect(status().isUnauthorized());
+        mvc.perform(post(path).header(IdentityHeaders.USER_ID, "1")
+                .header(IdentityHeaders.USER_ROLE, "MERCHANT")).andExpect(status().isForbidden());
+        mvc.perform(get(path).header(IdentityHeaders.USER_ID, "1")
+                .header(IdentityHeaders.USER_ROLE, "CUSTOMER")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.signedIn").value(false));
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(post(path).header(IdentityHeaders.USER_ID, "1")
+                    .header(IdentityHeaders.USER_ROLE, "CUSTOMER")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.signedIn").value(true))
+                    .andExpect(jsonPath("$.data.points").value(12));
+        }
+        assertThat(jdbc.queryForList("SELECT points FROM point_transactions WHERE source_type='SIGN_IN'", Integer.class))
+                .containsExactly(12);
+        assertThat(jdbc.queryForList("SELECT remaining FROM point_lots", Integer.class)).containsExactly(12);
+        mvc.perform(get(path).header(IdentityHeaders.USER_ID, "2")
+                .header(IdentityHeaders.USER_ROLE, "CUSTOMER")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.signedIn").value(false));
+    }
+
+    @Test
+    void inactiveSignInRuleDoesNotCreateLedgerEntries() throws Exception {
+        mvc.perform(post("/api/v1/points/sign-in").header(IdentityHeaders.USER_ID, "1")
+                .header(IdentityHeaders.USER_ROLE, "CUSTOMER")).andExpect(status().isConflict());
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM point_transactions", Integer.class)).isZero();
+    }
+
     private static final String TRANSACTIONS = "/api/v1/points/transactions";
 
     @Autowired private PointLedgerService ledger;

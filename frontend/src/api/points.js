@@ -8,3 +8,6 @@ const mall = '/points/mall'
 export const getPointGoods = () => request.get(mall + '/goods')
 export const getPointRedemptions = (params) => request.get(mall + '/redemptions', { params })
 export const redeemPointGoods = (payload) => request.post(mall + '/redemptions', payload)
+
+export const getPointSignIn = () => {}
+export const signInForPoints = () => {}
