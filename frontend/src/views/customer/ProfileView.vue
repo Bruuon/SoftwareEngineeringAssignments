@@ -50,6 +50,10 @@
         <PointView />
       </div>
 
+      <div v-else-if="activeTab === 'point-mall'" class="embedded-module">
+        <PointMallView />
+      </div>
+
       <div v-else-if="activeTab === 'address'" class="embedded-module embedded-address">
         <AddressView />
       </div>
@@ -170,6 +174,7 @@ import WalletPanel from '../../components/WalletPanel.vue'
 import AddressView from './AddressView.vue'
 import CouponView from './CouponView.vue'
 import PointView from './PointView.vue'
+import PointMallView from './PointMallView.vue'
 import './customer.css'
 
 const route = useRoute()
@@ -181,6 +186,7 @@ const tabOptions = [
   { value: 'wallet', label: '我的钱包' },
   { value: 'coupons', label: '我的红包' },
   { value: 'points', label: '我的积分' },
+  { value: 'point-mall', label: '积分商城' },
   { value: 'address', label: '收货地址' },
   { value: 'account', label: '个人资料' },
 ]

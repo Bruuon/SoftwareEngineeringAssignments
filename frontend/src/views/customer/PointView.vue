@@ -29,7 +29,7 @@
           <tbody>
             <tr v-for="item in records" :key="item.txNo">
               <td class="numeric">{{ formatTime(item.createdAt) }}</td>
-              <td>{{ transactionTypes[item.txType]?.label ?? item.txType }}</td>
+              <td>{{ item.txType === 'SPEND' && item.sourceType === 'MALL' ? '商城兑换' : (transactionTypes[item.txType]?.label ?? item.txType) }}</td>
               <td class="numeric">{{ transactionTypes[item.txType]?.sign ?? '' }}{{ item.points }}</td>
               <td class="numeric">{{ item.balanceAfter }}</td>
             </tr>

@@ -77,13 +77,15 @@ services:
       - ./deploy/mysql/upgrades/03-order-refunds.sql:/upgrade/03-order-refunds.sql:ro
       - ./deploy/mysql/init/09-order-completed-outbox.sql:/upgrade/09-order-completed-outbox.sql:ro
       - ./deploy/mysql/init/10-order-point-deduction.sql:/upgrade/10-order-point-deduction.sql:ro
+      - ./deploy/mysql/init/11-point-mall.sql:/upgrade/11-point-mall.sql:ro
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
         export MYSQL_PWD="$${MYSQL_ROOT_PASSWORD}"
         mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/03-order-refunds.sql
         mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/09-order-completed-outbox.sql
-        exec mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/10-order-point-deduction.sql
+        mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/10-order-point-deduction.sql
+        exec mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/11-point-mall.sql
 
   nacos:
     image: nacos/nacos-server:v2.2.0-slim

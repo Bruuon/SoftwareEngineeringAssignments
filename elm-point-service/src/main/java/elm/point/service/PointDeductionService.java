@@ -7,7 +7,6 @@ import elm.common.exception.ParamException;
 import elm.point.domain.PointAllocation;
 import elm.point.domain.PointLedger;
 import elm.point.domain.PointLot;
-import elm.point.domain.PointSpend;
 import elm.point.mapper.PointAccountRow;
 import elm.point.mapper.PointDeductionRuleRow;
 import elm.point.mapper.PointLedgerMapper;
@@ -25,8 +24,6 @@ import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -72,17 +69,8 @@ public class PointDeductionService {
         }
 
         PointLedger ledger = new PointLedger(request.userId(), account.getBalance(), lots);
-        PointSpend spend = ledger.spend(bizNo, deduction.points(), now);
-        accounts.updateSpent(account.getId(), ledger.balance(), spend.points());
-        Set<Long> spentLotIds = spend.allocations().stream().map(PointAllocation::lotId)
-                .collect(Collectors.toSet());
-        saveLots(ledger.lots().stream().filter(lot -> spentLotIds.contains(lot.id())).toList());
-        ledgerService.recordTransaction(bizNo, request.userId(), "SPEND", "ORDER",
-                spend.points(), ledger.balance(), deduction.discountCents());
-        long txId = spends.findSpend(bizNo).getId();
-        for (PointAllocation allocation : spend.allocations()) {
-            spends.insertAllocation(txId, allocation);
-        }
+        ledgerService.spendLocked(account.getId(), ledger, bizNo, "ORDER",
+                deduction.points(), deduction.discountCents(), now);
         return deduction;
     }
 

@@ -5,10 +5,13 @@ import elm.common.PageResult;
 import elm.common.UserContext;
 import elm.common.UserRole;
 import elm.common.exception.BusinessException;
+import elm.point.domain.PointAllocation;
 import elm.point.domain.PointLedger;
 import elm.point.domain.PointLot;
+import elm.point.domain.PointSpend;
 import elm.point.mapper.PointAccountRow;
 import elm.point.mapper.PointLedgerMapper;
+import elm.point.mapper.PointSpendMapper;
 import elm.point.vo.PointBalanceVO;
 import elm.point.vo.PointTransactionVO;
 
@@ -20,13 +23,16 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class PointLedgerService {
 
     private final PointLedgerMapper mapper;
+    private final PointSpendMapper spends;
     private final Clock clock;
 
     @Transactional
@@ -69,6 +75,26 @@ public class PointLedgerService {
         mapper.clearRemaining(lotId);
         mapper.updateBalance(account.getId(), ledger.balance());
         recordTransaction("LOT:" + lotId, userId, "EXPIRE", lot.sourceType(), expired, ledger.balance(), 0);
+    }
+
+    /** 调用方已在同一个事务内持有账户和批次的行锁。 */
+    void spendLocked(long accountId, PointLedger ledger, String bizNo, String sourceType,
+            int points, long discountCents, LocalDateTime now) {
+        PointSpend spend = ledger.spend(bizNo, points, now);
+        mapper.updateSpent(accountId, ledger.balance(), spend.points());
+        Set<Long> spentLotIds = spend.allocations().stream().map(PointAllocation::lotId)
+                .collect(Collectors.toSet());
+        for (PointLot lot : ledger.lots()) {
+            if (spentLotIds.contains(lot.id())) {
+                mapper.updateRemaining(lot.id(), lot.remaining());
+            }
+        }
+        recordTransaction(bizNo, ledger.userId(), "SPEND", sourceType,
+                spend.points(), ledger.balance(), discountCents);
+        long txId = spends.findSpend(bizNo).getId();
+        for (PointAllocation allocation : spend.allocations()) {
+            spends.insertAllocation(txId, allocation);
+        }
     }
 
     void recordTransaction(
