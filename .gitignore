@@ -27,3 +27,9 @@ uploads/
 
 .idea/
 .env
+
+# 基准测试的本地产物
+benchmark/results/
+benchmark/.venv/
+__pycache__/
+.pytest_cache/

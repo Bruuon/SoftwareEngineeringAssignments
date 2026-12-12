@@ -19,7 +19,8 @@ public class AgentController {
         this.sessions = sessions;
     }
 
-    public record Message(String message, Long currentShopId) {}
+    /** includeContexts 供离线评测使用，为 true 时响应附带本次检索到的证据。 */
+    public record Message(String message, Long currentShopId, Boolean includeContexts) {}
 
     @GetMapping("/status")
     public Result<JsonNode> status() {
@@ -34,7 +35,12 @@ public class AgentController {
             throw new elm.common.exception.ParamException("请输入问题");
         }
         return Result.success(
-                agent.reply(user, sessionId, message.message().strip(), message.currentShopId()));
+                agent.reply(
+                        user,
+                        sessionId,
+                        message.message().strip(),
+                        message.currentShopId(),
+                        Boolean.TRUE.equals(message.includeContexts())));
     }
 
     @GetMapping("/sessions/{sessionId}/messages")

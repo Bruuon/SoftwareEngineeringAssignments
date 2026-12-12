@@ -1,0 +1,10 @@
+apiVersion: 1
+
+providers:
+  - name: eleme-lite
+    folder: 指标量化
+    type: file
+    # 面板以仓库里的 JSON 为准，界面上的改动不会保存。要修改请改 JSON 文件。
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

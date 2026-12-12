@@ -1,0 +1,641 @@
+{
+  "uid": "elm-release-trends",
+  "title": "版本指标趋势",
+  "description": "每部署一个版本跑一轮基准测试，横轴为版本序号，对比高并发与导购助手的各项指标。",
+  "tags": [
+    "eleme-lite",
+    "指标量化"
+  ],
+  "timezone": "browser",
+  "editable": false,
+  "graphTooltip": 1,
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "type": "query",
+        "name": "scenario",
+        "label": "压测场景",
+        "datasource": {
+          "type": "mysql",
+          "uid": "elm-metrics"
+        },
+        "query": "SELECT DISTINCT scenario FROM loadtest_run ORDER BY scenario",
+        "refresh": 2,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {}
+      },
+      {
+        "type": "query",
+        "name": "dataset",
+        "label": "评测题集",
+        "datasource": {
+          "type": "mysql",
+          "uid": "elm-metrics"
+        },
+        "query": "SELECT DISTINCT CONCAT(dataset, ' · ', LEFT(dataset_sha, 8)) AS __text, dataset_sha AS __value FROM agent_eval_run",
+        "refresh": 2,
+        "sort": 0,
+        "multi": false,
+        "includeAll": false,
+        "current": {}
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "高并发压测详情",
+      "type": "link",
+      "url": "/d/elm-loadtest-detail",
+      "keepTime": false,
+      "includeVars": false,
+      "targetBlank": false,
+      "icon": "dashboard"
+    },
+    {
+      "title": "导购运行与评测",
+      "type": "link",
+      "url": "/d/elm-agent-detail",
+      "keepTime": false,
+      "includeVars": false,
+      "targetBlank": false,
+      "icon": "dashboard"
+    }
+  ],
+  "panels": [
+    {
+      "type": "row",
+      "title": "版本对照",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "id": 1
+    },
+    {
+      "type": "table",
+      "title": "版本对照表",
+      "description": "折线图的横轴是版本序号，按部署时间从 1 开始编号。这张表给出序号对应的版本。",
+      "datasource": {
+        "type": "mysql",
+        "uid": "elm-metrics"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "elm-metrics"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT seq AS `版本序号`, version AS `版本`, description AS `这个版本做了什么`, LEFT(git_commit, 8) AS `提交`, DATE_FORMAT(deployed_at, '%Y-%m-%d %H:%i') AS `部署时间` FROM release_sequence ORDER BY seq DESC",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "版本序号"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "版本"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "提交"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 100
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "部署时间"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "transformations": [],
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 24,
+        "h": 7
+      },
+      "id": 2
+    },
+    {
+      "type": "row",
+      "title": "高并发",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 1
+      },
+      "id": 3
+    },
+    {
+      "type": "volkovlabs-echarts-panel",
+      "pluginVersion": "7.2.2",
+      "title": "最高可承受吞吐",
+      "description": "满足 SLO（P95 ≤ 500ms、错误率 ≤ 1%、压测端无积压）的最高一级压力下的实际吞吐。同一版本压测多次时取 QPS 处于中位数的那一次。高并发优化的目标是让指标上升。",
+      "datasource": {
+        "type": "mysql",
+        "uid": "elm-metrics"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "elm-metrics"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT CONCAT('#', seq, ' ', version) AS `版本`, max_qps AS `QPS`, max_tps AS `TPS（成功下单/秒）` FROM release_loadtest_summary WHERE scenario = '$scenario' ORDER BY seq",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "editorMode": "code",
+        "getOption": "const frame = context.panel.data.series[0];\nif (!frame || !frame.fields || frame.fields.length < 2) {\n  return {\n    title: {\n      text: '暂无数据',\n      left: 'center',\n      top: 'center',\n      textStyle: { color: '#888', fontSize: 14 },\n    },\n  };\n}\nconst xField = frame.fields.find((f) => f.name === '版本') || frame.fields[0];\nconst xData = Array.from(xField.values || []);\nconst unit = \"reqps\";\nconst fmt = (v) => {\n  if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = n * 100;\n    return (Math.abs(pct) < 1 && pct !== 0 ? pct.toFixed(2) : pct.toFixed(1)) + '%';\n  }\n  if (unit === 'reqps') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' req/s';\n  if (unit === 'ms') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' ms';\n  return String(n);\n};\nconst axisFmt = (v) => {\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = Number((n * 100).toFixed(2));\n    return pct + '%';\n  }\n  if (unit === 'reqps') return n + ' req/s';\n  if (unit === 'ms') return n + ' ms';\n  return n;\n};\nconst series = frame.fields\n  .filter((f) => f !== xField)\n  .map((f) => ({\n    name: f.name,\n    type: 'line',\n    smooth: false,\n    symbol: 'circle',\n    symbolSize: 8,\n    lineStyle: { width: 2.5 },\n    label: {\n      show: true,\n      position: 'top',\n      formatter: (p) => fmt(p.value),\n      fontSize: 11,\n    },\n    data: Array.from(f.values || []),\n  }));\nreturn {\n  tooltip: {\n    trigger: 'axis',\n    valueFormatter: (v) => fmt(v),\n  },\n  legend: {\n    bottom: 0,\n    type: 'scroll',\n  },\n  grid: {\n    top: 28,\n    left: 16,\n    right: 28,\n    bottom: 40,\n    containLabel: true,\n  },\n  xAxis: {\n    type: 'category',\n    boundaryGap: true,\n    data: xData,\n    axisLabel: {\n      interval: 0,\n    },\n  },\n  yAxis: {\n    type: 'value',\n    min: 0,\n    axisLabel: {\n      formatter: (v) => axisFmt(v),\n    },\n  },\n  series,\n};\n"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "id": 4
+    },
+    {
+      "type": "volkovlabs-echarts-panel",
+      "pluginVersion": "7.2.2",
+      "title": "最高可承受级别的延迟",
+      "description": "与左图同一级压力下的请求延迟。吞吐上升的同时延迟不应明显变差。",
+      "datasource": {
+        "type": "mysql",
+        "uid": "elm-metrics"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "elm-metrics"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT CONCAT('#', seq, ' ', version) AS `版本`, p50_ms AS `P50`, p95_ms AS `P95`, p99_ms AS `P99` FROM release_loadtest_summary WHERE scenario = '$scenario' ORDER BY seq",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "editorMode": "code",
+        "getOption": "const frame = context.panel.data.series[0];\nif (!frame || !frame.fields || frame.fields.length < 2) {\n  return {\n    title: {\n      text: '暂无数据',\n      left: 'center',\n      top: 'center',\n      textStyle: { color: '#888', fontSize: 14 },\n    },\n  };\n}\nconst xField = frame.fields.find((f) => f.name === '版本') || frame.fields[0];\nconst xData = Array.from(xField.values || []);\nconst unit = \"ms\";\nconst fmt = (v) => {\n  if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = n * 100;\n    return (Math.abs(pct) < 1 && pct !== 0 ? pct.toFixed(2) : pct.toFixed(1)) + '%';\n  }\n  if (unit === 'reqps') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' req/s';\n  if (unit === 'ms') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' ms';\n  return String(n);\n};\nconst axisFmt = (v) => {\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = Number((n * 100).toFixed(2));\n    return pct + '%';\n  }\n  if (unit === 'reqps') return n + ' req/s';\n  if (unit === 'ms') return n + ' ms';\n  return n;\n};\nconst series = frame.fields\n  .filter((f) => f !== xField)\n  .map((f) => ({\n    name: f.name,\n    type: 'line',\n    smooth: false,\n    symbol: 'circle',\n    symbolSize: 8,\n    lineStyle: { width: 2.5 },\n    label: {\n      show: true,\n      position: 'top',\n      formatter: (p) => fmt(p.value),\n      fontSize: 11,\n    },\n    data: Array.from(f.values || []),\n  }));\nreturn {\n  tooltip: {\n    trigger: 'axis',\n    valueFormatter: (v) => fmt(v),\n  },\n  legend: {\n    bottom: 0,\n    type: 'scroll',\n  },\n  grid: {\n    top: 28,\n    left: 16,\n    right: 28,\n    bottom: 40,\n    containLabel: true,\n  },\n  xAxis: {\n    type: 'category',\n    boundaryGap: true,\n    data: xData,\n    axisLabel: {\n      interval: 0,\n    },\n  },\n  yAxis: {\n    type: 'value',\n    min: 0,\n    axisLabel: {\n      formatter: (v) => axisFmt(v),\n    },\n  },\n  series,\n};\n"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      },
+      "id": 5
+    },
+    {
+      "type": "volkovlabs-echarts-panel",
+      "pluginVersion": "7.2.2",
+      "title": "最高可承受级别的错误率",
+      "description": "非 2xx 响应占比。超过 1% 的级别不计入最高吞吐，所以这里一般低于 1%。",
+      "datasource": {
+        "type": "mysql",
+        "uid": "elm-metrics"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "elm-metrics"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT CONCAT('#', seq, ' ', version) AS `版本`, error_rate AS `错误率` FROM release_loadtest_summary WHERE scenario = '$scenario' ORDER BY seq",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "editorMode": "code",
+        "getOption": "const frame = context.panel.data.series[0];\nif (!frame || !frame.fields || frame.fields.length < 2) {\n  return {\n    title: {\n      text: '暂无数据',\n      left: 'center',\n      top: 'center',\n      textStyle: { color: '#888', fontSize: 14 },\n    },\n  };\n}\nconst xField = frame.fields.find((f) => f.name === '版本') || frame.fields[0];\nconst xData = Array.from(xField.values || []);\nconst unit = \"percentunit\";\nconst fmt = (v) => {\n  if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = n * 100;\n    return (Math.abs(pct) < 1 && pct !== 0 ? pct.toFixed(2) : pct.toFixed(1)) + '%';\n  }\n  if (unit === 'reqps') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' req/s';\n  if (unit === 'ms') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' ms';\n  return String(n);\n};\nconst axisFmt = (v) => {\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = Number((n * 100).toFixed(2));\n    return pct + '%';\n  }\n  if (unit === 'reqps') return n + ' req/s';\n  if (unit === 'ms') return n + ' ms';\n  return n;\n};\nconst series = frame.fields\n  .filter((f) => f !== xField)\n  .map((f) => ({\n    name: f.name,\n    type: 'line',\n    smooth: false,\n    symbol: 'circle',\n    symbolSize: 8,\n    lineStyle: { width: 2.5 },\n    label: {\n      show: true,\n      position: 'top',\n      formatter: (p) => fmt(p.value),\n      fontSize: 11,\n    },\n    data: Array.from(f.values || []),\n  }));\nreturn {\n  tooltip: {\n    trigger: 'axis',\n    valueFormatter: (v) => fmt(v),\n  },\n  legend: {\n    bottom: 0,\n    type: 'scroll',\n  },\n  grid: {\n    top: 28,\n    left: 16,\n    right: 28,\n    bottom: 40,\n    containLabel: true,\n  },\n  xAxis: {\n    type: 'category',\n    boundaryGap: true,\n    data: xData,\n    axisLabel: {\n      interval: 0,\n    },\n  },\n  yAxis: {\n    type: 'value',\n    min: 0,\n    axisLabel: {\n      formatter: (v) => axisFmt(v),\n    },\n  },\n  series,\n};\n"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 8,
+        "h": 8
+      },
+      "id": 6
+    },
+    {
+      "type": "table",
+      "title": "各版本压测记录",
+      "description": "每个版本代表性的那次压测。点击 testid 打开这次压测的服务端指标，查看瓶颈在哪里。",
+      "datasource": {
+        "type": "mysql",
+        "uid": "elm-metrics"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "elm-metrics"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT seq AS `版本序号`, version AS `版本`, runs AS `压测次数`, max_qps AS `QPS`, max_tps AS `TPS`, p95_ms AS `P95(ms)`, error_rate AS `错误率`, testid, UNIX_TIMESTAMP(started_at) * 1000 AS start_ms, UNIX_TIMESTAMP(finished_at) * 1000 AS end_ms FROM release_loadtest_summary WHERE scenario = '$scenario' ORDER BY seq DESC",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "错误率"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "start_ms"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "end_ms"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "testid"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "查看这次压测的服务端指标",
+                    "url": "/d/elm-loadtest-detail?var-testid=${__value.raw}&from=${__data.fields.start_ms}&to=${__data.fields.end_ms}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      },
+      "transformations": [],
+      "gridPos": {
+        "x": 8,
+        "y": 18,
+        "w": 16,
+        "h": 8
+      },
+      "id": 7
+    },
+    {
+      "type": "row",
+      "title": "导购助手",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 1
+      },
+      "id": 8
+    },
+    {
+      "type": "volkovlabs-echarts-panel",
+      "pluginVersion": "7.2.2",
+      "title": "回答质量",
+      "description": "大模型对照标准答案逐题判定。正答率越高越好；误答率、幻觉率越低越好。拒答率指本可以回答却说不知道的比例，应如实说明的题答对了计入正答。",
+      "datasource": {
+        "type": "mysql",
+        "uid": "elm-metrics"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "elm-metrics"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT CONCAT('#', seq, ' ', version) AS `版本`, MAX(CASE WHEN metric = 'accuracy' THEN value END) AS `正答率`, MAX(CASE WHEN metric = 'partial_rate' THEN value END) AS `部分正确率`, MAX(CASE WHEN metric = 'wrong_rate' THEN value END) AS `误答率`, MAX(CASE WHEN metric = 'refusal_rate' THEN value END) AS `拒答率`, MAX(CASE WHEN metric = 'hallucination_rate' THEN value END) AS `幻觉率` FROM release_agent_eval_summary WHERE category = 'all' AND dataset_sha = '$dataset' GROUP BY seq, version ORDER BY seq",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "editorMode": "code",
+        "getOption": "const frame = context.panel.data.series[0];\nif (!frame || !frame.fields || frame.fields.length < 2) {\n  return {\n    title: {\n      text: '暂无数据',\n      left: 'center',\n      top: 'center',\n      textStyle: { color: '#888', fontSize: 14 },\n    },\n  };\n}\nconst xField = frame.fields.find((f) => f.name === '版本') || frame.fields[0];\nconst xData = Array.from(xField.values || []);\nconst unit = \"percentunit\";\nconst fmt = (v) => {\n  if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = n * 100;\n    return (Math.abs(pct) < 1 && pct !== 0 ? pct.toFixed(2) : pct.toFixed(1)) + '%';\n  }\n  if (unit === 'reqps') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' req/s';\n  if (unit === 'ms') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' ms';\n  return String(n);\n};\nconst axisFmt = (v) => {\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = Number((n * 100).toFixed(2));\n    return pct + '%';\n  }\n  if (unit === 'reqps') return n + ' req/s';\n  if (unit === 'ms') return n + ' ms';\n  return n;\n};\nconst series = frame.fields\n  .filter((f) => f !== xField)\n  .map((f) => ({\n    name: f.name,\n    type: 'line',\n    smooth: false,\n    symbol: 'circle',\n    symbolSize: 8,\n    lineStyle: { width: 2.5 },\n    label: {\n      show: true,\n      position: 'top',\n      formatter: (p) => fmt(p.value),\n      fontSize: 11,\n    },\n    data: Array.from(f.values || []),\n  }));\nreturn {\n  tooltip: {\n    trigger: 'axis',\n    valueFormatter: (v) => fmt(v),\n  },\n  legend: {\n    bottom: 0,\n    type: 'scroll',\n  },\n  grid: {\n    top: 28,\n    left: 16,\n    right: 28,\n    bottom: 40,\n    containLabel: true,\n  },\n  xAxis: {\n    type: 'category',\n    boundaryGap: true,\n    data: xData,\n    axisLabel: {\n      interval: 0,\n    },\n  },\n  yAxis: {\n    type: 'value',\n    min: 0,\n    axisLabel: {\n      formatter: (v) => axisFmt(v),\n    },\n  },\n  series,\n};\n"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 12,
+        "h": 9
+      },
+      "id": 9
+    },
+    {
+      "type": "volkovlabs-echarts-panel",
+      "pluginVersion": "7.2.2",
+      "title": "检索命中",
+      "description": "只看导购工具检索出的证据编号是否包含题目标注的菜品。Hit@5：前 5 条至少命中一个；Recall@5：前 5 条覆盖了多少比例的相关菜品；MRR：第一个命中排得多靠前。",
+      "datasource": {
+        "type": "mysql",
+        "uid": "elm-metrics"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "elm-metrics"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT CONCAT('#', seq, ' ', version) AS `版本`, MAX(CASE WHEN metric = 'hit_at_k' THEN value END) AS `Hit@5`, MAX(CASE WHEN metric = 'recall_at_k' THEN value END) AS `Recall@5`, MAX(CASE WHEN metric = 'mrr' THEN value END) AS `MRR` FROM release_agent_eval_summary WHERE category = 'all' AND dataset_sha = '$dataset' GROUP BY seq, version ORDER BY seq",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "editorMode": "code",
+        "getOption": "const frame = context.panel.data.series[0];\nif (!frame || !frame.fields || frame.fields.length < 2) {\n  return {\n    title: {\n      text: '暂无数据',\n      left: 'center',\n      top: 'center',\n      textStyle: { color: '#888', fontSize: 14 },\n    },\n  };\n}\nconst xField = frame.fields.find((f) => f.name === '版本') || frame.fields[0];\nconst xData = Array.from(xField.values || []);\nconst unit = \"percentunit\";\nconst fmt = (v) => {\n  if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = n * 100;\n    return (Math.abs(pct) < 1 && pct !== 0 ? pct.toFixed(2) : pct.toFixed(1)) + '%';\n  }\n  if (unit === 'reqps') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' req/s';\n  if (unit === 'ms') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' ms';\n  return String(n);\n};\nconst axisFmt = (v) => {\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = Number((n * 100).toFixed(2));\n    return pct + '%';\n  }\n  if (unit === 'reqps') return n + ' req/s';\n  if (unit === 'ms') return n + ' ms';\n  return n;\n};\nconst series = frame.fields\n  .filter((f) => f !== xField)\n  .map((f) => ({\n    name: f.name,\n    type: 'line',\n    smooth: false,\n    symbol: 'circle',\n    symbolSize: 8,\n    lineStyle: { width: 2.5 },\n    label: {\n      show: true,\n      position: 'top',\n      formatter: (p) => fmt(p.value),\n      fontSize: 11,\n    },\n    data: Array.from(f.values || []),\n  }));\nreturn {\n  tooltip: {\n    trigger: 'axis',\n    valueFormatter: (v) => fmt(v),\n  },\n  legend: {\n    bottom: 0,\n    type: 'scroll',\n  },\n  grid: {\n    top: 28,\n    left: 16,\n    right: 28,\n    bottom: 40,\n    containLabel: true,\n  },\n  xAxis: {\n    type: 'category',\n    boundaryGap: true,\n    data: xData,\n    axisLabel: {\n      interval: 0,\n    },\n  },\n  yAxis: {\n    type: 'value',\n    min: 0,\n    axisLabel: {\n      formatter: (v) => axisFmt(v),\n    },\n  },\n  series,\n};\n"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 27,
+        "w": 12,
+        "h": 9
+      },
+      "id": 10
+    },
+    {
+      "type": "volkovlabs-echarts-panel",
+      "pluginVersion": "7.2.2",
+      "title": "RAGAS",
+      "description": "忠实度：回答能被检索证据支持的比例；答案相关性：回答是否切题；上下文精确率：有用的证据是否排在前面；上下文召回率：标准答案需要的信息有多少被检索到。",
+      "datasource": {
+        "type": "mysql",
+        "uid": "elm-metrics"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "elm-metrics"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT CONCAT('#', seq, ' ', version) AS `版本`, MAX(CASE WHEN metric = 'faithfulness' THEN value END) AS `忠实度`, MAX(CASE WHEN metric = 'answer_relevancy' THEN value END) AS `答案相关性`, MAX(CASE WHEN metric = 'context_precision' THEN value END) AS `上下文精确率`, MAX(CASE WHEN metric = 'context_recall' THEN value END) AS `上下文召回率` FROM release_agent_eval_summary WHERE category = 'all' AND dataset_sha = '$dataset' GROUP BY seq, version ORDER BY seq",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "editorMode": "code",
+        "getOption": "const frame = context.panel.data.series[0];\nif (!frame || !frame.fields || frame.fields.length < 2) {\n  return {\n    title: {\n      text: '暂无数据',\n      left: 'center',\n      top: 'center',\n      textStyle: { color: '#888', fontSize: 14 },\n    },\n  };\n}\nconst xField = frame.fields.find((f) => f.name === '版本') || frame.fields[0];\nconst xData = Array.from(xField.values || []);\nconst unit = \"percentunit\";\nconst fmt = (v) => {\n  if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = n * 100;\n    return (Math.abs(pct) < 1 && pct !== 0 ? pct.toFixed(2) : pct.toFixed(1)) + '%';\n  }\n  if (unit === 'reqps') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' req/s';\n  if (unit === 'ms') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' ms';\n  return String(n);\n};\nconst axisFmt = (v) => {\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = Number((n * 100).toFixed(2));\n    return pct + '%';\n  }\n  if (unit === 'reqps') return n + ' req/s';\n  if (unit === 'ms') return n + ' ms';\n  return n;\n};\nconst series = frame.fields\n  .filter((f) => f !== xField)\n  .map((f) => ({\n    name: f.name,\n    type: 'line',\n    smooth: false,\n    symbol: 'circle',\n    symbolSize: 8,\n    lineStyle: { width: 2.5 },\n    label: {\n      show: true,\n      position: 'top',\n      formatter: (p) => fmt(p.value),\n      fontSize: 11,\n    },\n    data: Array.from(f.values || []),\n  }));\nreturn {\n  tooltip: {\n    trigger: 'axis',\n    valueFormatter: (v) => fmt(v),\n  },\n  legend: {\n    bottom: 0,\n    type: 'scroll',\n  },\n  grid: {\n    top: 28,\n    left: 16,\n    right: 28,\n    bottom: 40,\n    containLabel: true,\n  },\n  xAxis: {\n    type: 'category',\n    boundaryGap: true,\n    data: xData,\n    axisLabel: {\n      interval: 0,\n    },\n  },\n  yAxis: {\n    type: 'value',\n    min: 0,\n    axisLabel: {\n      formatter: (v) => axisFmt(v),\n    },\n  },\n  series,\n};\n"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 12,
+        "h": 9
+      },
+      "id": 11
+    },
+    {
+      "type": "volkovlabs-echarts-panel",
+      "pluginVersion": "7.2.2",
+      "title": "导购回答延迟",
+      "description": "评测时从发出问题到拿到完整回答的耗时，包含多轮工具调用和大模型推理。",
+      "datasource": {
+        "type": "mysql",
+        "uid": "elm-metrics"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "elm-metrics"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT CONCAT('#', seq, ' ', version) AS `版本`, MAX(CASE WHEN metric = 'latency_p50_ms' THEN value END) AS `P50`, MAX(CASE WHEN metric = 'latency_p95_ms' THEN value END) AS `P95` FROM release_agent_eval_summary WHERE category = 'all' AND dataset_sha = '$dataset' GROUP BY seq, version ORDER BY seq",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "renderer": "canvas",
+        "editorMode": "code",
+        "getOption": "const frame = context.panel.data.series[0];\nif (!frame || !frame.fields || frame.fields.length < 2) {\n  return {\n    title: {\n      text: '暂无数据',\n      left: 'center',\n      top: 'center',\n      textStyle: { color: '#888', fontSize: 14 },\n    },\n  };\n}\nconst xField = frame.fields.find((f) => f.name === '版本') || frame.fields[0];\nconst xData = Array.from(xField.values || []);\nconst unit = \"ms\";\nconst fmt = (v) => {\n  if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = n * 100;\n    return (Math.abs(pct) < 1 && pct !== 0 ? pct.toFixed(2) : pct.toFixed(1)) + '%';\n  }\n  if (unit === 'reqps') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' req/s';\n  if (unit === 'ms') return (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + ' ms';\n  return String(n);\n};\nconst axisFmt = (v) => {\n  const n = Number(v);\n  if (unit === 'percentunit') {\n    const pct = Number((n * 100).toFixed(2));\n    return pct + '%';\n  }\n  if (unit === 'reqps') return n + ' req/s';\n  if (unit === 'ms') return n + ' ms';\n  return n;\n};\nconst series = frame.fields\n  .filter((f) => f !== xField)\n  .map((f) => ({\n    name: f.name,\n    type: 'line',\n    smooth: false,\n    symbol: 'circle',\n    symbolSize: 8,\n    lineStyle: { width: 2.5 },\n    label: {\n      show: true,\n      position: 'top',\n      formatter: (p) => fmt(p.value),\n      fontSize: 11,\n    },\n    data: Array.from(f.values || []),\n  }));\nreturn {\n  tooltip: {\n    trigger: 'axis',\n    valueFormatter: (v) => fmt(v),\n  },\n  legend: {\n    bottom: 0,\n    type: 'scroll',\n  },\n  grid: {\n    top: 28,\n    left: 16,\n    right: 28,\n    bottom: 40,\n    containLabel: true,\n  },\n  xAxis: {\n    type: 'category',\n    boundaryGap: true,\n    data: xData,\n    axisLabel: {\n      interval: 0,\n    },\n  },\n  yAxis: {\n    type: 'value',\n    min: 0,\n    axisLabel: {\n      formatter: (v) => axisFmt(v),\n    },\n  },\n  series,\n};\n"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 36,
+        "w": 12,
+        "h": 9
+      },
+      "id": 12
+    },
+    {
+      "type": "barchart",
+      "title": "最新版本各类题目表现",
+      "description": "引入知识库检索后，平台规则类题目的正答率应明显上升。",
+      "datasource": {
+        "type": "mysql",
+        "uid": "elm-metrics"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "mysql",
+            "uid": "elm-metrics"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT CASE category WHEN 'menu_fuzzy' THEN '模糊找菜' WHEN 'menu_constraint' THEN '带条件找菜' WHEN 'rule' THEN '平台规则' WHEN 'unanswerable' THEN '应如实说明' END AS `题目类别`, MAX(CASE WHEN metric = 'accuracy' THEN value END) AS `正答率`, MAX(CASE WHEN metric = 'hallucination_rate' THEN value END) AS `幻觉率`, MAX(CASE WHEN metric = 'faithfulness' THEN value END) AS `忠实度` FROM release_agent_eval_summary WHERE category <> 'all' AND dataset_sha = '$dataset' AND seq = ( SELECT MAX(seq) FROM release_agent_eval_summary WHERE dataset_sha = '$dataset' ) GROUP BY category ORDER BY category",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "xField": "题目类别",
+        "orientation": "auto",
+        "groupWidth": 0.7,
+        "barWidth": 0.9,
+        "showValue": "auto",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 45,
+        "w": 24,
+        "h": 8
+      },
+      "id": 13
+    }
+  ]
+}

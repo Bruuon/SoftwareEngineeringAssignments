@@ -1,0 +1,27 @@
+# 两个数据源：
+#   Prometheus  压测期间的服务端运行指标（按时间）
+#   ElmMetrics  每个版本的压测和评测结果（按版本），只读账号
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      timeInterval: 5s
+
+  - name: ElmMetrics
+    uid: elm-metrics
+    type: mysql
+    access: proxy
+    url: mysql:3306
+    user: elm_grafana
+    jsonData:
+      database: elm_metrics
+      maxOpenConns: 5
+      timezone: "+08:00"
+    secureJsonData:
+      password: $GRAFANA_DB_PASSWORD

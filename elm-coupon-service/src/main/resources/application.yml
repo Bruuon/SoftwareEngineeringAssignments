@@ -1,5 +1,9 @@
 server:
   port: ${SERVER_PORT:8083}
+  tomcat:
+    # 让 Tomcat 线程池指标（忙碌线程数、最大线程数）进入 /actuator/prometheus。
+    mbeanregistry:
+      enabled: true
 
 spring:
   application:
@@ -29,3 +33,20 @@ elm:
   coupon:
     new-user-pack:
       template-ids: ${NEW_USER_COUPON_TEMPLATE_IDS:900002}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # 只开放健康检查和指标；/actuator 不经过网关和 nginx 对外，只在容器网络内被 Prometheus 抓取。
+        include: health,prometheus
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      minimum-expected-value:
+        http.server.requests: 1ms
+      maximum-expected-value:
+        http.server.requests: 60s

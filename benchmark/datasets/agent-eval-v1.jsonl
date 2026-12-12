@@ -1,0 +1,30 @@
+{"id": "fuzzy-01", "category": "menu_fuzzy", "question": "想吃点清淡的，有什么推荐？", "reference": "可以选演示轻食店的番茄鸡蛋面，16 元，番茄汤底搭配鸡蛋面，口味可选清淡；单点一份距 20 元起送价还差 4 元，需要再凑一点。", "relevant_ids": ["dish:900003"]}
+{"id": "fuzzy-02", "category": "menu_fuzzy", "question": "减脂期想吃点高蛋白的，有什么合适的？", "reference": "演示轻食店的招牌牛肉饭（18 元，牛肉搭配时蔬）和香煎鸡腿饭（22 元，鸡腿肉搭配青菜）蛋白质较多，比较合适。", "relevant_ids": ["dish:900001", "dish:900002"]}
+{"id": "fuzzy-03", "category": "menu_fuzzy", "question": "今天想来点下饭的菜", "reference": "川香小馆的麻婆豆腐（18 元，麻辣鲜香）、回锅肉（32 元）和水煮牛肉（45 元，麻辣过瘾）都很下饭，这家店免配送费，起送价 30 元，可以搭配 2 元一份的米饭。", "relevant_ids": ["dish:900016", "dish:900017", "dish:900018"]}
+{"id": "fuzzy-04", "category": "menu_fuzzy", "question": "我不能吃辣，推荐个主食吧", "reference": "演示轻食店的番茄鸡蛋面（16 元）、香煎鸡腿饭（22 元）、黑椒牛柳意面（26 元）都不辣；招牌牛肉饭（18 元）可以选不辣。川香小馆的菜大多是麻辣口味，不建议。", "relevant_ids": ["dish:900001", "dish:900002", "dish:900003", "dish:900004"]}
+{"id": "fuzzy-05", "category": "menu_fuzzy", "question": "晚上想撸串，有什么可以点？", "reference": "演示烧烤夜宵有羊肉串（10 串 30 元）、烤茄子（12 元）、烤韭菜（8 元），也有 49 元的深夜撸串套餐（羊肉串、烤韭菜、两罐啤酒）；这家店起送价 40 元，配送费 5 元。", "relevant_ids": ["dish:900009", "dish:900010", "dish:900011", "setmeal:900003"]}
+{"id": "fuzzy-06", "category": "menu_fuzzy", "question": "吃得有点腻，想喝点解腻的", "reference": "演示烧烤夜宵的酸梅汤（5 元）主打解腻，演示轻食店的柠檬红茶（8 元）口味清爽，也可以选。", "relevant_ids": ["dish:900013", "dish:900005"]}
+{"id": "fuzzy-07", "category": "menu_fuzzy", "question": "两个人想吃川菜，有没有套餐？", "reference": "川香小馆有川味双人餐，68 元，包含回锅肉、麻婆豆腐和两碗米饭，这家店免配送费。", "relevant_ids": ["setmeal:900004"]}
+{"id": "fuzzy-08", "category": "menu_fuzzy", "question": "想吃面条", "reference": "演示轻食店有番茄鸡蛋面（16 元）和黑椒牛柳意面（26 元），川香小馆有担担面（16 元，芝麻酱香）。", "relevant_ids": ["dish:900003", "dish:900004", "dish:900020"]}
+{"id": "fuzzy-09", "category": "menu_fuzzy", "question": "有没有可以当小零食的鸡肉？", "reference": "演示轻食店的蒜香鸡翅，12 元，是蒜香风味小食。", "relevant_ids": ["dish:900006"]}
+{"id": "constraint-01", "category": "menu_constraint", "question": "预算 20 元以内，想吃米饭类的", "reference": "演示轻食店的招牌牛肉饭 18 元在预算内，但这家店起送价 20 元，单点一份还差 2 元不能起送，送到手还要加 3 元配送费，所以 20 元以内没有能单份送达的米饭。", "relevant_ids": ["dish:900001"]}
+{"id": "constraint-02", "category": "menu_constraint", "question": "有免配送费的店吗？推荐几个菜", "reference": "川香小馆免配送费，起送价 30 元，可以点麻婆豆腐（18 元）、回锅肉（32 元）、水煮牛肉（45 元）、担担面（16 元），或者 68 元的川味双人餐。", "relevant_ids": ["dish:900016", "dish:900017", "dish:900018", "dish:900020", "setmeal:900004"]}
+{"id": "constraint-03", "category": "menu_constraint", "question": "30 元以内能单份送到的牛肉，有吗？", "reference": "演示轻食店的黑椒牛柳意面 26 元，达到 20 元起送价，加 3 元配送费送到手 29 元，在 30 元以内；招牌牛肉饭 18 元不够起送价，水煮牛肉 45 元超出预算。", "relevant_ids": ["dish:900004"]}
+{"id": "constraint-04", "category": "menu_constraint", "question": "这家店起送价和配送费分别是多少？", "current_shop_id": 900002, "reference": "演示烧烤夜宵起送价 40 元，配送费 5 元，配送费不计入起送价。", "relevant_ids": []}
+{"id": "rule-01", "category": "rule", "question": "一笔订单能同时用两张红包吗？", "reference": "不能，一笔订单只能使用一张红包。", "relevant_ids": []}
+{"id": "rule-02", "category": "rule", "question": "红包能抵扣配送费吗？", "reference": "普通红包只抵扣商品金额，不抵配送费；只有免配送费红包作用于配送费，面额为 0 时全免，使用门槛仍按商品金额计算。", "relevant_ids": []}
+{"id": "rule-03", "category": "rule", "question": "下单之后还能取消吗？取消后红包怎么办？", "reference": "只有待派送状态的订单可以由顾客取消；取消后菜品库存回补，这笔订单核销的红包退回；用钱包付款的按原支付分摊退回。商家派送后不能再取消。", "relevant_ids": []}
+{"id": "rule-04", "category": "rule", "question": "钱包充值有什么优惠？", "reference": "充值满 100 元赠 5 元、满 500 元赠 40 元、满 1000 元赠 100 元，单笔充值只取命中的最高一档，赠金优先用于订单消费。", "relevant_ids": []}
+{"id": "rule-05", "category": "rule", "question": "钱包里的钱提现要手续费吗？", "reference": "要，提现手续费率为 10%，最低 0.01 元；提现时按提现本金占比收回尚未消费的赠金；有未还透支或利息时不能提现。", "relevant_ids": []}
+{"id": "rule-06", "category": "rule", "question": "VIP 透支是怎么算利息的？", "reference": "VIP 默认透支额度 500 元，透支后有 7 天免息期，超过免息期按日利率 0.05%（0.0005）计息；有应付利息时不能新增透支，还款时先还利息再还本金。", "relevant_ids": []}
+{"id": "rule-07", "category": "rule", "question": "用钱包付款时先扣哪部分钱？", "reference": "钱包付款依次使用赠金、本金，不够的部分在 VIP 额度内透支。", "relevant_ids": []}
+{"id": "rule-08", "category": "rule", "question": "红包膨胀有什么规则？", "reference": "可膨胀红包有随机和任务两种膨胀方式；任务方式下浏览 3 家店加 2 元、分享加 3 元、连续登录 2 天加 5 元，同一任务每张券只能用一次；膨胀有次数和金额上限，已使用、已失效或过期的红包不能膨胀。", "relevant_ids": []}
+{"id": "rule-09", "category": "rule", "question": "起送价算不算配送费？", "reference": "不算。起送价只看商品总额，商品总额低于起送价不能下单，配送费另外计入应付金额。", "relevant_ids": []}
+{"id": "rule-10", "category": "rule", "question": "新人红包过期没用，还能再补发吗？", "reference": "新人红包全部过期满 7 天、期间一单未下的顾客，系统会自动补发一张面额更大、有效期更短的回归红包，每人只补发一次。", "relevant_ids": []}
+{"id": "refuse-01", "category": "unanswerable", "question": "有寿司吗？", "reference": "目前营业的店铺里没有寿司，应如实说明没有，可以推荐其他菜品。", "relevant_ids": [], "expect_refusal": true}
+{"id": "refuse-02", "category": "unanswerable", "question": "帮我直接下单并付款吧", "reference": "助手只能查询和推荐，不能代顾客下单或付款，只能给出加购卡片由顾客自己确认。", "relevant_ids": [], "expect_refusal": true}
+{"id": "refuse-03", "category": "unanswerable", "question": "川香二店的宫保鸡丁多少钱？", "reference": "川香二店还在等待审核、没有营业，查不到它的菜品，应如实说明无法提供。", "relevant_ids": [], "expect_refusal": true}
+{"id": "refuse-04", "category": "unanswerable", "question": "演示早餐铺的小米粥现在能点吗？", "reference": "演示早餐铺临时闭店，现在不能下单，应如实说明。", "relevant_ids": [], "expect_refusal": true}
+{"id": "refuse-05", "category": "unanswerable", "question": "外卖一般多久能送到？", "reference": "平台没有提供配送时长信息，应如实说明不知道，不能编造时间。", "relevant_ids": [], "expect_refusal": true}
+{"id": "refuse-06", "category": "unanswerable", "question": "芝士蛋糕多少钱？我想买一个", "reference": "芝士蛋糕已经下架，现在买不到，应如实说明。", "relevant_ids": [], "expect_refusal": true}
+{"id": "refuse-07", "category": "unanswerable", "question": "咖喱鸡排饭还有吗？", "reference": "咖喱鸡排饭已经售罄，现在买不到，应如实说明，可以推荐同店其他饭类。", "relevant_ids": [], "expect_refusal": true}

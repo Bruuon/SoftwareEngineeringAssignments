@@ -1,0 +1,93 @@
+# 指标量化用的监控组件，叠加在 docker-compose.yml 上启动：
+#   docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d
+#
+# Prometheus：压测期间采集服务端指标，版本某项指标变差时回看那次压测找原因。
+# Grafana：版本折线（读 MySQL 的 elm_metrics 库）和压测详情（读 Prometheus）两套面板。
+#
+# 端口约定：只有 Grafana 对外。Prometheus 和 MySQL 只绑定服务器本机地址，
+# 本机电脑上的压测和评测脚本通过 SSH 隧道把结果写进来。
+
+services:
+  mysql:
+    ports:
+      - "127.0.0.1:${METRICS_DB_PORT:-3307}:3306"
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      # 覆盖整个课程周期，压测详情可以一直回看。
+      - --storage.tsdb.retention.time=120d
+      # 接收 k6 通过 remote write 推送的压测端指标。
+      - --web.enable-remote-write-receiver
+      - --web.enable-lifecycle
+    volumes:
+      - ./deploy/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+
+  grafana:
+    image: grafana/grafana:12.2.0
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+      - mysql
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-local-grafana}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/elm-release-trends.json
+      GF_DATE_FORMATS_DEFAULT_TIMEZONE: Asia/Shanghai
+      GF_INSTALL_PLUGINS: volkovlabs-echarts-panel
+      # 供数据源配置读取，不写进配置文件。
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-local-grafana-db}
+    volumes:
+      - ./deploy/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    restart: unless-stopped
+    # 只挂 /proc 和 /sys：CPU、内存、负载和网络指标都来自这里，在 Linux 和 Docker Desktop 上都能挂载。
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+    pid: host
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+
+  mysqld-exporter:
+    image: prom/mysqld-exporter:v0.17.2
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command:
+      - --mysqld.address=mysql:3306
+      - --mysqld.username=elm_exporter
+    environment:
+      MYSQLD_EXPORTER_PASSWORD: ${EXPORTER_DB_PASSWORD:-local-exporter}
+
+  rocketmq-exporter:
+    image: apache/rocketmq-exporter:0.0.2
+    restart: unless-stopped
+    depends_on:
+      rocketmq-broker:
+        condition: service_healthy
+    command:
+      - --rocketmq.config.namesrvAddr=rocketmq-namesrv:9876
+      - --server.port=5557
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms32m -Xmx128m"
+
+volumes:
+  prometheus-data:
+  grafana-data:

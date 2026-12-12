@@ -3,9 +3,11 @@ package elm.agent;
 import static elm.agent.AgentJson.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 
 import elm.common.exception.BusinessException;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,14 +26,25 @@ public class AgentServiceImpl {
     private final AgentToolRegistry registry;
     private final ConversationStore store;
     private final int maxSteps;
+    private final AgentMetrics metrics;
 
     public AgentServiceImpl(
             LlmChatPort model, List<AgentTool> tools, ConversationStore store, int maxSteps) {
+        this(model, tools, store, maxSteps, AgentMetrics.standalone());
+    }
+
+    public AgentServiceImpl(
+            LlmChatPort model,
+            List<AgentTool> tools,
+            ConversationStore store,
+            int maxSteps,
+            AgentMetrics metrics) {
         this.model = model;
         this.tools = List.copyOf(tools);
         this.store = store;
         this.registry = new AgentToolRegistry(tools);
         this.maxSteps = maxSteps;
+        this.metrics = metrics;
     }
 
     public JsonNode status() {
@@ -45,6 +58,30 @@ public class AgentServiceImpl {
     }
 
     public JsonNode reply(long user, String session, String text, Long currentShopId) {
+        return reply(user, session, text, currentShopId, false);
+    }
+
+    /**
+     * 回答顾客的问题。
+     *
+     * @param includeContexts 为 true 时在响应中附带本次工具检索到的证据，供离线评测计算命中率和忠实度
+     */
+    public JsonNode reply(
+            long user, String session, String text, Long currentShopId, boolean includeContexts) {
+        long started = System.nanoTime();
+        try {
+            JsonNode response = converse(user, session, text, currentShopId, includeContexts);
+            metrics.recordReply("answered", elapsedSince(started));
+            metrics.recordToolSteps(response.path("toolTraces").size());
+            return response;
+        } catch (RuntimeException failure) {
+            metrics.recordReply("failed", elapsedSince(started));
+            throw failure;
+        }
+    }
+
+    private JsonNode converse(
+            long user, String session, String text, Long currentShopId, boolean includeContexts) {
         if (!model.configured()) {
             throw new BusinessException(DashScopeOpenAiClient.MISSING_KEY);
         }
@@ -61,6 +98,7 @@ public class AgentServiceImpl {
             var response = object().put("sessionId", session);
             var cards = response.putArray("cards");
             var traces = response.putArray("toolTraces");
+            var evidence = array();
             for (int step = 0; step <= maxSteps; step++) {
                 var assistant = model.complete(List.copyOf(messages), tools);
                 if (assistant.path("tool_calls").isEmpty()) {
@@ -71,6 +109,10 @@ public class AgentServiceImpl {
                     response.put("reply", answer);
                     var saved = response.deepCopy().put("role", "assistant").put("content", answer);
                     store.appendTurn(user, session, question, saved);
+                    // 证据只随本次响应返回，不写入会话历史。
+                    if (includeContexts) {
+                        response.set("contexts", evidence);
+                    }
                     return response;
                 }
                 if (step == maxSteps || assistant.path("tool_calls").size() > 12) {
@@ -84,9 +126,10 @@ public class AgentServiceImpl {
                     if (!arguments.isObject()) {
                         throw new BusinessException("助手的工具参数必须是对象，请重新提问");
                     }
-                    var result = tool.execute(arguments);
+                    var result = execute(tool, arguments);
                     result.cards().forEach(cards::add);
                     traces.add(result.trace());
+                    collectEvidence(evidence, tool, result);
                     messages.add(
                             object().put("role", "tool")
                                     .put("tool_call_id", call.path("id").asText())
@@ -95,5 +138,44 @@ public class AgentServiceImpl {
             }
             throw new BusinessException("已达到本次工具查询上限，请缩小范围后重试");
         }
+    }
+
+    private ToolExecutionResult execute(AgentTool tool, JsonNode arguments) {
+        long started = System.nanoTime();
+        try {
+            ToolExecutionResult result = tool.execute(arguments);
+            metrics.recordToolCall(tool.name(), AgentMetrics.SUCCESS, elapsedSince(started));
+            if (tool.retrieval()) {
+                metrics.recordRetrieval(tool.name(), result.contexts().size());
+            }
+            return result;
+        } catch (RuntimeException failure) {
+            metrics.recordToolCall(tool.name(), AgentMetrics.ERROR, elapsedSince(started));
+            throw failure;
+        }
+    }
+
+    /** 检索类工具按条记录证据；其余工具把整份结果当作一条证据。 */
+    private static void collectEvidence(
+            ArrayNode evidence, AgentTool tool, ToolExecutionResult result) {
+        if (!result.contexts().isEmpty()) {
+            for (RetrievedContext context : result.contexts()) {
+                evidence.addObject()
+                        .put("tool", tool.name())
+                        .put("id", context.id())
+                        .put("text", context.text());
+            }
+            return;
+        }
+        if (!tool.retrieval()) {
+            evidence.addObject()
+                    .put("tool", tool.name())
+                    .put("id", "tool:" + tool.name())
+                    .put("text", result.data().toString());
+        }
+    }
+
+    private static Duration elapsedSince(long startedNanos) {
+        return Duration.ofNanos(System.nanoTime() - startedNanos);
     }
 }
