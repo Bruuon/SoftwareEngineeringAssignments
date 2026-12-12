@@ -14,6 +14,10 @@ class PlatformRulesToolTest {
 
     @ParameterizedTest
     @CsvSource({
+        "category_coupon, 只计算指定品类的商品小计",
+        "category_coupon, 不超过该品类的商品小计",
+        "discount_coupon, 优惠金额向下取整到分",
+        "discount_coupon, 不超过封顶金额和商品小计",
         "minimum_order, 配送费不计入起送金额",
         "coupon_minimum_order, 优惠前的商品小计",
         "payable_amount, 商品小计加配送费",
@@ -55,7 +59,8 @@ class PlatformRulesToolTest {
         schema.at("/properties/topic/enum").forEach(topic -> topics.add(topic.asText()));
         assertEquals(
                 Set.of("minimum_order", "coupon_minimum_order", "payable_amount",
-                        "coupon_stacking", "free_delivery", "coupon_and_points"),
+                        "coupon_stacking", "free_delivery", "coupon_and_points",
+                        "category_coupon", "discount_coupon"),
                 topics);
         assertEquals("topic", schema.at("/required/0").asText());
     }
