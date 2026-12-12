@@ -1,10 +1,14 @@
 package elm.point.mapper;
 
+import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Mapper
 public interface PointRuleMapper {
@@ -30,4 +34,38 @@ public interface PointRuleMapper {
             LIMIT 1
             """)
     PointDeductionRuleRow findOrderDeductionRule(@Param("day") LocalDate day);
+
+    @Select("""
+            SELECT id, rule_type, channel, name, earn_type, ratio, fixed_points, valid_days,
+                   min_order_amount, points_per_yuan, max_deduct_ratio, effective_from, effective_to, enabled
+            FROM point_rules ORDER BY id DESC
+            """)
+    List<PointRuleRow> listRules();
+
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    @Insert("""
+            INSERT INTO point_rules (
+                rule_type, channel, name, earn_type, ratio, fixed_points, valid_days, min_order_amount,
+                points_per_yuan, max_deduct_ratio, effective_from, effective_to, enabled)
+            VALUES (
+                #{ruleType}, #{channel}, #{name}, #{earnType}, #{ratio}, #{fixedPoints}, #{validDays},
+                #{minOrderAmount}, #{pointsPerYuan}, #{maxDeductRatio}, #{effectiveFrom}, #{effectiveTo}, #{enabled})
+            """)
+    void insertRule(PointRuleRow rule);
+
+    @Select("SELECT id FROM point_rules WHERE id = #{id} FOR UPDATE")
+    Long lockRuleId(@Param("id") long id);
+
+    @Update("""
+            UPDATE point_rules SET rule_type = #{ruleType}, channel = #{channel}, name = #{name},
+                earn_type = #{earnType}, ratio = #{ratio}, fixed_points = #{fixedPoints},
+                valid_days = #{validDays}, min_order_amount = #{minOrderAmount}, points_per_yuan = #{pointsPerYuan},
+                max_deduct_ratio = #{maxDeductRatio}, effective_from = #{effectiveFrom},
+                effective_to = #{effectiveTo}, enabled = #{enabled}
+            WHERE id = #{id}
+            """)
+    void updateRule(PointRuleRow rule);
+
+    @Update("UPDATE point_rules SET enabled = #{enabled} WHERE id = #{id}")
+    void updateRuleEnabled(@Param("id") long id, @Param("enabled") boolean enabled);
 }
