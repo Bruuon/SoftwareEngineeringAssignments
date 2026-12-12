@@ -1,5 +1,7 @@
 package elm.point.domain;
 
+import elm.common.exception.BusinessException;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -43,15 +45,20 @@ public final class PointLedger {
         return lot;
     }
 
-    /** 按 expiresAt 升序扣减，并记录每批次的分摊。 */
+    /** 按有效批次的到期时间升序扣减，并记录每批次的分摊。 */
     public PointSpend spend(String bizNo, int points, LocalDateTime now) {
-        List<PointAllocation> allocations = new ArrayList<>();
-        int left = points;
         List<PointLot> ordered =
                 lots.stream()
-                        .filter(lot -> lot.remaining() > 0)
+                        .filter(lot -> lot.remaining() > 0 && lot.expiresAt().isAfter(now))
                         .sorted(Comparator.comparing(PointLot::expiresAt))
                         .toList();
+        int available = ordered.stream().mapToInt(PointLot::remaining).sum();
+        if (available < points) {
+            throw new BusinessException("可用积分不足");
+        }
+
+        List<PointAllocation> allocations = new ArrayList<>();
+        int left = points;
         for (PointLot lot : ordered) {
             if (left == 0) {
                 break;

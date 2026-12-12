@@ -1,7 +1,10 @@
 package elm.point.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
+import elm.common.exception.BusinessException;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
@@ -49,6 +52,38 @@ class PointLedgerTest {
         assertThat(near.remaining()).isZero();
         assertThat(far.remaining()).isEqualTo(50);
         assertThat(ledger.balance()).isEqualTo(50);
+    }
+
+    @Test
+    void spendSkipsExpiredLotsIncludingThoseExpiringNow() {
+        PointLot expired = new PointLot(1L, "ORDER", "ORD-OLD", 40, 40, NOW.minusSeconds(1));
+        PointLot due = new PointLot(2L, "ORDER", "ORD-DUE", 40, 40, NOW);
+        PointLot valid = new PointLot(3L, "ORDER", "ORD-NEW", 100, 100, NEAR_EXPIRY);
+        PointLedger ledger = new PointLedger(900001L, 180, List.of(expired, due, valid));
+
+        PointSpend spend = ledger.spend("ORDER:2001", 60, NOW);
+
+        assertThat(spend.allocations()).containsExactly(new PointAllocation(3L, 60, NEAR_EXPIRY));
+        assertThat(expired.remaining()).isEqualTo(40);
+        assertThat(due.remaining()).isEqualTo(40);
+        assertThat(valid.remaining()).isEqualTo(40);
+        assertThat(ledger.balance()).isEqualTo(120);
+    }
+
+    @Test
+    void spendRejectsInsufficientUsablePointsWithoutChangingLedger() {
+        PointLot expired = new PointLot(1L, "ORDER", "ORD-OLD", 80, 80, NOW.minusSeconds(1));
+        PointLot valid = new PointLot(2L, "ORDER", "ORD-NEW", 20, 20, NEAR_EXPIRY);
+        PointLedger ledger = new PointLedger(900001L, 100, List.of(expired, valid));
+
+        Throwable thrown = catchThrowable(() -> ledger.spend("ORDER:2001", 50, NOW));
+
+        assertSoftly(softly -> {
+            softly.assertThat(thrown).isInstanceOf(BusinessException.class);
+            softly.assertThat(ledger.balance()).isEqualTo(100);
+            softly.assertThat(expired.remaining()).isEqualTo(80);
+            softly.assertThat(valid.remaining()).isEqualTo(20);
+        });
     }
 
     @Test
