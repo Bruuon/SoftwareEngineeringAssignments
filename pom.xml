@@ -26,6 +26,7 @@
         <module>elm-trade-service</module>
         <module>elm-agent-service</module>
         <module>elm-wallet-service</module>
+        <module>elm-alert-service</module>
         <module>elm-gateway</module>
     </modules>
 
