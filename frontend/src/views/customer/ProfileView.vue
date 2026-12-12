@@ -46,6 +46,10 @@
         <CouponView />
       </div>
 
+      <div v-else-if="activeTab === 'points'" class="embedded-module">
+        <PointView />
+      </div>
+
       <div v-else-if="activeTab === 'address'" class="embedded-module embedded-address">
         <AddressView />
       </div>
@@ -155,7 +159,8 @@
 </template>
 
 <script setup>
-import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { getCurrentUser, updateCurrentUser } from '../../api/user'
 import MomentsLeafTabs from '../../components/moments/MomentsLeafTabs.vue'
@@ -164,22 +169,25 @@ import ChangePasswordDialog from '../../components/ui/ChangePasswordDialog.vue'
 import WalletPanel from '../../components/WalletPanel.vue'
 import AddressView from './AddressView.vue'
 import CouponView from './CouponView.vue'
+import PointView from './PointView.vue'
 import './customer.css'
 
-const instance = getCurrentInstance()
+const route = useRoute()
+const router = useRouter()
 const fallbackAccount =
   JSON.parse(sessionStorage.getItem('loginUser') || 'null')?.account || ''
 
 const tabOptions = [
   { value: 'wallet', label: '我的钱包' },
   { value: 'coupons', label: '我的红包' },
+  { value: 'points', label: '我的积分' },
   { value: 'address', label: '收货地址' },
   { value: 'account', label: '个人资料' },
 ]
 const validTabs = new Set(tabOptions.map((item) => item.value))
 
 function resolveInitialTab() {
-  const queryTab = instance?.proxy?.$route?.query?.tab
+  const queryTab = route.query.tab
   return validTabs.has(queryTab) ? queryTab : 'wallet'
 }
 
@@ -216,9 +224,8 @@ const genderLabel = computed(() => {
 })
 
 watch(activeTab, (tab) => {
-  const router = instance?.proxy?.$router
-  const currentQuery = instance?.proxy?.$route?.query || {}
-  if (router?.replace && currentQuery.tab !== tab) {
+  const currentQuery = route.query
+  if (currentQuery.tab !== tab) {
     router.replace({ path: '/customer/profile', query: { ...currentQuery, tab } }).catch(() => {})
   }
 })
@@ -276,7 +283,7 @@ async function handleSaveProfile() {
 function handleLogout() {
   sessionStorage.removeItem('loginUser')
   ElMessage.success('已退出登录')
-  instance?.proxy?.$router?.push?.('/login')
+  router.push('/login')
 }
 
 onMounted(loadProfile)

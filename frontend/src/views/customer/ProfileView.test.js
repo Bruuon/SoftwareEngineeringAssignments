@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ElMessage } from 'element-plus'
+import { routeLocationKey, routerKey } from 'vue-router'
 import router from '../../router'
 import CustomerLayout from '../../layouts/CustomerLayout.vue'
 import ProfileView from './ProfileView.vue'
@@ -36,8 +37,9 @@ function mountProfile(routeQuery = {}) {
           template: '<div v-if="modelValue" class="password-dialog-stub">修改密码弹窗</div>',
         },
       },
-      mocks: {
-        $route: { query: routeQuery },
+      provide: {
+        [routeLocationKey]: { query: routeQuery },
+        [routerKey]: { replace: vi.fn().mockResolvedValue() },
       },
     },
   })

@@ -121,6 +121,13 @@ public interface PointLedgerMapper {
     @Update("UPDATE point_accounts SET balance = #{balance} WHERE id = #{accountId}")
     void updateBalance(@Param("accountId") long accountId, @Param("balance") int balance);
 
+    @Select("""
+            SELECT COALESCE(SUM(l.remaining), 0)
+            FROM point_accounts a JOIN point_lots l ON l.account_id = a.id
+            WHERE a.user_id = #{userId} AND l.remaining > 0 AND l.expires_at > #{now}
+            """)
+    long availablePoints(@Param("userId") long userId, @Param("now") LocalDateTime now);
+
     @Select("SELECT COUNT(*) FROM point_transactions WHERE user_id = #{userId}")
     long countTransactions(@Param("userId") long userId);
 

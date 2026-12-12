@@ -9,6 +9,7 @@ import elm.point.domain.PointLedger;
 import elm.point.domain.PointLot;
 import elm.point.mapper.PointAccountRow;
 import elm.point.mapper.PointLedgerMapper;
+import elm.point.vo.PointBalanceVO;
 import elm.point.vo.PointTransactionVO;
 
 import lombok.RequiredArgsConstructor;
@@ -74,6 +75,12 @@ public class PointLedgerService {
             String bizNo, long userId, String type, String sourceType, int points, int balance, long discountCents) {
         mapper.insertTransaction(UUID.randomUUID().toString(), bizNo, userId, type,
                 sourceType, points, balance, discountCents, LocalDateTime.now(clock));
+    }
+
+    @Transactional(readOnly = true)
+    public PointBalanceVO balanceMine() {
+        long userId = UserContext.requireRole(UserRole.CUSTOMER, "仅顾客可以查询积分余额");
+        return new PointBalanceVO(mapper.availablePoints(userId, LocalDateTime.now(clock)));
     }
 
     @Transactional(readOnly = true)
