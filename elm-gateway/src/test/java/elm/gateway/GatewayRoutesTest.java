@@ -92,6 +92,15 @@ class GatewayRoutesTest {
     }
 
     @Test
+    void routesPointMallGoodsAndRedemptions() {
+        for (String path : new String[] {"/api/v1/points/mall/goods", "/api/v1/points/mall/redemptions"}) {
+            var route = match(path).orElse(null);
+            assertTrue(route != null, "Missing points mall route: " + path);
+            assertEquals("lb://elm-point-service", route.getUri().toString());
+        }
+    }
+
+    @Test
     void routesRefundApisToTrade() {
         assertRoute("trade", "/orders/4/refund", "/orders/4/refund/appeal",
                 "/merchant/orders/4/refund/review", "/admin/refunds", "/admin/refunds/4/review");

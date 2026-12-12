@@ -70,6 +70,17 @@ describe('我的积分', () => {
     expect(button(view, '下一页')).toBeUndefined()
   })
 
+  it('区分商城兑换与订单抵扣流水', async () => {
+    getPointTransactions.mockResolvedValue({
+      records: [{ ...spent, sourceType: 'MALL' }], page: 1, pageSize: 10, total: 1,
+    })
+    const view = mount(PointView)
+    await flushPromises()
+
+    expect(view.get('tbody').text()).toContain('商城兑换')
+    expect(view.get('tbody').text()).toContain('-15')
+  })
+
   it('shows a failed request and retries the same page', async () => {
     getPointTransactions
       .mockRejectedValueOnce(new Error('积分服务暂不可用'))

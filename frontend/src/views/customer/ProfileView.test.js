@@ -31,6 +31,7 @@ function mountProfile(routeQuery = {}) {
         WalletPanel: { template: '<div class="wallet-panel-stub">虚拟钱包面板</div>' },
         CouponView: { template: '<div class="coupon-view-stub">我的红包面板</div>' },
         PointView: { template: '<div class="point-view-stub">我的积分面板</div>' },
+        PointMallView: { template: '<div class="point-mall-stub">积分商城</div>' },
         AddressView: { template: '<div class="address-view-stub">收货地址面板</div>' },
         ChangePasswordDialog: {
           props: ['modelValue'],
@@ -124,6 +125,14 @@ describe('顾客顶栏收拢与个人中心集成', () => {
 
     const linked = mountProfile({ tab: 'points' })
     expect(linked.find('.point-view-stub').exists()).toBe(true)
+  })
+
+  it('在个人中心提供积分商城入口', async () => {
+    const wrapper = mountProfile()
+    const tab = wrapper.findAll('[role="tab"]').find((item) => item.text() === '积分商城')
+    expect(tab).toBeTruthy()
+    await tab.trigger('click')
+    expect(wrapper.find('.point-mall-stub').exists()).toBe(true)
   })
 
   it('个人资料分区支持修改昵称和性别，并可唤起修改密码弹窗', async () => {
