@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS virtual_wallets (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
     owner_id BIGINT NOT NULL,
     owner_type VARCHAR(20) NOT NULL,
+    ledger_version VARCHAR(36) NOT NULL DEFAULT '',
     principal_balance DECIMAL(12,2) NOT NULL DEFAULT 0,
     bonus_balance DECIMAL(12,2) NOT NULL DEFAULT 0,
     frozen_balance DECIMAL(12,2) NOT NULL DEFAULT 0,

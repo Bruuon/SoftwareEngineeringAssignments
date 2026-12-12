@@ -82,6 +82,7 @@ services:
       - ./deploy/mysql/init/09-order-completed-outbox.sql:/upgrade/09-order-completed-outbox.sql:ro
       - ./deploy/mysql/init/10-order-point-deduction.sql:/upgrade/10-order-point-deduction.sql:ro
       - ./deploy/mysql/init/11-point-mall.sql:/upgrade/11-point-mall.sql:ro
+      - ./deploy/mysql/init/12-wallet-ledger-version.sql:/upgrade/12-wallet-ledger-version.sql:ro
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
@@ -89,7 +90,8 @@ services:
         mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/03-order-refunds.sql
         mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/09-order-completed-outbox.sql
         mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/10-order-point-deduction.sql
-        exec mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/11-point-mall.sql
+        mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/11-point-mall.sql
+        exec mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/12-wallet-ledger-version.sql
 
   nacos:
     image: nacos/nacos-server:v2.2.0-slim
@@ -263,10 +265,17 @@ services:
     build:
       context: .
       args: { SERVICE: elm-wallet-service }
+    depends_on:
+      <<: *business-dependencies
+      trade-schema-upgrade:
+        condition: service_completed_successfully
     environment:
       <<: *backend-env
       DB_URL: jdbc:mysql://mysql:3306/elm_wallet?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_PASSWORD: ${WALLET_DB_PASSWORD:-local-wallet}
+      REDIS_HOST: redis
+      WALLET_REDIS_DATABASE: ${WALLET_REDIS_DATABASE:-2}
+      WALLET_TRANSACTION_CACHE_ENABLED: ${WALLET_TRANSACTION_CACHE_ENABLED:-true}
 
   elm-alert-service:
     <<: *backend

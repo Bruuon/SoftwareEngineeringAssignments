@@ -9,10 +9,24 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
+import org.apache.ibatis.annotations.Update;
+
 import java.util.List;
+import java.util.Set;
 
 @Mapper
 public interface WalletAccountMapper extends BaseMapper<WalletAccount> {
+
+    @Select("SELECT id, ledger_version FROM virtual_wallets WHERE owner_id = #{ownerId} AND owner_type = #{role}")
+    WalletAccount findLedgerVersion(@Param("ownerId") long ownerId, @Param("role") String role);
+
+    @Update("""
+            <script>
+            UPDATE virtual_wallets SET ledger_version = #{version} WHERE id IN
+            <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+            </script>
+            """)
+    void updateLedgerVersion(@Param("ids") Set<Long> ids, @Param("version") String version);
 
     @Select("SELECT id FROM virtual_wallets WHERE owner_id = #{ownerId} AND owner_type = #{role}")
     Long findOwnerId(@Param("ownerId") long ownerId, @Param("role") String role);

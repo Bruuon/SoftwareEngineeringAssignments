@@ -22,6 +22,9 @@ public class WalletAccount {
 
     private Long ownerId;
     private String ownerType;
+
+    @TableField(insertStrategy = FieldStrategy.NEVER, updateStrategy = FieldStrategy.NEVER)
+    private String ledgerVersion;
     private BigDecimal principalBalance;
     private BigDecimal bonusBalance;
     private BigDecimal frozenBalance;

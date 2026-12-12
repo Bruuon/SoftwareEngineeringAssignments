@@ -5,7 +5,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import elm.wallet.service.VirtualWalletServiceImpl;
+
+import java.math.BigDecimal;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,8 +30,10 @@ import org.springframework.test.web.servlet.ResultActions;
     "spring.cloud.service-registry.auto-registration.enabled=false",
     "seata.enabled=false",
     "spring.cloud.alibaba.seata.enabled=false",
-    "elm.wallet-transaction-cache.enabled=true"
+    "elm.wallet-transaction-cache.enabled=true",
+    "spring.redis.port=${ORDER_CACHE_TEST_REDIS_PORT}"
 })
+@EnabledIfEnvironmentVariable(named = "ORDER_CACHE_TEST_REDIS_PORT", matches = "[0-9]+")
 @AutoConfigureMockMvc
 @Sql("/wallet-cache-test-schema.sql")
 class WalletTransactionCacheIT {
@@ -35,6 +42,7 @@ class WalletTransactionCacheIT {
 
     @Autowired private MockMvc mvc;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private VirtualWalletServiceImpl wallets;
 
     @Test
     void repeatedReadReturnsCachedPage() throws Exception {
@@ -69,6 +77,28 @@ class WalletTransactionCacheIT {
 
         transactions(7, "CUSTOMER", "").andExpect(jsonPath("$.data.total").value(1));
         transactions(7, "CUSTOMER", "?txType=RECHARGE").andExpect(jsonPath("$.data.total").value(1));
+    }
+
+    @Test
+    void settlementAndRefundRefreshBothSidesOfThePayment() throws Exception {
+        recharge("buyer-funds");
+        wallets.payOrderEscrow("cache-payment", 7, 8, BigDecimal.ONE);
+        paymentStatuses("FROZEN");
+
+        wallets.settleOrderEscrow("cache-payment");
+        paymentStatuses("SUCCESS");
+
+        wallets.refundAfterSale("cache-payment");
+        paymentStatuses("REFUNDED");
+        transactions(7, "CUSTOMER", "?txType=ORDER_REFUND").andExpect(jsonPath("$.data.total").value(1));
+        transactions(8, "MERCHANT", "?txType=ORDER_REFUND").andExpect(jsonPath("$.data.total").value(1));
+    }
+
+    private void paymentStatuses(String expected) throws Exception {
+        transactions(7, "CUSTOMER", "?txType=ORDER_PAY_ESCROW")
+                .andExpect(jsonPath("$.data.records[0].status").value(expected));
+        transactions(8, "MERCHANT", "?txType=ORDER_PAY_ESCROW")
+                .andExpect(jsonPath("$.data.records[0].status").value(expected));
     }
 
     private void recharge(String requestNo) throws Exception {

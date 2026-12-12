@@ -23,7 +23,7 @@ class VirtualWalletServiceImplTest {
     private final WalletRuleServiceImpl rules = mock(WalletRuleServiceImpl.class);
     private final ThirdPartyPaymentPort bank = mock(ThirdPartyPaymentPort.class);
     private final VirtualWalletServiceImpl wallets =
-            new VirtualWalletServiceImpl(accounts, ledger, rules, bank, Clock.systemUTC());
+            new VirtualWalletServiceImpl(accounts, ledger, rules, bank, Clock.systemUTC(), mock(WalletTransactionCache.class));
 
     private final WalletAccount buyer = wallet(101L, 7L, "CUSTOMER", "100");
     private final WalletAccount seller = wallet(202L, 7L, "MERCHANT", "0");
@@ -149,7 +149,7 @@ class VirtualWalletServiceImplTest {
                 Clock.fixed(
                         java.time.Instant.parse("2026-11-11T12:00:00Z"), java.time.ZoneOffset.UTC);
         VirtualWalletServiceImpl service =
-                new VirtualWalletServiceImpl(accounts, ledger, rules, bank, fixed);
+                new VirtualWalletServiceImpl(accounts, ledger, rules, bank, fixed, mock(WalletTransactionCache.class));
         when(accounts.borrowers()).thenReturn(java.util.List.of(101L));
         when(accounts.lockId(101L)).thenReturn(buyer);
         when(accounts.lockOwner(7L, "CUSTOMER")).thenReturn(buyer);

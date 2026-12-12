@@ -21,7 +21,8 @@ class WalletQueryTest {
     private final WalletRuleServiceImpl rules = mock(WalletRuleServiceImpl.class);
     private final WalletAccountMapper accounts = mock(WalletAccountMapper.class);
     private final WalletTransactionMapper ledger = mock(WalletTransactionMapper.class);
-    private final WalletQuery queries = new WalletQuery(wallets, rules, accounts, ledger);
+    private final WalletQuery queries = new WalletQuery(wallets, rules, accounts, ledger,
+            new WalletTransactionCache(accounts, null, null, false));
 
     @Test
     void balanceIncludesOnlyAvailableFundsAndBlocksCreditWhenOverdue() {

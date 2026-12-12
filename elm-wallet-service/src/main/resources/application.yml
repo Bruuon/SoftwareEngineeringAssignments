@@ -12,6 +12,12 @@ spring:
     nacos:
       discovery:
         server-addr: ${NACOS_ADDR:localhost:8848}
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    database: ${WALLET_REDIS_DATABASE:2}
+    connect-timeout: 150ms
+    timeout: 150ms
   datasource:
     url: "${DB_URL:jdbc:mysql://localhost:3306/elm_wallet?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}"
     username: ${DB_USERNAME:elm_wallet}
@@ -25,6 +31,10 @@ seata:
       elm_tx_group: default
     grouplist:
       default: ${SEATA_ADDR:localhost:8091}
+
+elm:
+  wallet-transaction-cache:
+    enabled: ${WALLET_TRANSACTION_CACHE_ENABLED:false}
 
 management:
   endpoints:

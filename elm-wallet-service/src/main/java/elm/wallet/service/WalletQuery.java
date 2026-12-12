@@ -12,6 +12,8 @@ import elm.wallet.mapper.*;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,6 +28,7 @@ public class WalletQuery {
     private final WalletRuleServiceImpl rules;
     private final WalletAccountMapper accounts;
     private final WalletTransactionMapper ledger;
+    private final WalletTransactionCache transactionCache;
 
     public record Balance(
             Long id,
@@ -103,9 +106,15 @@ public class WalletQuery {
                 query.getPageSize());
     }
 
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
     public PageResult<Entry> transactions(long owner, String role, PageQuery query, String type) {
         query.normalize();
-        long id = wallets.account(owner, role).getId();
+        String filter = type == null || type.isBlank() ? "" : type;
+        return transactionCache.read(owner, role, query, filter,
+                () -> wallets.account(owner, role).getId(), id -> transactionPage(id, query, filter));
+    }
+
+    private PageResult<Entry> transactionPage(long id, PageQuery query, String type) {
         QueryWrapper<WalletTransaction> filter = new QueryWrapper<>();
         filter.and(group -> group.eq("from_wallet_id", id).or().eq("to_wallet_id", id))
                 .eq(type != null && !type.isBlank(), "tx_type", type)
