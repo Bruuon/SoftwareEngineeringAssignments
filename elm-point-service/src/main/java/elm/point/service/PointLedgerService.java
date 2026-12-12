@@ -47,7 +47,7 @@ public class PointLedgerService {
         PointLot lot = ledger.earn(sourceType, sourceNo, points, expiresAt);
         mapper.updateEarned(account.getId(), ledger.balance(), points);
         mapper.insertLot(account.getId(), lot);
-        recordTransaction(bizNo, userId, "EARN", sourceType, points, ledger.balance());
+        recordTransaction(bizNo, userId, "EARN", sourceType, points, ledger.balance(), 0);
     }
 
     @Transactional
@@ -67,13 +67,13 @@ public class PointLedgerService {
         ledger.expire(cutoff);
         mapper.clearRemaining(lotId);
         mapper.updateBalance(account.getId(), ledger.balance());
-        recordTransaction("LOT:" + lotId, userId, "EXPIRE", lot.sourceType(), expired, ledger.balance());
+        recordTransaction("LOT:" + lotId, userId, "EXPIRE", lot.sourceType(), expired, ledger.balance(), 0);
     }
 
-    private void recordTransaction(
-            String bizNo, long userId, String type, String sourceType, int points, int balance) {
+    void recordTransaction(
+            String bizNo, long userId, String type, String sourceType, int points, int balance, long discountCents) {
         mapper.insertTransaction(UUID.randomUUID().toString(), bizNo, userId, type,
-                sourceType, points, balance, LocalDateTime.now(clock));
+                sourceType, points, balance, discountCents, LocalDateTime.now(clock));
     }
 
     @Transactional(readOnly = true)

@@ -19,4 +19,15 @@ public interface PointRuleMapper {
             LIMIT 1
             """)
     OrderEarnRuleRow findOrderEarnRule(@Param("day") LocalDate day);
+
+    @Select("""
+            SELECT points_per_yuan, max_deduct_ratio, min_order_amount
+            FROM point_rules
+            WHERE rule_type = 'DEDUCT' AND channel = 'ORDER' AND enabled = TRUE
+              AND (effective_from IS NULL OR effective_from <= #{day})
+              AND (effective_to IS NULL OR effective_to >= #{day})
+            ORDER BY effective_from DESC, id DESC
+            LIMIT 1
+            """)
+    PointDeductionRuleRow findOrderDeductionRule(@Param("day") LocalDate day);
 }

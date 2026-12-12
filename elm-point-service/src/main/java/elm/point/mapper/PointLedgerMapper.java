@@ -7,6 +7,8 @@ import org.apache.ibatis.annotations.ConstructorArgs;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
@@ -41,8 +43,8 @@ public interface PointLedgerMapper {
 
     @Insert("""
             INSERT INTO point_transactions
-                (tx_no, biz_no, user_id, tx_type, source_type, points, balance_after, created_at)
-            VALUES (#{txNo}, #{bizNo}, #{userId}, #{type}, #{sourceType}, #{points}, #{balance}, #{now})
+                (tx_no, biz_no, user_id, tx_type, source_type, points, balance_after, discount_cents, created_at)
+            VALUES (#{txNo}, #{bizNo}, #{userId}, #{type}, #{sourceType}, #{points}, #{balance}, #{discountCents}, #{now})
             """)
     void insertTransaction(
             @Param("txNo") String txNo,
@@ -52,6 +54,7 @@ public interface PointLedgerMapper {
             @Param("sourceType") String sourceType,
             @Param("points") int points,
             @Param("balance") int balance,
+            @Param("discountCents") long discountCents,
             @Param("now") LocalDateTime now);
 
     @Select("SELECT user_id FROM point_transactions WHERE biz_no = #{bizNo} AND tx_type = 'EARN'")
@@ -71,6 +74,7 @@ public interface PointLedgerMapper {
             """)
     Long findLotOwner(@Param("lotId") long lotId);
 
+    @Results(id = "pointLot")
     @ConstructorArgs({
         @Arg(column = "id", javaType = Long.class),
         @Arg(column = "source_type", javaType = String.class),
@@ -86,6 +90,30 @@ public interface PointLedgerMapper {
             """)
     PointLot lockDueLot(@Param("lotId") long lotId, @Param("accountId") long accountId,
             @Param("cutoff") LocalDateTime cutoff);
+
+    @ResultMap("pointLot")
+    @Select("""
+            SELECT id, source_type, source_no, points, remaining, expires_at
+            FROM point_lots WHERE account_id = #{accountId} AND remaining > 0 AND expires_at > #{now}
+            ORDER BY expires_at, id FOR UPDATE
+            """)
+    List<PointLot> lockSpendableLots(@Param("accountId") long accountId, @Param("now") LocalDateTime now);
+
+    @ResultMap("pointLot")
+    @Select("""
+            SELECT id, source_type, source_no, points, remaining, expires_at
+            FROM point_lots WHERE id = #{lotId} AND account_id = #{accountId} FOR UPDATE
+            """)
+    PointLot lockLot(@Param("lotId") long lotId, @Param("accountId") long accountId);
+
+    @Update("UPDATE point_lots SET remaining = #{remaining} WHERE id = #{lotId}")
+    void updateRemaining(@Param("lotId") long lotId, @Param("remaining") int remaining);
+
+    @Update("""
+            UPDATE point_accounts SET balance = #{balance}, total_spent = total_spent + #{points}
+            WHERE id = #{accountId}
+            """)
+    void updateSpent(@Param("accountId") long accountId, @Param("balance") int balance, @Param("points") int points);
 
     @Update("UPDATE point_lots SET remaining = 0 WHERE id = #{lotId}")
     void clearRemaining(@Param("lotId") long lotId);

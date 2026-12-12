@@ -3,7 +3,9 @@ package elm.trade.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
 import elm.api.client.CouponClient;
+import elm.api.client.PointClient;
 import elm.api.dto.EscrowOrder;
+import elm.api.dto.PointOrderRefund;
 import elm.trade.domain.PaymentMethod;
 import elm.trade.domain.RefundStatus;
 import elm.api.client.ShopClient;
@@ -57,6 +59,7 @@ public class OrderServiceImpl implements OrderService {
     private final elm.api.client.WalletClient walletClient;
     private final OrderRefundMapper refunds;
     private final OrderCompletedOutboxMapper completedOutbox;
+    private final PointClient points;
 
     @Override
     @GlobalTransactional(name = "trade-confirm-order", rollbackFor = Exception.class)
@@ -107,6 +110,9 @@ public class OrderServiceImpl implements OrderService {
         }
         if (PaymentMethod.usesWallet(order.getPaymentMethod())) {
             walletClient.refundOrderEscrow(new EscrowOrder(order.getOrderNo()));
+        }
+        if (order.usedPoints()) {
+            points.refund(new PointOrderRefund(order.getOrderNo()));
         }
         log.info("已取消订单 {}", order.getOrderNo());
     }

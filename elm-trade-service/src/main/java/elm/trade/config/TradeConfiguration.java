@@ -2,6 +2,7 @@ package elm.trade.config;
 
 import elm.api.client.AccountClient;
 import elm.api.client.CouponClient;
+import elm.api.client.PointClient;
 import elm.api.client.ShopClient;
 
 import org.springframework.cloud.openfeign.EnableFeignClients;
@@ -13,7 +14,7 @@ import java.time.Clock;
 
 @Configuration
 @EnableScheduling
-@EnableFeignClients(clients = {AccountClient.class, ShopClient.class, CouponClient.class, elm.api.client.WalletClient.class})
+@EnableFeignClients(clients = {AccountClient.class, ShopClient.class, CouponClient.class, elm.api.client.WalletClient.class, PointClient.class})
 public class TradeConfiguration {
 
     @Bean

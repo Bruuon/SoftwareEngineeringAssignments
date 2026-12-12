@@ -4,11 +4,14 @@ import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 
 import elm.api.client.AccountClient;
 import elm.api.client.CouponClient;
+import elm.api.client.PointClient;
 import elm.api.client.ShopClient;
 import elm.api.dto.AddressSnapshotDTO;
 import elm.api.dto.CouponEvaluationDTO;
 import elm.api.dto.CouponOptionDTO;
 import elm.api.dto.OrderSnapshotDTO;
+import elm.api.dto.PointDeduction;
+import elm.api.dto.PointDeductionResult;
 import elm.api.dto.ShopTradeSnapshotDTO;
 import elm.common.ItemType;
 import elm.common.OrderStatus;
@@ -49,6 +52,7 @@ public class OrderCheckoutService {
     private final boolean couponEnabled;
     private final java.time.Clock clock;
     private final elm.api.client.WalletClient walletClient;
+    private final PointClient points;
 
     public OrderCheckoutService(
             OrderMapper orderMapper,
@@ -58,7 +62,8 @@ public class OrderCheckoutService {
             AccountClient accountClient,
             CouponClient couponClient,
             @Value("${elm.coupon.enabled:true}") boolean couponEnabled,
-            elm.api.client.WalletClient walletClient, java.time.Clock clock) {
+            elm.api.client.WalletClient walletClient, java.time.Clock clock, PointClient points) {
+        this.points = points;
         this.clock = clock;
         this.walletClient = walletClient;
         this.orderMapper = orderMapper;
@@ -72,6 +77,10 @@ public class OrderCheckoutService {
 
     OrderVO create(CreateOrderDTO dto) {
         PaymentMethod.validate(dto.getPaymentMethod());
+        int requestedPoints = dto.getRequestedPoints() == null ? 0 : dto.getRequestedPoints();
+        if (requestedPoints < 0) {
+            throw new ParamException("抵扣积分不能为负数");
+        }
         Long shopId = dto.getShopId();
         if (shopId == null) {
             throw new ParamException("shopId 不能为空，一个订单只能属于一家店铺");
@@ -102,6 +111,9 @@ public class OrderCheckoutService {
             }
         }
         Order order = newOrder(dto, address, checkout, coupon);
+        if (requestedPoints > 0 && order.getPayableAmount().signum() > 0) {
+            applyPoints(order, requestedPoints);
+        }
         orderMapper.insert(order);
         for (OrderDetail detail : checkout.details()) {
             detail.setOrderId(order.getId());
@@ -145,6 +157,8 @@ public class OrderCheckoutService {
         BigDecimal discount = BigDecimal.valueOf(coupon == null ? 0L : coupon.getDiscount(), 2);
         order.setDiscountAmount(discount);
         order.setCouponCode(coupon == null ? null : coupon.getCode());
+        order.setPointCount(0);
+        order.setPointDiscountAmount(BigDecimal.ZERO);
         order.setPayableAmount(checkout.payable(discount));
         order.setRemark(dto.getRemark());
         order.setConsignee(address.getConsignee());
@@ -152,6 +166,21 @@ public class OrderCheckoutService {
         order.setRegion(address.getRegion());
         order.setAddressDetail(address.getAddressDetail());
         return order;
+    }
+
+    private void applyPoints(Order order, int requestedPoints) {
+        long payableCents = order.getPayableAmount().movePointRight(2).longValueExact();
+        PointDeductionResult deduction = points.deduct(
+                new PointDeduction(order.getOrderNo(), order.getUserId(), payableCents, requestedPoints));
+        if (deduction == null || deduction.points() < 0 || deduction.points() > requestedPoints
+                || deduction.discountCents() < 0 || deduction.discountCents() > payableCents
+                || (deduction.points() == 0) != (deduction.discountCents() == 0)) {
+            throw new BusinessException("积分服务返回的抵扣金额无效");
+        }
+        BigDecimal discount = BigDecimal.valueOf(deduction.discountCents(), 2);
+        order.setPointCount(deduction.points());
+        order.setPointDiscountAmount(discount);
+        order.setPayableAmount(order.getPayableAmount().subtract(discount));
     }
 
     List<CouponOptionDTO> couponOptions(Long shopId) {
