@@ -16,4 +16,7 @@ public class CreateOrderDTO {
 
     /** 要使用的红包券码，可为空。一单只能用一张 */
     private String couponCode;
+
+    /** 请求使用的积分上限。未传或传 0 表示不使用积分。 */
+    private Integer requestedPoints;
 }

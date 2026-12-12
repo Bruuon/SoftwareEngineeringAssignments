@@ -46,6 +46,8 @@ import javax.annotation.Resource;
             "spring.cloud.nacos.discovery.enabled=false",
             "spring.cloud.discovery.enabled=false",
             "spring.cloud.service-registry.auto-registration.enabled=false",
+            "elm.order-completed.publisher.enabled=false",
+            "spring.autoconfigure.exclude=org.apache.rocketmq.spring.autoconfigure.RocketMQAutoConfiguration",
             "seata.enabled=false",
             "spring.cloud.alibaba.seata.enabled=false"
         })
@@ -80,11 +82,14 @@ abstract class TradeIntegrationTest {
 
     @MockBean protected elm.api.client.WalletClient wallets;
 
+    @MockBean protected elm.api.client.PointClient points;
+
     protected ItemPriceSnapshotDTO dish;
     protected ShopTradeSnapshotDTO shop;
 
     @BeforeEach
     void prepare() {
+        jdbc.update("DELETE FROM order_completed_outbox");
         jdbc.update("DELETE FROM order_refunds");
         jdbc.update("DELETE FROM order_details");
         jdbc.update("DELETE FROM orders");

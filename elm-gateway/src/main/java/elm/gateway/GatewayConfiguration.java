@@ -65,6 +65,10 @@ public class GatewayConfiguration {
                                                 "/api/v1/files/**",
                                                 "/uploads/**")
                                         .uri("lb://elm-shop-service"))
+                .route("point", route -> route.path("/api/v1/points/transactions", "/api/v1/points/balance",
+                                "/api/v1/points/mall/goods", "/api/v1/points/mall/redemptions", "/api/v1/points/sign-in",
+                                "/api/v1/admin/point-rules/**")
+                        .uri("lb://elm-point-service"))
                 .route("wallet", route -> route.path(
                         "/api/v1/wallets/**", "/api/v1/admin/wallet-rules/**", "/api/v1/admin/wallets/**")
                         .uri("lb://elm-wallet-service"))

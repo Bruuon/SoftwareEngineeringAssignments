@@ -110,6 +110,14 @@
             </label>
           </div>
         </section>
+        <section>
+          <h3>积分抵扣</h3>
+          <label class="coupon-option">
+            <input v-model="usePoints" type="checkbox" name="usePoints" />
+            尽量使用可用积分
+          </label>
+          <p v-if="usePoints" class="meta">抵扣金额按下单时的可用积分和规则计算。</p>
+        </section>
         <div class="bill-row">
           <span>商品金额</span><span>￥{{ formatMoney(currentCart?.totalAmount) }}</span>
         </div>
@@ -120,7 +128,8 @@
           <span>红包优惠</span><span class="ok">-￥{{ formatMoney(selectedCoupon.discount) }}</span>
         </div>
         <div class="bill-row bill-total">
-          <span>应付金额</span><strong>￥{{ formatMoney(payableAmount) }}</strong>
+          <span>{{ usePoints ? '抵扣前应付' : '应付金额' }}</span>
+          <strong>￥{{ formatMoney(payableAmount) }}</strong>
         </div>
         <p v-if="shortAmount > 0" class="error">
           未达起送价，还差 ￥{{ formatMoney(shortAmount) }}
@@ -167,6 +176,8 @@ const remark = ref('')
 const NO_COUPON = ''
 const couponCode = ref(NO_COUPON)
 const couponOptions = ref([])
+const usePoints = ref(false)
+const MAX_REQUESTED_POINTS = 2147483647
 
 const currentCart = computed(() =>
   cartGroups.value.find((group) => Number(group.shopId) === shopId.value),
@@ -214,8 +225,8 @@ const insufficient = computed(
   () =>
     paymentMethod.value === 2 &&
     (!wallet.value ||
-      Number(wallet.value.availableBalance) + Number(wallet.value.availableCredit) <
-        payableAmount.value),
+      (!usePoints.value && Number(wallet.value.availableBalance) + Number(wallet.value.availableCredit) <
+        payableAmount.value)),
 )
 
 const canSubmit = computed(() =>
@@ -294,6 +305,7 @@ const handleSubmit = async () => {
       addressId: selectedAddressId.value,
       remark: normalizeText(remark.value),
       couponCode: selectedCoupon.value ? selectedCoupon.value.code : null,
+      ...(usePoints.value ? { requestedPoints: MAX_REQUESTED_POINTS } : {}),
     })
     router.push(`/customer/orders/${order.id}`)
   } catch (error) {

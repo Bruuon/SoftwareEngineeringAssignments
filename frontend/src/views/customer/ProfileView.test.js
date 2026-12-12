@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ElMessage } from 'element-plus'
+import { routeLocationKey, routerKey } from 'vue-router'
 import router from '../../router'
 import CustomerLayout from '../../layouts/CustomerLayout.vue'
 import ProfileView from './ProfileView.vue'
@@ -29,14 +30,17 @@ function mountProfile(routeQuery = {}) {
       stubs: {
         WalletPanel: { template: '<div class="wallet-panel-stub">虚拟钱包面板</div>' },
         CouponView: { template: '<div class="coupon-view-stub">我的红包面板</div>' },
+        PointView: { template: '<div class="point-view-stub">我的积分面板</div>' },
+        PointMallView: { template: '<div class="point-mall-stub">积分商城</div>' },
         AddressView: { template: '<div class="address-view-stub">收货地址面板</div>' },
         ChangePasswordDialog: {
           props: ['modelValue'],
           template: '<div v-if="modelValue" class="password-dialog-stub">修改密码弹窗</div>',
         },
       },
-      mocks: {
-        $route: { query: routeQuery },
+      provide: {
+        [routeLocationKey]: { query: routeQuery },
+        [routerKey]: { replace: vi.fn().mockResolvedValue() },
       },
     },
   })
@@ -110,6 +114,25 @@ describe('顾客顶栏收拢与个人中心集成', () => {
     expect(addressTab).toBeTruthy()
     await addressTab.trigger('click')
     expect(wrapper.find('.address-view-stub').exists()).toBe(true)
+  })
+
+  it('从个人中心打开我的积分，也可从带 tab 的链接直接进入', async () => {
+    const wrapper = mountProfile()
+    const tab = wrapper.findAll('[role="tab"]').find((item) => item.text() === '我的积分')
+    expect(tab).toBeTruthy()
+    await tab.trigger('click')
+    expect(wrapper.find('.point-view-stub').exists()).toBe(true)
+
+    const linked = mountProfile({ tab: 'points' })
+    expect(linked.find('.point-view-stub').exists()).toBe(true)
+  })
+
+  it('在个人中心提供积分商城入口', async () => {
+    const wrapper = mountProfile()
+    const tab = wrapper.findAll('[role="tab"]').find((item) => item.text() === '积分商城')
+    expect(tab).toBeTruthy()
+    await tab.trigger('click')
+    expect(wrapper.find('.point-mall-stub').exists()).toBe(true)
   })
 
   it('个人资料分区支持修改昵称和性别，并可唤起修改密码弹窗', async () => {

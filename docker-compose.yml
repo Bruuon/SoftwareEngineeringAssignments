@@ -41,6 +41,7 @@ services:
       METRICS_DB_PASSWORD: ${METRICS_DB_PASSWORD:-local-metrics}
       GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:-local-grafana-db}
       EXPORTER_DB_PASSWORD: ${EXPORTER_DB_PASSWORD:-local-exporter}
+      POINT_DB_PASSWORD: ${POINT_DB_PASSWORD:-local-point}
       TZ: Asia/Shanghai
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     volumes:
@@ -78,11 +79,17 @@ services:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-local-root}
     volumes:
       - ./deploy/mysql/upgrades/03-order-refunds.sql:/upgrade/03-order-refunds.sql:ro
+      - ./deploy/mysql/init/09-order-completed-outbox.sql:/upgrade/09-order-completed-outbox.sql:ro
+      - ./deploy/mysql/init/10-order-point-deduction.sql:/upgrade/10-order-point-deduction.sql:ro
+      - ./deploy/mysql/init/11-point-mall.sql:/upgrade/11-point-mall.sql:ro
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
         export MYSQL_PWD="$${MYSQL_ROOT_PASSWORD}"
-        exec mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/03-order-refunds.sql
+        mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/03-order-refunds.sql
+        mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/09-order-completed-outbox.sql
+        mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/10-order-point-deduction.sql
+        exec mysql --protocol=tcp -h 127.0.0.1 -uroot < /upgrade/11-point-mall.sql
 
   nacos:
     image: nacos/nacos-server:v2.2.0-slim
@@ -221,6 +228,8 @@ services:
       args: { SERVICE: elm-trade-service }
     depends_on:
       <<: *business-dependencies
+      rocketmq-broker:
+        condition: service_healthy
       trade-schema-upgrade:
         condition: service_completed_successfully
     environment:
@@ -228,6 +237,22 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/elm_trade?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_PASSWORD: ${TRADE_DB_PASSWORD:-local-trade}
       COUPON_ENABLED: ${COUPON_ENABLED:-true}
+
+  elm-point-service:
+    <<: *backend
+    build:
+      context: .
+      args: { SERVICE: elm-point-service }
+    depends_on:
+      <<: *business-dependencies
+      trade-schema-upgrade:
+        condition: service_completed_successfully
+      rocketmq-broker:
+        condition: service_healthy
+    environment:
+      <<: *backend-env
+      DB_URL: jdbc:mysql://mysql:3306/elm_point?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
+      DB_PASSWORD: ${POINT_DB_PASSWORD:-local-point}
 
   elm-wallet-service:
     <<: *backend

@@ -78,6 +78,10 @@
         <div class="bill-row">
           <span>配送费</span><span>￥{{ formatMoney(order.deliveryFee) }}</span>
         </div>
+        <div v-if="order.pointCount > 0" class="bill-row">
+          <span>积分抵扣（{{ order.pointCount }} 积分）</span>
+          <span>-￥{{ formatMoney(order.pointDiscountAmount) }}</span>
+        </div>
         <div class="bill-row">
           <span>支付方式</span
           ><span>{{ order.paymentMethod === 2 ? '钱包支付' : '第三方模拟支付' }}</span>

@@ -133,6 +133,8 @@ public class OrderReader {
         vo.setCouponCode(order.getCouponCode());
         vo.setDiscountAmount(order.getDiscountAmount());
         vo.setDeliveryFee(order.getDeliveryFee());
+        vo.setPointCount(order.getPointCount());
+        vo.setPointDiscountAmount(order.getPointDiscountAmount());
         vo.setPayableAmount(order.getPayableAmount());
         vo.setRemark(order.getRemark());
         vo.setConsignee(order.getConsignee());

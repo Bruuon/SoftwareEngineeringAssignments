@@ -1,0 +1,26 @@
+server:
+  port: ${SERVER_PORT:8088}
+
+spring:
+  application:
+    name: elm-point-service
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_ADDR:localhost:8848}
+  datasource:
+    url: "${DB_URL:jdbc:mysql://localhost:3306/elm_point?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}"
+    username: ${DB_USERNAME:elm_point}
+    password: ${DB_PASSWORD:}
+
+seata:
+  enabled: ${SEATA_ENABLED:true}
+  tx-service-group: elm_tx_group
+  service:
+    vgroup-mapping:
+      elm_tx_group: default
+    grouplist:
+      default: ${SEATA_ADDR:localhost:8091}
+
+rocketmq:
+  name-server: ${ROCKETMQ_NAMESRV_ADDR:localhost:9876}

@@ -23,6 +23,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import elm.api.client.AccountClient;
 import elm.api.client.CouponClient;
+import elm.api.client.PointClient;
 import elm.api.client.ShopClient;
 import elm.api.dto.AddressSnapshotDTO;
 import elm.api.dto.CouponEvaluationDTO;
@@ -43,6 +44,7 @@ import elm.trade.dto.OrderQuery;
 import elm.trade.entity.Order;
 import elm.trade.entity.OrderDetail;
 import elm.trade.entity.ShoppingCartItem;
+import elm.trade.mapper.OrderCompletedOutboxMapper;
 import elm.trade.mapper.OrderDetailMapper;
 import elm.trade.mapper.OrderMapper;
 import elm.trade.mapper.OrderRefundMapper;
@@ -152,7 +154,7 @@ class OrderServiceImplTest {
                         shopClient,
                         accountClient,
                         couponClient,
-                        enabled, walletClient, Clock.systemUTC());
+                        enabled, walletClient, Clock.systemUTC(), org.mockito.Mockito.mock(PointClient.class));
         return new OrderServiceImpl(
                 orderMapper,
                 orderDetailMapper,
@@ -160,7 +162,8 @@ class OrderServiceImplTest {
                 checkout,
                 couponClient,
                 reader,
-                Clock.systemUTC(), walletClient, refundMapper);
+                Clock.systemUTC(), walletClient, refundMapper,
+                org.mockito.Mockito.mock(OrderCompletedOutboxMapper.class), org.mockito.Mockito.mock(PointClient.class));
     }
 
     @AfterEach

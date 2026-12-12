@@ -48,8 +48,16 @@ public class Order implements Serializable {
     /** 配送费快照，下单时从店铺配置定格 */
     private BigDecimal deliveryFee;
 
-    /** 应付 = amount - discountAmount + deliveryFee */
+    /** 本单实际消耗的积分与折抵金额，分别存储以保留结算时的快照。 */
+    private Integer pointCount;
+    private BigDecimal pointDiscountAmount;
+
+    /** 应付 = amount - discountAmount + deliveryFee - pointDiscountAmount */
     private BigDecimal payableAmount;
+
+    public boolean usedPoints() {
+        return pointCount != null && pointCount > 0;
+    }
 
     private Integer paymentMethod;
     private LocalDateTime paidAt;

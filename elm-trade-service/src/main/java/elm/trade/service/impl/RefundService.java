@@ -5,9 +5,11 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import elm.api.client.CouponClient;
+import elm.api.client.PointClient;
 import elm.api.client.ShopClient;
 import elm.api.client.WalletClient;
 import elm.api.dto.EscrowOrder;
+import elm.api.dto.PointOrderRefund;
 import elm.common.OrderStatus;
 import elm.common.PageResult;
 import elm.common.UserContext;
@@ -54,6 +56,7 @@ public class RefundService {
     private final ShopClient shops;
     private final WalletClient wallet;
     private final CouponClient coupons;
+    private final PointClient points;
     private final Clock clock;
 
     @Transactional
@@ -137,6 +140,9 @@ public class RefundService {
             }
             if (order.getCouponCode() != null && !order.getCouponCode().isBlank()) {
                 refund.setCouponReturned(coupons.releaseAfterRefund(order.getCouponCode(), order.getId()));
+            }
+            if (order.usedPoints()) {
+                points.refund(new PointOrderRefund(order.getOrderNo()));
             }
             refund.setStatus(RefundStatus.REFUNDED);
             refund.setRefundedAt(LocalDateTime.now(clock));

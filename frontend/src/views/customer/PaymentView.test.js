@@ -176,6 +176,21 @@ describe('PaymentView', () => {
     getCouponOptions.mockResolvedValue([])
   })
 
+  it('submits the maximum usable points when the customer opts in', async () => {
+    getAddresses.mockResolvedValue(addresses)
+    getCartItems.mockResolvedValue(cartGroups)
+    createOrder.mockResolvedValue({ id: 99 })
+    const view = await mountView()
+    await flushPromises()
+
+    await view.get('input[name="usePoints"]').setValue(true)
+    await submitButton(view).trigger('click')
+
+    expect(createOrder).toHaveBeenCalledWith(
+      expect.objectContaining({ requestedPoints: 2147483647 }),
+    )
+  })
+
   it('loads addresses and cart items on mount', async () => {
     getAddresses.mockResolvedValue(addresses)
     getCartItems.mockResolvedValue(cartGroups)

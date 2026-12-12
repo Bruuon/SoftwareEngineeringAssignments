@@ -24,6 +24,8 @@ CREATE TABLE IF NOT EXISTS orders (
     `discount_amount` DECIMAL(10, 2) NOT NULL DEFAULT 0,
     `delivery_fee` DECIMAL(10, 2) NOT NULL DEFAULT 0,
     `payable_amount` DECIMAL(10, 2) NOT NULL DEFAULT 0,
+    point_count INT NOT NULL DEFAULT 0,
+    point_discount_amount DECIMAL(10, 2) NOT NULL DEFAULT 0,
     `payment_method` TINYINT NULL,
     `paid_at` DATETIME NULL,
     `dispatched_at` DATETIME NULL,
@@ -84,4 +86,12 @@ CREATE TABLE IF NOT EXISTS order_refunds (
         status IN ('MERCHANT_PENDING', 'MERCHANT_REJECTED', 'PLATFORM_PENDING',
                    'PLATFORM_REJECTED', 'REFUNDED', 'WITHDRAWN')
     )
+);
+
+CREATE TABLE IF NOT EXISTS order_completed_outbox (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    order_no VARCHAR(32) NOT NULL UNIQUE,
+    user_id BIGINT NOT NULL,
+    amount_cents BIGINT NOT NULL,
+    completed_at DATETIME NOT NULL
 );
