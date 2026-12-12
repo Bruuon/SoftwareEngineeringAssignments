@@ -61,6 +61,12 @@ public interface PointLedgerMapper {
     Long findEarnOwner(@Param("bizNo") String bizNo);
 
     @Select("""
+            SELECT points FROM point_transactions
+            WHERE biz_no = #{bizNo} AND tx_type = 'EARN' AND user_id = #{userId}
+            """)
+    Integer findEarnPoints(@Param("bizNo") String bizNo, @Param("userId") long userId);
+
+    @Select("""
             SELECT id FROM point_lots
             WHERE id > #{afterId} AND remaining > 0 AND expires_at <= #{cutoff}
             ORDER BY id LIMIT #{limit}

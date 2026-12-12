@@ -83,7 +83,7 @@
           </button>
         </div>
       </form>
-      <p v-if="!isDeduction && form.channel !== 'ORDER'" class="rule-hint">
+      <p v-if="!isDeduction && ['COMMENT', 'BIRTHDAY'].includes(form.channel)" class="rule-hint">
         此渠道的规则可以保存，接入对应业务后才会发放积分。
       </p>
     </section>
@@ -135,7 +135,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getPointRules, savePointRule, setPointRuleEnabled } from '../../api/pointRules'
 
-const channels = { ORDER: '订单', COMMENT: '评论', ACTIVITY: '活动', BIRTHDAY: '生日' }
+const channels = { ORDER: '订单', COMMENT: '评论', ACTIVITY: '活动（每日签到）', BIRTHDAY: '生日' }
 
 const initial = () => ({
   name: '',

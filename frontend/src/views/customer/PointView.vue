@@ -8,6 +8,14 @@
       </div>
     </header>
 
+    <div class="point-sign-in">
+      <button type="button" class="action" :disabled="loading || signing || !signInStatus?.available || signInStatus?.signedIn" @click="submitSignIn">
+        {{ signInStatus?.signedIn ? '今日已签到' : '每日签到' }}
+      </button>
+      <span v-if="signInNotice" role="status">{{ signInNotice }}</span>
+      <span v-if="signInError" class="error" role="alert">{{ signInError }}</span>
+    </div>
+
     <p v-if="loading" class="state" role="status">正在读取积分明细…</p>
     <div v-else-if="error" class="point-error">
       <p class="error" role="alert">{{ error }}</p>
@@ -29,7 +37,7 @@
           <tbody>
             <tr v-for="item in records" :key="item.txNo">
               <td class="numeric">{{ formatTime(item.createdAt) }}</td>
-              <td>{{ item.txType === 'SPEND' && item.sourceType === 'MALL' ? '商城兑换' : (transactionTypes[item.txType]?.label ?? item.txType) }}</td>
+              <td>{{ item.sourceType === 'SIGN_IN' && item.txType === 'EARN' ? '签到奖励' : item.txType === 'SPEND' && item.sourceType === 'MALL' ? '商城兑换' : (transactionTypes[item.txType]?.label ?? item.txType) }}</td>
               <td class="numeric">{{ transactionTypes[item.txType]?.sign ?? '' }}{{ item.points }}</td>
               <td class="numeric">{{ item.balanceAfter }}</td>
             </tr>
@@ -52,7 +60,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { getPointBalance, getPointTransactions } from '../../api/points'
+import { getPointBalance, getPointTransactions, getPointSignIn, signInForPoints } from '../../api/points'
 
 const PAGE_SIZE = 10
 const transactionTypes = {
@@ -96,7 +104,39 @@ async function load(nextPage) {
 
 const formatTime = (value) => value?.replace('T', ' ').slice(0, 19) || '—'
 
-onMounted(() => load(1))
+const signInStatus = ref(null)
+const signing = ref(false)
+const signInError = ref('')
+const signInNotice = ref('')
+
+async function loadSignIn() {
+  try {
+    signInStatus.value = await getPointSignIn()
+  } catch (failure) {
+    signInError.value = failure?.message || '签到状态读取失败'
+  }
+}
+
+async function submitSignIn() {
+  if (signing.value || loading.value || !signInStatus.value?.available || signInStatus.value.signedIn) return
+
+  signing.value = true
+  signInError.value = ''
+  try {
+    signInStatus.value = await signInForPoints()
+    signInNotice.value = `获得 ${signInStatus.value.points} 积分`
+    await load(1)
+  } catch (failure) {
+    signInError.value = failure?.message || '签到失败，请重试'
+  } finally {
+    signing.value = false
+  }
+}
+
+onMounted(() => {
+  load(1)
+  loadSignIn()
+})
 </script>
 
 <style scoped>

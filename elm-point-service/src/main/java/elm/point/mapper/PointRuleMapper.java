@@ -25,6 +25,16 @@ public interface PointRuleMapper {
     OrderEarnRuleRow findOrderEarnRule(@Param("day") LocalDate day);
 
     @Select("""
+            SELECT fixed_points, valid_days FROM point_rules
+            WHERE rule_type = 'EARN' AND channel = 'ACTIVITY' AND earn_type = 'FIXED'
+              AND enabled = TRUE AND fixed_points > 0 AND valid_days > 0
+              AND (effective_from IS NULL OR effective_from <= #{day})
+              AND (effective_to IS NULL OR effective_to >= #{day})
+            ORDER BY effective_from DESC, id DESC LIMIT 1
+            """)
+    OrderEarnRuleRow findSignInRule(@Param("day") LocalDate day);
+
+    @Select("""
             SELECT points_per_yuan, max_deduct_ratio, min_order_amount
             FROM point_rules
             WHERE rule_type = 'DEDUCT' AND channel = 'ORDER' AND enabled = TRUE
