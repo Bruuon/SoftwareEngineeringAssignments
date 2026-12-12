@@ -39,9 +39,10 @@ CREATE TABLE point_transactions (
 );
 
 CREATE TABLE point_rules (
-    id BIGINT PRIMARY KEY,
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
     rule_type VARCHAR(16) NOT NULL,
     channel VARCHAR(16) NOT NULL,
+    name VARCHAR(50) NOT NULL DEFAULT 'Rule',
     earn_type VARCHAR(16),
     ratio DECIMAL(10,4),
     fixed_points INT,
