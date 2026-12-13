@@ -42,6 +42,13 @@ public class CategoryServiceImpl implements CategoryService {
 
     private final SetmealMapper setmealMapper;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private elm.shop.service.ShopCatalogCache catalogCache;
+
+    public void setCatalogCache(elm.shop.service.ShopCatalogCache catalogCache) {
+        this.catalogCache = catalogCache;
+    }
+
     @Override
     public List<CategoryResponseDTO> listByShopId(Long shopId, Integer type) {
 

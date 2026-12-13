@@ -52,6 +52,13 @@ public class SetmealServiceImpl implements SetmealService {
 
     private final ShopService shopService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private elm.shop.service.ShopCatalogCache catalogCache;
+
+    public void setCatalogCache(elm.shop.service.ShopCatalogCache catalogCache) {
+        this.catalogCache = catalogCache;
+    }
+
     @Override
     public Setmeal getById(Long setmealId) {
         if (setmealId == null) {

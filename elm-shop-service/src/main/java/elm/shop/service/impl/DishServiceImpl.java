@@ -49,6 +49,13 @@ public class DishServiceImpl implements DishService {
 
     private final ShopService shopService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private elm.shop.service.ShopCatalogCache catalogCache;
+
+    public void setCatalogCache(elm.shop.service.ShopCatalogCache catalogCache) {
+        this.catalogCache = catalogCache;
+    }
+
     @Override
     public PageResult<ProductResponseDTO> listProducts(
             Long shopId, Long categoryId, PageQuery pageQuery, boolean includeAllStatus) {

@@ -33,6 +33,13 @@ public class ShopAuditServiceImpl implements ShopAuditService {
 
     private final ShopMapper shopMapper;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private elm.shop.service.ShopCatalogCache catalogCache;
+
+    public void setCatalogCache(elm.shop.service.ShopCatalogCache catalogCache) {
+        this.catalogCache = catalogCache;
+    }
+
     @Override
     @Transactional
     public void audit(Long auditId, Integer status, String reason) {

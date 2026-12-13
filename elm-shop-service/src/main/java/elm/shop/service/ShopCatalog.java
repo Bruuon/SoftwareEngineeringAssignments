@@ -28,6 +28,13 @@ public class ShopCatalog {
 
     private final ShopMapper shopMapper;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private ShopCatalogCache catalogCache;
+
+    public void setCatalogCache(ShopCatalogCache catalogCache) {
+        this.catalogCache = catalogCache;
+    }
+
     public PageResult<ShopListItemDTO> listAvailableShops(
             Integer status, Integer page, Integer pageSize) {
         return listAvailableShops(status, null, page, pageSize);

@@ -41,6 +41,13 @@ public class ShopServiceImpl implements ShopService {
 
     private final ShopAuditMapper shopAuditMapper;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private elm.shop.service.ShopCatalogCache catalogCache;
+
+    public void setCatalogCache(elm.shop.service.ShopCatalogCache catalogCache) {
+        this.catalogCache = catalogCache;
+    }
+
     @Override
     public Long createShop(ShopCreateDTO dto, Long merchantId) {
         if (merchantId == null) {
