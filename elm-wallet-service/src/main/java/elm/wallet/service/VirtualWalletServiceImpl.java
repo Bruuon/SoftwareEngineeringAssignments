@@ -28,6 +28,7 @@ public class VirtualWalletServiceImpl {
     private final WalletRuleServiceImpl rules;
     private final ThirdPartyPaymentPort bank;
     private final Clock clock;
+    private final WalletTransactionCache transactionCache;
 
     public WalletAccount account(long owner, String role) {
         // 首次查询不加间隙锁，由唯一索引串行处理同时开户的请求。
@@ -53,7 +54,7 @@ public class VirtualWalletServiceImpl {
         tx.setBonusDelta(reward);
         tx.setRemark(bank.collect(ref, tx.getAmount()));
         save(row, wallet);
-        ledger.insert(tx);
+        record(tx);
         return tx;
     }
 
@@ -77,7 +78,7 @@ public class VirtualWalletServiceImpl {
         tx.setBonusDelta(result.bonusRecovered());
         tx.setRemark(bank.transfer(ref, card, result.netAmount()));
         save(row, wallet);
-        ledger.insert(tx);
+        record(tx);
         return tx;
     }
 
@@ -116,7 +117,7 @@ public class VirtualWalletServiceImpl {
             save(from, source);
             save(to, destination);
         }
-        ledger.insert(tx);
+        record(tx);
     }
 
     public void settleOrderEscrow(String orderNo) {
@@ -199,6 +200,12 @@ public class VirtualWalletServiceImpl {
         original.setStatus(status);
         ledger.updateById(original);
         ledger.insert(movement);
+        transactionCache.ledgerChanged(original.getFromWalletId(), original.getToWalletId());
+    }
+
+    private void record(WalletTransaction transaction) {
+        ledger.insert(transaction);
+        transactionCache.ledgerChanged(transaction.getFromWalletId(), transaction.getToWalletId());
     }
 
     public void activateVip(long owner) {
@@ -240,7 +247,7 @@ public class VirtualWalletServiceImpl {
         tx.setOverdraftDelta(oldDebt.subtract(wallet.usedOverdraft()));
         tx.setRemark(bank.collect(ref, tx.getAmount()));
         save(row, wallet);
-        ledger.insert(tx);
+        record(tx);
     }
 
     public void accrue(long walletId, LocalDate today) {
@@ -264,7 +271,7 @@ public class VirtualWalletServiceImpl {
                             null,
                             charge);
             tx.setFeeAmount(charge);
-            ledger.insert(tx);
+            record(tx);
         }
     }
 

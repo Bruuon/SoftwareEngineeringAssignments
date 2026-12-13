@@ -52,6 +52,7 @@ public class CouponGrantServiceImpl implements CouponGrantService {
 
     /** 有效期计算依赖"现在"，可替换的时钟让测试能钉死时间 */
     private final Clock clock;
+    private final ClaimableCouponCache claimableCache;
 
     @Override
     @Transactional
@@ -107,6 +108,7 @@ public class CouponGrantServiceImpl implements CouponGrantService {
         couponMapper.insert(coupon);
 
         writeLog(coupon, CouponAction.GRANT, 0L, coupon.getFaceValue(), source);
+        claimableCache.invalidateAfterCommit();
         return coupon;
     }
 

@@ -41,6 +41,7 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
     private final CouponTemplateMapper templateMapper;
 
     private final CouponMapper couponMapper;
+    private final ClaimableCouponCache claimableCache;
 
     @Override
     public List<CouponTemplate> list(Integer status, Long shopId) {
@@ -65,7 +66,7 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
                                                 .or()
                                                 .eq(CouponTemplate::getShopId, shopId))
                         .orderByDesc(CouponTemplate::getId);
-        List<CouponTemplate> templates = templateMapper.selectList(wrapper);
+        List<CouponTemplate> templates = claimableCache.read(shopId, () -> templateMapper.selectList(wrapper));
         if (templates == null) {
             return java.util.Collections.emptyList();
         }
@@ -153,6 +154,7 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
         }
         t.setStatus(TemplateStatus.ACTIVE);
         templateMapper.updateById(t);
+        claimableCache.invalidateAfterCommit();
     }
 
     @Override
@@ -163,6 +165,7 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
         }
         t.setStatus(TemplateStatus.PAUSED);
         templateMapper.updateById(t);
+        claimableCache.invalidateAfterCommit();
     }
 
     @Override
@@ -173,6 +176,7 @@ public class CouponTemplateServiceImpl implements CouponTemplateService {
         }
         t.setStatus(TemplateStatus.ENDED);
         templateMapper.updateById(t);
+        claimableCache.invalidateAfterCommit();
     }
 
     // ---------------- 校验 ----------------
