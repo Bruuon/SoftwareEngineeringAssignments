@@ -4,6 +4,7 @@ import static elm.shop.domain.CatalogStatus.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 import elm.common.PageQuery;
 import elm.common.PageResult;
@@ -41,6 +42,9 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class DishServiceImpl implements DishService {
 
+    private static final TypeReference<PageResult<ProductResponseDTO>> PRODUCT_PAGE_TYPE =
+            new TypeReference<>() {};
+
     private final DishMapper dishMapper;
 
     private final ProductFlavors flavors;
@@ -70,6 +74,26 @@ public class DishServiceImpl implements DishService {
 
         pageQuery.normalize();
 
+        if (!includeAllStatus && catalogCache != null) {
+            String subKey =
+                    "list:"
+                            + (categoryId == null ? "all" : categoryId)
+                            + ":"
+                            + pageQuery.getPage()
+                            + ":"
+                            + pageQuery.getPageSize();
+            return catalogCache.readProducts(
+                    shopId,
+                    subKey,
+                    PRODUCT_PAGE_TYPE,
+                    () -> queryProducts(shopId, categoryId, pageQuery, false));
+        }
+
+        return queryProducts(shopId, categoryId, pageQuery, includeAllStatus);
+    }
+
+    private PageResult<ProductResponseDTO> queryProducts(
+            Long shopId, Long categoryId, PageQuery pageQuery, boolean includeAllStatus) {
         LambdaQueryWrapper<Dish> wrapper = new LambdaQueryWrapper<>();
 
         wrapper.eq(Dish::getShopId, shopId)
@@ -87,6 +111,7 @@ public class DishServiceImpl implements DishService {
         List<ProductResponseDTO> responses = new ArrayList<>();
 
         for (Dish dish : page.getRecords()) {
+            rememberDish(dish.getId(), shopId);
             responses.add(ProductResponseDTO.from(dish));
         }
 
@@ -106,6 +131,7 @@ public class DishServiceImpl implements DishService {
             throw new NotFoundException("商品不存在");
         }
 
+        rememberDish(dish.getId(), dish.getShopId());
         ProductResponseDTO response = ProductResponseDTO.from(dish);
         response.setFlavors(flavors.list(productId));
         return response;
@@ -138,6 +164,8 @@ public class DishServiceImpl implements DishService {
 
         ProductResponseDTO response = ProductResponseDTO.from(dish);
         response.setFlavors(flavorResponses);
+        rememberDish(dish.getId(), shopId);
+        invalidateShopProducts(shopId, false);
 
         return response;
     }
@@ -185,6 +213,8 @@ public class DishServiceImpl implements DishService {
 
         ProductResponseDTO response = ProductResponseDTO.from(dish);
         response.setFlavors(flavorResponses);
+        rememberDish(dish.getId(), dish.getShopId());
+        invalidateShopProducts(dish.getShopId(), true);
 
         return response;
     }
@@ -217,6 +247,7 @@ public class DishServiceImpl implements DishService {
         if (dishMapper.restoreStock(dishId, qty) == 0) {
             throw new BusinessException("商品不存在，库存未回补");
         }
+        invalidateDishProducts(dishId);
         log.info("回补菜品库存，菜品 {}，数量 {}", dishId, qty);
     }
 
@@ -236,6 +267,7 @@ public class DishServiceImpl implements DishService {
         if (affectedRows == 0) {
             throw new BusinessException("商品不存在或库存不足");
         }
+        invalidateDishProducts(dishId);
         log.info("扣减菜品库存，菜品 {}，数量 {}", dishId, qty);
     }
 
@@ -273,5 +305,38 @@ public class DishServiceImpl implements DishService {
 
         // 用 deleteById，MyBatis-Plus 的 @TableLogic 会自动转成 UPDATE ... SET is_deleted=1
         dishMapper.deleteById(productId);
+        invalidateShopProducts(dish.getShopId(), true);
+    }
+
+    private void rememberDish(Long dishId, Long shopId) {
+        if (catalogCache != null) {
+            catalogCache.rememberDishShop(dishId, shopId);
+        }
+    }
+
+    private void invalidateShopProducts(Long shopId, boolean includeSetmeals) {
+        if (catalogCache != null && shopId != null) {
+            catalogCache.invalidateProductsAfterCommit(shopId);
+            if (includeSetmeals) {
+                catalogCache.invalidateSetmealsAfterCommit(shopId);
+            }
+        }
+    }
+
+    private void invalidateDishProducts(Long dishId) {
+        if (catalogCache == null || dishId == null) {
+            return;
+        }
+        Long shopId = catalogCache.findRememberedShopId(dishId);
+        if (shopId == null) {
+            Dish dish = dishMapper.selectById(dishId);
+            if (dish != null) {
+                shopId = dish.getShopId();
+                catalogCache.rememberDishShop(dishId, shopId);
+            }
+        }
+        if (shopId != null) {
+            catalogCache.invalidateProductsAfterCommit(shopId);
+        }
     }
 }

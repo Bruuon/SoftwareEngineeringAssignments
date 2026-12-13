@@ -90,6 +90,9 @@ public class ShopAuditServiceImpl implements ShopAuditService {
             shop.setRejectReason(null);
 
             shopMapper.updateById(shop);
+            if (catalogCache != null) {
+                catalogCache.invalidateDirectoryAfterCommit();
+            }
         } else {
             // 审核拒绝
             // 如果店铺原本是"待审核"（0），拒绝后设为"已拒绝"（2）
@@ -98,6 +101,9 @@ public class ShopAuditServiceImpl implements ShopAuditService {
                 shop.setAuditStatus(APPROVAL_REJECTED);
                 shop.setRejectReason(reason);
                 shopMapper.updateById(shop);
+                if (catalogCache != null) {
+                    catalogCache.invalidateDirectoryAfterCommit();
+                }
             }
         }
     }

@@ -3,6 +3,7 @@ package elm.shop.service.impl;
 import static elm.shop.domain.CatalogStatus.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 import elm.common.exception.BusinessException;
 import elm.common.exception.DuplicateException;
@@ -34,6 +35,9 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class CategoryServiceImpl implements CategoryService {
 
+    private static final TypeReference<List<CategoryResponseDTO>> CATEGORY_LIST_TYPE =
+            new TypeReference<>() {};
+
     private final CategoryMapper categoryMapper;
 
     private final ShopService shopService;
@@ -64,6 +68,17 @@ public class CategoryServiceImpl implements CategoryService {
             throw new ParamException("分类类型只能为1或2");
         }
 
+        if (catalogCache != null) {
+            return catalogCache.readCategories(
+                    shopId,
+                    "type:" + type,
+                    CATEGORY_LIST_TYPE,
+                    () -> queryCategories(shopId, type));
+        }
+        return queryCategories(shopId, type);
+    }
+
+    private List<CategoryResponseDTO> queryCategories(Long shopId, Integer type) {
         LambdaQueryWrapper<Category> queryWrapper = new LambdaQueryWrapper<>();
 
         queryWrapper
@@ -135,6 +150,7 @@ public class CategoryServiceImpl implements CategoryService {
             throw new DuplicateException("分类名称已存在");
         }
 
+        invalidateCategories(shopId);
         return toCategoryResponse(category);
     }
 
@@ -199,6 +215,7 @@ public class CategoryServiceImpl implements CategoryService {
             throw new DuplicateException("分类名称已存在");
         }
 
+        invalidateCategories(shopId);
         return toCategoryResponse(category);
     }
 
@@ -247,6 +264,13 @@ public class CategoryServiceImpl implements CategoryService {
 
         // 逻辑删除
         categoryMapper.deleteById(categoryId);
+        invalidateCategories(shopId);
+    }
+
+    private void invalidateCategories(Long shopId) {
+        if (catalogCache != null) {
+            catalogCache.invalidateCategoriesAfterCommit(shopId);
+        }
     }
 
     private CategoryResponseDTO toCategoryResponse(Category category) {

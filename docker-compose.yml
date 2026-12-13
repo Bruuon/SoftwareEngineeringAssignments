@@ -206,6 +206,9 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/elm_shop?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai
       DB_PASSWORD: ${SHOP_DB_PASSWORD:-local-shop}
       UPLOAD_DIR: /app/uploads/images
+      REDIS_HOST: redis
+      SHOP_REDIS_DATABASE: ${SHOP_REDIS_DATABASE:-2}
+      SHOP_CATALOG_CACHE_ENABLED: ${SHOP_CATALOG_CACHE_ENABLED:-true}
     volumes:
       - uploads:/app/uploads
 

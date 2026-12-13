@@ -130,6 +130,7 @@ public class ShopServiceImpl implements ShopService {
                 addressChanged ? newAddress : null,
                 locationChanged ? location : null)) {
             shopMapper.updateById(shop);
+            invalidateDirectory();
         }
 
         // 地址有变更时，即使商家确认了同一坐标，也将坐标和地址一起提交。
@@ -162,6 +163,7 @@ public class ShopServiceImpl implements ShopService {
 
         shop.setBusinessStatus(BUSINESS_TEMP_CLOSED);
         shopMapper.updateById(shop);
+        invalidateDirectory();
     }
 
     @Override
@@ -184,6 +186,7 @@ public class ShopServiceImpl implements ShopService {
 
         shop.setBusinessStatus(BUSINESS_OPEN);
         shopMapper.updateById(shop);
+        invalidateDirectory();
     }
 
     @Override
@@ -239,6 +242,13 @@ public class ShopServiceImpl implements ShopService {
         }
 
         shopMapper.updateById(shop);
+        invalidateDirectory();
+    }
+
+    private void invalidateDirectory() {
+        if (catalogCache != null) {
+            catalogCache.invalidateDirectoryAfterCommit();
+        }
     }
 
     @Override

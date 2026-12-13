@@ -4,6 +4,7 @@ import static elm.common.ShopStatus.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 import elm.common.PageResult;
 import elm.common.exception.NotFoundException;
@@ -15,6 +16,7 @@ import elm.shop.mapper.ShopMapper;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,9 +28,15 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ShopCatalog {
 
+    private static final TypeReference<PageResult<ShopListItemDTO>> SHOP_PAGE_TYPE =
+            new TypeReference<>() {};
+    private static final TypeReference<ShopListItemDTO> SHOP_ITEM_TYPE = new TypeReference<>() {};
+    private static final TypeReference<List<ShopMapPointDTO>> MAP_POINTS_TYPE =
+            new TypeReference<>() {};
+
     private final ShopMapper shopMapper;
 
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    @Autowired(required = false)
     private ShopCatalogCache catalogCache;
 
     public void setCatalogCache(ShopCatalogCache catalogCache) {
@@ -45,19 +53,42 @@ public class ShopCatalog {
         int p = (page == null || page < 1) ? 1 : page;
         int ps = (pageSize == null || pageSize < 1) ? 10 : pageSize;
         String trimmedKeyword = keyword == null ? null : keyword.trim();
+        String normalizedKeyword =
+                (trimmedKeyword == null || trimmedKeyword.isEmpty()) ? "" : trimmedKeyword;
 
-        LambdaQueryWrapper<Shop> wrapper = approvedEnabledShops()
-                .ne(Shop::getBusinessStatus, BUSINESS_SHUT_DOWN)
-                .eq(status != null, Shop::getBusinessStatus, status);
+        if (catalogCache != null) {
+            String subKey =
+                    "list:"
+                            + (status == null ? "all" : status)
+                            + ":"
+                            + normalizedKeyword
+                            + ":"
+                            + p
+                            + ":"
+                            + ps;
+            return catalogCache.readDirectory(
+                    subKey,
+                    SHOP_PAGE_TYPE,
+                    () -> queryAvailableShops(status, normalizedKeyword, p, ps));
+        }
+        return queryAvailableShops(status, normalizedKeyword, p, ps);
+    }
 
-        if (trimmedKeyword != null && !trimmedKeyword.isEmpty()) {
+    private PageResult<ShopListItemDTO> queryAvailableShops(
+            Integer status, String normalizedKeyword, int p, int ps) {
+        LambdaQueryWrapper<Shop> wrapper =
+                approvedEnabledShops()
+                        .ne(Shop::getBusinessStatus, BUSINESS_SHUT_DOWN)
+                        .eq(status != null, Shop::getBusinessStatus, status);
+
+        if (!normalizedKeyword.isEmpty()) {
             wrapper.and(
                     q ->
-                            q.like(Shop::getShopName, trimmedKeyword)
+                            q.like(Shop::getShopName, normalizedKeyword)
                                     .or()
-                                    .like(Shop::getAddress, trimmedKeyword)
+                                    .like(Shop::getAddress, normalizedKeyword)
                                     .or()
-                                    .like(Shop::getDescription, trimmedKeyword));
+                                    .like(Shop::getDescription, normalizedKeyword));
         }
 
         wrapper.orderByDesc(Shop::getCreatedAt);
@@ -74,13 +105,27 @@ public class ShopCatalog {
     }
 
     public List<ShopMapPointDTO> listMapPoints() {
-        return shopMapper.selectList(approvedEnabledShops()
-                        .eq(Shop::getBusinessStatus, BUSINESS_OPEN)
-                        .select(Shop::getId, Shop::getShopName, Shop::getAddress, Shop::getBusinessStatus,
-                                Shop::getLongitude, Shop::getLatitude)
-                        .isNotNull(Shop::getLongitude)
-                        .isNotNull(Shop::getLatitude)
-                        .orderByAsc(Shop::getId))
+        if (catalogCache != null) {
+            return catalogCache.readDirectory("map", MAP_POINTS_TYPE, this::queryMapPoints);
+        }
+        return queryMapPoints();
+    }
+
+    private List<ShopMapPointDTO> queryMapPoints() {
+        return shopMapper
+                .selectList(
+                        approvedEnabledShops()
+                                .eq(Shop::getBusinessStatus, BUSINESS_OPEN)
+                                .select(
+                                        Shop::getId,
+                                        Shop::getShopName,
+                                        Shop::getAddress,
+                                        Shop::getBusinessStatus,
+                                        Shop::getLongitude,
+                                        Shop::getLatitude)
+                                .isNotNull(Shop::getLongitude)
+                                .isNotNull(Shop::getLatitude)
+                                .orderByAsc(Shop::getId))
                 .stream()
                 .map(ShopMapPointDTO::from)
                 .toList();
@@ -96,7 +141,14 @@ public class ShopCatalog {
         if (shopId == null) {
             throw new ParamException("店铺ID不能为空");
         }
+        if (catalogCache != null) {
+            return catalogCache.readDirectory(
+                    "detail:" + shopId, SHOP_ITEM_TYPE, () -> queryCustomerShopDetail(shopId));
+        }
+        return queryCustomerShopDetail(shopId);
+    }
 
+    private ShopListItemDTO queryCustomerShopDetail(Long shopId) {
         Shop shop = shopMapper.selectById(shopId);
         if (shop == null) {
             throw new NotFoundException("店铺不存在");

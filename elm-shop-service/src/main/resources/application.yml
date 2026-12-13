@@ -12,6 +12,12 @@ spring:
     nacos:
       discovery:
         server-addr: ${NACOS_ADDR:localhost:8848}
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    database: ${SHOP_REDIS_DATABASE:2}
+    connect-timeout: 150ms
+    timeout: 150ms
   servlet:
     multipart:
       max-file-size: 10MB
@@ -31,6 +37,9 @@ seata:
       default: ${SEATA_ADDR:localhost:8091}
 
 elm:
+  shop:
+    catalog-cache:
+      enabled: ${SHOP_CATALOG_CACHE_ENABLED:false}
   upload:
     directory: ${UPLOAD_DIR:uploads/images}
     max-size: 5242880

@@ -4,6 +4,7 @@ import static elm.shop.domain.CatalogStatus.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 import elm.common.PageResult;
 import elm.common.exception.DuplicateException;
@@ -42,6 +43,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class SetmealServiceImpl implements SetmealService {
 
+    private static final TypeReference<PageResult<SetmealResponseDTO>> SETMEAL_PAGE_TYPE =
+            new TypeReference<>() {};
+
     private final SetmealMapper setmealMapper;
 
     private final SetmealDishMapper setmealDishMapper;
@@ -79,6 +83,18 @@ public class SetmealServiceImpl implements SetmealService {
         int p = page == null || page < 1 ? 1 : page;
         int ps = pageSize == null || pageSize < 1 ? 10 : Math.min(pageSize, 100);
 
+        if (!includeOffSale && catalogCache != null) {
+            return catalogCache.readSetmeals(
+                    shopId,
+                    "list:" + p + ":" + ps,
+                    SETMEAL_PAGE_TYPE,
+                    () -> querySetmeals(shopId, false, p, ps));
+        }
+        return querySetmeals(shopId, includeOffSale, p, ps);
+    }
+
+    private PageResult<SetmealResponseDTO> querySetmeals(
+            Long shopId, boolean includeOffSale, int p, int ps) {
         LambdaQueryWrapper<Setmeal> wrapper =
                 new LambdaQueryWrapper<Setmeal>()
                         .eq(Setmeal::getShopId, shopId)
@@ -125,6 +141,7 @@ public class SetmealServiceImpl implements SetmealService {
         setmealMapper.insert(setmeal);
 
         replaceDishes(setmeal.getId(), dto.getDishes());
+        invalidateSetmeals(shopId);
         return toResponse(setmeal);
     }
 
@@ -168,6 +185,7 @@ public class SetmealServiceImpl implements SetmealService {
                     new LambdaQueryWrapper<SetmealDish>().eq(SetmealDish::getSetmealId, setmealId));
             replaceDishes(setmealId, dto.getDishes());
         }
+        invalidateSetmeals(setmeal.getShopId());
         return toResponse(setmeal);
     }
 
@@ -177,6 +195,13 @@ public class SetmealServiceImpl implements SetmealService {
         shopService.assertOwnedBy(setmeal.getShopId(), merchantId);
         // 逻辑删除：订单明细还引用着它，物理删会撞外键；购物车里的行由购物车按"商品不存在"标记
         setmealMapper.deleteById(setmealId);
+        invalidateSetmeals(setmeal.getShopId());
+    }
+
+    private void invalidateSetmeals(Long shopId) {
+        if (catalogCache != null) {
+            catalogCache.invalidateSetmealsAfterCommit(shopId);
+        }
     }
 
     // ---------------- 校验 ----------------
