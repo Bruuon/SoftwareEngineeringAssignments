@@ -48,6 +48,35 @@ class AgentServiceImplTest extends ToolFixtures {
     }
 
     @Test
+    void routesPlatformRulesToTheLookupTool() throws Exception {
+        var rules = new PlatformRulesTool();
+        var service = new AgentServiceImpl(model, List.of(rules), store, 5);
+        when(store.lock(1, "lunch")).thenReturn(new Object());
+        when(model.configured()).thenReturn(true);
+        var request = call("rule-1");
+        var function = (ObjectNode) request.at("/tool_calls/0/function");
+        function.put("name", rules.name());
+        function.put("arguments", AgentJson.object().put("topic", "free_delivery").toString());
+        when(model.complete(anyList(), eq(List.of(rules))))
+                .thenReturn(request, AgentJson.message("assistant", "按商品小计判断。"));
+
+        var reply = service.reply(1, "lunch", "免配送费券的门槛怎么算？", null, true);
+
+        var captured = ArgumentCaptor.forClass(List.class);
+        verify(model, times(2)).complete(captured.capture(), anyList());
+        List<JsonNode> messages = captured.getValue();
+        String prompt = messages.get(0).path("content").asText();
+        assertTrue(prompt.contains(rules.name()));
+        assertTrue(prompt.contains("积分抵扣"));
+        var result = messages.get(messages.size() - 1);
+        assertEquals("rule-1", result.path("tool_call_id").asText());
+        var answer = json(result.path("content").asText()).required("answer").asText();
+        assertTrue(answer.contains("商品小计"));
+        assertEquals("rule:free_delivery", reply.at("/contexts/0/id").asText());
+        assertEquals(answer, reply.at("/contexts/0/text").asText());
+    }
+
+    @Test
     void missingKeyHasActionableMessage() {
         var error =
                 assertThrows(

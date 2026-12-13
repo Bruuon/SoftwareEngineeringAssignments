@@ -27,6 +27,13 @@
 | `simulate_best_deal` | 按真实单价和数量计算小计、起送差额、配送费及可用优惠。比较原组合和额外添加一道同店商品的方案，优先返回达到起送价、预计实付较低的方案 |
 | `inspect_current_cart` | 读取当前顾客按店铺分组的购物车，可限定某家店查看商品和距离起送价的差额 |
 | `propose_quick_actions` | 将推荐内容组织为菜品、组合、领券或店铺跳转卡片。实际加购和领券由前端在顾客确认后调用原业务接口 |
+| `lookup_platform_rules` | 按主题查询起送价、红包与起送门槛、应付金额、红包叠加、免配送费券、品类券、折扣券和积分抵扣顺序 |
+
+通用规则依据交易服务的 `Checkout`、`OrderCheckoutService` 和红包服务的 `FreeDeliveryRule`、`CategoryRule`、`DiscountRule`。
+
+每个主题对应一条完整规则，门槛、计算方法和上限放在同一条中。模型从工具声明的八个主题中选择，工具按主题精确查表，当前规模无需向量模型。比如“买饮料能凑主食券门槛吗”查询 `category_coupon`，只有指定品类计入门槛。“33.33 元打八折能省多少”查询 `discount_coupon`，达到门槛且未触及封顶时，优惠 6.666 元向下取整到 6.66 元。
+
+例如，顾客问“用了红包还能用积分吗”，助手先查询 `coupon_and_points`，说明红包优惠先计算，剩余应付金额可再申请积分抵扣。具体抵扣金额以结算为准。评测请求设置 `includeContexts=true` 时，命中规则会返回 `rule:coupon_and_points` 这样的编号和规则原文。未收录的问题返回 `found=false`，不生成检索证据。
 
 例如同店牛肉饭每份 18 元，两份共 36 元，配送费 3 元。单独使用免配送费券应付 36 元，使用满 30 减 5 券应付 34 元，使用无封顶的八折优惠应付 31.80 元。若另有可领的满 35 减 10 券，助手会给出 29 元的预计实付和领券入口。推荐只涉及当前候选商品、当前可用规则和本次查询到的库存。
 
@@ -44,6 +51,7 @@ classDiagram
     BestDealSimulatorTool ..|> AgentTool
     InspectCartTool ..|> AgentTool
     QuickActionsTool ..|> AgentTool
+    PlatformRulesTool ..|> AgentTool
     class LlmChatPort {
         <<interface>>
         complete(messages, tools)
