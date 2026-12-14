@@ -1,5 +1,5 @@
 <template>
-  <article class="product-card">
+  <article class="product-card" :class="{ selected: quantity > 0 }">
     <div class="product-image">
       <img
         v-if="item.image && !imageFailed"
@@ -17,17 +17,39 @@
       <p v-else class="meta">库存 {{ item.stock }} · {{ saleStatus }}</p>
       <div class="product-foot">
         <strong class="price">￥{{ Number(item.price || 0).toFixed(2) }}</strong>
-        <button
-          type="button"
-          class="icon-action"
-          :title="label"
-          :aria-label="`${label} · ${item.name}`"
-          :disabled="disabled || loading"
-          @click="$emit('add', $event)"
-        >
-          <AppIcon :name="loading ? 'loader' : 'plus'" :class="{ spinning: loading }" :size="17" />
-          <span class="visually-hidden">{{ label }}</span>
-        </button>
+        <div class="quantity-controls" :aria-busy="Boolean(pending)">
+          <template v-if="quantity > 0">
+            <button
+              type="button"
+              class="icon-action decrease"
+              :aria-label="`减少数量 · ${item.name}`"
+              :disabled="Boolean(pending)"
+              @click="$emit('decrease')"
+            >
+              <AppIcon
+                :name="pending === -1 ? 'loader' : 'minus'"
+                :class="{ spinning: pending === -1 }"
+                :size="18"
+              />
+            </button>
+            <output class="quantity" :aria-label="`${item.name}已选份数`">{{ quantity }}</output>
+          </template>
+          <button
+            type="button"
+            class="icon-action increase"
+            :title="label"
+            :aria-label="`${label} · ${item.name}`"
+            :disabled="Boolean(addBlocked || pending)"
+            @click="$emit('add', $event)"
+          >
+            <AppIcon
+              :name="pending === 1 ? 'loader' : 'plus'"
+              :class="{ spinning: pending === 1 }"
+              :size="18"
+            />
+            <span class="visually-hidden">{{ label }}</span>
+          </button>
+        </div>
       </div>
     </div>
   </article>
@@ -40,12 +62,17 @@ import AppIcon from '../../components/ui/AppIcon.vue'
 const props = defineProps({
   item: { type: Object, required: true },
   setmeal: Boolean,
-  disabled: Boolean,
-  loading: Boolean,
-  label: { type: String, required: true },
+  quantity: { type: Number, default: 0 },
+  pending: { type: Number, default: 0 },
+  addBlocked: { type: String, default: '' },
 })
-defineEmits(['add'])
+defineEmits(['add', 'decrease'])
 
+const label = computed(() => {
+  if (props.addBlocked) return props.addBlocked
+  if (props.quantity > 0) return '增加数量'
+  return props.setmeal ? '套餐加入购物车' : '加入购物车'
+})
 const imageFailed = ref(false)
 const imagePath = computed(() => {
   const path = props.item.image || ''
@@ -72,13 +99,18 @@ watch(
 <style scoped>
 .product-card {
   display: grid;
-  grid-template-columns: minmax(88px, 34%) minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: 32% minmax(0, 1fr);
+  gap: 14px;
   padding: 14px;
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-card);
   background: var(--bg-surface);
   box-shadow: var(--shadow-card);
+  transition: border-color 180ms ease;
+}
+
+.product-card.selected {
+  border-color: color-mix(in srgb, var(--accent-amber) 65%, var(--bg-surface));
 }
 
 .product-image {
@@ -98,6 +130,7 @@ watch(
 }
 
 .product-info {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -106,6 +139,8 @@ watch(
 
 .product-foot {
   display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
   align-items: center;
   justify-content: space-between;
   width: 100%;
@@ -117,12 +152,86 @@ watch(
   font-size: 18px;
   font-weight: 700;
   color: var(--ink-primary);
+  white-space: nowrap;
+}
+
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.quantity {
+  min-width: 28px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .product-foot .icon-action {
   width: 36px;
   height: 36px;
   min-height: 36px;
+  touch-action: manipulation;
+  color: var(--on-amber);
+}
+
+.product-foot .increase {
+  background: var(--accent-amber);
+}
+
+.product-foot .decrease {
+  border: 1.5px solid var(--accent-amber);
+  background: var(--bg-surface);
+}
+
+.quantity-controls :deep(svg) {
+  stroke-width: 2.5;
+}
+
+@media (hover: hover) {
+  .product-foot .increase:hover:not(:disabled) {
+    background: var(--accent-amber-hover);
+  }
+
+  .product-foot .decrease:hover:not(:disabled) {
+    background: var(--accent-amber-soft);
+  }
+}
+
+@container (max-width: 180px) {
+  .product-foot .price {
+    font-size: 16px;
+  }
+
+  .product-foot .icon-action {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+}
+
+@media (max-width: 360px) {
+  .product-card {
+    grid-template-columns: 29% minmax(0, 1fr);
+    padding: 10px;
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .decrease,
+  .quantity {
+    animation: reveal-quantity 200ms var(--spring);
+  }
+}
+
+@keyframes reveal-quantity {
+  from {
+    opacity: 0;
+    translate: 12px 0;
+  }
 }
 
 .spinning {

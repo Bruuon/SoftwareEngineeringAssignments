@@ -69,10 +69,9 @@
             v-for="product in products"
             :key="product.id"
             :item="product"
-            :label="addButtonText(product)"
-            :loading="isAdding(cartKey('product', product.id))"
-            :disabled="!canAdd(product)"
-            @add="addToCart(product, $event)"
+            v-bind="cartControls('product', product)"
+            @add="changeQuantity('product', product, 1, $event)"
+            @decrease="changeQuantity('product', product, -1)"
           />
         </div>
       </template>
@@ -84,10 +83,9 @@
             :key="setmeal.id"
             :item="setmeal"
             setmeal
-            :label="setmealButtonText(setmeal)"
-            :loading="isAdding(cartKey('setmeal', setmeal.id))"
-            :disabled="Boolean(shopUnavailable)"
-            @add="addSetmealToCart(setmeal, $event)"
+            v-bind="cartControls('setmeal', setmeal)"
+            @add="changeQuantity('setmeal', setmeal, 1, $event)"
+            @decrease="changeQuantity('setmeal', setmeal, -1)"
           />
         </div>
       </section>
@@ -99,12 +97,16 @@
       type="button"
       class="cart-fab"
       :class="{ 'is-pulsing': cartPulse }"
-      aria-label="查看购物车"
+      :aria-label="cartLabel"
       @click="router.push('/customer/cart')"
     >
       <AppIcon name="bag" :size="22" />
       <span>购物袋</span>
-      <span v-if="cartCount > 0" class="cart-badge numeric">{{ cartCount }}</span>
+      <template v-if="cartCount > 0">
+        <span class="cart-badge numeric">{{ cartCount }}</span>
+        <span class="cart-badge numeric">￥{{ cartAmount }}</span>
+        <span v-if="belowMinimum" class="cart-badge cart-warning">未达起送价</span>
+      </template>
     </button>
     <Teleport to="body">
       <div v-if="flyingItems.length > 0" class="cart-fly-layer" aria-hidden="true">
@@ -129,7 +131,7 @@
 import { computed, getCurrentInstance, onMounted, onUnmounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRoute } from 'vue-router'
-import { addCartItem, getCartItems } from '../../api/cart'
+import { addCartItem, getCartItems, updateCartItem } from '../../api/cart'
 import { getCategories, getProducts, getShopDetail } from '../../api/customerShop'
 import { getSetmeals } from '../../api/setmeal'
 import { claimCoupon, getClaimableTemplates } from '../../api/coupon'
@@ -174,8 +176,20 @@ const showSetmeals = computed(
 )
 const claimAnimationRef = ref(null)
 const reduceMotion = ref(false)
-const addingByKey = reactive({})
-const cartCount = ref(0)
+const pendingByKey = reactive({})
+const shopCart = ref(null)
+const cartCount = computed(() =>
+  (shopCart.value?.items ?? []).reduce((sum, item) => sum + Number(item.quantity), 0),
+)
+const cartTotal = computed(() => Number(shopCart.value?.totalAmount ?? 0))
+const cartAmount = computed(() => formatMoney(cartTotal.value).replace(/\.00$/, ''))
+const belowMinimum = computed(() =>
+  cartTotal.value < Number(shopCart.value?.minOrderAmount ?? shop.value?.minOrderAmount ?? 0),
+)
+const cartLabel = computed(() => {
+  if (!cartCount.value) return '查看购物车'
+  return `查看购物车，本店共${cartCount.value}件，￥${cartAmount.value}${belowMinimum.value ? '，未达起送价' : ''}`
+})
 const cartFabRef = ref(null)
 const cartPulse = ref(false)
 const flyingItems = ref([])
@@ -355,7 +369,7 @@ const loadPage = async () => {
       loadSetmeals(),
       loadShop(),
       loadClaimable(),
-      refreshCartCount(),
+      refreshShopCart(),
     ])
     categories.value = categoryList || []
   } catch (error) {
@@ -378,142 +392,141 @@ const selectCategory = (categoryId) => {
   return loadProducts(categoryId)
 }
 
-const canAdd = (product) => !shopUnavailable.value && product.stock > 0 && product.status === 1
-
+// 菜品与套餐的 ID 可以相同，修改数量时使用购物车条目自身的 ID。
 const cartKey = (type, id) => `${type}:${id}`
-const isAdding = (key) => Boolean(addingByKey[key])
+const cartRows = computed(() => {
+  const rows = new Map()
+  for (const row of shopCart.value?.items ?? []) {
+    const key = row.productId != null
+      ? cartKey('product', row.productId)
+      : cartKey('setmeal', row.setmealId)
+    rows.set(key, row)
+  }
+  return rows
+})
 
-const addToCart = async (product, event) => {
-  if (!canAdd(product)) {
-    return
+const addBlockedReason = (type, item, quantity) => {
+  if (shopUnavailable.value) return shopUnavailable.value
+  if (type === 'product') {
+    if (item.stock <= 0) return '已售罄'
+    if (item.status !== 1) return '已下架'
+    if (quantity >= item.stock) return '已达库存上限'
   }
-  const key = cartKey('product', product.id)
-  if (isAdding(key)) {
-    return
+  return quantity >= 100 ? '已达限购数量' : ''
+}
+
+const cartControls = (type, item) => {
+  const key = cartKey(type, item.id)
+  const quantity = Number(cartRows.value.get(key)?.quantity ?? 0)
+  return {
+    quantity,
+    pending: pendingByKey[key],
+    addBlocked: addBlockedReason(type, item, quantity),
   }
+}
+
+const changeQuantity = async (type, item, delta, event) => {
+  const key = cartKey(type, item.id)
+  const { pending, quantity, addBlocked } = cartControls(type, item)
+  if (pending || (delta > 0 ? addBlocked : quantity <= 0)) return
+
   notice.value = ''
-  addingByKey[key] = true
-  const flyStart = captureCartFlyStart(event?.currentTarget)
+  pendingByKey[key] = delta
+  const flyStart = delta > 0 && !reduceMotion.value && captureCartFlyStart(event?.currentTarget)
   try {
-    await addCartItem({
-      itemType: 1,
-      productId: product.id,
-      setmealId: null,
-      quantity: 1,
-      dishFlavor: null,
-    })
-    await handleCartAddSuccess(flyStart)
+    if (delta > 0) {
+      await addCartItem({
+        itemType: type === 'product' ? 1 : 2,
+        productId: type === 'product' ? item.id : null,
+        setmealId: type === 'setmeal' ? item.id : null,
+        quantity: 1,
+        dishFlavor: null,
+      })
+    } else {
+      // 数量减到零时，购物车接口会删除该条目。
+      await updateCartItem(cartRows.value.get(key).id, quantity - 1)
+    }
+
+    if (flyStart) playCartFly(flyStart)
+    await refreshShopCart()
+    pulseCartFab()
+    if (delta > 0 && quantity === 0) {
+      notice.value = '加入购物车成功'
+      ElMessage.success('已加入购物车')
+    }
   } catch (error) {
-    notice.value = error?.message || '加购失败'
+    notice.value = error?.message || (delta > 0 ? '加购失败' : '修改数量失败')
     ElMessage.error(notice.value)
   } finally {
-    addingByKey[key] = false
+    delete pendingByKey[key]
   }
 }
 
-// 套餐没有独立库存，能否成单由后端按所含菜品库存判断
-const addSetmealToCart = async (setmeal, event) => {
-  const key = cartKey('setmeal', setmeal.id)
-  if (shopUnavailable.value || isAdding(key)) {
-    return
-  }
-  notice.value = ''
-  addingByKey[key] = true
-  const flyStart = captureCartFlyStart(event?.currentTarget)
+let cartRequest = 0
+const refreshShopCart = async () => {
+  const request = ++cartRequest
   try {
-    await addCartItem({
-      itemType: 2,
-      productId: null,
-      setmealId: setmeal.id,
-      quantity: 1,
-      dishFlavor: null,
-    })
-    await handleCartAddSuccess(flyStart)
-  } catch (error) {
-    notice.value = error?.message || '加购失败'
-    ElMessage.error(notice.value)
-  } finally {
-    addingByKey[key] = false
-  }
-}
-
-const handleCartAddSuccess = async (flyStart) => {
-  if (!reduceMotion.value) {
-    await playCartFly(flyStart)
-  }
-  await refreshCartCount()
-  pulseCartFab()
-  notice.value = '加入购物车成功'
-  ElMessage.success('已加入购物车')
-}
-
-const refreshCartCount = async () => {
-  try {
-    cartCount.value = countCartItems((await getCartItems()) || [])
+    const groups = await getCartItems()
+    if (request === cartRequest) {
+      shopCart.value = groups?.find((group) => Number(group.shopId) === shopId) ?? null
+    }
   } catch {
-    cartCount.value = 0
+    if (request === cartRequest) ElMessage.warning('购物袋同步失败，请刷新页面重试')
   }
 }
 
-const countCartItems = (groups) =>
-  groups.reduce((total, group) => {
-    const items = Array.isArray(group?.items) ? group.items : []
-    return total + items.reduce((sum, item) => sum + Number(item?.quantity || 0), 0)
-  }, 0)
+const playCartFly = (start) => {
+  const targetRect = cartFabRef.value?.getBoundingClientRect?.()
+  const p0 = normalizeFlyPoint(start)
+  const p2 = normalizeFlyPoint(rectToCenter(targetRect))
+  if (!p0 || !p2) {
+    return
+  }
 
-const playCartFly = (start) =>
-  new Promise((resolve) => {
-    const targetRect = cartFabRef.value?.getBoundingClientRect?.()
-    const p0 = normalizeFlyPoint(start)
-    const p2 = normalizeFlyPoint(rectToCenter(targetRect))
-    if (!p0 || !p2) {
-      resolve()
-      return
-    }
+  const p1 = {
+    x: (p0.x + p2.x) / 2,
+    y: Math.min(p0.y, p2.y) - Math.min(160, Math.max(80, Math.abs(p0.x - p2.x) * 0.18)),
+  }
+  const fly = {
+    id: nextFlyId++,
+    image: start.image || '',
+    imageFailed: false,
+    size: start.size,
+    x: p0.x,
+    y: p0.y,
+    scale: 1,
+    opacity: 1,
+    rotation: 0,
+  }
+  flyingItems.value = [...flyingItems.value, fly]
+  const duration = 780
+  const startedAt = performance.now()
+  let frame
 
-    const p1 = {
-      x: (p0.x + p2.x) / 2,
-      y: Math.min(p0.y, p2.y) - Math.min(160, Math.max(80, Math.abs(p0.x - p2.x) * 0.18)),
-    }
-    const fly = {
-      id: nextFlyId++,
-      image: start.image || '',
-      imageFailed: false,
-      size: start.size,
-      x: p0.x,
-      y: p0.y,
-      scale: 1,
-      opacity: 1,
-      rotation: 0,
-    }
-    flyingItems.value = [...flyingItems.value, fly]
-    const duration = 780
-    const startedAt = performance.now()
-
-    const step = (now) => {
-      const raw = Math.min(1, (now - startedAt) / duration)
-      const t = 1 - Math.pow(1 - raw, 3)
-      const x = quadraticBezier(p0.x, p1.x, p2.x, t)
-      const y = quadraticBezier(p0.y, p1.y, p2.y, t)
-      const scale = 1 - 0.75 * t
-      const opacity = raw > 0.8 ? 1 - ((raw - 0.8) / 0.2) * 0.6 : 1
-      const rotate = 15 * t
-      updateFlyingItem(fly.id, { x, y, scale, opacity, rotation: rotate })
-      if (raw < 1) {
-        const frame = requestAnimationFrame(step)
-        cartAnimationFrames.add(frame)
-      } else {
-        removeFlyingItem(fly.id)
-        resolve()
-      }
-    }
-
-    const warmup = window.setTimeout(() => {
-      const frame = requestAnimationFrame(step)
+  const step = (now) => {
+    cartAnimationFrames.delete(frame)
+    const raw = Math.min(1, (now - startedAt) / duration)
+    const t = 1 - Math.pow(1 - raw, 3)
+    const x = quadraticBezier(p0.x, p1.x, p2.x, t)
+    const y = quadraticBezier(p0.y, p1.y, p2.y, t)
+    const scale = 1 - 0.75 * t
+    const opacity = raw > 0.8 ? 1 - ((raw - 0.8) / 0.2) * 0.6 : 1
+    const rotate = 15 * t
+    updateFlyingItem(fly.id, { x, y, scale, opacity, rotation: rotate })
+    if (raw < 1) {
+      frame = requestAnimationFrame(step)
       cartAnimationFrames.add(frame)
-    }, 120)
-    cartTimers.push(warmup)
-  })
+    } else {
+      removeFlyingItem(fly.id)
+    }
+  }
+
+  const warmup = window.setTimeout(() => {
+    frame = requestAnimationFrame(step)
+    cartAnimationFrames.add(frame)
+  }, 120)
+  cartTimers.push(warmup)
+}
 
 const captureCartFlyStart = (buttonEl) => {
   const card = buttonEl?.closest?.('.product-card')
@@ -616,25 +629,6 @@ const cleanupCartAnimations = () => {
 
 const formatMoney = (value) => Number(value || 0).toFixed(2)
 
-const addButtonText = (product) => {
-  if (shopUnavailable.value) {
-    return shopUnavailable.value
-  }
-  if (product.stock <= 0) {
-    return '已售罄'
-  }
-  if (product.status !== 1) {
-    return '已下架'
-  }
-  if (isAdding(cartKey('product', product.id))) {
-    return '加入中…'
-  }
-  return '加入购物车'
-}
-
-const setmealButtonText = (setmeal) =>
-  shopUnavailable.value || (isAdding(cartKey('setmeal', setmeal.id)) ? '加入中…' : '套餐加入购物车')
-
 onMounted(() => {
   reduceMotion.value = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || false
   loadPage()
@@ -676,6 +670,7 @@ onUnmounted(() => {
 
 .menu-content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -722,15 +717,19 @@ onUnmounted(() => {
 
 .cart-fab {
   position: fixed;
-  right: max(24px, calc((100vw - 1110px) / 2));
-  bottom: calc(24px + env(safe-area-inset-bottom));
+  /* 右侧为点餐助手留出位置 */
+  right: max(180px, calc((100vw - 1110px) / 2));
+  bottom: calc(28px + env(safe-area-inset-bottom));
   z-index: 8;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 7px;
+  flex-wrap: wrap;
+  max-width: calc(100vw - 32px);
   min-height: 48px;
-  padding: 0 18px;
+  padding: 8px 14px;
+  white-space: nowrap;
   border: 0;
   border-radius: var(--radius-pill);
   color: var(--on-espresso);
@@ -747,10 +746,19 @@ onUnmounted(() => {
 }
 
 .cart-badge {
-  padding: 2px 7px;
+  min-width: 24px;
+  padding: 0 8px;
+  line-height: 24px;
+  text-align: center;
   border-radius: var(--radius-pill);
   color: var(--on-amber);
   background: var(--accent-amber);
+}
+
+.cart-warning {
+  color: #000;
+  background: #ff5252;
+  font-size: 13px;
 }
 
 .cart-fly-layer {
@@ -782,14 +790,26 @@ onUnmounted(() => {
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .cart-fab {
-    right: 18px;
-    bottom: calc(90px + env(safe-area-inset-bottom));
+    right: auto;
+    left: 16px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
   }
 
   .menu {
     padding-bottom: 56px;
+  }
+}
+
+@media (max-width: 520px) {
+  .cart-fab {
+    gap: 5px;
+    padding-inline: 10px;
+  }
+
+  .menu {
+    padding-bottom: 116px;
   }
 }
 
