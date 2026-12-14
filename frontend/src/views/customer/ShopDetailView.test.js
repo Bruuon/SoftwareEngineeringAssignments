@@ -104,6 +104,16 @@ function mountView() {
   })
 }
 
+const cartBadges = (wrapper) =>
+  wrapper.get('.cart-fab').findAll('.cart-badge').map((badge) => badge.text())
+
+const otherShopCart = {
+  shopId: 900002,
+  items: [{ quantity: 4 }],
+  totalAmount: 80,
+  minOrderAmount: 10,
+}
+
 describe('ShopDetailView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -192,6 +202,84 @@ describe('ShopDetailView', () => {
       page: 1,
       pageSize: 50,
     })
+  })
+
+  it('hides all badges when only another shop has items', async () => {
+    getCartItems.mockResolvedValue([otherShopCart])
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(cartBadges(wrapper)).toEqual([])
+  })
+
+  it.each([
+    ['5.00', ['3', '￥5', '未达起送价']],
+    ['19.99', ['3', '￥19.99', '未达起送价']],
+    ['20.00', ['3', '￥20']],
+    ['25.50', ['3', '￥25.50']],
+  ])('shows this shop’s badges at ￥%s excluding delivery', async (totalAmount, badges) => {
+    getCartItems.mockResolvedValue([
+      otherShopCart,
+      {
+        shopId: '900001',
+        items: [{ quantity: 1 }, { quantity: 2 }],
+        totalAmount,
+        deliveryFee: 3,
+        minOrderAmount: '20.00',
+      },
+    ])
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(cartBadges(wrapper)).toEqual(badges)
+  })
+
+  it('updates the badges after adding a dish and then a setmeal', async () => {
+    getCategories.mockResolvedValue(categories)
+    getProducts.mockResolvedValue(productPage)
+    getSetmeals.mockResolvedValue(setmealPage)
+    addCartItem.mockResolvedValue({})
+    const group = { shopId: 900001, minOrderAmount: 20, items: [{ quantity: 1 }], totalAmount: 18 }
+    getCartItems
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([group])
+      .mockResolvedValueOnce([{ ...group, items: [...group.items, { quantity: 1 }], totalAmount: 57.9 }])
+    const wrapper = mountView()
+    await flushPromises()
+    expect(cartBadges(wrapper)).toEqual([])
+
+    await wrapper.get('button[aria-label="加入购物车 · 招牌牛肉饭"]').trigger('click')
+    await flushPromises()
+    expect(cartBadges(wrapper)).toEqual(['1', '￥18', '未达起送价'])
+
+    await wrapper.get('button[aria-label="套餐加入购物车 · 双人套餐"]').trigger('click')
+    await flushPromises()
+    expect(cartBadges(wrapper)).toEqual(['2', '￥57.90'])
+  })
+
+  it('ignores a late cart response when two dishes are added quickly', async () => {
+    getCategories.mockResolvedValue(categories)
+    getProducts.mockResolvedValue({
+      records: [productPage.records[0], { ...productPage.records[0], id: 900002, name: '例汤', price: 5 }],
+    })
+    addCartItem.mockResolvedValue({})
+    const wrapper = mountView()
+    await flushPromises()
+
+    const first = Promise.withResolvers()
+    const group = { shopId: 900001, minOrderAmount: 20, items: [{ quantity: 1 }], totalAmount: 18 }
+    getCartItems.mockReturnValueOnce(first.promise).mockResolvedValueOnce([
+      { ...group, items: [...group.items, { quantity: 1 }], totalAmount: 23 },
+    ])
+    await wrapper.get('button[aria-label="加入购物车 · 招牌牛肉饭"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('button[aria-label="加入购物车 · 例汤"]').trigger('click')
+    await flushPromises()
+    expect(cartBadges(wrapper)).toEqual(['2', '￥23'])
+
+    first.resolve([group])
+    await flushPromises()
+    expect(cartBadges(wrapper)).toEqual(['2', '￥23'])
   })
 
   it('adds an available product to cart', async () => {

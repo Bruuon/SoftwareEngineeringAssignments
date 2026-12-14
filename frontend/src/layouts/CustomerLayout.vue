@@ -31,9 +31,12 @@
     </div>
   </header>
   <main class="customer-content">
-    <RouterView />
+    <RouterView :key="route.params.shopId" />
   </main>
-  <AgentFloatingDock v-if="route.path !== '/customer/assistant'" />
+  <AgentFloatingDock
+    v-if="route.path !== '/customer/assistant'"
+    :class="{ 'menu-dock': route.path.startsWith('/customer/shops/') }"
+  />
 </template>
 
 <script setup>
@@ -139,6 +142,11 @@ const currentSection = computed(() => {
 }
 
 @media (max-width: 1000px) {
+  .menu-dock {
+    right: 16px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+
   .customer-header {
     position: relative;
     height: 60px;
@@ -203,6 +211,12 @@ const currentSection = computed(() => {
   .customer-nav svg {
     width: 19px;
     height: 19px;
+  }
+}
+
+@media (max-width: 520px) {
+  .menu-dock:has(.agent-launch) {
+    bottom: calc(148px + env(safe-area-inset-bottom));
   }
 }
 

@@ -99,12 +99,16 @@
       type="button"
       class="cart-fab"
       :class="{ 'is-pulsing': cartPulse }"
-      aria-label="查看购物车"
+      :aria-label="cartLabel"
       @click="router.push('/customer/cart')"
     >
       <AppIcon name="bag" :size="22" />
       <span>购物袋</span>
-      <span v-if="cartCount > 0" class="cart-badge numeric">{{ cartCount }}</span>
+      <template v-if="cartCount > 0">
+        <span class="cart-badge numeric">{{ cartCount }}</span>
+        <span class="cart-badge numeric">￥{{ cartAmount }}</span>
+        <span v-if="belowMinimum" class="cart-badge cart-warning">未达起送价</span>
+      </template>
     </button>
     <Teleport to="body">
       <div v-if="flyingItems.length > 0" class="cart-fly-layer" aria-hidden="true">
@@ -175,7 +179,19 @@ const showSetmeals = computed(
 const claimAnimationRef = ref(null)
 const reduceMotion = ref(false)
 const addingByKey = reactive({})
-const cartCount = ref(0)
+const shopCart = ref(null)
+const cartCount = computed(() =>
+  (shopCart.value?.items ?? []).reduce((sum, item) => sum + Number(item.quantity), 0),
+)
+const cartTotal = computed(() => Number(shopCart.value?.totalAmount ?? 0))
+const cartAmount = computed(() => formatMoney(cartTotal.value).replace(/\.00$/, ''))
+const belowMinimum = computed(() =>
+  cartTotal.value < Number(shopCart.value?.minOrderAmount ?? shop.value?.minOrderAmount ?? 0),
+)
+const cartLabel = computed(() => {
+  if (!cartCount.value) return '查看购物车'
+  return `查看购物车，本店共${cartCount.value}件，￥${cartAmount.value}${belowMinimum.value ? '，未达起送价' : ''}`
+})
 const cartFabRef = ref(null)
 const cartPulse = ref(false)
 const flyingItems = ref([])
@@ -355,7 +371,7 @@ const loadPage = async () => {
       loadSetmeals(),
       loadShop(),
       loadClaimable(),
-      refreshCartCount(),
+      refreshShopCart(),
     ])
     categories.value = categoryList || []
   } catch (error) {
@@ -441,25 +457,24 @@ const handleCartAddSuccess = async (flyStart) => {
   if (!reduceMotion.value) {
     await playCartFly(flyStart)
   }
-  await refreshCartCount()
+  await refreshShopCart()
   pulseCartFab()
   notice.value = '加入购物车成功'
   ElMessage.success('已加入购物车')
 }
 
-const refreshCartCount = async () => {
+let cartRequest = 0
+const refreshShopCart = async () => {
+  const request = ++cartRequest
   try {
-    cartCount.value = countCartItems((await getCartItems()) || [])
+    const groups = await getCartItems()
+    if (request === cartRequest) {
+      shopCart.value = groups?.find((group) => Number(group.shopId) === shopId) ?? null
+    }
   } catch {
-    cartCount.value = 0
+    if (request === cartRequest) shopCart.value = null
   }
 }
-
-const countCartItems = (groups) =>
-  groups.reduce((total, group) => {
-    const items = Array.isArray(group?.items) ? group.items : []
-    return total + items.reduce((sum, item) => sum + Number(item?.quantity || 0), 0)
-  }, 0)
 
 const playCartFly = (start) =>
   new Promise((resolve) => {
@@ -722,15 +737,19 @@ onUnmounted(() => {
 
 .cart-fab {
   position: fixed;
-  right: max(24px, calc((100vw - 1110px) / 2));
-  bottom: calc(24px + env(safe-area-inset-bottom));
+  /* 右侧为点餐助手留出位置 */
+  right: max(180px, calc((100vw - 1110px) / 2));
+  bottom: calc(28px + env(safe-area-inset-bottom));
   z-index: 8;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 7px;
+  flex-wrap: wrap;
+  max-width: calc(100vw - 32px);
   min-height: 48px;
-  padding: 0 18px;
+  padding: 8px 14px;
+  white-space: nowrap;
   border: 0;
   border-radius: var(--radius-pill);
   color: var(--on-espresso);
@@ -747,10 +766,19 @@ onUnmounted(() => {
 }
 
 .cart-badge {
-  padding: 2px 7px;
+  min-width: 24px;
+  padding: 0 8px;
+  line-height: 24px;
+  text-align: center;
   border-radius: var(--radius-pill);
   color: var(--on-amber);
   background: var(--accent-amber);
+}
+
+.cart-warning {
+  color: #000;
+  background: #ff5252;
+  font-size: 13px;
 }
 
 .cart-fly-layer {
@@ -782,14 +810,26 @@ onUnmounted(() => {
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .cart-fab {
-    right: 18px;
-    bottom: calc(90px + env(safe-area-inset-bottom));
+    right: auto;
+    left: 16px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
   }
 
   .menu {
     padding-bottom: 56px;
+  }
+}
+
+@media (max-width: 520px) {
+  .cart-fab {
+    gap: 5px;
+    padding-inline: 10px;
+  }
+
+  .menu {
+    padding-bottom: 116px;
   }
 }
 
