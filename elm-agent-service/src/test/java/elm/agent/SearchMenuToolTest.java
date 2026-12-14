@@ -97,4 +97,64 @@ class SearchMenuToolTest extends ToolFixtures {
         assertEquals(0, meal.required("shortOfMinimumForOne").asInt());
         assertEquals(32, meal.required("singlePortionDeliveredPrice").asInt());
     }
+
+    @Test
+    void ranksNamesBeforeDescriptionsAndShopNamesWithoutBreakingTies() throws Exception {
+        when(menu.snapshot(null))
+                .thenReturn(
+                        json(
+                                """
+                                [{"shopId":1,"shopName":"牛肉饭专门店","open":true,"items":[
+                                  {"itemId":1,"name":"汤"},
+                                  {"itemId":2,"name":"套餐","description":"含牛肉饭"},
+                                  {"itemId":3,"name":"大份牛肉饭"},
+                                  {"itemId":4,"name":"小份牛肉饭"},
+                                  {"itemId":5,"name":"牛肉饭"},
+                                  {"itemId":6,"name":"牛肉饭","stock":0}]}]
+                                """));
+        var result = tool.execute(AgentJson.object().put("keyword", "牛肉饭"));
+        assertEquals(
+                java.util.List.of("5", "3", "4", "2", "1"),
+                result.data().findValuesAsText("itemId"));
+        assertEquals(
+                java.util.List.of("dish:5", "dish:3", "dish:4", "dish:2", "dish:1"),
+                result.contexts().stream().map(RetrievedContext::id).toList());
+    }
+
+    @Test
+    void appliesBothLimitsAfterRankingAndKeepsCardsInSync() {
+        var shops = AgentJson.array();
+        for (int i = 1; i <= 13; i++) {
+            var items = shops.addObject().put("shopId", i).put("open", true).putArray("items");
+            for (int j = 1; j <= 20; j++) {
+                items.addObject().put("itemId", i * 100 + j).put("name", "招牌牛肉饭");
+            }
+            if (i == 13) {
+                items.addObject().put("itemId", 1321).put("name", "牛肉饭");
+            }
+        }
+        when(menu.snapshot(null)).thenReturn(shops);
+        var result = tool.execute(AgentJson.object().put("keyword", "牛肉饭"));
+        assertEquals(12, result.data().size());
+        assertEquals(20, result.data().at("/0/items").size());
+        assertEquals(1321, result.data().at("/0/items/0/itemId").asInt());
+        assertEquals(13, result.cards().get(0).path("shopId").asInt());
+        assertEquals(240, result.contexts().size());
+        assertEquals("dish:1321", result.contexts().get(0).id());
+        assertEquals(1, result.data().at("/1/shopId").asInt());
+    }
+
+    @Test
+    void doesNotMatchAcrossFieldBoundariesOrFlavorJsonKeys() throws Exception {
+        when(menu.snapshot(null))
+                .thenReturn(
+                        json(
+                                """
+                                [{"shopName":"牛","open":true,"items":[{"name":"肉饭",
+                                  "flavors":[{"name":"口味","value":"清淡"}]}]}]
+                                """));
+        assertTrue(tool.execute(AgentJson.object().put("keyword", "牛肉")).data().isEmpty());
+        assertTrue(tool.execute(AgentJson.object().put("keyword", "value")).data().isEmpty());
+        assertEquals(1, tool.execute(AgentJson.object().put("keyword", "清淡")).data().size());
+    }
 }
