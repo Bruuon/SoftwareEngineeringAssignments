@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.node.*;
 
 import elm.api.client.*;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.math.*;
@@ -17,9 +18,16 @@ public class SearchMenuTool implements AgentTool {
     private static final int MAX_SHOPS = 12;
     private static final int MAX_ITEMS = 20;
     private final AgentMenuClient menu;
+    private final EmbeddingPort embedding;
 
     public SearchMenuTool(AgentMenuClient menu) {
+        this(menu, EmbeddingPort.disabled());
+    }
+
+    @Autowired
+    public SearchMenuTool(AgentMenuClient menu, EmbeddingPort embedding) {
         this.menu = menu;
+        this.embedding = embedding;
     }
 
     public String name() {

@@ -65,6 +65,10 @@ public class AgentMetrics {
         tokens(model, "completion").increment(completionTokens);
     }
 
+    public void recordEmbeddingCall(String model, String outcome, Duration duration) {
+        throw new UnsupportedOperationException("TODO");
+    }
+
     public void recordToolCall(String tool, String outcome, Duration duration) {
         Timer.builder("elm.agent.tool.calls")
                 .description("导购工具的调用耗时")

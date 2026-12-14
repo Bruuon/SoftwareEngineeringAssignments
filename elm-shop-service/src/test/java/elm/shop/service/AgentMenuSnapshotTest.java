@@ -57,4 +57,71 @@ class AgentMenuSnapshotTest {
         assertEquals("辣度", result.at("/0/items/0/flavors/0/name").asText());
         assertEquals(18.50, result.at("/0/items/0/price").asDouble());
     }
+
+    @Test
+    void includesShopCategoryAndSetmealDescriptionsAndIncludedDishes() {
+        var catalog = mock(ShopCatalog.class);
+        var dishes = mock(DishService.class);
+        var meals = mock(SetmealService.class);
+        var flavors = mock(ProductFlavors.class);
+
+        var shop = new ShopListItemDTO();
+        shop.setId(900004L);
+        shop.setBusinessStatus(1);
+        shop.setShopName("川香小馆");
+        shop.setDescription("免配送费的川菜馆");
+        shop.setMinOrderAmount(new BigDecimal("30"));
+        shop.setDeliveryFee(BigDecimal.ZERO);
+
+        var dishCategory = new CategoryResponseDTO();
+        dishCategory.setId(900009L);
+        dishCategory.setName("招牌川菜");
+        var mealCategory = new CategoryResponseDTO();
+        mealCategory.setId(900011L);
+        mealCategory.setName("双人套餐");
+
+        var dish = new ProductResponseDTO();
+        dish.setId(900016L);
+        dish.setCategoryId(900009L);
+        dish.setName("麻婆豆腐");
+        dish.setDescription("麻辣鲜香");
+        dish.setPrice(new BigDecimal("18.00"));
+        dish.setStock(20);
+
+        var item1 = new SetmealResponseDTO.Item();
+        item1.setDishId(900017L);
+        item1.setDishName("回锅肉");
+        item1.setCopies(1);
+        var item2 = new SetmealResponseDTO.Item();
+        item2.setDishId(900016L);
+        item2.setDishName("麻婆豆腐");
+        item2.setCopies(1);
+
+        var meal = new SetmealResponseDTO();
+        meal.setId(900004L);
+        meal.setCategoryId(900011L);
+        meal.setName("川味双人餐");
+        meal.setDescription("回锅肉、麻婆豆腐、两碗米饭");
+        meal.setPrice(new BigDecimal("68.00"));
+        meal.setDishes(List.of(item1, item2));
+
+        when(catalog.listAvailableShops(1, 1, 100))
+                .thenReturn(new PageResult<>(List.of(shop), 1L, 1, 100));
+        when(catalog.listCategories(900004L)).thenReturn(List.of(dishCategory, mealCategory));
+        when(dishes.listProducts(eq(900004L), isNull(), any(), eq(false)))
+                .thenReturn(new PageResult<>(List.of(dish), 1L, 1, 100));
+        when(meals.listSetmeals(900004L, false, 1, 100))
+                .thenReturn(new PageResult<>(List.of(meal), 1L, 1, 100));
+        when(flavors.list(900016L)).thenReturn(List.of());
+
+        var snapshot = new AgentMenuSnapshot(catalog, dishes, meals, flavors, new ObjectMapper());
+        var result = snapshot.read(null);
+
+        assertEquals("免配送费的川菜馆", result.at("/0/shopDescription").asText());
+        assertEquals("招牌川菜", result.at("/0/items/0/categoryName").asText());
+        assertEquals("双人套餐", result.at("/0/items/1/categoryName").asText());
+        assertEquals("回锅肉、麻婆豆腐、两碗米饭", result.at("/0/items/1/description").asText());
+        assertEquals("回锅肉", result.at("/0/items/1/dishes/0/dishName").asText());
+        assertEquals(1, result.at("/0/items/1/dishes/0/copies").asInt());
+    }
 }

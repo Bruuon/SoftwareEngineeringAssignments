@@ -1,6 +1,7 @@
 package elm.agent;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -8,6 +9,20 @@ import java.util.Map;
 
 @Component
 public class PlatformRulesTool implements AgentTool {
+    private final EmbeddingPort embedding;
+
+    public PlatformRulesTool() {
+        this(EmbeddingPort.disabled());
+    }
+
+    @Autowired
+    public PlatformRulesTool(EmbeddingPort embedding) {
+        this.embedding = embedding;
+    }
+
+    public PlatformRulesTool(EmbeddingPort embedding, List<RuleChunk> chunks) {
+        this.embedding = embedding;
+    }
     private static final Map<String, String> ANSWERS =
             Map.ofEntries(
                     Map.entry(
