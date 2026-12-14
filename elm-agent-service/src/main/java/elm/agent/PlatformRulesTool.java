@@ -65,7 +65,7 @@ public class PlatformRulesTool implements AgentTool {
                 + "coupon_recall 是新人红包过期补发，minimum_order 是起送价是否包含配送费，"
                 + "coupon_minimum_order 是用红包是否影响起送门槛，"
                 + "payable_amount 是应付金额计算方式，coupon_stacking 是红包能否叠加，"
-                + "free_delivery 是普通红包不抵扣配送费。红包能否抵配送费及免配送费券的门槛和上限，"
+                + "free_delivery 是红包能否抵配送费及免配送费券的门槛和上限，"
                 + "category_coupon 是品类券门槛和抵扣范围，discount_coupon 是折扣券计算和封顶方式，"
                 + "coupon_and_points 是红包与积分能否同用以及抵扣顺序。";
     }
