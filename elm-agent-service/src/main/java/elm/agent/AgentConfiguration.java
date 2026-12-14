@@ -42,6 +42,22 @@ public class AgentConfiguration {
     }
 
     @Bean
+    EmbeddingPort embeddingPort(
+            @Value("${elm.agent.dashscope.api-key}") String key,
+            @Value("${elm.agent.dashscope.embedding-model:text-embedding-v3}") String embeddingModel,
+            @Value("${elm.agent.dashscope.embedding-dimensions:512}") int dimensions,
+            @Value("${elm.agent.dashscope.timeout-seconds}") int seconds) {
+        Duration timeout = Duration.ofSeconds(seconds);
+        return new DashScopeEmbeddingClient(
+                HttpClient.newBuilder().connectTimeout(timeout).build(),
+                URI.create("https://dashscope.aliyuncs.com/compatible-mode/v1"),
+                key,
+                embeddingModel,
+                dimensions,
+                timeout);
+    }
+
+    @Bean
     ConversationStore conversations(
             StringRedisTemplate redis,
             @Value("${elm.agent.max-history-messages}") int maxMessages) {

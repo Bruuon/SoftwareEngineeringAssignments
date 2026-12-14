@@ -70,18 +70,53 @@ class PlatformRulesToolTest {
     }
 
     @Test
-    void advertisesOnlySupportedTopics() {
+    void advertisesNaturalLanguageQueryInNaiveRagSchema() {
         var schema = AgentJson.JSON.valueToTree(tool.parametersSchema());
 
-        var topics = new java.util.HashSet<String>();
-        schema.at("/properties/topic/enum").forEach(topic -> topics.add(topic.asText()));
-        assertEquals(
-                Set.of("minimum_order", "coupon_minimum_order", "payable_amount",
-                        "coupon_stacking", "free_delivery", "coupon_and_points",
-                        "category_coupon", "discount_coupon", "wallet_recharge",
-                        "wallet_withdrawal", "wallet_overdraft", "wallet_payment",
-                        "order_cancel", "coupon_inflation", "coupon_recall"),
-                topics);
-        assertEquals("topic", schema.at("/required/0").asText());
+        assertEquals("string", schema.at("/properties/query/type").asText());
+        assertEquals("query", schema.at("/required/0").asText());
+    }
+
+    @Test
+    void retrievesTopFixedSizeChunksByVectorSimilarityWithoutThresholdFiltering() {
+        List<RuleChunk> chunks =
+                List.of(
+                        new RuleChunk("rule:chunk-1", "起送价只看商品小计，配送费不计入起送金额。"),
+                        new RuleChunk("rule:chunk-2", "VIP 默认透支额度 500 元，7 天免息期后日利率 0.05%。"));
+        EmbeddingPort stub =
+                new EmbeddingPort() {
+                    @Override
+                    public boolean configured() {
+                        return true;
+                    }
+
+                    @Override
+                    public String model() {
+                        return "text-embedding-v3";
+                    }
+
+                    @Override
+                    public int dimensions() {
+                        return 2;
+                    }
+
+                    @Override
+                    public List<float[]> embed(List<String> texts) {
+                        return texts.stream()
+                                .map(
+                                        t ->
+                                                t.contains("透支")
+                                                        ? new float[] {1.0f, 0.0f}
+                                                        : new float[] {0.1f, 0.99f})
+                                .toList();
+                    }
+                };
+
+        var ragTool = new PlatformRulesTool(stub, chunks);
+        var result = ragTool.execute(AgentJson.object().put("query", "VIP 透支利息怎么算"));
+
+        assertTrue(result.data().path("found").asBoolean());
+        assertEquals("rule:chunk-2", result.contexts().get(0).id());
+        assertTrue(result.data().path("answer").asText().contains("0.05%"));
     }
 }

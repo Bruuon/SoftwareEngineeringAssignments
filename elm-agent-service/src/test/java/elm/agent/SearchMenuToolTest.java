@@ -157,4 +157,51 @@ class SearchMenuToolTest extends ToolFixtures {
         assertTrue(tool.execute(AgentJson.object().put("keyword", "value")).data().isEmpty());
         assertEquals(1, tool.execute(AgentJson.object().put("keyword", "清淡")).data().size());
     }
+
+    @Test
+    void retrievesCoarseTopCandidatesByVectorSimilarityWithoutThresholdFiltering() throws Exception {
+        when(menu.snapshot(null))
+                .thenReturn(
+                        json(
+                                """
+                                [{"shopId":1,"shopName":"轻食店","open":true,"minOrderAmount":20,"deliveryFee":3,
+                                  "items":[
+                                    {"itemType":1,"itemId":101,"name":"炸薯条","description":"油炸小食","price":12,"stock":10,"onSale":true},
+                                    {"itemType":1,"itemId":102,"name":"香煎鸡腿饭","description":"鸡腿肉配青菜","price":22,"stock":10,"onSale":true}]}]
+                                """));
+        EmbeddingPort stub =
+                new EmbeddingPort() {
+                    @Override
+                    public boolean configured() {
+                        return true;
+                    }
+
+                    @Override
+                    public String model() {
+                        return "text-embedding-v3";
+                    }
+
+                    @Override
+                    public int dimensions() {
+                        return 2;
+                    }
+
+                    @Override
+                    public java.util.List<float[]> embed(java.util.List<String> texts) {
+                        return texts.stream()
+                                .map(
+                                        t ->
+                                                (t.contains("减脂") || t.contains("鸡腿"))
+                                                        ? new float[] {1.0f, 0.0f}
+                                                        : new float[] {0.0f, 1.0f})
+                                .toList();
+                    }
+                };
+
+        var ragTool = new SearchMenuTool(menu, stub);
+        var result = ragTool.execute(AgentJson.object().put("keyword", "减脂高蛋白"));
+
+        assertEquals(2, result.contexts().size(), "初代最简检索不设最低相似度阈值，返回全部候选并按向量分排序");
+        assertEquals("dish:102", result.contexts().get(0).id());
+    }
 }
