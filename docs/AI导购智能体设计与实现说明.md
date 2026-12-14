@@ -27,11 +27,17 @@
 | `simulate_best_deal` | 按真实单价和数量计算小计、起送差额、配送费及可用优惠。比较原组合和额外添加一道同店商品的方案，优先返回达到起送价、预计实付较低的方案 |
 | `inspect_current_cart` | 读取当前顾客按店铺分组的购物车，可限定某家店查看商品和距离起送价的差额 |
 | `propose_quick_actions` | 将推荐内容组织为菜品、组合、领券或店铺跳转卡片。实际加购和领券由前端在顾客确认后调用原业务接口 |
-| `lookup_platform_rules` | 按主题查询起送价、红包与起送门槛、应付金额、红包叠加、免配送费券、品类券、折扣券和积分抵扣顺序 |
+| `lookup_platform_rules` | 按主题查询起送与结算、红包使用与膨胀补发、积分抵扣、钱包及订单取消规则 |
 
 通用规则依据交易服务的 `Checkout`、`OrderCheckoutService` 和红包服务的 `FreeDeliveryRule`、`CategoryRule`、`DiscountRule`。
 
-每个主题对应一条完整规则，门槛、计算方法和上限放在同一条中。模型从工具声明的八个主题中选择，工具按主题精确查表，当前规模无需向量模型。比如“买饮料能凑主食券门槛吗”查询 `category_coupon`，只有指定品类计入门槛。“33.33 元打八折能省多少”查询 `discount_coupon`，达到门槛且未触及封顶时，优惠 6.666 元向下取整到 6.66 元。
+每个主题对应一条完整规则，门槛、计算方法和上限放在同一条中。模型从工具声明的十五个主题中选择，工具按主题精确查表，当前规模无需向量模型。比如“买饮料能凑主食券门槛吗”查询 `category_coupon`，只有指定品类计入门槛。“33.33 元打八折能省多少”查询 `discount_coupon`，达到门槛且未触及封顶时，优惠 6.666 元向下取整到 6.66 元。
+
+钱包充值赠金、提现手续费、透支利率和付款顺序分别对应 `wallet_recharge`、`wallet_withdrawal`、`wallet_overdraft` 和 `wallet_payment`。金额及费率来自 `deploy/mysql/init/05-wallet.sql` 的初始配置，实际规则由 `WalletRuleServiceImpl` 读取，扣款和计息逻辑见 `VirtualWallet`。助手无法读取个人余额或实时费率。
+
+取消订单的条件和退回流程见 `OrderServiceImpl.cancel`。例如“钱包先扣什么？下单后还能取消吗？”需要分别查询 `wallet_payment` 和 `order_cancel`，沿用已有的多次工具调用，每次只传一个 `topic`。红包膨胀和新人券过期补发分别依据 `CouponInflateServiceImpl` 和 `CouponRecallServiceImpl`，任务增幅、回归模板及等待期以配置为准。
+
+独立评测集 `benchmark/datasets/agent-rules-v1.jsonl` 包含 15 道单主题题、2 道组合题和 1 道个人余额拒答题。在 `benchmark` 目录运行现有 `agent-eval` 命令时追加 `--dataset datasets/agent-rules-v1.jsonl`。组合题检查召回率是否覆盖两个证据编号，拒答题检查是否明确说明能力限制。原 30 题基线保持不变。
 
 例如，顾客问“用了红包还能用积分吗”，助手先查询 `coupon_and_points`，说明红包优惠先计算，剩余应付金额可再申请积分抵扣。具体抵扣金额以结算为准。评测请求设置 `includeContexts=true` 时，命中规则会返回 `rule:coupon_and_points` 这样的编号和规则原文。未收录的问题返回 `found=false`，不生成检索证据。
 
