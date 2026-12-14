@@ -12,13 +12,17 @@ import org.springframework.stereotype.Component;
 
 import java.math.*;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 public class SearchMenuTool implements AgentTool {
     private static final int MAX_SHOPS = 12;
     private static final int MAX_ITEMS = 20;
+    private static final int NAIVE_VECTOR_TOP_K = 15;
+
     private final AgentMenuClient menu;
     private final EmbeddingPort embedding;
+    private final Map<String, float[]> itemVectors = new ConcurrentHashMap<>();
 
     public SearchMenuTool(AgentMenuClient menu) {
         this(menu, EmbeddingPort.disabled());
@@ -27,7 +31,7 @@ public class SearchMenuTool implements AgentTool {
     @Autowired
     public SearchMenuTool(AgentMenuClient menu, EmbeddingPort embedding) {
         this.menu = menu;
-        this.embedding = embedding;
+        this.embedding = embedding == null ? EmbeddingPort.disabled() : embedding;
     }
 
     public String name() {
@@ -64,6 +68,10 @@ public class SearchMenuTool implements AgentTool {
 
     private record ShopHits(JsonNode shop, List<Hit> hits) {}
 
+    private record NaiveCandidate(JsonNode shop, JsonNode item, String rawText) {}
+
+    private record ScoredItem(JsonNode shop, JsonNode item, double score) {}
+
     public ToolExecutionResult execute(JsonNode args) {
         String keyword = normalized(args.path("keyword"));
         var exclusions = new ArrayList<String>();
@@ -73,10 +81,21 @@ public class SearchMenuTool implements AgentTool {
                 exclusions.add(text);
             }
         }
+        BigDecimal maxPrice =
+                args.hasNonNull("maxPrice") ? args.get("maxPrice").decimalValue() : null;
+        JsonNode snapshot = menu.snapshot(shopId(args));
 
-        BigDecimal maxPrice = args.hasNonNull("maxPrice") ? args.get("maxPrice").decimalValue() : null;
+        if (!keyword.isEmpty() && embedding.configured()) {
+            return executeNaiveVectorSearch(
+                    snapshot,
+                    args.path("keyword").asText("").strip(),
+                    exclusions,
+                    maxPrice,
+                    args.path("freeDeliveryOnly").asBoolean());
+        }
+
         var candidates = new ArrayList<ShopHits>();
-        for (var shop : menu.snapshot(shopId(args))) {
+        for (var shop : snapshot) {
             if (!shop.path("open").asBoolean()
                     || (args.path("freeDeliveryOnly").asBoolean()
                             && shop.path("deliveryFee").decimalValue().signum() > 0)) {
@@ -86,7 +105,8 @@ public class SearchMenuTool implements AgentTool {
             String shopName = normalized(shop.path("shopName"));
             for (var item : shop.path("items")) {
                 if (!available(item)
-                        || (maxPrice != null && item.path("price").decimalValue().compareTo(maxPrice) > 0)) {
+                        || (maxPrice != null
+                                && item.path("price").decimalValue().compareTo(maxPrice) > 0)) {
                     continue;
                 }
                 int rank = rank(shopName, item, keyword);
@@ -107,7 +127,6 @@ public class SearchMenuTool implements AgentTool {
             }
         }
 
-        // 店铺按店内最佳匹配排序，同分沿用菜单顺序。截断后再生成卡片和证据。
         candidates.sort(Comparator.comparingInt(candidate -> candidate.hits().get(0).rank()));
         var matches = array();
         var cards = new ArrayList<JsonNode>();
@@ -120,17 +139,7 @@ public class SearchMenuTool implements AgentTool {
             var selected = result.putArray("items");
             for (var hit : candidate.hits()) {
                 var item = hit.item();
-                ObjectNode option = item.deepCopy();
-                BigDecimal price = item.path("price").decimalValue();
-                BigDecimal shortfall =
-                        shop.path("minOrderAmount").decimalValue().subtract(price).max(BigDecimal.ZERO);
-                option.put("shortOfMinimumForOne", shortfall);
-                if (shortfall.signum() == 0) {
-                    option.put(
-                            "singlePortionDeliveredPrice",
-                            price.add(shop.path("deliveryFee").decimalValue()));
-                }
-                selected.add(option);
+                selected.add(enrichPriceFields(shop, item));
                 contexts.add(context(shop, item));
                 if (selected.size() == MAX_ITEMS) {
                     break;
@@ -142,6 +151,118 @@ public class SearchMenuTool implements AgentTool {
         }
         return new ToolExecutionResult(
                 matches, cards, "已检索 " + matches.size() + " 家营业店铺", contexts);
+    }
+
+    /** 初代最简菜单向量检索：只拼店名、菜名和原始描述，不设最低相似度阈值，粗放返回前 15 条并按店铺顺序拼装。 */
+    private ToolExecutionResult executeNaiveVectorSearch(
+            JsonNode snapshot,
+            String queryText,
+            List<String> exclusions,
+            BigDecimal maxPrice,
+            boolean freeDeliveryOnly) {
+        List<NaiveCandidate> candidates = new ArrayList<>();
+        for (var shop : snapshot) {
+            if (!shop.path("open").asBoolean()
+                    || (freeDeliveryOnly
+                            && shop.path("deliveryFee").decimalValue().signum() > 0)) {
+                continue;
+            }
+            String shopNameNorm = normalized(shop.path("shopName"));
+            for (var item : shop.path("items")) {
+                if (!available(item)
+                        || (maxPrice != null
+                                && item.path("price").decimalValue().compareTo(maxPrice) > 0)
+                        || exclusions.stream()
+                                .anyMatch(term -> rank(shopNameNorm, item, term) >= 0)) {
+                    continue;
+                }
+                String rawText =
+                        (shop.path("shopName").asText("")
+                                        + " "
+                                        + item.path("name").asText("")
+                                        + " "
+                                        + item.path("description").asText(""))
+                                .strip();
+                candidates.add(new NaiveCandidate(shop, item, rawText));
+            }
+        }
+        if (candidates.isEmpty()) {
+            return new ToolExecutionResult(array(), List.of(), "已检索 0 家营业店铺", List.of());
+        }
+
+        List<String> uncached =
+                candidates.stream()
+                        .map(NaiveCandidate::rawText)
+                        .distinct()
+                        .filter(text -> !itemVectors.containsKey(text))
+                        .toList();
+        if (!uncached.isEmpty()) {
+            List<float[]> embedded = embedding.embed(uncached);
+            for (int i = 0; i < uncached.size(); i++) {
+                itemVectors.put(uncached.get(i), embedded.get(i));
+            }
+        }
+        float[] queryVec = embedding.embedOne(queryText);
+
+        List<ScoredItem> scored = new ArrayList<>(candidates.size());
+        for (NaiveCandidate candidate : candidates) {
+            double score =
+                    EmbeddingPort.cosineSimilarity(
+                            queryVec, itemVectors.get(candidate.rawText()));
+            scored.add(new ScoredItem(candidate.shop(), candidate.item(), score));
+        }
+        scored.sort(Comparator.comparingDouble(ScoredItem::score).reversed());
+        List<ScoredItem> top =
+                scored.size() > NAIVE_VECTOR_TOP_K
+                        ? scored.subList(0, NAIVE_VECTOR_TOP_K)
+                        : scored;
+
+        // 初代实现按店铺聚合后再按店内顺序生成 contexts，未做全局跨店证据重排
+        Map<JsonNode, List<ScoredItem>> byShop = new LinkedHashMap<>();
+        for (var shop : snapshot) {
+            for (ScoredItem hit : top) {
+                if (hit.shop() == shop) {
+                    byShop.computeIfAbsent(shop, ignored -> new ArrayList<>()).add(hit);
+                }
+            }
+        }
+
+        var matches = array();
+        var cards = new ArrayList<JsonNode>();
+        var contexts = new ArrayList<RetrievedContext>();
+        for (var entry : byShop.entrySet()) {
+            var shop = entry.getKey();
+            ObjectNode result = matches.addObject().setAll((ObjectNode) shop);
+            result.remove("items");
+            cards.add(result.deepCopy().put("type", "SHOP_JUMP_CARD"));
+            var selected = result.putArray("items");
+            for (ScoredItem hit : entry.getValue()) {
+                selected.add(enrichPriceFields(shop, hit.item()));
+                contexts.add(context(shop, hit.item()));
+            }
+            if (matches.size() == MAX_SHOPS) {
+                break;
+            }
+        }
+        return new ToolExecutionResult(
+                matches, cards, "已检索 " + matches.size() + " 家营业店铺", contexts);
+    }
+
+    private static ObjectNode enrichPriceFields(JsonNode shop, JsonNode item) {
+        ObjectNode option = item.deepCopy();
+        BigDecimal price = item.path("price").decimalValue();
+        BigDecimal shortfall =
+                shop.path("minOrderAmount")
+                        .decimalValue()
+                        .subtract(price)
+                        .max(BigDecimal.ZERO);
+        option.put("shortOfMinimumForOne", shortfall);
+        if (shortfall.signum() == 0) {
+            option.put(
+                    "singlePortionDeliveredPrice",
+                    price.add(shop.path("deliveryFee").decimalValue()));
+        }
+        return option;
     }
 
     private static String normalized(JsonNode value) {

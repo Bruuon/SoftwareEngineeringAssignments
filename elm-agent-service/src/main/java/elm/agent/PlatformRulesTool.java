@@ -1,28 +1,21 @@
 package elm.agent;
 
 import com.fasterxml.jackson.databind.JsonNode;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Component
 public class PlatformRulesTool implements AgentTool {
-    private final EmbeddingPort embedding;
+    private static final String RAW_RULES_RESOURCE = "knowledge/platform-rules-raw.txt";
+    private static final int NAIVE_TOP_K = 3;
 
-    public PlatformRulesTool() {
-        this(EmbeddingPort.disabled());
-    }
-
-    @Autowired
-    public PlatformRulesTool(EmbeddingPort embedding) {
-        this.embedding = embedding;
-    }
-
-    public PlatformRulesTool(EmbeddingPort embedding, List<RuleChunk> chunks) {
-        this.embedding = embedding;
-    }
     private static final Map<String, String> ANSWERS =
             Map.ofEntries(
                     Map.entry(
@@ -67,6 +60,24 @@ public class PlatformRulesTool implements AgentTool {
                             "coupon_and_points",
                             "红包和积分可以同用。先算红包优惠，仍需付款时可申请用积分抵扣剩余应付金额，实际抵扣以结算为准。"));
 
+    private final EmbeddingPort embedding;
+    private final List<RuleChunk> chunks;
+    private volatile List<float[]> cachedChunkVectors;
+
+    public PlatformRulesTool() {
+        this(EmbeddingPort.disabled());
+    }
+
+    @Autowired
+    public PlatformRulesTool(EmbeddingPort embedding) {
+        this(embedding, new FixedSizeRuleChunker().chunkResource(RAW_RULES_RESOURCE));
+    }
+
+    public PlatformRulesTool(EmbeddingPort embedding, List<RuleChunk> chunks) {
+        this.embedding = embedding == null ? EmbeddingPort.disabled() : embedding;
+        this.chunks = List.copyOf(chunks);
+    }
+
     @Override
     public String name() {
         return "lookup_platform_rules";
@@ -74,23 +85,18 @@ public class PlatformRulesTool implements AgentTool {
 
     @Override
     public String description() {
-        return "查询平台通用规则。wallet_recharge 是充值赠金，wallet_withdrawal 是提现费用及赠金收回，"
-                + "wallet_overdraft 是 VIP 透支计息和还款，wallet_payment 是钱包付款扣款顺序，"
-                + "order_cancel 是取消条件及款项、红包和积分退回，coupon_inflation 是红包膨胀，"
-                + "coupon_recall 是新人红包过期补发，minimum_order 是起送价是否包含配送费，"
-                + "coupon_minimum_order 是用红包是否影响起送门槛，"
-                + "payable_amount 是应付金额计算方式，coupon_stacking 是红包能否叠加，"
-                + "free_delivery 是红包能否抵配送费及免配送费券的门槛和上限，"
-                + "category_coupon 是品类券门槛和抵扣范围，discount_coupon 是折扣券计算和封顶方式，"
-                + "coupon_and_points 是红包与积分能否同用以及抵扣顺序。";
+        return "通过向量检索查询平台通用规则文本片段，涵盖起送价、配送费、应付金额、红包、积分、钱包、VIP 透支及订单取消规则。";
     }
 
     @Override
     public Map<String, Object> parametersSchema() {
         return Map.of(
-                "type", "object",
-                "properties", Map.of("topic", Map.of("type", "string", "enum", ANSWERS.keySet())),
-                "required", List.of("topic"));
+                "type",
+                "object",
+                "properties",
+                Map.of("query", Map.of("type", "string", "description", "要检索的平台规则问题")),
+                "required",
+                List.of("query"));
     }
 
     @Override
@@ -100,6 +106,31 @@ public class PlatformRulesTool implements AgentTool {
 
     @Override
     public ToolExecutionResult execute(JsonNode args) {
+        String query = args.path("query").asText("").strip();
+        if (!query.isEmpty() && embedding.configured()) {
+            List<float[]> vectors = ensureChunkVectors();
+            float[] queryVec = embedding.embedOne(query);
+            record Scored(RuleChunk chunk, double score) {}
+            List<Scored> scored = new ArrayList<>(chunks.size());
+            for (int i = 0; i < chunks.size(); i++) {
+                scored.add(
+                        new Scored(
+                                chunks.get(i),
+                                EmbeddingPort.cosineSimilarity(queryVec, vectors.get(i))));
+            }
+            scored.sort(Comparator.comparingDouble(Scored::score).reversed());
+            List<RuleChunk> top =
+                    scored.stream().limit(NAIVE_TOP_K).map(Scored::chunk).toList();
+            String joined =
+                    top.stream().map(RuleChunk::content).collect(Collectors.joining("\n"));
+            var data = AgentJson.object().put("found", !top.isEmpty()).put("answer", joined);
+            List<RetrievedContext> contexts =
+                    top.stream()
+                            .map(c -> new RetrievedContext(c.id(), c.content()))
+                            .toList();
+            return new ToolExecutionResult(data, List.of(), "已向量检索平台规则片段", contexts);
+        }
+
         String topic = args.path("topic").asText();
         String answer = ANSWERS.get(topic);
         var data = AgentJson.object().put("found", answer != null);
@@ -112,5 +143,17 @@ public class PlatformRulesTool implements AgentTool {
                 List.of(),
                 "已查询平台规则",
                 List.of(new RetrievedContext("rule:" + topic, answer)));
+    }
+
+    private List<float[]> ensureChunkVectors() {
+        if (cachedChunkVectors == null) {
+            synchronized (this) {
+                if (cachedChunkVectors == null) {
+                    cachedChunkVectors =
+                            embedding.embed(chunks.stream().map(RuleChunk::content).toList());
+                }
+            }
+        }
+        return cachedChunkVectors;
     }
 }
