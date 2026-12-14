@@ -48,6 +48,29 @@ class AgentServiceImplTest extends ToolFixtures {
     }
 
     @Test
+    void returnsSeparateEvidenceForWalletAndCancellationRules() throws Exception {
+        var rules = new PlatformRulesTool();
+        var service = new AgentServiceImpl(model, List.of(rules), store, 5);
+        when(store.lock(1, "lunch")).thenReturn(new Object());
+        when(model.configured()).thenReturn(true);
+        var request = AgentJson.object().put("role", "assistant");
+        var calls = request.putArray("tool_calls");
+        for (String topic : List.of("wallet_payment", "order_cancel")) {
+            calls.addObject().put("id", topic).put("type", "function").putObject("function")
+                    .put("name", rules.name())
+                    .put("arguments", AgentJson.object().put("topic", topic).toString());
+        }
+        when(model.complete(anyList(), eq(List.of(rules))))
+                .thenReturn(request, AgentJson.message("assistant", "先扣赠金，待派送时可取消。"));
+
+        var reply = service.reply(1, "lunch", "钱包先扣什么？下单后还能取消吗？", null, true);
+
+        assertEquals(2, reply.path("contexts").size());
+        assertEquals("rule:wallet_payment", reply.at("/contexts/0/id").asText());
+        assertEquals("rule:order_cancel", reply.at("/contexts/1/id").asText());
+    }
+
+    @Test
     void routesPlatformRulesToTheLookupTool() throws Exception {
         var rules = new PlatformRulesTool();
         var service = new AgentServiceImpl(model, List.of(rules), store, 5);
@@ -68,6 +91,9 @@ class AgentServiceImplTest extends ToolFixtures {
         String prompt = messages.get(0).path("content").asText();
         assertTrue(prompt.contains(rules.name()));
         assertTrue(prompt.contains("积分抵扣"));
+        assertTrue(prompt.contains("钱包"));
+        assertTrue(prompt.contains("分别查询"));
+        assertTrue(prompt.contains("无法查询个人钱包余额"));
         var result = messages.get(messages.size() - 1);
         assertEquals("rule-1", result.path("tool_call_id").asText());
         var answer = json(result.path("content").asText()).required("answer").asText();

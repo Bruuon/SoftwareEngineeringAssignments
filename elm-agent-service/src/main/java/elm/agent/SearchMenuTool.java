@@ -14,6 +14,8 @@ import java.util.*;
 
 @Component
 public class SearchMenuTool implements AgentTool {
+    private static final int MAX_SHOPS = 12;
+    private static final int MAX_ITEMS = 20;
     private final AgentMenuClient menu;
 
     public SearchMenuTool(AgentMenuClient menu) {
@@ -50,72 +52,113 @@ public class SearchMenuTool implements AgentTool {
         return true;
     }
 
+    private record Hit(JsonNode item, int rank) {}
+
+    private record ShopHits(JsonNode shop, List<Hit> hits) {}
+
     public ToolExecutionResult execute(JsonNode args) {
-        var matches = array();
-        var cards = new ArrayList<JsonNode>();
-        var contexts = new ArrayList<RetrievedContext>();
-        String keyword = args.path("keyword").asText("").strip().toLowerCase(Locale.ROOT);
+        String keyword = normalized(args.path("keyword"));
+        var exclusions = new ArrayList<String>();
+        for (var term : args.path("excludeKeywords")) {
+            String text = normalized(term);
+            if (!text.isEmpty()) {
+                exclusions.add(text);
+            }
+        }
+
+        BigDecimal maxPrice = args.hasNonNull("maxPrice") ? args.get("maxPrice").decimalValue() : null;
+        var candidates = new ArrayList<ShopHits>();
         for (var shop : menu.snapshot(shopId(args))) {
             if (!shop.path("open").asBoolean()
                     || (args.path("freeDeliveryOnly").asBoolean()
                             && shop.path("deliveryFee").decimalValue().signum() > 0)) {
                 continue;
             }
-            ObjectNode result = shop.deepCopy();
-            var selected = result.putArray("items");
+            var hits = new ArrayList<Hit>();
+            String shopName = normalized(shop.path("shopName"));
             for (var item : shop.path("items")) {
-                String label =
-                        (shop.path("shopName").asText()
-                                        + item.path("name").asText()
-                                        + item.path("description").asText()
-                                        + item.path("flavors"))
-                                .toLowerCase(Locale.ROOT);
-                boolean excluded = false;
-                for (var term : args.path("excludeKeywords")) {
-                    excluded |=
-                            !term.asText().isBlank()
-                                    && label.contains(term.asText().toLowerCase(Locale.ROOT));
+                if (!available(item)
+                        || (maxPrice != null && item.path("price").decimalValue().compareTo(maxPrice) > 0)) {
+                    continue;
                 }
-                if (available(item)
-                        && label.contains(keyword)
-                        && !excluded
-                        && (!args.hasNonNull("maxPrice")
-                                || item.path("price")
-                                                .decimalValue()
-                                                .compareTo(args.get("maxPrice").decimalValue())
-                                        <= 0)) {
-                    ObjectNode option = item.deepCopy();
-                    BigDecimal price = item.path("price").decimalValue();
-                    BigDecimal shortfall =
-                            shop.path("minOrderAmount")
-                                    .decimalValue()
-                                    .subtract(price)
-                                    .max(BigDecimal.ZERO);
-                    option.put("shortOfMinimumForOne", shortfall);
-                    if (shortfall.signum() == 0) {
-                        option.put(
-                                "singlePortionDeliveredPrice",
-                                price.add(shop.path("deliveryFee").decimalValue()));
-                    }
-                    selected.add(option);
-                    contexts.add(context(shop, item));
+                int rank = rank(shopName, item, keyword);
+                if (rank >= 0
+                        && exclusions.stream().noneMatch(term -> rank(shopName, item, term) >= 0)) {
+                    hits.add(new Hit(item, rank));
                 }
-                if (selected.size() == 20) {
+                if (keyword.isEmpty() && hits.size() == MAX_ITEMS) {
                     break;
                 }
             }
-            if (!selected.isEmpty()) {
-                matches.add(result);
-                ObjectNode card = result.deepCopy();
-                card.remove("items");
-                cards.add(card.put("type", "SHOP_JUMP_CARD"));
+            if (!hits.isEmpty()) {
+                hits.sort(Comparator.comparingInt(Hit::rank));
+                candidates.add(new ShopHits(shop, hits));
+                if (keyword.isEmpty() && candidates.size() == MAX_SHOPS) {
+                    break;
+                }
             }
-            if (matches.size() == 12) {
+        }
+
+        // 店铺按店内最佳匹配排序，同分沿用菜单顺序。截断后再生成卡片和证据。
+        candidates.sort(Comparator.comparingInt(candidate -> candidate.hits().get(0).rank()));
+        var matches = array();
+        var cards = new ArrayList<JsonNode>();
+        var contexts = new ArrayList<RetrievedContext>();
+        for (var candidate : candidates) {
+            var shop = candidate.shop();
+            ObjectNode result = matches.addObject().setAll((ObjectNode) shop);
+            result.remove("items");
+            cards.add(result.deepCopy().put("type", "SHOP_JUMP_CARD"));
+            var selected = result.putArray("items");
+            for (var hit : candidate.hits()) {
+                var item = hit.item();
+                ObjectNode option = item.deepCopy();
+                BigDecimal price = item.path("price").decimalValue();
+                BigDecimal shortfall =
+                        shop.path("minOrderAmount").decimalValue().subtract(price).max(BigDecimal.ZERO);
+                option.put("shortOfMinimumForOne", shortfall);
+                if (shortfall.signum() == 0) {
+                    option.put(
+                            "singlePortionDeliveredPrice",
+                            price.add(shop.path("deliveryFee").decimalValue()));
+                }
+                selected.add(option);
+                contexts.add(context(shop, item));
+                if (selected.size() == MAX_ITEMS) {
+                    break;
+                }
+            }
+            if (matches.size() == MAX_SHOPS) {
                 break;
             }
         }
         return new ToolExecutionResult(
                 matches, cards, "已检索 " + matches.size() + " 家营业店铺", contexts);
+    }
+
+    private static String normalized(JsonNode value) {
+        return value.asText("").strip().toLowerCase(Locale.ROOT);
+    }
+
+    /** 数值越小越相关，-1 表示没有字段命中。 */
+    private static int rank(String shopName, JsonNode item, String keyword) {
+        if (keyword.isEmpty()) {
+            return 0;
+        }
+        String name = normalized(item.path("name"));
+        if (name.contains(keyword)) {
+            return name.equals(keyword) ? 0 : 1;
+        }
+        if (normalized(item.path("description")).contains(keyword)) {
+            return 2;
+        }
+        for (var flavor : item.path("flavors")) {
+            if (normalized(flavor.path("name")).contains(keyword)
+                    || normalized(flavor.path("value")).contains(keyword)) {
+                return 2;
+            }
+        }
+        return shopName.contains(keyword) ? 3 : -1;
     }
 
     /** 把一条命中的商品写成评测可读的证据文本，id 区分菜品和套餐。 */

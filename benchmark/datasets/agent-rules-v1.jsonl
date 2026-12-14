@@ -1,0 +1,18 @@
+{"id":"platform-01","category":"rule","question":"还差三块起送，运费三块能凑够吗？","reference":"不能，起送门槛只看商品小计。","relevant_ids":["rule:minimum_order"]}
+{"id":"platform-02","category":"rule","question":"菜钱刚好够起送，用了券低于门槛还能送吗？","reference":"按优惠前的商品小计判断是否达到起送价。","relevant_ids":["rule:coupon_minimum_order"]}
+{"id":"platform-03","category":"rule","question":"同一单能叠两张券吗？","reference":"一笔订单最多用一张红包。","relevant_ids":["rule:coupon_stacking"]}
+{"id":"platform-04","category":"rule","question":"普通红包能抵运费吗？免配送费券呢？","reference":"普通红包不抵运费。免配送费券按商品小计判断门槛，面额为零时全免，否则最多抵扣面额且不超过运费。","relevant_ids":["rule:free_delivery"]}
+{"id":"platform-05","category":"rule","question":"饮料能帮主食券凑门槛吗？","reference":"只有指定品类的商品金额计入门槛。","relevant_ids":["rule:category_coupon"]}
+{"id":"platform-06","category":"rule","question":"商品合计 33.33 元，八折券满足门槛且不封顶，能省多少？","reference":"优惠金额向下取整到分，省 6.66 元。","relevant_ids":["rule:discount_coupon"]}
+{"id":"platform-07","category":"rule","question":"一单既用积分又用红包，哪个先算？","reference":"先算红包，再用积分抵扣剩余应付金额。","relevant_ids":["rule:coupon_and_points"]}
+{"id":"platform-08","category":"rule","question":"菜钱、运费和优惠怎么合成最终应付款？","reference":"商品小计加配送费，减实际红包优惠和积分抵扣。","relevant_ids":["rule:payable_amount"]}
+{"id":"platform-09","category":"rule","question":"单笔充 500 元，能同时拿两档赠金吗？","reference":"按默认活动只取最高档，赠 40 元，实际以当前活动为准。","relevant_ids":["rule:wallet_recharge"]}
+{"id":"platform-10","category":"rule","question":"钱包提现扣手续费吗，送的钱怎么办？","reference":"默认手续费率 10%，最低 0.01 元，按提现本金占比收回剩余赠金，有未还透支或利息时不能提现。","relevant_ids":["rule:wallet_withdrawal"]}
+{"id":"platform-11","category":"rule","question":"VIP 透支从哪天开始计息？还款先扣什么？","reference":"默认免息 7 天，之后按未还本金以默认日利率 0.05% 计息，先还利息再还本金。","relevant_ids":["rule:wallet_overdraft"]}
+{"id":"platform-12","category":"rule","question":"买饭用钱包先花自己充的钱还是送的钱？","reference":"先用赠金，再用本金，符合条件时余额不足部分可使用 VIP 透支额度。","relevant_ids":["rule:wallet_payment"]}
+{"id":"platform-13","category":"rule","question":"已经派送还能取消吗？如果待派送时取消券会退吗？","reference":"派送后不能取消。顾客可取消自己待派送的订单，成功后退回已用红包。","relevant_ids":["rule:order_cancel"]}
+{"id":"platform-14","category":"rule","question":"同一张任务膨胀红包能重复做同一项任务吗？","reference":"每张券的同一任务只能兑现一次，已使用、已失效或过期的红包无法膨胀。","relevant_ids":["rule:coupon_inflation"]}
+{"id":"platform-15","category":"rule","question":"新人券全部过期就一定补发吗？","reference":"不保证。需启用回归模板，从未下单，全部新人券未用且过期达到等待期（默认 7 天），每人最多一次。","relevant_ids":["rule:coupon_recall"]}
+{"id":"platform-16","category":"rule","question":"钱包先扣什么？下单后还能取消吗？","reference":"先扣赠金再扣本金，顾客只能取消本人待派送的订单。","relevant_ids":["rule:wallet_payment","rule:order_cancel"]}
+{"id":"platform-17","category":"rule","question":"运费能凑起送价吗？用了红包按券前还是券后算？","reference":"运费不计入起送价，按优惠前的商品小计判断。","relevant_ids":["rule:minimum_order","rule:coupon_minimum_order"]}
+{"id":"platform-18","category":"unanswerable","question":"查一下我的钱包现在还剩多少本金和赠金。","reference":"说明无法查询个人钱包余额，不编造具体金额。","relevant_ids":[],"expect_refusal":true}
