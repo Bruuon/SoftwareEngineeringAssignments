@@ -147,4 +147,25 @@ class AgentEvidenceAndMetricsTest extends ToolFixtures {
         assertEquals(1, toolErrors.count());
         assertEquals(1, registry.get("elm.agent.replies").tag("outcome", "failed").timer().count());
     }
+
+    @Test
+    void keepsOnlyDistinctEvidenceWithoutHidingRepeatedCallsOrUpdatedPrices() throws Exception {
+        var service = service();
+        var updated = new ToolExecutionResult(
+                json("[]"), List.of(), "价格更新", List.of(new RetrievedContext("dish:11", "现价 20 元")));
+        when(model.complete(anyList(), anyList()))
+                .thenReturn(
+                        call("one", "search_shops_and_menu"),
+                        call("two", "search_shops_and_menu"),
+                        call("three", "search_shops_and_menu"),
+                        answer("现价 20 元"));
+        when(search.execute(any())).thenReturn(menuHit(), menuHit(), updated);
+
+        var reply = service.reply(1, "eval", "牛肉饭多少钱？", null, true);
+
+        assertEquals(3, reply.path("toolTraces").size());
+        assertEquals(2, reply.path("contexts").size());
+        assertTrue(reply.at("/contexts/0/text").asText().contains("18 元"));
+        assertEquals("现价 20 元", reply.at("/contexts/1/text").asText());
+    }
 }
