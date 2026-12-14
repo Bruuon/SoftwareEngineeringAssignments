@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import ShopDetailView from './ShopDetailView.vue'
-import { addCartItem, getCartItems } from '../../api/cart'
+import { addCartItem, getCartItems, updateCartItem } from '../../api/cart'
 import { getCategories, getProducts, getShopDetail } from '../../api/customerShop'
 import { getSetmeals } from '../../api/setmeal'
 import { claimCoupon, getClaimableTemplates } from '../../api/coupon'
@@ -16,6 +16,7 @@ vi.mock('../../api/customerShop', () => ({
 vi.mock('../../api/cart', () => ({
   addCartItem: vi.fn(),
   getCartItems: vi.fn(),
+  updateCartItem: vi.fn(),
 }))
 
 vi.mock('../../api/setmeal', () => ({
@@ -120,7 +121,7 @@ describe('ShopDetailView', () => {
     getShopDetail.mockResolvedValue({ shopName: '演示轻食店', businessStatus: 1 })
     getSetmeals.mockResolvedValue({ records: [], total: 0 })
     getClaimableTemplates.mockResolvedValue([])
-    getCartItems.mockResolvedValue([])
+    getCartItems.mockReset().mockResolvedValue([])
   })
 
   it.each([
@@ -280,6 +281,121 @@ describe('ShopDetailView', () => {
     first.resolve([group])
     await flushPromises()
     expect(cartBadges(wrapper)).toEqual(['2', '￥23'])
+  })
+
+  describe('menu quantities', () => {
+    const dish = { id: 41, productId: 900001, quantity: 1 }
+    const group = (quantity) => ({
+      shopId: 900001,
+      items: [{ ...dish, quantity }],
+      totalAmount: 18 * quantity,
+      minOrderAmount: 20,
+    })
+
+    beforeEach(() => {
+      getCategories.mockResolvedValue(categories)
+      getProducts.mockResolvedValue(productPage)
+      addCartItem.mockResolvedValue(dish)
+      updateCartItem.mockResolvedValue(null)
+    })
+
+    it.each([
+      ['招牌牛肉饭', { productId: 900001 }],
+      ['双人套餐', { setmealId: 700001 }],
+    ])('starts a separate flight for every successful increase of %s', async (name, item) => {
+      getSetmeals.mockResolvedValue(setmealPage)
+      const cart = (quantity) => [{ ...group(quantity), items: [{ ...item, id: 41, quantity }] }]
+      getCartItems
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce(cart(1))
+        .mockResolvedValueOnce(cart(2))
+        .mockResolvedValueOnce(cart(1))
+      const wrapper = mountView()
+      try {
+        await flushPromises()
+        vi.spyOn(wrapper.get('.cart-fab').element, 'getBoundingClientRect')
+          .mockReturnValue(new DOMRect(200, 500, 100, 48))
+        const card = wrapper.findAll('.product-card').find((node) => node.get('h3').text() === name)
+        const click = async (selector) => {
+          await card.get(selector).trigger('click')
+          await flushPromises()
+          return document.querySelectorAll('.cart-fly-item').length
+        }
+        expect(await click('.increase')).toBe(1)
+        expect(await click('.increase')).toBe(2)
+        expect(await click('.decrease')).toBe(2)
+        addCartItem.mockRejectedValueOnce(new Error('库存不足'))
+        expect(await click('.increase')).toBe(2)
+      } finally {
+        wrapper.unmount()
+      }
+    })
+
+    it('expands the add button and keeps the dish, subtotal and delivery hint in sync down to zero', async () => {
+      getCartItems
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([group(1)])
+        .mockResolvedValueOnce([group(2)])
+        .mockResolvedValueOnce([group(1)])
+        .mockResolvedValueOnce([])
+      const wrapper = mountView()
+      await flushPromises()
+      const card = wrapper.get('.product-card')
+      const click = async (label) => {
+        await card.get(`button[aria-label="${label} · 招牌牛肉饭"]`).trigger('click')
+        await flushPromises()
+      }
+
+      expect(card.findAll('button')).toHaveLength(1)
+      await click('加入购物车')
+      expect(card.get('.quantity').text()).toBe('1')
+      await click('增加数量')
+      expect(card.get('.quantity').text()).toBe('2')
+      expect(cartBadges(wrapper)).toEqual(['2', '￥36'])
+      await click('减少数量')
+      expect(updateCartItem).toHaveBeenLastCalledWith(41, 1)
+      expect(card.get('.quantity').text()).toBe('1')
+      expect(cartBadges(wrapper)).toEqual(['1', '￥18', '未达起送价'])
+      await click('减少数量')
+      expect(updateCartItem).toHaveBeenLastCalledWith(41, 0)
+      expect(card.find('.quantity').exists()).toBe(false)
+      expect(card.findAll('button')).toHaveLength(1)
+      expect(cartBadges(wrapper)).toEqual([])
+    })
+
+    it('distinguishes a dish and a setmeal with the same ID and ignores other shops', async () => {
+      getSetmeals.mockResolvedValue({ records: [{ ...setmealPage.records[0], id: dish.productId }] })
+      getCartItems.mockResolvedValueOnce([
+        { ...otherShopCart, items: [{ ...dish, id: 99, quantity: 8 }] },
+        { ...group(1), items: [dish, { id: 42, setmealId: dish.productId, quantity: 2 }], totalAmount: 97.8 },
+      ])
+      const wrapper = mountView()
+      await flushPromises()
+      expect(wrapper.findAll('.quantity').map((node) => node.text())).toEqual(['1', '2'])
+      await wrapper.get('button[aria-label="减少数量 · 双人套餐"]').trigger('click')
+      await flushPromises()
+      expect(updateCartItem).toHaveBeenCalledWith(42, 1)
+    })
+
+    it('allows removal at the stock limit and keeps the confirmed quantity if the change fails', async () => {
+      getProducts.mockResolvedValue({ records: [{ ...productPage.records[0], stock: 1 }] })
+      getCartItems.mockResolvedValue([group(1)])
+      const change = Promise.withResolvers()
+      updateCartItem.mockReturnValueOnce(change.promise)
+      const wrapper = mountView()
+      await flushPromises()
+      const card = wrapper.get('.product-card')
+      const minus = card.get('button[aria-label="减少数量 · 招牌牛肉饭"]')
+      expect(card.get('button[aria-label="已达库存上限 · 招牌牛肉饭"]').element.disabled).toBe(true)
+      await minus.trigger('click')
+      expect(minus.element.disabled).toBe(true)
+      change.reject(new Error('修改失败'))
+      await flushPromises()
+      expect(minus.element.disabled).toBe(false)
+      expect(card.get('.quantity').text()).toBe('1')
+      expect(cartBadges(wrapper)).toEqual(['1', '￥18', '未达起送价'])
+      expect(wrapper.text()).toContain('修改失败')
+    })
   })
 
   it('adds an available product to cart', async () => {
