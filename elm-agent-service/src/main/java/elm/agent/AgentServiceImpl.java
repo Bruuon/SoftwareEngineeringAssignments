@@ -3,13 +3,14 @@ package elm.agent;
 import static elm.agent.AgentJson.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 
 import elm.common.exception.BusinessException;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 public class AgentServiceImpl {
     private static final String SYSTEM =
@@ -102,7 +103,7 @@ public class AgentServiceImpl {
             var response = object().put("sessionId", session);
             var cards = response.putArray("cards");
             var traces = response.putArray("toolTraces");
-            var evidence = array();
+            var evidence = new LinkedHashSet<JsonNode>();
             for (int step = 0; step <= maxSteps; step++) {
                 var assistant = model.complete(List.copyOf(messages), tools);
                 if (assistant.path("tool_calls").isEmpty()) {
@@ -115,7 +116,7 @@ public class AgentServiceImpl {
                     store.appendTurn(user, session, question, saved);
                     // 证据只随本次响应返回，不写入会话历史。
                     if (includeContexts) {
-                        response.set("contexts", evidence);
+                        response.putArray("contexts").addAll(evidence);
                     }
                     return response;
                 }
@@ -133,7 +134,9 @@ public class AgentServiceImpl {
                     var result = execute(tool, arguments);
                     result.cards().forEach(cards::add);
                     traces.add(result.trace());
-                    collectEvidence(evidence, tool, result);
+                    if (includeContexts) {
+                        collectEvidence(evidence, tool, result);
+                    }
                     messages.add(
                             object().put("role", "tool")
                                     .put("tool_call_id", call.path("id").asText())
@@ -159,23 +162,20 @@ public class AgentServiceImpl {
         }
     }
 
-    /** 检索类工具按条记录证据；其余工具把整份结果当作一条证据。 */
+    /** 同一轮按首次出现顺序保留证据。相同编号但内容变化时保留两个版本。 */
     private static void collectEvidence(
-            ArrayNode evidence, AgentTool tool, ToolExecutionResult result) {
-        if (!result.contexts().isEmpty()) {
-            for (RetrievedContext context : result.contexts()) {
-                evidence.addObject()
-                        .put("tool", tool.name())
-                        .put("id", context.id())
-                        .put("text", context.text());
-            }
-            return;
+            Set<JsonNode> evidence, AgentTool tool, ToolExecutionResult result) {
+        for (RetrievedContext context : result.contexts()) {
+            evidence.add(
+                    object().put("tool", tool.name())
+                            .put("id", context.id())
+                            .put("text", context.text()));
         }
-        if (!tool.retrieval()) {
-            evidence.addObject()
-                    .put("tool", tool.name())
-                    .put("id", "tool:" + tool.name())
-                    .put("text", result.data().toString());
+        if (result.contexts().isEmpty() && !tool.retrieval()) {
+            evidence.add(
+                    object().put("tool", tool.name())
+                            .put("id", "tool:" + tool.name())
+                            .put("text", result.data().toString()));
         }
     }
 
