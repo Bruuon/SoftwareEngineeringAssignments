@@ -20,6 +20,7 @@ class AgentMenuSnapshotTest {
         var dishes = mock(DishService.class);
         var meals = mock(SetmealService.class);
         var flavors = mock(ProductFlavors.class);
+        var categories = mock(CategoryService.class);
         var shop = new ShopListItemDTO();
         shop.setId(42L);
         shop.setBusinessStatus(1);
@@ -64,6 +65,7 @@ class AgentMenuSnapshotTest {
         var dishes = mock(DishService.class);
         var meals = mock(SetmealService.class);
         var flavors = mock(ProductFlavors.class);
+        var categories = mock(CategoryService.class);
 
         var shop = new ShopListItemDTO();
         shop.setId(900004L);
@@ -107,14 +109,17 @@ class AgentMenuSnapshotTest {
 
         when(catalog.listAvailableShops(1, 1, 100))
                 .thenReturn(new PageResult<>(List.of(shop), 1L, 1, 100));
-        when(catalog.listCategories(900004L)).thenReturn(List.of(dishCategory, mealCategory));
+        when(categories.listByShopId(900004L, null))
+                .thenReturn(List.of(dishCategory, mealCategory));
         when(dishes.listProducts(eq(900004L), isNull(), any(), eq(false)))
                 .thenReturn(new PageResult<>(List.of(dish), 1L, 1, 100));
         when(meals.listSetmeals(900004L, false, 1, 100))
                 .thenReturn(new PageResult<>(List.of(meal), 1L, 1, 100));
         when(flavors.list(900016L)).thenReturn(List.of());
 
-        var snapshot = new AgentMenuSnapshot(catalog, dishes, meals, flavors, new ObjectMapper());
+        var snapshot =
+                new AgentMenuSnapshot(
+                        catalog, dishes, meals, flavors, categories, new ObjectMapper());
         var result = snapshot.read(null);
 
         assertEquals("免配送费的川菜馆", result.at("/0/shopDescription").asText());

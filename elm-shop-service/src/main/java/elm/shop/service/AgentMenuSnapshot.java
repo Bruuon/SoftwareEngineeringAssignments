@@ -7,24 +7,51 @@ import elm.common.PageQuery;
 import elm.common.PageResult;
 import elm.common.ShopStatus;
 import elm.common.exception.NotFoundException;
+import elm.shop.dto.CategoryResponseDTO;
 import elm.shop.dto.ShopListItemDTO;
 
-import lombok.RequiredArgsConstructor;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.IntFunction;
 
 @Service
-@RequiredArgsConstructor
 public class AgentMenuSnapshot {
     private final ShopCatalog catalog;
     private final DishService dishes;
     private final SetmealService setmeals;
     private final ProductFlavors flavors;
+    private final CategoryService categories;
     private final ObjectMapper json;
+
+    public AgentMenuSnapshot(
+            ShopCatalog catalog,
+            DishService dishes,
+            SetmealService setmeals,
+            ProductFlavors flavors,
+            ObjectMapper json) {
+        this(catalog, dishes, setmeals, flavors, null, json);
+    }
+
+    @Autowired
+    public AgentMenuSnapshot(
+            ShopCatalog catalog,
+            DishService dishes,
+            SetmealService setmeals,
+            ProductFlavors flavors,
+            CategoryService categories,
+            ObjectMapper json) {
+        this.catalog = catalog;
+        this.dishes = dishes;
+        this.setmeals = setmeals;
+        this.flavors = flavors;
+        this.categories = categories;
+        this.json = json;
+    }
 
     public JsonNode read(Long id) {
         ArrayNode result = json.createArrayNode();
@@ -53,6 +80,21 @@ public class AgentMenuSnapshot {
                             .put("shopName", shop.getShopName())
                             .put("minOrderAmount", shop.getMinOrderAmount())
                             .put("deliveryFee", shop.getDeliveryFee());
+            if (shop.getDescription() != null && !shop.getDescription().isBlank()) {
+                row.put("shopDescription", shop.getDescription());
+            }
+            Map<Long, String> categoryNames = new HashMap<>();
+            if (categories != null) {
+                List<CategoryResponseDTO> categoryList =
+                        categories.listByShopId(shop.getId(), null);
+                if (categoryList != null) {
+                    for (var category : categoryList) {
+                        if (category.getId() != null && category.getName() != null) {
+                            categoryNames.put(category.getId(), category.getName());
+                        }
+                    }
+                }
+            }
             var items = row.putArray("items");
             for (var dish :
                     allPages(
@@ -72,17 +114,32 @@ public class AgentMenuSnapshot {
                                 .put("stock", dish.getStock())
                                 .put("description", dish.getDescription())
                                 .put("onSale", true);
+                String categoryName = categoryNames.get(dish.getCategoryId());
+                if (categoryName != null && !categoryName.isBlank()) {
+                    item.put("categoryName", categoryName);
+                }
                 item.set("flavors", json.valueToTree(flavors.list(dish.getId())));
             }
             for (var meal :
                     allPages(page -> setmeals.listSetmeals(shop.getId(), false, page, 100))) {
-                items.addObject()
-                        .put("itemId", meal.getId())
-                        .put("itemType", 2)
-                        .put("categoryId", meal.getCategoryId())
-                        .put("name", meal.getName())
-                        .put("price", meal.getPrice())
-                        .put("onSale", true);
+                var item =
+                        items.addObject()
+                                .put("itemId", meal.getId())
+                                .put("itemType", 2)
+                                .put("categoryId", meal.getCategoryId())
+                                .put("name", meal.getName())
+                                .put("price", meal.getPrice())
+                                .put("onSale", true);
+                String categoryName = categoryNames.get(meal.getCategoryId());
+                if (categoryName != null && !categoryName.isBlank()) {
+                    item.put("categoryName", categoryName);
+                }
+                if (meal.getDescription() != null && !meal.getDescription().isBlank()) {
+                    item.put("description", meal.getDescription());
+                }
+                if (meal.getDishes() != null && !meal.getDishes().isEmpty()) {
+                    item.set("dishes", json.valueToTree(meal.getDishes()));
+                }
             }
         }
         return result;

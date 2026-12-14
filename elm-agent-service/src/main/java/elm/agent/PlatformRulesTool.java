@@ -1,15 +1,34 @@
 package elm.agent;
 
 import com.fasterxml.jackson.databind.JsonNode;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 public class PlatformRulesTool implements AgentTool {
+    private static final Logger LOG = LoggerFactory.getLogger(PlatformRulesTool.class);
+    private static final String KNOWLEDGE_RESOURCE = "knowledge/platform-rules.md";
+    private static final double MIN_VECTOR_SIMILARITY = 0.50;
+    private static final int DEFAULT_TOP_K = 3;
+    private static final int MAX_TOP_K = 5;
+
     private final EmbeddingPort embedding;
+    private final List<RuleChunk> chunks;
+    private final Set<String> supportedTopics;
+    private volatile List<float[]> cachedChunkVectors;
 
     public PlatformRulesTool() {
         this(EmbeddingPort.disabled());
@@ -17,55 +36,18 @@ public class PlatformRulesTool implements AgentTool {
 
     @Autowired
     public PlatformRulesTool(EmbeddingPort embedding) {
-        this.embedding = embedding;
+        this(embedding, new MarkdownRuleChunker().chunkResource(KNOWLEDGE_RESOURCE));
     }
 
     public PlatformRulesTool(EmbeddingPort embedding, List<RuleChunk> chunks) {
-        this.embedding = embedding;
+        this.embedding = embedding == null ? EmbeddingPort.disabled() : embedding;
+        this.chunks = List.copyOf(chunks);
+        var topics = new LinkedHashSet<String>();
+        for (RuleChunk chunk : this.chunks) {
+            topics.add(chunk.topic());
+        }
+        this.supportedTopics = Set.copyOf(topics);
     }
-    private static final Map<String, String> ANSWERS =
-            Map.ofEntries(
-                    Map.entry(
-                            "wallet_recharge",
-                            "默认单笔充值满 100 元赠 5 元、满 500 元赠 40 元、满 1000 元赠 100 元，只取最高档。具体优惠以当前活动为准。"),
-                    Map.entry(
-                            "wallet_withdrawal",
-                            "仅本金可提现，默认手续费率为 10%，最低 0.01 元，按提现本金占比收回剩余赠金。有未还透支或利息时不能提现。实际费率以当前规则为准。"),
-                    Map.entry(
-                            "wallet_overdraft",
-                            "VIP 默认透支额度 500 元，透支后有 7 天免息期，之后按未还本金计息，默认日利率 0.05%。有未付利息时不能新增透支，还款先还利息再还本金。实际额度和利率以当前配置为准。"),
-                    Map.entry(
-                            "wallet_payment",
-                            "钱包付款先扣赠金再扣本金，不足部分在符合透支条件时可使用 VIP 剩余额度。"),
-                    Map.entry(
-                            "order_cancel",
-                            "顾客只能取消本人待派送的订单，派送后不能取消。取消成功后回补菜品库存，退回红包和已用积分，钱包支付按原支付分摊退回。"),
-                    Map.entry(
-                            "coupon_inflation",
-                            "可膨胀红包分随机和任务两种方式，每张券每项任务只能使用一次。增幅、次数和金额上限以红包配置为准，已使用、失效或过期的红包不能膨胀。"),
-                    Map.entry(
-                            "coupon_recall",
-                            "启用回归红包模板后，从未下单且所有新人红包均未使用、全部过期达到等待期（默认 7 天）的顾客可获回归红包，每人最多一次。实际发放以活动为准。"),
-                    Map.entry("minimum_order", "起送价只看商品小计，配送费不计入起送金额。"),
-                    Map.entry(
-                            "coupon_minimum_order",
-                            "先用优惠前的商品小计判断是否达到起送价，再计算红包优惠。"),
-                    Map.entry(
-                            "payable_amount",
-                            "应付金额等于商品小计加配送费，再减去实际生效的红包优惠和积分抵扣金额。"),
-                    Map.entry("coupon_stacking", "同一笔订单最多使用一张红包，能否使用以结算校验为准。"),
-                    Map.entry(
-                            "free_delivery",
-                            "普通红包不抵扣配送费。免配送费券的使用门槛按商品小计判断。面额为 0 时全免，否则最多减去券面额，抵扣不超过本单配送费。"),
-                    Map.entry(
-                            "category_coupon",
-                            "品类券门槛只计算指定品类的商品小计，其他品类不能凑单。达到门槛后按面额抵扣，不超过该品类的商品小计。"),
-                    Map.entry(
-                            "discount_coupon",
-                            "商品小计达到门槛后，按商品小计乘以（1 减去折扣率）计算优惠。优惠金额向下取整到分，不超过封顶金额和商品小计。"),
-                    Map.entry(
-                            "coupon_and_points",
-                            "红包和积分可以同用。先算红包优惠，仍需付款时可申请用积分抵扣剩余应付金额，实际抵扣以结算为准。"));
 
     @Override
     public String name() {
@@ -74,23 +56,44 @@ public class PlatformRulesTool implements AgentTool {
 
     @Override
     public String description() {
-        return "查询平台通用规则。wallet_recharge 是充值赠金，wallet_withdrawal 是提现费用及赠金收回，"
-                + "wallet_overdraft 是 VIP 透支计息和还款，wallet_payment 是钱包付款扣款顺序，"
-                + "order_cancel 是取消条件及款项、红包和积分退回，coupon_inflation 是红包膨胀，"
-                + "coupon_recall 是新人红包过期补发，minimum_order 是起送价是否包含配送费，"
-                + "coupon_minimum_order 是用红包是否影响起送门槛，"
-                + "payable_amount 是应付金额计算方式，coupon_stacking 是红包能否叠加，"
-                + "free_delivery 是红包能否抵配送费及免配送费券的门槛和上限，"
-                + "category_coupon 是品类券门槛和抵扣范围，discount_coupon 是折扣券计算和封顶方式，"
-                + "coupon_and_points 是红包与积分能否同用以及抵扣顺序。";
+        return "检索平台通用规则知识库（支持传入自然语言问题 query 做语义向量检索，也支持按 topic 主题标识精确查询）。"
+                + "涵盖：起送价是否包含配送费（minimum_order）、红包与起送门槛（coupon_minimum_order）、"
+                + "应付金额计算（payable_amount）、红包叠加限制（coupon_stacking）、"
+                + "配送费抵扣与免配送费券（free_delivery）、品类券门槛（category_coupon）、"
+                + "折扣券计算与封顶（discount_coupon）、红包与积分同用抵扣顺序（coupon_and_points）、"
+                + "钱包充值赠金（wallet_recharge）、钱包提现手续费及赠金收回（wallet_withdrawal）、"
+                + "VIP 透支免息期与计息还款（wallet_overdraft）、钱包付款扣款顺序（wallet_payment）、"
+                + "订单取消条件与退回规则（order_cancel）、可膨胀红包随机与任务增幅（coupon_inflation）、"
+                + "新人红包过期回归补发（coupon_recall）。";
     }
 
     @Override
     public Map<String, Object> parametersSchema() {
         return Map.of(
-                "type", "object",
-                "properties", Map.of("topic", Map.of("type", "string", "enum", ANSWERS.keySet())),
-                "required", List.of("topic"));
+                "type",
+                "object",
+                "properties",
+                Map.of(
+                        "query",
+                        Map.of(
+                                "type",
+                                "string",
+                                "description",
+                                "自然语言规则问题，例如'VIP透支利息怎么算'、'运费能凑起送价吗'"),
+                        "topic",
+                        Map.of(
+                                "type",
+                                "string",
+                                "enum",
+                                supportedTopics,
+                                "description",
+                                "可选的规则主题标识"),
+                        "topK",
+                        Map.of(
+                                "type",
+                                "integer",
+                                "description",
+                                "语义检索最多返回的规则切片条数，默认 3")));
     }
 
     @Override
@@ -100,17 +103,127 @@ public class PlatformRulesTool implements AgentTool {
 
     @Override
     public ToolExecutionResult execute(JsonNode args) {
-        String topic = args.path("topic").asText();
-        String answer = ANSWERS.get(topic);
-        var data = AgentJson.object().put("found", answer != null);
-        if (answer == null) {
-            return new ToolExecutionResult(data, List.of(), "未查到对应的平台规则");
+        String topic = args.path("topic").asText("").strip();
+        String query = args.path("query").asText("").strip();
+        int topK = Math.max(1, Math.min(MAX_TOP_K, args.path("topK").asInt(DEFAULT_TOP_K)));
+
+        if (!topic.isEmpty() && query.isEmpty()) {
+            List<RuleChunk> exact =
+                    chunks.stream().filter(chunk -> topic.equals(chunk.topic())).toList();
+            return buildResult(exact);
         }
-        data.put("answer", answer);
+
+        if (query.isEmpty()) {
+            return notFound();
+        }
+
+        if (embedding.configured()) {
+            try {
+                return buildResult(vectorSearch(query, topic, topK));
+            } catch (RuntimeException failure) {
+                LOG.warn("平台规则向量检索失败，降级为词面匹配: {}", failure.getMessage());
+            }
+        }
+        return buildResult(lexicalSearch(query, topic, topK));
+    }
+
+    private List<RuleChunk> vectorSearch(String query, String topicFilter, int topK) {
+        List<float[]> vectors = ensureChunkVectors();
+        float[] queryVector = embedding.embedOne(query);
+        record ScoredChunk(RuleChunk chunk, double similarity) {}
+        List<ScoredChunk> scored = new ArrayList<>(chunks.size());
+        for (int i = 0; i < chunks.size(); i++) {
+            RuleChunk chunk = chunks.get(i);
+            if (!topicFilter.isEmpty() && !topicFilter.equals(chunk.topic())) {
+                continue;
+            }
+            double similarity = EmbeddingPort.cosineSimilarity(queryVector, vectors.get(i));
+            if (similarity >= MIN_VECTOR_SIMILARITY) {
+                scored.add(new ScoredChunk(chunk, similarity));
+            }
+        }
+        scored.sort(Comparator.comparingDouble(ScoredChunk::similarity).reversed());
+        return scored.stream().limit(topK).map(ScoredChunk::chunk).toList();
+    }
+
+    private List<float[]> ensureChunkVectors() {
+        List<float[]> existing = cachedChunkVectors;
+        if (existing != null) {
+            return existing;
+        }
+        synchronized (this) {
+            if (cachedChunkVectors == null) {
+                List<String> texts =
+                        chunks.stream().map(RuleChunk::contextualText).toList();
+                cachedChunkVectors = embedding.embed(texts);
+            }
+            return cachedChunkVectors;
+        }
+    }
+
+    private List<RuleChunk> lexicalSearch(String query, String topicFilter, int topK) {
+        Set<String> queryGrams = bigrams(query);
+        if (queryGrams.isEmpty()) {
+            return List.of();
+        }
+        record LexicalHit(RuleChunk chunk, int overlap) {}
+        List<LexicalHit> hits = new ArrayList<>();
+        for (RuleChunk chunk : chunks) {
+            if (!topicFilter.isEmpty() && !topicFilter.equals(chunk.topic())) {
+                continue;
+            }
+            Set<String> chunkGrams = bigrams(chunk.contextualText());
+            int overlap = 0;
+            for (String gram : queryGrams) {
+                if (chunkGrams.contains(gram)) {
+                    overlap++;
+                }
+            }
+            if (overlap >= 2) {
+                hits.add(new LexicalHit(chunk, overlap));
+            }
+        }
+        hits.sort(Comparator.comparingInt(LexicalHit::overlap).reversed());
+        return hits.stream().limit(topK).map(LexicalHit::chunk).toList();
+    }
+
+    private static Set<String> bigrams(String raw) {
+        String cleaned =
+                raw.toLowerCase(Locale.ROOT)
+                        .replaceAll("[\\s\\p{Punct}，。？！、；：“”‘’（）【】《》]+", "");
+        Set<String> grams = new HashSet<>();
+        if (cleaned.length() == 1) {
+            grams.add(cleaned);
+            return grams;
+        }
+        for (int i = 0; i < cleaned.length() - 1; i++) {
+            grams.add(cleaned.substring(i, i + 2));
+        }
+        return grams;
+    }
+
+    private static ToolExecutionResult buildResult(List<RuleChunk> matched) {
+        if (matched.isEmpty()) {
+            return notFound();
+        }
+        String answer =
+                matched.stream().map(RuleChunk::content).collect(Collectors.joining("\n"));
+        var data = AgentJson.object().put("found", true).put("answer", answer);
+        var items = data.putArray("matches");
+        var contexts = new ArrayList<RetrievedContext>(matched.size());
+        for (RuleChunk chunk : matched) {
+            items.addObject()
+                    .put("id", chunk.id())
+                    .put("topic", chunk.topic())
+                    .put("section", chunk.breadcrumb())
+                    .put("content", chunk.content());
+            contexts.add(new RetrievedContext(chunk.id(), chunk.content()));
+        }
+        return new ToolExecutionResult(data, List.of(), "已查询平台规则", contexts);
+    }
+
+    private static ToolExecutionResult notFound() {
         return new ToolExecutionResult(
-                data,
-                List.of(),
-                "已查询平台规则",
-                List.of(new RetrievedContext("rule:" + topic, answer)));
+                AgentJson.object().put("found", false), List.of(), "未查到对应的平台规则");
     }
 }

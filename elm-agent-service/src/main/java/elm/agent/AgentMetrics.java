@@ -66,7 +66,15 @@ public class AgentMetrics {
     }
 
     public void recordEmbeddingCall(String model, String outcome, Duration duration) {
-        throw new UnsupportedOperationException("TODO");
+        Timer.builder("elm.agent.embedding.calls")
+                .description("调用文本向量模型的耗时")
+                .tag("model", model)
+                .tag("outcome", outcome)
+                .publishPercentileHistogram()
+                .minimumExpectedValue(Duration.ofMillis(10))
+                .maximumExpectedValue(Duration.ofSeconds(30))
+                .register(registry)
+                .record(duration);
     }
 
     public void recordToolCall(String tool, String outcome, Duration duration) {

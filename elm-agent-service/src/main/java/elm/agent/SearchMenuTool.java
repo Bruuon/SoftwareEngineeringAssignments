@@ -7,18 +7,38 @@ import com.fasterxml.jackson.databind.node.*;
 
 import elm.api.client.*;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.math.*;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 public class SearchMenuTool implements AgentTool {
+    private static final Logger LOG = LoggerFactory.getLogger(SearchMenuTool.class);
     private static final int MAX_SHOPS = 12;
     private static final int MAX_ITEMS = 20;
+    private static final int DEFAULT_VECTOR_TOP_K = 8;
+    private static final int MAX_CACHE_ENTRIES = 4096;
+    private static final double MIN_VECTOR_SIMILARITY = 0.30;
+
     private final AgentMenuClient menu;
     private final EmbeddingPort embedding;
+    private final Map<String, CachedItemVector> itemVectorCache = new ConcurrentHashMap<>();
+
+    private record CachedItemVector(String semanticText, float[] vector) {}
+
+    private record Hit(JsonNode item, int rank) {}
+
+    private record ShopHits(JsonNode shop, List<Hit> hits) {}
+
+    private record VectorCandidate(
+            JsonNode shop, JsonNode item, String cacheKey, String semanticText) {}
+
+    private record ScoredCandidate(JsonNode shop, JsonNode item, double similarity) {}
 
     public SearchMenuTool(AgentMenuClient menu) {
         this(menu, EmbeddingPort.disabled());
@@ -27,17 +47,20 @@ public class SearchMenuTool implements AgentTool {
     @Autowired
     public SearchMenuTool(AgentMenuClient menu, EmbeddingPort embedding) {
         this.menu = menu;
-        this.embedding = embedding;
+        this.embedding = embedding == null ? EmbeddingPort.disabled() : embedding;
     }
 
+    @Override
     public String name() {
         return "search_shops_and_menu";
     }
 
+    @Override
     public String description() {
-        return "按店铺、口味、忌口、预算或免配送费条件查询营业菜单";
+        return "按店铺、菜名或自然语言口味场景（如减脂高蛋白、清淡、下饭川菜、晚上撸串、解腻饮品）、忌口、预算或免配送费条件检索营业菜单";
     }
 
+    @Override
     public Map<String, Object> parametersSchema() {
         return Map.of(
                 "type",
@@ -47,7 +70,11 @@ public class SearchMenuTool implements AgentTool {
                         "shopId",
                         Map.of("type", "integer"),
                         "keyword",
-                        Map.of("type", "string"),
+                        Map.of(
+                                "type",
+                                "string",
+                                "description",
+                                "菜品名称、口味偏好或用餐场景描述，支持自然语言向量语义检索"),
                         "maxPrice",
                         Map.of("type", "number"),
                         "excludeKeywords",
@@ -56,42 +83,161 @@ public class SearchMenuTool implements AgentTool {
                         Map.of("type", "boolean")));
     }
 
+    @Override
     public boolean retrieval() {
         return true;
     }
 
-    private record Hit(JsonNode item, int rank) {}
-
-    private record ShopHits(JsonNode shop, List<Hit> hits) {}
-
+    @Override
     public ToolExecutionResult execute(JsonNode args) {
-        String keyword = normalized(args.path("keyword"));
-        var exclusions = new ArrayList<String>();
-        for (var term : args.path("excludeKeywords")) {
-            String text = normalized(term);
-            if (!text.isEmpty()) {
-                exclusions.add(text);
+        String rawQuery =
+                !args.path("query").asText("").isBlank()
+                        ? args.path("query").asText("")
+                        : args.path("keyword").asText("");
+        String keyword = rawQuery.strip().toLowerCase(Locale.ROOT);
+        var exclusions = parseExclusions(args);
+        BigDecimal maxPrice =
+                args.hasNonNull("maxPrice") ? args.get("maxPrice").decimalValue() : null;
+        boolean freeDeliveryOnly = args.path("freeDeliveryOnly").asBoolean();
+        JsonNode snapshot = menu.snapshot(shopId(args));
+
+        if (!keyword.isEmpty() && embedding.configured()) {
+            try {
+                int topK =
+                        Math.max(
+                                1,
+                                Math.min(
+                                        MAX_ITEMS,
+                                        args.path("topK").asInt(DEFAULT_VECTOR_TOP_K)));
+                return executeVectorSearch(
+                        snapshot, rawQuery.strip(), exclusions, maxPrice, freeDeliveryOnly, topK);
+            } catch (RuntimeException failure) {
+                LOG.warn("菜单向量语义检索失败，降级为关键词字段检索: {}", failure.getMessage());
             }
         }
+        return executeLexicalSearch(snapshot, keyword, exclusions, maxPrice, freeDeliveryOnly);
+    }
 
-        BigDecimal maxPrice = args.hasNonNull("maxPrice") ? args.get("maxPrice").decimalValue() : null;
+    private ToolExecutionResult executeVectorSearch(
+            JsonNode snapshot,
+            String queryText,
+            List<String> exclusions,
+            BigDecimal maxPrice,
+            boolean freeDeliveryOnly,
+            int topK) {
+        List<VectorCandidate> candidates = new ArrayList<>();
+        for (var shop : snapshot) {
+            if (!eligibleShop(shop, freeDeliveryOnly)) {
+                continue;
+            }
+            String shopName = normalized(shop.path("shopName"));
+            String shopKey = shop.path("shopId").asText("0");
+            for (var item : shop.path("items")) {
+                if (!eligibleItem(shopName, item, maxPrice, exclusions)) {
+                    continue;
+                }
+                String itemKey =
+                        shopKey
+                                + ":"
+                                + item.path("itemType").asInt(1)
+                                + ":"
+                                + item.path("itemId").asText();
+                candidates.add(
+                        new VectorCandidate(shop, item, itemKey, semanticText(shop, item)));
+            }
+        }
+        if (candidates.isEmpty()) {
+            return new ToolExecutionResult(array(), List.of(), "已检索 0 家营业店铺", List.of());
+        }
+
+        ensureItemVectorsCached(candidates);
+        float[] queryVector = embedding.embedOne(queryText);
+
+        List<ScoredCandidate> scored = new ArrayList<>(candidates.size());
+        for (VectorCandidate candidate : candidates) {
+            CachedItemVector cached = itemVectorCache.get(candidate.cacheKey());
+            if (cached == null) {
+                continue;
+            }
+            double similarity = EmbeddingPort.cosineSimilarity(queryVector, cached.vector());
+            if (similarity >= MIN_VECTOR_SIMILARITY) {
+                scored.add(new ScoredCandidate(candidate.shop(), candidate.item(), similarity));
+            }
+        }
+        scored.sort(Comparator.comparingDouble(ScoredCandidate::similarity).reversed());
+        List<ScoredCandidate> topHits =
+                scored.size() > topK ? scored.subList(0, topK) : scored;
+
+        // 检索证据严格按全局余弦相似度从高到低输出，保证跨店最相关的前 K 道商品排在最前。
+        List<RetrievedContext> contexts = new ArrayList<>(topHits.size());
+        Map<JsonNode, List<JsonNode>> groupedByShop = new LinkedHashMap<>();
+        for (ScoredCandidate hit : topHits) {
+            contexts.add(context(hit.shop(), hit.item()));
+            groupedByShop
+                    .computeIfAbsent(hit.shop(), ignored -> new ArrayList<>())
+                    .add(hit.item());
+        }
+
+        var matches = array();
+        var cards = new ArrayList<JsonNode>();
+        for (var entry : groupedByShop.entrySet()) {
+            appendShopResult(matches, cards, entry.getKey(), entry.getValue());
+            if (matches.size() == MAX_SHOPS) {
+                break;
+            }
+        }
+        return new ToolExecutionResult(
+                matches, cards, "已检索 " + matches.size() + " 家营业店铺", contexts);
+    }
+
+    private void ensureItemVectorsCached(List<VectorCandidate> candidates) {
+        if (itemVectorCache.size() > MAX_CACHE_ENTRIES) {
+            itemVectorCache.clear();
+        }
+        List<VectorCandidate> missing = new ArrayList<>();
+        List<String> missingTexts = new ArrayList<>();
+        Set<String> seenKeys = new HashSet<>();
+        for (VectorCandidate candidate : candidates) {
+            if (!seenKeys.add(candidate.cacheKey())) {
+                continue;
+            }
+            CachedItemVector cached = itemVectorCache.get(candidate.cacheKey());
+            if (cached == null || !cached.semanticText().equals(candidate.semanticText())) {
+                missing.add(candidate);
+                missingTexts.add(candidate.semanticText());
+            }
+        }
+        if (missing.isEmpty()) {
+            return;
+        }
+        List<float[]> vectors = embedding.embed(missingTexts);
+        for (int i = 0; i < missing.size(); i++) {
+            VectorCandidate candidate = missing.get(i);
+            itemVectorCache.put(
+                    candidate.cacheKey(),
+                    new CachedItemVector(candidate.semanticText(), vectors.get(i)));
+        }
+    }
+
+    private ToolExecutionResult executeLexicalSearch(
+            JsonNode snapshot,
+            String keyword,
+            List<String> exclusions,
+            BigDecimal maxPrice,
+            boolean freeDeliveryOnly) {
         var candidates = new ArrayList<ShopHits>();
-        for (var shop : menu.snapshot(shopId(args))) {
-            if (!shop.path("open").asBoolean()
-                    || (args.path("freeDeliveryOnly").asBoolean()
-                            && shop.path("deliveryFee").decimalValue().signum() > 0)) {
+        for (var shop : snapshot) {
+            if (!eligibleShop(shop, freeDeliveryOnly)) {
                 continue;
             }
             var hits = new ArrayList<Hit>();
             String shopName = normalized(shop.path("shopName"));
             for (var item : shop.path("items")) {
-                if (!available(item)
-                        || (maxPrice != null && item.path("price").decimalValue().compareTo(maxPrice) > 0)) {
+                if (!eligibleItem(shopName, item, maxPrice, exclusions)) {
                     continue;
                 }
                 int rank = rank(shopName, item, keyword);
-                if (rank >= 0
-                        && exclusions.stream().noneMatch(term -> rank(shopName, item, term) >= 0)) {
+                if (rank >= 0) {
                     hits.add(new Hit(item, rank));
                 }
                 if (keyword.isEmpty() && hits.size() == MAX_ITEMS) {
@@ -114,28 +260,15 @@ public class SearchMenuTool implements AgentTool {
         var contexts = new ArrayList<RetrievedContext>();
         for (var candidate : candidates) {
             var shop = candidate.shop();
-            ObjectNode result = matches.addObject().setAll((ObjectNode) shop);
-            result.remove("items");
-            cards.add(result.deepCopy().put("type", "SHOP_JUMP_CARD"));
-            var selected = result.putArray("items");
+            List<JsonNode> items = new ArrayList<>();
             for (var hit : candidate.hits()) {
-                var item = hit.item();
-                ObjectNode option = item.deepCopy();
-                BigDecimal price = item.path("price").decimalValue();
-                BigDecimal shortfall =
-                        shop.path("minOrderAmount").decimalValue().subtract(price).max(BigDecimal.ZERO);
-                option.put("shortOfMinimumForOne", shortfall);
-                if (shortfall.signum() == 0) {
-                    option.put(
-                            "singlePortionDeliveredPrice",
-                            price.add(shop.path("deliveryFee").decimalValue()));
-                }
-                selected.add(option);
-                contexts.add(context(shop, item));
-                if (selected.size() == MAX_ITEMS) {
+                items.add(hit.item());
+                contexts.add(context(shop, hit.item()));
+                if (items.size() == MAX_ITEMS) {
                     break;
                 }
             }
+            appendShopResult(matches, cards, shop, items);
             if (matches.size() == MAX_SHOPS) {
                 break;
             }
@@ -144,8 +277,117 @@ public class SearchMenuTool implements AgentTool {
                 matches, cards, "已检索 " + matches.size() + " 家营业店铺", contexts);
     }
 
+    private static void appendShopResult(
+            ArrayNode matches, List<JsonNode> cards, JsonNode shop, List<JsonNode> items) {
+        ObjectNode result = matches.addObject().setAll((ObjectNode) shop);
+        result.remove("items");
+        cards.add(result.deepCopy().put("type", "SHOP_JUMP_CARD"));
+        var selected = result.putArray("items");
+        for (var item : items) {
+            ObjectNode option = item.deepCopy();
+            BigDecimal price = item.path("price").decimalValue();
+            BigDecimal shortfall =
+                    shop.path("minOrderAmount")
+                            .decimalValue()
+                            .subtract(price)
+                            .max(BigDecimal.ZERO);
+            option.put("shortOfMinimumForOne", shortfall);
+            if (shortfall.signum() == 0) {
+                option.put(
+                        "singlePortionDeliveredPrice",
+                        price.add(shop.path("deliveryFee").decimalValue()));
+            }
+            selected.add(option);
+            if (selected.size() == MAX_ITEMS) {
+                break;
+            }
+        }
+    }
+
+    private static List<String> parseExclusions(JsonNode args) {
+        var exclusions = new ArrayList<String>();
+        for (var term : args.path("excludeKeywords")) {
+            String text = normalized(term);
+            if (!text.isEmpty()) {
+                exclusions.add(text);
+            }
+        }
+        return exclusions;
+    }
+
+    private static boolean eligibleShop(JsonNode shop, boolean freeDeliveryOnly) {
+        return shop.path("open").asBoolean()
+                && (!freeDeliveryOnly || shop.path("deliveryFee").decimalValue().signum() <= 0);
+    }
+
+    private static boolean eligibleItem(
+            String shopName, JsonNode item, BigDecimal maxPrice, List<String> exclusions) {
+        return available(item)
+                && (maxPrice == null || item.path("price").decimalValue().compareTo(maxPrice) <= 0)
+                && exclusions.stream().noneMatch(term -> rank(shopName, item, term) >= 0);
+    }
+
     private static String normalized(JsonNode value) {
         return value.asText("").strip().toLowerCase(Locale.ROOT);
+    }
+
+    /** 构造供文本向量模型编码的商品语义描述，聚焦菜名、分类、店铺特色、食材描述、套餐构成与口味。 */
+    static String semanticText(JsonNode shop, JsonNode item) {
+        boolean setmeal = item.path("itemType").asInt(1) == 2;
+        var builder =
+                new StringBuilder()
+                        .append(setmeal ? "套餐：" : "菜品：")
+                        .append(item.path("name").asText());
+        String categoryName = item.path("categoryName").asText("");
+        if (!categoryName.isBlank()) {
+            builder.append("｜分类：").append(categoryName);
+        }
+        String shopName = shop.path("shopName").asText("");
+        if (!shopName.isBlank()) {
+            builder.append("｜店铺：").append(shopName);
+            String shopDescription = shop.path("shopDescription").asText("");
+            if (!shopDescription.isBlank()) {
+                builder.append("（").append(shopDescription).append("）");
+            }
+        }
+        String description = item.path("description").asText("");
+        if (!description.isBlank()) {
+            builder.append("｜描述：").append(description);
+        }
+        String included = formatIncludedDishes(item.path("dishes"));
+        if (!included.isEmpty()) {
+            builder.append("｜包含菜品：").append(included);
+        }
+        var flavors = item.path("flavors");
+        if (flavors.isArray() && !flavors.isEmpty()) {
+            builder.append("｜口味：");
+            boolean first = true;
+            for (var flavor : flavors) {
+                if (!first) {
+                    builder.append("；");
+                }
+                builder.append(flavor.path("name").asText())
+                        .append("可选")
+                        .append(flavor.path("value").asText());
+                first = false;
+            }
+        }
+        return builder.toString();
+    }
+
+    private static String formatIncludedDishes(JsonNode dishes) {
+        if (!dishes.isArray() || dishes.isEmpty()) {
+            return "";
+        }
+        List<String> parts = new ArrayList<>();
+        for (var dish : dishes) {
+            String dishName = dish.path("dishName").asText("");
+            if (!dishName.isBlank()) {
+                int copies = dish.path("copies").asInt(1);
+                parts.add(dishName + "×" + copies);
+            }
+        }
+        return String.join("、", parts);
     }
 
     /** 数值越小越相关，-1 表示没有字段命中。 */
@@ -157,8 +399,14 @@ public class SearchMenuTool implements AgentTool {
         if (name.contains(keyword)) {
             return name.equals(keyword) ? 0 : 1;
         }
-        if (normalized(item.path("description")).contains(keyword)) {
+        if (normalized(item.path("description")).contains(keyword)
+                || normalized(item.path("categoryName")).contains(keyword)) {
             return 2;
+        }
+        for (var dish : item.path("dishes")) {
+            if (normalized(dish.path("dishName")).contains(keyword)) {
+                return 2;
+            }
         }
         for (var flavor : item.path("flavors")) {
             if (normalized(flavor.path("name")).contains(keyword)
@@ -187,9 +435,17 @@ public class SearchMenuTool implements AgentTool {
                         .append("，价格 ")
                         .append(item.path("price").asText())
                         .append(" 元");
+        String categoryName = item.path("categoryName").asText("");
+        if (!categoryName.isBlank()) {
+            text.append("，分类：").append(categoryName);
+        }
         String description = item.path("description").asText("");
         if (!description.isBlank()) {
             text.append("；描述：").append(description);
+        }
+        String included = formatIncludedDishes(item.path("dishes"));
+        if (!included.isEmpty()) {
+            text.append("；包含菜品：").append(included);
         }
         for (var flavor : item.path("flavors")) {
             text.append("；")
