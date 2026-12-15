@@ -1,5 +1,6 @@
 package elm.wallet.it;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -7,10 +8,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import elm.wallet.service.VirtualWalletServiceImpl;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.condition.EnabledIf;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -31,9 +38,11 @@ import org.springframework.test.web.servlet.ResultActions;
     "seata.enabled=false",
     "spring.cloud.alibaba.seata.enabled=false",
     "elm.wallet-transaction-cache.enabled=true",
-    "spring.redis.port=${ORDER_CACHE_TEST_REDIS_PORT}"
+    "spring.redis.port=${ORDER_CACHE_TEST_REDIS_PORT:6379}"
 })
-@EnabledIfEnvironmentVariable(named = "ORDER_CACHE_TEST_REDIS_PORT", matches = "[0-9]+")
+@EnabledIf(
+        value = "localRedisAvailable",
+        disabledReason = "未检测到本地 Redis（默认 127.0.0.1:6379），跳过交易流水缓存集成测试")
 @AutoConfigureMockMvc
 @Sql("/wallet-cache-test-schema.sql")
 class WalletTransactionCacheIT {
@@ -43,14 +52,40 @@ class WalletTransactionCacheIT {
     @Autowired private MockMvc mvc;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private VirtualWalletServiceImpl wallets;
+    @Autowired private MeterRegistry meters;
+
+    /** 缓存集成测试只在检测到本地 Redis 时执行；可用 ORDER_CACHE_TEST_REDIS_PORT 覆盖默认端口。 */
+    static boolean localRedisAvailable() {
+        String configured = System.getProperty("ORDER_CACHE_TEST_REDIS_PORT");
+        if (configured == null) {
+            configured = System.getenv("ORDER_CACHE_TEST_REDIS_PORT");
+        }
+        int port = configured == null || configured.isBlank() ? 6379 : Integer.parseInt(configured);
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress("127.0.0.1", port), 300);
+            return true;
+        } catch (IOException unavailable) {
+            return false;
+        }
+    }
 
     @Test
     void repeatedReadReturnsCachedPage() throws Exception {
         recharge("initial");
+        double hitsBefore = counter("elm.cache.hits", "wallet-transactions");
+        double missesBefore = counter("elm.cache.misses", "wallet-transactions");
+
         transactions(7, "CUSTOMER", "").andExpect(jsonPath("$.data.records[0].status").value("SUCCESS"));
         jdbc.update("UPDATE wallet_transactions SET status = 'FROZEN' WHERE tx_type = 'RECHARGE'");
 
         transactions(7, "CUSTOMER", "").andExpect(jsonPath("$.data.records[0].status").value("SUCCESS"));
+
+        assertThat(counter("elm.cache.hits", "wallet-transactions") - hitsBefore)
+                .as("相同的第二次流水查询应命中缓存")
+                .isEqualTo(1.0);
+        assertThat(counter("elm.cache.misses", "wallet-transactions") - missesBefore)
+                .as("第一次流水查询应未命中缓存")
+                .isEqualTo(1.0);
     }
 
     @Test
@@ -114,5 +149,10 @@ class WalletTransactionCacheIT {
         return mvc.perform(get(ME + "/transactions" + query)
                         .header("X-User-Id", owner).header("X-User-Role", role))
                 .andExpect(status().isOk());
+    }
+
+    private double counter(String name, String cache) {
+        Counter counter = meters.find(name).tag("cache", cache).counter();
+        return counter == null ? 0 : counter.count();
     }
 }

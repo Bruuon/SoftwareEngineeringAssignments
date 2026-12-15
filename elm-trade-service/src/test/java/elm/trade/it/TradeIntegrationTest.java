@@ -31,7 +31,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.util.List;
 
 import javax.annotation.Resource;
@@ -86,6 +89,21 @@ abstract class TradeIntegrationTest {
 
     protected ItemPriceSnapshotDTO dish;
     protected ShopTradeSnapshotDTO shop;
+
+    /** 缓存集成测试只在检测到本地 Redis 时执行；可用 ORDER_CACHE_TEST_REDIS_PORT 覆盖默认端口。 */
+    protected static boolean localRedisAvailable() {
+        String configured = System.getProperty("ORDER_CACHE_TEST_REDIS_PORT");
+        if (configured == null) {
+            configured = System.getenv("ORDER_CACHE_TEST_REDIS_PORT");
+        }
+        int port = configured == null || configured.isBlank() ? 6379 : Integer.parseInt(configured);
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress("127.0.0.1", port), 300);
+            return true;
+        } catch (IOException unavailable) {
+            return false;
+        }
+    }
 
     @BeforeEach
     void prepare() {
