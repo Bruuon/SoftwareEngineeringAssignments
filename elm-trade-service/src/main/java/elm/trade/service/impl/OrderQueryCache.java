@@ -29,6 +29,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import static elm.trade.service.impl.OrderCacheMetrics.ORDER_DETAIL;
+import static elm.trade.service.impl.OrderCacheMetrics.ORDER_LIST;
+
 @Slf4j
 @Component
 public class OrderQueryCache {
@@ -44,16 +47,18 @@ public class OrderQueryCache {
 
     private final StringRedisTemplate redis;
     private final ObjectMapper json;
+    private final OrderCacheMetrics metrics;
     private final boolean detailEnabled;
     private final boolean listEnabled;
 
     private static final TypeReference<PageResult<OrderVO>> ORDER_PAGE = new TypeReference<>() {};
 
-    public OrderQueryCache(StringRedisTemplate redis, ObjectMapper json,
-            @Value("${elm.order-detail-cache.enabled:false}") boolean detailEnabled,
-            @Value("${elm.order-list-cache.enabled:false}") boolean listEnabled) {
+    public OrderQueryCache(StringRedisTemplate redis, ObjectMapper json, OrderCacheMetrics metrics,
+            @Value("${elm.order-detail-cache.enabled:true}") boolean detailEnabled,
+            @Value("${elm.order-list-cache.enabled:true}") boolean listEnabled) {
         this.redis = redis;
         this.json = json;
+        this.metrics = metrics;
         this.detailEnabled = detailEnabled;
         this.listEnabled = listEnabled;
     }
@@ -68,11 +73,14 @@ public class OrderQueryCache {
         try {
             String cached = redis.opsForValue().get(key);
             if (cached != null && !cached.startsWith(LOADING)) {
+                metrics.hit(ORDER_DETAIL);
                 return json.readValue(cached, OrderDetailVO.class);
             }
+            metrics.miss(ORDER_DETAIL);
             canStore = cached == null && Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(key, ticket, TTL));
         } catch (DataAccessException | JsonProcessingException unavailable) {
             log.debug("Order detail cache read failed", unavailable);
+            metrics.readFailure(ORDER_DETAIL);
             return database.get();
         }
         OrderDetailVO detail = database.get();
@@ -117,11 +125,14 @@ public class OrderQueryCache {
             if (cacheKey != null) {
                 String cached = redis.opsForValue().get(cacheKey);
                 if (cached != null) {
+                    metrics.hit(ORDER_LIST);
                     return json.readValue(cached, ORDER_PAGE);
                 }
             }
+            metrics.miss(ORDER_LIST);
         } catch (DataAccessException | JsonProcessingException unavailable) {
             log.debug("Order list cache read failed", unavailable);
+            metrics.readFailure(ORDER_LIST);
             cacheKey = null;
         }
 
@@ -139,9 +150,10 @@ public class OrderQueryCache {
 
     void invalidateAfterCommit(Long userId, Long orderId) {
         if (detailEnabled && listEnabled) {
-            invalidateAfterCommit(List.of(key(userId, orderId), listVersionKey(userId)));
+            invalidateAfterCommit(List.of(key(userId, orderId), listVersionKey(userId)),
+                    ORDER_DETAIL, ORDER_LIST);
         } else if (detailEnabled) {
-            invalidateAfterCommit(List.of(key(userId, orderId)));
+            invalidateAfterCommit(List.of(key(userId, orderId)), ORDER_DETAIL);
         } else {
             invalidateListAfterCommit(userId);
         }
@@ -149,16 +161,19 @@ public class OrderQueryCache {
 
     void invalidateListAfterCommit(Long userId) {
         if (listEnabled) {
-            invalidateAfterCommit(List.of(listVersionKey(userId)));
+            invalidateAfterCommit(List.of(listVersionKey(userId)), ORDER_LIST);
         }
     }
 
-    private void invalidateAfterCommit(List<String> keys) {
+    private void invalidateAfterCommit(List<String> keys, String... caches) {
         Runnable invalidate = () -> {
             try {
                 redis.delete(keys);
             } catch (DataAccessException unavailable) {
                 log.warn("Order cache invalidation failed for keys {}", keys, unavailable);
+                for (String cache : caches) {
+                    metrics.invalidationFailure(cache);
+                }
             }
         };
         if (RootContext.inGlobalTransaction()) {

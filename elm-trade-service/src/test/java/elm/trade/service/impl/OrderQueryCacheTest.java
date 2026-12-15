@@ -11,6 +11,8 @@ import elm.trade.dto.OrderQuery;
 import elm.trade.vo.OrderDetailVO;
 import elm.trade.vo.OrderVO;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -23,7 +25,7 @@ class OrderQueryCacheTest {
     void listReadFallsBackToDatabaseWhenRedisIsUnavailable() {
         StringRedisTemplate redis = mock(StringRedisTemplate.class);
         when(redis.opsForValue()).thenThrow(new RedisConnectionFailureException("Redis unavailable"));
-        OrderQueryCache cache = new OrderQueryCache(redis, new ObjectMapper(), false, true);
+        OrderQueryCache cache = new OrderQueryCache(redis, new ObjectMapper(), metrics(), false, true);
         PageResult<OrderVO> pageFromDatabase = new PageResult<>(List.of(), 0L, 1, 10);
 
         assertThat(cache.readList(1L, new OrderQuery(), () -> pageFromDatabase)).isSameAs(pageFromDatabase);
@@ -33,9 +35,13 @@ class OrderQueryCacheTest {
     void redisConnectionFailureFallsBackToDatabase() {
         StringRedisTemplate redis = mock(StringRedisTemplate.class);
         when(redis.opsForValue()).thenThrow(new RedisConnectionFailureException("Redis unavailable"));
-        OrderQueryCache cache = new OrderQueryCache(redis, new ObjectMapper(), true, true);
+        OrderQueryCache cache = new OrderQueryCache(redis, new ObjectMapper(), metrics(), true, true);
         OrderDetailVO detailFromDatabase = new OrderDetailVO();
 
         assertThat(cache.read(1L, 9L, () -> detailFromDatabase)).isSameAs(detailFromDatabase);
+    }
+
+    private static OrderCacheMetrics metrics() {
+        return new OrderCacheMetrics(new SimpleMeterRegistry());
     }
 }
