@@ -36,6 +36,12 @@ class CacheSwitchDefaultsTest {
         assertThat(applicationDefault("elm.merchant-order-list-cache.enabled")).isEqualTo("true");
     }
 
+    @Test
+    void refundListCacheSwitchDefaultsToEnabled() throws IOException {
+        // 退款列表缓存同样只在 application.yml 声明默认值。
+        assertThat(applicationDefault("elm.refund-list-cache.enabled")).isEqualTo("true");
+    }
+
     private static String applicationDefault(String key) throws IOException {
         for (PropertySource<?> source :
                 new YamlPropertySourceLoader()
