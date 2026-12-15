@@ -33,13 +33,16 @@ class WalletTransactionCache {
     private final StringRedisTemplate redis;
     private final ObjectMapper json;
     private final boolean enabled;
+    private final WalletCacheMetrics metrics;
 
     WalletTransactionCache(WalletAccountMapper accounts, StringRedisTemplate redis, ObjectMapper json,
-            @Value("${elm.wallet-transaction-cache.enabled:false}") boolean enabled) {
+            @Value("${elm.wallet-transaction-cache.enabled:false}") boolean enabled,
+            WalletCacheMetrics metrics) {
         this.accounts = accounts;
         this.redis = redis;
         this.json = json;
         this.enabled = enabled;
+        this.metrics = metrics;
     }
 
     PageResult<WalletQuery.Entry> read(long owner, String role, PageQuery query, String type,
@@ -57,10 +60,14 @@ class WalletTransactionCache {
         try {
             String cached = redis.opsForValue().get(key);
             if (cached != null) {
-                return json.readValue(cached, PAGE);
+                var page = json.readValue(cached, PAGE);
+                metrics.hit();
+                return page;
             }
+            metrics.miss();
         } catch (DataAccessException | JsonProcessingException failure) {
             log.debug("Wallet transaction cache read failed", failure);
+            metrics.readFailed();
             return database.apply(wallet.getId());
         }
 
@@ -83,7 +90,13 @@ class WalletTransactionCache {
         }
         if (!wallets.isEmpty()) {
             // The version commits or rolls back with the ledger, including on Seata participants.
-            accounts.updateLedgerVersion(wallets, UUID.randomUUID().toString());
+            try {
+                accounts.updateLedgerVersion(wallets, UUID.randomUUID().toString());
+            } catch (DataAccessException failure) {
+                log.warn("Wallet transaction cache invalidation failed", failure);
+                metrics.invalidationFailed();
+                throw failure;
+            }
         }
     }
 }

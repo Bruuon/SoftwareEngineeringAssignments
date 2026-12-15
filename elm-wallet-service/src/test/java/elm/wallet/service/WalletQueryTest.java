@@ -10,6 +10,8 @@ import elm.wallet.domain.OverdraftPolicy;
 import elm.wallet.entity.*;
 import elm.wallet.mapper.*;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -22,7 +24,8 @@ class WalletQueryTest {
     private final WalletAccountMapper accounts = mock(WalletAccountMapper.class);
     private final WalletTransactionMapper ledger = mock(WalletTransactionMapper.class);
     private final WalletQuery queries = new WalletQuery(wallets, rules, accounts, ledger,
-            new WalletTransactionCache(accounts, null, null, false));
+            new WalletTransactionCache(accounts, null, null, false,
+                    new WalletCacheMetrics(new SimpleMeterRegistry())));
 
     @Test
     void balanceIncludesOnlyAvailableFundsAndBlocksCreditWhenOverdue() {

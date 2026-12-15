@@ -11,6 +11,8 @@ import elm.common.PageResult;
 import elm.wallet.entity.WalletAccount;
 import elm.wallet.mapper.WalletAccountMapper;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -28,7 +30,8 @@ class WalletTransactionCacheTest {
         wallet.setLedgerVersion("version");
         when(accounts.findLedgerVersion(7, "CUSTOMER")).thenReturn(wallet);
         when(redis.opsForValue()).thenThrow(new RedisConnectionFailureException("Unavailable"));
-        var cache = new WalletTransactionCache(accounts, redis, new ObjectMapper(), true);
+        var cache = new WalletTransactionCache(accounts, redis, new ObjectMapper(), true,
+                new WalletCacheMetrics(new SimpleMeterRegistry()));
         var databasePage = new PageResult<WalletQuery.Entry>(List.of(), 0L, 1, 10);
 
         assertThat(cache.read(7, "CUSTOMER", new PageQuery(), "", () -> {
