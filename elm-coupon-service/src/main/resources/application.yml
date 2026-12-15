@@ -38,7 +38,7 @@ rocketmq:
 elm:
   coupon:
     claimable-cache:
-      enabled: ${COUPON_CLAIMABLE_CACHE_ENABLED:false}
+      enabled: ${COUPON_CLAIMABLE_CACHE_ENABLED:true}
     new-user-pack:
       template-ids: ${NEW_USER_COUPON_TEMPLATE_IDS:900002}
 

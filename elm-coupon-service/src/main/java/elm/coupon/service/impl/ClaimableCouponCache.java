@@ -6,9 +6,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import elm.coupon.entity.CouponTemplate;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -32,10 +35,20 @@ public class ClaimableCouponCache {
 
     private final ObjectMapper json = Jackson2ObjectMapperBuilder.json().build();
     private final StringRedisTemplate redis;
+    private final ClaimableCouponCacheMetrics metrics;
 
+    /** 不走 Spring 上下文直接构造时（单测）用空注册表，指标不影响缓存行为。 */
     public ClaimableCouponCache(ObjectProvider<StringRedisTemplate> redis,
             @Value("${elm.coupon.claimable-cache.enabled:false}") boolean enabled) {
+        this(redis, enabled, new ClaimableCouponCacheMetrics(new SimpleMeterRegistry()));
+    }
+
+    @Autowired
+    public ClaimableCouponCache(ObjectProvider<StringRedisTemplate> redis,
+            @Value("${elm.coupon.claimable-cache.enabled:false}") boolean enabled,
+            ClaimableCouponCacheMetrics metrics) {
         this.redis = enabled ? redis.getIfAvailable() : null;
+        this.metrics = metrics;
     }
 
     List<CouponTemplate> read(Long shopId, Supplier<List<CouponTemplate>> database) {
@@ -55,10 +68,15 @@ public class ClaimableCouponCache {
             if (key != null) {
                 String cached = redis.opsForValue().get(key);
                 if (cached != null) {
-                    return json.readValue(cached, TEMPLATES);
+                    List<CouponTemplate> templates = json.readValue(cached, TEMPLATES);
+                    metrics.hit();
+                    return templates;
                 }
             }
+            // 版本键和数据键都读通了，只是没有缓存数据：算一次未命中
+            metrics.miss();
         } catch (DataAccessException | JsonProcessingException unavailable) {
+            metrics.readFailure();
             log.debug("Claimable coupon cache read failed", unavailable);
             key = null;
         }
@@ -95,6 +113,7 @@ public class ClaimableCouponCache {
         try {
             redis.delete(VERSION_KEY);
         } catch (DataAccessException unavailable) {
+            metrics.invalidationFailure();
             log.warn("Claimable coupon cache invalidation failed", unavailable);
         }
     }
