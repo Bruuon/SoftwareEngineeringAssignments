@@ -1,5 +1,8 @@
 package elm.shop.service;
 
+import static elm.shop.domain.CatalogStatus.DISH_CATEGORY;
+import static elm.shop.domain.CatalogStatus.SETMEAL_CATEGORY;
+
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
 
@@ -85,12 +88,14 @@ public class AgentMenuSnapshot {
             }
             Map<Long, String> categoryNames = new HashMap<>();
             if (categories != null) {
-                List<CategoryResponseDTO> categoryList =
-                        categories.listByShopId(shop.getId(), null);
-                if (categoryList != null) {
-                    for (var category : categoryList) {
-                        if (category.getId() != null && category.getName() != null) {
-                            categoryNames.put(category.getId(), category.getName());
+                for (int categoryType : List.of(DISH_CATEGORY, SETMEAL_CATEGORY)) {
+                    List<CategoryResponseDTO> categoryList =
+                            categories.listByShopId(shop.getId(), categoryType);
+                    if (categoryList != null) {
+                        for (var category : categoryList) {
+                            if (category.getId() != null && category.getName() != null) {
+                                categoryNames.put(category.getId(), category.getName());
+                            }
                         }
                     }
                 }
