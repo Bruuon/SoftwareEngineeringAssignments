@@ -33,6 +33,7 @@ public class PointLedgerService {
 
     private final PointLedgerMapper mapper;
     private final PointSpendMapper spends;
+    private final PointQueryCache cache;
     private final Clock clock;
 
     @Transactional
@@ -55,6 +56,7 @@ public class PointLedgerService {
         mapper.updateEarned(account.getId(), ledger.balance(), points);
         mapper.insertLot(account.getId(), lot);
         recordTransaction(bizNo, userId, "EARN", sourceType, points, ledger.balance(), 0);
+        cache.accountChanged(account.getId());
     }
 
     @Transactional
@@ -75,6 +77,7 @@ public class PointLedgerService {
         mapper.clearRemaining(lotId);
         mapper.updateBalance(account.getId(), ledger.balance());
         recordTransaction("LOT:" + lotId, userId, "EXPIRE", lot.sourceType(), expired, ledger.balance(), 0);
+        cache.accountChanged(account.getId());
     }
 
     /** 调用方已在同一个事务内持有账户和批次的行锁。 */
@@ -95,6 +98,7 @@ public class PointLedgerService {
         for (PointAllocation allocation : spend.allocations()) {
             spends.insertAllocation(txId, allocation);
         }
+        cache.accountChanged(accountId);
     }
 
     void recordTransaction(
@@ -106,19 +110,23 @@ public class PointLedgerService {
     @Transactional(readOnly = true)
     public PointBalanceVO balanceMine() {
         long userId = UserContext.requireRole(UserRole.CUSTOMER, "仅顾客可以查询积分余额");
-        return new PointBalanceVO(mapper.availablePoints(userId, LocalDateTime.now(clock)));
+        return cache.readBalance(userId,
+                () -> new PointBalanceVO(mapper.availablePoints(userId, LocalDateTime.now(clock))));
     }
 
     @Transactional(readOnly = true)
     public PageResult<PointTransactionVO> listMine(PageQuery query) {
         long userId = UserContext.requireRole(UserRole.CUSTOMER, "仅顾客可以查询积分明细");
         query.normalize();
-        long offset = (query.getPage() - 1L) * query.getPageSize();
-        long total = mapper.countTransactions(userId);
-        List<PointTransactionVO> records = mapper.pageTransactions(userId, query.getPageSize(), offset).stream()
-                .map(row -> new PointTransactionVO(row.getTxNo(), row.getBizNo(), row.getTxType(), row.getSourceType(),
-                        row.getPoints(), row.getBalanceAfter(), row.getRemark(), row.getCreatedAt()))
-                .toList();
-        return new PageResult<>(records, total, query.getPage(), query.getPageSize());
+        return cache.readTransactions(userId, query, () -> {
+            long offset = (query.getPage() - 1L) * query.getPageSize();
+            long total = mapper.countTransactions(userId);
+            List<PointTransactionVO> records = mapper.pageTransactions(userId, query.getPageSize(), offset).stream()
+                    .map(row -> new PointTransactionVO(row.getTxNo(), row.getBizNo(), row.getTxType(),
+                            row.getSourceType(), row.getPoints(), row.getBalanceAfter(), row.getRemark(),
+                            row.getCreatedAt()))
+                    .toList();
+            return new PageResult<>(records, total, query.getPage(), query.getPageSize());
+        });
     }
 }

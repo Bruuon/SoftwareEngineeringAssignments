@@ -35,6 +35,7 @@ public class PointDeductionService {
     private final PointSpendMapper spends;
     private final PointRuleMapper rules;
     private final PointLedgerService ledgerService;
+    private final PointQueryCache cache;
     private final Clock clock;
 
     @Transactional
@@ -102,6 +103,7 @@ public class PointDeductionService {
         int refunded = allocations.stream().mapToInt(PointAllocation::points).sum();
         ledgerService.recordTransaction(bizNo, spend.getUserId(), "REFUND", "ORDER",
                 refunded, ledger.balance(), 0);
+        cache.accountChanged(account.getId());
     }
 
     private static PointDeductionResult calculate(PointDeduction request, PointDeductionRuleRow rule,

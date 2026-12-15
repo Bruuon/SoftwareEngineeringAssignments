@@ -9,7 +9,8 @@ CREATE TABLE point_accounts (
     user_id BIGINT NOT NULL UNIQUE,
     balance INT NOT NULL DEFAULT 0,
     total_earned INT NOT NULL DEFAULT 0,
-    total_spent INT NOT NULL DEFAULT 0
+    total_spent INT NOT NULL DEFAULT 0,
+    cache_version VARCHAR(36) NOT NULL DEFAULT ''
 );
 
 CREATE TABLE point_lots (

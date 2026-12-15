@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import elm.common.PageQuery;
 import elm.common.PageResult;
+import elm.point.mapper.PointAccountRow;
 import elm.point.mapper.PointLedgerMapper;
 import elm.point.vo.PointBalanceVO;
 import elm.point.vo.PointTransactionVO;
@@ -31,8 +32,7 @@ class PointQueryCacheTest {
     void redisFailureStillReturnsBalanceFromDatabaseAndCountsTheFailure() {
         StringRedisTemplate redis = mock(StringRedisTemplate.class);
         when(redis.opsForValue()).thenThrow(new RedisConnectionFailureException("Unavailable"));
-        PointQueryCache cache =
-                new PointQueryCache(mock(PointLedgerMapper.class), redis, new ObjectMapper(), true, metrics);
+        PointQueryCache cache = new PointQueryCache(versionedAccounts(), redis, new ObjectMapper(), true, metrics);
         PointBalanceVO database = new PointBalanceVO(42);
 
         assertThat(cache.readBalance(7L, () -> database)).isSameAs(database);
@@ -45,14 +45,23 @@ class PointQueryCacheTest {
     void redisFailureStillReturnsTransactionsFromDatabaseAndCountsTheFailure() {
         StringRedisTemplate redis = mock(StringRedisTemplate.class);
         when(redis.opsForValue()).thenThrow(new RedisConnectionFailureException("Unavailable"));
-        PointQueryCache cache =
-                new PointQueryCache(mock(PointLedgerMapper.class), redis, new ObjectMapper(), true, metrics);
+        PointQueryCache cache = new PointQueryCache(versionedAccounts(), redis, new ObjectMapper(), true, metrics);
         PageResult<PointTransactionVO> database = new PageResult<>(List.of(), 0L, 1, 10);
 
         assertThat(cache.readTransactions(7L, new PageQuery(), () -> database)).isSameAs(database);
         assertThat(counter("elm.cache.read.failures", "point-transactions")).isEqualTo(1.0);
         assertThat(counter("elm.cache.hits", "point-transactions")).isZero();
         assertThat(counter("elm.cache.misses", "point-transactions")).isZero();
+    }
+
+    /** 缓存键需要账户版本号，先让 mapper 返回一个已有账户。 */
+    private static PointLedgerMapper versionedAccounts() {
+        PointAccountRow account = new PointAccountRow();
+        account.setId(10L);
+        account.setCacheVersion("version");
+        PointLedgerMapper accounts = mock(PointLedgerMapper.class);
+        when(accounts.findCacheVersion(7L)).thenReturn(account);
+        return accounts;
     }
 
     private double counter(String name, String cache) {

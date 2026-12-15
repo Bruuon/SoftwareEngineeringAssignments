@@ -27,6 +27,12 @@ public interface PointLedgerMapper {
     @Select("SELECT id, balance FROM point_accounts WHERE user_id = #{userId} FOR UPDATE")
     PointAccountRow lockAccount(@Param("userId") long userId);
 
+    @Select("SELECT id, cache_version FROM point_accounts WHERE user_id = #{userId}")
+    PointAccountRow findCacheVersion(@Param("userId") long userId);
+
+    @Update("UPDATE point_accounts SET cache_version = #{version} WHERE id = #{id}")
+    void updateCacheVersion(@Param("id") long id, @Param("version") String version);
+
     @Update("""
             UPDATE point_accounts SET balance = #{balance}, total_earned = total_earned + #{points}
             WHERE id = #{id}
