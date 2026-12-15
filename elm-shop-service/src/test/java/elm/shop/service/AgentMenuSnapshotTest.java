@@ -109,8 +109,10 @@ class AgentMenuSnapshotTest {
 
         when(catalog.listAvailableShops(1, 1, 100))
                 .thenReturn(new PageResult<>(List.of(shop), 1L, 1, 100));
-        when(categories.listByShopId(900004L, null))
-                .thenReturn(List.of(dishCategory, mealCategory));
+        when(categories.listByShopId(eq(900004L), isNull()))
+                .thenThrow(new elm.common.exception.ParamException("分类类型不能为空"));
+        when(categories.listByShopId(900004L, 1)).thenReturn(List.of(dishCategory));
+        when(categories.listByShopId(900004L, 2)).thenReturn(List.of(mealCategory));
         when(dishes.listProducts(eq(900004L), isNull(), any(), eq(false)))
                 .thenReturn(new PageResult<>(List.of(dish), 1L, 1, 100));
         when(meals.listSetmeals(900004L, false, 1, 100))

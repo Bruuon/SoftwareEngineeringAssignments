@@ -103,5 +103,19 @@ class MarkdownRuleChunkerTest {
         assertTrue(inflationText.contains("浏览 3 家店加 2 元"));
         assertTrue(inflationText.contains("分享加 3 元"));
         assertTrue(inflationText.contains("连续登录 2 天加 5 元"));
+
+        String rechargeText =
+                chunks.stream()
+                        .filter(chunk -> "wallet_recharge".equals(chunk.topic()))
+                        .map(RuleChunk::content)
+                        .collect(Collectors.joining());
+        assertTrue(rechargeText.contains("赠金优先用于订单消费"));
+
+        String recallText =
+                chunks.stream()
+                        .filter(chunk -> "coupon_recall".equals(chunk.topic()))
+                        .map(RuleChunk::content)
+                        .collect(Collectors.joining());
+        assertTrue(recallText.contains("面额更大、有效期更短"));
     }
 }
