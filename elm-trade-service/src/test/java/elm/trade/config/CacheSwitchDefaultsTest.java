@@ -30,6 +30,12 @@ class CacheSwitchDefaultsTest {
         assertThat(composeDefault("TRADE_ORDER_DETAIL_CACHE_ENABLED")).isEqualTo("true");
     }
 
+    @Test
+    void merchantOrderListCacheSwitchDefaultsToEnabled() throws IOException {
+        // 商家端列表缓存只在 application.yml 声明默认值；docker-compose 不注入该变量时沿用此默认。
+        assertThat(applicationDefault("elm.merchant-order-list-cache.enabled")).isEqualTo("true");
+    }
+
     private static String applicationDefault(String key) throws IOException {
         for (PropertySource<?> source :
                 new YamlPropertySourceLoader()
