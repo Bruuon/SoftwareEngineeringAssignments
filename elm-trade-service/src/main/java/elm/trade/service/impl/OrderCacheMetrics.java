@@ -11,6 +11,7 @@ public class OrderCacheMetrics {
 
     static final String ORDER_LIST = "order-list";
     static final String ORDER_DETAIL = "order-detail";
+    static final String MERCHANT_ORDER_LIST = "merchant-order-list";
 
     private final MeterRegistry meters;
 

@@ -35,7 +35,10 @@ import org.springframework.test.web.servlet.ResultActions;
     "elm.merchant-order-list-cache.enabled=true",
     "spring.redis.port=${ORDER_CACHE_TEST_REDIS_PORT:6379}",
     // 独立逻辑库：顾客订单列表/详情用例使用默认库，避免互相清键。
-    "spring.redis.database=4"
+    "spring.redis.database=4",
+    // 生产默认 150ms 超时太贴近本地首次建连的抖动，用例夹具清键时容易假失败。
+    "spring.redis.connect-timeout=3s",
+    "spring.redis.timeout=3s"
 })
 class MerchantOrderListCacheIT extends TradeIntegrationTest {
 

@@ -56,6 +56,7 @@ public class RefundService {
     private final ShopClient shops;
     private final WalletClient wallet;
     private final OrderQueryCache orderCache;
+    private final MerchantOrderListCache merchantOrderListCache;
     private final CouponClient coupons;
     private final PointClient points;
     private final Clock clock;
@@ -82,6 +83,7 @@ public class RefundService {
         refund.setMerchantDueAt(now.plusHours(MERCHANT_RESPONSE_HOURS));
         refunds.insert(refund);
         orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        merchantOrderListCache.invalidateAfterCommit(order.getShopId());
     }
 
     @GlobalTransactional(name = "trade-withdraw-refund", rollbackFor = Exception.class)
@@ -94,6 +96,7 @@ public class RefundService {
         settleCompleted(order);
         refunds.updateById(refund);
         orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        merchantOrderListCache.invalidateAfterCommit(order.getShopId());
     }
 
     @Transactional
@@ -105,6 +108,7 @@ public class RefundService {
         refund.setPlatformReceivedAt(LocalDateTime.now(clock));
         refunds.updateById(refund);
         orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        merchantOrderListCache.invalidateAfterCommit(order.getShopId());
     }
 
     @GlobalTransactional(name = "trade-merchant-refund-review", rollbackFor = Exception.class)
@@ -156,6 +160,7 @@ public class RefundService {
         }
         refunds.updateById(refund);
         orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        merchantOrderListCache.invalidateAfterCommit(order.getShopId());
     }
 
     private void settleCompleted(Order order) {
@@ -182,6 +187,7 @@ public class RefundService {
             if (updated > 0) {
                 Order order = requireOrder(orderId, false);
                 orderCache.invalidateAfterCommit(order.getUserId(), orderId);
+                merchantOrderListCache.invalidateAfterCommit(order.getShopId());
             }
         }
     }
