@@ -84,11 +84,75 @@ public class OrderCheckoutService {
     }
 
     PreparedOrder prepare(CreateOrderDTO dto) {
-        throw new UnsupportedOperationException();
+        PaymentMethod.validate(dto.getPaymentMethod());
+        int requestedPoints = dto.getRequestedPoints() == null ? 0 : dto.getRequestedPoints();
+        if (requestedPoints < 0) {
+            throw new ParamException("抵扣积分不能为负数");
+        }
+        Long shopId = dto.getShopId();
+        if (shopId == null) {
+            throw new ParamException("shopId 不能为空，一个订单只能属于一家店铺");
+        }
+        if (dto.getAddressId() == null) {
+            throw new ParamException("addressId 不能为空");
+        }
+
+        ShopTradeSnapshotDTO shop = Catalog.requireAvailable(shopClient.shop(shopId));
+        AddressSnapshotDTO address = accountClient.address(dto.getAddressId());
+        // 只锁本人的本店购物车，防止两个交易实例同时结算同一批条目。
+        List<ShoppingCartItem> rows = cartService.lockForCheckout(shopId);
+        if (rows == null || rows.isEmpty()) {
+            throw new BusinessException("该店铺的购物车为空，不能下单");
+        }
+        Checkout checkout =
+                Checkout.price(shopId, shop, rows, row -> Catalog.findItem(shopClient, row));
+        checkout.requireMinimum(shop.getMinOrderAmount());
+        String code = dto.getCouponCode();
+        CouponEvaluationDTO coupon = null;
+        if (couponEnabled && code != null && !code.isBlank()) {
+            coupon = couponClient.evaluate(code.trim(), checkout.snapshot());
+        }
+
+        Order order = newOrder(dto, address, checkout, coupon);
+        String reservationId =
+                stockReservation.reserve(order.getOrderNo(), order.getId(), checkout.details());
+        try {
+            if (requestedPoints > 0 && order.getPayableAmount().signum() > 0) {
+                applyPoints(order, requestedPoints);
+            }
+            if (coupon != null) {
+                long used = couponClient.use(coupon.getCode(), checkout.snapshot(), order.getId());
+                if (used != coupon.getDiscount()) {
+                    throw new BusinessException("红包优惠已变化，请重新下单");
+                }
+            }
+            if (PaymentMethod.usesWallet(order.getPaymentMethod())) {
+                if (shop.getMerchantId() == null) {
+                    throw new BusinessException("未找到店铺的收款商家");
+                }
+                walletClient.payOrderEscrow(
+                        new EscrowPayment(
+                                order.getOrderNo(),
+                                order.getUserId(),
+                                shop.getMerchantId(),
+                                order.getPayableAmount()));
+            }
+        } catch (RuntimeException failure) {
+            // 预扣已经生效，后续任何一步失败都要把库存与优惠退回去
+            stockReservation.release(reservationId);
+            compensation.releaseBenefits(order);
+            throw failure;
+        }
+        return new PreparedOrder(
+                order,
+                checkout.details(),
+                shop.getShopName(),
+                reservationId,
+                eventOf(order, checkout.details(), reservationId));
     }
 
     void compensate(PreparedOrder prepared) {
-        throw new UnsupportedOperationException();
+        compensation.rollback(prepared);
     }
 
     private Order newOrder(

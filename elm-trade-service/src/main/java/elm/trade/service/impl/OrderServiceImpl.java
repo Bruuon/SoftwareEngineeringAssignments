@@ -107,7 +107,11 @@ public class OrderServiceImpl implements OrderService {
     @GlobalTransactional(name = "trade-cancel-order", rollbackFor = Exception.class)
     @Transactional
     public void cancel(Long orderId, String reason) {
-        Order order = requireOrder(orderId);
+        Order order = orderMapper.selectById(orderId);
+        if (order == null) {
+            cancelBeforePersist(orderId);
+            return;
+        }
         if (!Objects.equals(order.getUserId(), UserContext.getCurrentId())) {
             throw new ForbiddenException("无权取消他人的订单");
         }
@@ -167,7 +171,10 @@ public class OrderServiceImpl implements OrderService {
     public OrderDetailVO getDetail(Long orderId) {
         Long userId = UserContext.getCurrentId();
         return orderCache.read(userId, orderId, () -> {
-            Order order = requireOrder(orderId);
+            Order order = orderMapper.selectById(orderId);
+            if (order == null) {
+                return pendingDetail(orderId, userId);
+            }
             if (!Objects.equals(order.getUserId(), userId)) {
                 throw new ForbiddenException("无权查看他人的订单");
             }
