@@ -29,6 +29,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Supplier;
 
 import static elm.trade.service.impl.OrderCacheMetrics.ORDER_DETAIL;
@@ -42,9 +43,18 @@ public class OrderQueryCache {
     /** TTL 抖动幅度：基线的 10%，只往短的一侧抖，避免越过 30 秒的既有上界。 */
     private static final int TTL_JITTER_MILLIS = (int) (TTL.toMillis() / 10);
     private static final String LOADING = "loading:";
+    /** 占位票寿命：只覆盖一次回源，持有者异常退出时最多锁住 key 这么久。 */
+    private static final Duration LOADING_TTL = Duration.ofSeconds(2);
+    private static final long WAIT_STEP_NANOS = Duration.ofMillis(20).toNanos();
     private static final DefaultRedisScript<Long> STORE = new DefaultRedisScript<>("""
             if redis.call('GET', KEYS[1]) == ARGV[1] then
                 return redis.call('SET', KEYS[1], ARGV[2], 'EX', ARGV[3]) and 1
+            end
+            return 0
+            """, Long.class);
+    private static final DefaultRedisScript<Long> RELEASE = new DefaultRedisScript<>("""
+            if redis.call('GET', KEYS[1]) == ARGV[1] then
+                return redis.call('DEL', KEYS[1])
             end
             return 0
             """, Long.class);
@@ -121,7 +131,9 @@ public class OrderQueryCache {
         }
 
         String versionKey = listVersionKey(userId);
-        String cacheKey;
+        String cacheKey = null;
+        String ticket = null;
+        boolean owner = false;
         try {
             String version = redis.opsForValue().get(versionKey);
             if (version == null) {
@@ -136,10 +148,26 @@ public class OrderQueryCache {
                     + query.getPage() + ":" + query.getPageSize() + ":" + query.getStatus() + ":"
                     + query.getShopId() + ":" + query.getRefundStatus() + ":" + orderNo;
             if (cacheKey != null) {
+                long deadline = System.nanoTime() + LOADING_TTL.toNanos();
                 String cached = redis.opsForValue().get(cacheKey);
-                if (cached != null) {
+                if (cached != null && !cached.startsWith(LOADING)) {
                     metrics.hit(ORDER_LIST);
                     return json.readValue(cached, ORDER_PAGE);
+                }
+                if (cached != null) {
+                    // 别的请求正持有占位票：等它填充，票过期还没值就自己回源。
+                    cached = awaitFill(cacheKey, deadline);
+                    if (cached != null) {
+                        return json.readValue(cached, ORDER_PAGE);
+                    }
+                }
+                ticket = LOADING + UUID.randomUUID();
+                owner = Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(cacheKey, ticket, LOADING_TTL));
+                if (!owner) {
+                    cached = awaitFill(cacheKey, deadline);
+                    if (cached != null) {
+                        return json.readValue(cached, ORDER_PAGE);
+                    }
                 }
             }
             metrics.miss(ORDER_LIST);
@@ -149,7 +177,13 @@ public class OrderQueryCache {
             cacheKey = null;
         }
 
-        PageResult<OrderVO> page = database.get();
+        PageResult<OrderVO> page;
+        try {
+            page = database.get();
+        } catch (RuntimeException failure) {
+            releaseQuietly(cacheKey, ticket, owner);
+            throw failure;
+        }
         if (cacheKey != null) {
             try {
                 // An in-flight fill may write to an old version, which subsequent requests cannot reach.
@@ -215,6 +249,30 @@ public class OrderQueryCache {
 
     static String listVersionKey(Long userId) {
         return "trade:order-list:v1:" + userId;
+    }
+
+    /** 占位票期间轮询等待：返回别人写好的值；票消失或过期返回 null，交给调用方自己回源。 */
+    private String awaitFill(String key, long deadlineNanos) {
+        while (System.nanoTime() < deadlineNanos) {
+            String value = redis.opsForValue().get(key);
+            if (value == null || !value.startsWith(LOADING)) {
+                return value;
+            }
+            LockSupport.parkNanos(WAIT_STEP_NANOS);
+        }
+        return null;
+    }
+
+    /** 回源失败时立刻清掉自己的占位票，别让后续请求等到票过期；只删自己的那张。 */
+    private void releaseQuietly(String key, String ticket, boolean owner) {
+        if (!owner || key == null) {
+            return;
+        }
+        try {
+            redis.execute(RELEASE, List.of(key), ticket);
+        } catch (DataAccessException unavailable) {
+            log.debug("Order list cache ticket release failed for key {}", key, unavailable);
+        }
     }
 
     /** 每次写入独立抖动：同批键不再同时过期。 */

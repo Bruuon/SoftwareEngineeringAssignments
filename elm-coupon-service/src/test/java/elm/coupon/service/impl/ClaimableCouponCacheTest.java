@@ -2,6 +2,7 @@ package elm.coupon.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -113,7 +114,10 @@ class ClaimableCouponCacheTest {
             assertThat(redis.holdsLoadingTicket()).as("回源失败后占位票必须立刻清除").isFalse();
 
             var database = List.of(new CouponTemplate());
-            assertThat(cache.read(3L, () -> database))
+            assertThat(cache.read(3L, () -> {
+                databaseReads.incrementAndGet();
+                return database;
+            }))
                     .as("占位票清除后下一次读应能正常回源，而不是被永久挡住")
                     .isSameAs(database);
             assertThat(databaseReads).hasValue(2);
@@ -147,6 +151,7 @@ class ClaimableCouponCacheTest {
         ValueOperations<String, String> values = mock(ValueOperations.class);
         when(redis.opsForValue()).thenReturn(values);
         when(values.get(VERSION_KEY)).thenReturn("version");
+        when(values.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
         var beans = new StaticListableBeanFactory();
         beans.addBean("redis", redis);
         var cache = new ClaimableCouponCache(beans.getBeanProvider(StringRedisTemplate.class), true,

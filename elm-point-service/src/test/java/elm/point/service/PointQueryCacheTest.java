@@ -2,6 +2,7 @@ package elm.point.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -76,6 +77,7 @@ class PointQueryCacheTest {
         PointQueryCache cache = new PointQueryCache(versionedAccounts(), redis, new ObjectMapper(), true, metrics,
                 new Random(7));
         ArgumentCaptor<Duration> ttls = ArgumentCaptor.forClass(Duration.class);
+        when(values.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
 
         for (int i = 0; i < 20; i++) {
             cache.readBalance(7L, () -> new PointBalanceVO(42));
@@ -97,6 +99,7 @@ class PointQueryCacheTest {
         PointQueryCache cache = new PointQueryCache(versionedAccounts(), redis, new ObjectMapper(), true, metrics,
                 new Random(7));
         ArgumentCaptor<Duration> ttls = ArgumentCaptor.forClass(Duration.class);
+        when(values.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
 
         for (int i = 0; i < 20; i++) {
             cache.readTransactions(7L, new PageQuery(), () -> new PageResult<>(List.of(), 0L, 1, 10));
@@ -175,7 +178,10 @@ class PointQueryCacheTest {
             assertThat(redis.holdsLoadingTicket()).as("回源失败后占位票必须立刻清除").isFalse();
 
             PointBalanceVO database = new PointBalanceVO(42);
-            assertThat(cache.readBalance(7L, () -> database))
+            assertThat(cache.readBalance(7L, () -> {
+                databaseReads.incrementAndGet();
+                return database;
+            }))
                     .as("占位票清除后下一次读应能正常回源，而不是被永久挡住")
                     .isSameAs(database);
             assertThat(databaseReads).hasValue(2);
@@ -251,7 +257,10 @@ class PointQueryCacheTest {
             assertThat(redis.holdsLoadingTicket()).as("回源失败后占位票必须立刻清除").isFalse();
 
             PageResult<PointTransactionVO> database = new PageResult<>(List.of(), 1L, 1, 10);
-            assertThat(cache.readTransactions(7L, new PageQuery(), () -> database).getTotal())
+            assertThat(cache.readTransactions(7L, new PageQuery(), () -> {
+                databaseReads.incrementAndGet();
+                return database;
+            }).getTotal())
                     .as("占位票清除后下一次读应能正常回源，而不是被永久挡住")
                     .isEqualTo(1L);
             assertThat(databaseReads).hasValue(2);

@@ -17,11 +17,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Supplier;
 
 /**
@@ -38,6 +41,16 @@ class PointQueryCache {
     private static final int TTL_JITTER_MILLIS = (int) (TTL.toMillis() / 10);
     private static final String BALANCE_PREFIX = "point:balance:v1:";
     private static final String TRANSACTIONS_PREFIX = "point:transactions:v1:";
+    private static final String LOADING = "loading:";
+    /** 占位票寿命：只覆盖一次回源，持有者异常退出时最多锁住 key 这么久。 */
+    private static final Duration LOADING_TTL = Duration.ofSeconds(2);
+    private static final long WAIT_STEP_NANOS = Duration.ofMillis(20).toNanos();
+    private static final DefaultRedisScript<Long> RELEASE = new DefaultRedisScript<>("""
+            if redis.call('GET', KEYS[1]) == ARGV[1] then
+                return redis.call('DEL', KEYS[1])
+            end
+            return 0
+            """, Long.class);
     private static final TypeReference<PageResult<PointTransactionVO>> PAGE = new TypeReference<>() {};
 
     private final PointLedgerMapper accounts;
@@ -74,12 +87,30 @@ class PointQueryCache {
             return database.get();
         }
         String key = BALANCE_PREFIX + account.getId() + ":" + account.getCacheVersion();
+        String ticket = null;
+        boolean owner = false;
         try {
+            long deadline = System.nanoTime() + LOADING_TTL.toNanos();
             String cached = redis.opsForValue().get(key);
-            if (cached != null) {
+            if (cached != null && !cached.startsWith(LOADING)) {
                 PointBalanceVO balance = json.readValue(cached, PointBalanceVO.class);
                 metrics.hit(PointCacheMetrics.POINT_BALANCE);
                 return balance;
+            }
+            if (cached != null) {
+                // 别的请求正持有占位票：等它填充，票过期还没值就自己回源。
+                cached = awaitFill(key, deadline);
+                if (cached != null) {
+                    return json.readValue(cached, PointBalanceVO.class);
+                }
+            }
+            ticket = LOADING + UUID.randomUUID();
+            owner = Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(key, ticket, LOADING_TTL));
+            if (!owner) {
+                cached = awaitFill(key, deadline);
+                if (cached != null) {
+                    return json.readValue(cached, PointBalanceVO.class);
+                }
             }
             metrics.miss(PointCacheMetrics.POINT_BALANCE);
         } catch (DataAccessException | JsonProcessingException failure) {
@@ -88,7 +119,13 @@ class PointQueryCache {
             return database.get();
         }
 
-        PointBalanceVO balance = database.get();
+        PointBalanceVO balance;
+        try {
+            balance = database.get();
+        } catch (RuntimeException failure) {
+            releaseQuietly(key, ticket, owner);
+            throw failure;
+        }
         try {
             redis.opsForValue().set(key, json.writeValueAsString(balance), ttl());
         } catch (DataAccessException | JsonProcessingException failure) {
@@ -108,12 +145,30 @@ class PointQueryCache {
         }
         String key = TRANSACTIONS_PREFIX + account.getId() + ":" + account.getCacheVersion()
                 + ":" + query.getPage() + ":" + query.getPageSize();
+        String ticket = null;
+        boolean owner = false;
         try {
+            long deadline = System.nanoTime() + LOADING_TTL.toNanos();
             String cached = redis.opsForValue().get(key);
-            if (cached != null) {
+            if (cached != null && !cached.startsWith(LOADING)) {
                 PageResult<PointTransactionVO> page = json.readValue(cached, PAGE);
                 metrics.hit(PointCacheMetrics.POINT_TRANSACTIONS);
                 return page;
+            }
+            if (cached != null) {
+                // 别的请求正持有占位票：等它填充，票过期还没值就自己回源。
+                cached = awaitFill(key, deadline);
+                if (cached != null) {
+                    return json.readValue(cached, PAGE);
+                }
+            }
+            ticket = LOADING + UUID.randomUUID();
+            owner = Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(key, ticket, LOADING_TTL));
+            if (!owner) {
+                cached = awaitFill(key, deadline);
+                if (cached != null) {
+                    return json.readValue(cached, PAGE);
+                }
             }
             metrics.miss(PointCacheMetrics.POINT_TRANSACTIONS);
         } catch (DataAccessException | JsonProcessingException failure) {
@@ -122,13 +177,43 @@ class PointQueryCache {
             return database.get();
         }
 
-        PageResult<PointTransactionVO> page = database.get();
+        PageResult<PointTransactionVO> page;
+        try {
+            page = database.get();
+        } catch (RuntimeException failure) {
+            releaseQuietly(key, ticket, owner);
+            throw failure;
+        }
         try {
             redis.opsForValue().set(key, json.writeValueAsString(page), ttl());
         } catch (DataAccessException | JsonProcessingException failure) {
             log.debug("Point transaction cache write failed", failure);
         }
         return page;
+    }
+
+    /** 占位票期间轮询等待：返回别人写好的值；票消失或过期返回 null，交给调用方自己回源。 */
+    private String awaitFill(String key, long deadlineNanos) {
+        while (System.nanoTime() < deadlineNanos) {
+            String value = redis.opsForValue().get(key);
+            if (value == null || !value.startsWith(LOADING)) {
+                return value;
+            }
+            LockSupport.parkNanos(WAIT_STEP_NANOS);
+        }
+        return null;
+    }
+
+    /** 回源失败时立刻清掉自己的占位票，别让后续请求等到票过期；只删自己的那张。 */
+    private void releaseQuietly(String key, String ticket, boolean owner) {
+        if (!owner || key == null) {
+            return;
+        }
+        try {
+            redis.execute(RELEASE, List.of(key), ticket);
+        } catch (DataAccessException unavailable) {
+            log.debug("Point cache ticket release failed for key {}", key, unavailable);
+        }
     }
 
     /** 每次写入独立抖动：同批键不再同时过期。 */

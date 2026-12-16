@@ -2,6 +2,7 @@ package elm.wallet.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -54,6 +55,7 @@ class WalletBalanceCacheTest {
         WalletBalanceCache cache = new WalletBalanceCache(accounts, redis, JSON, true, metrics);
         WalletQuery.Balance database = balance("10.00");
         ArgumentCaptor<Duration> ttl = ArgumentCaptor.forClass(Duration.class);
+        when(values.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
 
         assertThat(cache.read(7, "CUSTOMER", () -> database)).isEqualTo(database);
 
@@ -72,6 +74,7 @@ class WalletBalanceCacheTest {
         ValueOperations<String, String> values = values(redis);
         WalletBalanceCache cache = new WalletBalanceCache(accounts, redis, JSON, true, metrics, new Random(7));
         ArgumentCaptor<Duration> ttls = ArgumentCaptor.forClass(Duration.class);
+        when(values.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
 
         for (int i = 0; i < 20; i++) {
             cache.read(7, "CUSTOMER", () -> balance("10.00"));
@@ -221,7 +224,10 @@ class WalletBalanceCacheTest {
             assertThat(redis.holdsLoadingTicket()).as("回源失败后占位票必须立刻清除").isFalse();
 
             WalletQuery.Balance database = balance("10.00");
-            assertThat(cache.read(7, "CUSTOMER", () -> database))
+            assertThat(cache.read(7, "CUSTOMER", () -> {
+                databaseReads.incrementAndGet();
+                return database;
+            }))
                     .as("占位票清除后下一次读应能正常回源，而不是被永久挡住")
                     .isSameAs(database);
             assertThat(databaseReads).hasValue(2);

@@ -85,6 +85,7 @@ class OrderQueryCacheTest {
         StringRedisTemplate redis = mock(StringRedisTemplate.class);
         ValueOperations<String, String> values = values(redis);
         when(values.get(OrderQueryCache.listVersionKey(1L))).thenReturn("version");
+        when(values.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
         OrderQueryCache cache = new OrderQueryCache(redis, new ObjectMapper(), metrics(), true, true, new Random(7));
         ArgumentCaptor<Duration> ttls = ArgumentCaptor.forClass(Duration.class);
 
@@ -165,7 +166,10 @@ class OrderQueryCacheTest {
             assertThat(redis.holdsLoadingTicket()).as("回源失败后占位票必须立刻清除").isFalse();
 
             PageResult<OrderVO> databasePage = new PageResult<>(List.of(), 1L, 1, 10);
-            assertThat(cache.readList(1L, new OrderQuery(), () -> databasePage).getTotal())
+            assertThat(cache.readList(1L, new OrderQuery(), () -> {
+                databaseReads.incrementAndGet();
+                return databasePage;
+            }).getTotal())
                     .as("占位票清除后下一次读应能正常回源，而不是被永久挡住")
                     .isEqualTo(1L);
             assertThat(databaseReads).hasValue(2);

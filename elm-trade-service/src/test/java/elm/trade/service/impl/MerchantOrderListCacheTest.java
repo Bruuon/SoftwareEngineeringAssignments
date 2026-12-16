@@ -2,6 +2,7 @@ package elm.trade.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -45,6 +46,7 @@ class MerchantOrderListCacheTest {
         ValueOperations<String, String> values = mock(ValueOperations.class);
         when(redis.opsForValue()).thenReturn(values);
         when(values.get(MerchantOrderListCache.versionKey(2L))).thenReturn("version");
+        when(values.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
         MerchantOrderListCache cache = new MerchantOrderListCache(redis, new ObjectMapper(), metrics(), true,
                 new Random(7));
         ArgumentCaptor<Duration> ttls = ArgumentCaptor.forClass(Duration.class);
@@ -126,7 +128,10 @@ class MerchantOrderListCacheTest {
             assertThat(redis.holdsLoadingTicket()).as("回源失败后占位票必须立刻清除").isFalse();
 
             PageResult<OrderVO> databasePage = new PageResult<>(List.of(), 1L, 1, 10);
-            assertThat(cache.readList(SHOP, new OrderQuery(), () -> databasePage).getTotal())
+            assertThat(cache.readList(SHOP, new OrderQuery(), () -> {
+                databaseReads.incrementAndGet();
+                return databasePage;
+            }).getTotal())
                     .as("占位票清除后下一次读应能正常回源，而不是被永久挡住")
                     .isEqualTo(1L);
             assertThat(databaseReads).hasValue(2);

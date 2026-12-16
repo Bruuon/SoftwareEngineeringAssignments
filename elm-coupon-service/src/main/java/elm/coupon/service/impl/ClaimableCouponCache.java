@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -24,6 +25,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Supplier;
 
 @Component
@@ -34,6 +36,16 @@ public class ClaimableCouponCache {
     private static final Duration TTL = Duration.ofSeconds(15);
     /** TTL 抖动幅度：基线的 10%，只往短的一侧抖，避免越过 15 秒的既有上界。 */
     private static final int TTL_JITTER_MILLIS = (int) (TTL.toMillis() / 10);
+    private static final String LOADING = "loading:";
+    /** 占位票寿命：只覆盖一次回源，持有者异常退出时最多锁住 key 这么久。 */
+    private static final Duration LOADING_TTL = Duration.ofSeconds(2);
+    private static final long WAIT_STEP_NANOS = Duration.ofMillis(20).toNanos();
+    private static final DefaultRedisScript<Long> RELEASE = new DefaultRedisScript<>("""
+            if redis.call('GET', KEYS[1]) == ARGV[1] then
+                return redis.call('DEL', KEYS[1])
+            end
+            return 0
+            """, Long.class);
     private static final TypeReference<List<CouponTemplate>> TEMPLATES = new TypeReference<>() {};
 
     private final ObjectMapper json = Jackson2ObjectMapperBuilder.json().build();
@@ -66,7 +78,9 @@ public class ClaimableCouponCache {
             return database.get();
         }
 
-        String key;
+        String key = null;
+        String ticket = null;
+        boolean owner = false;
         try {
             String version = redis.opsForValue().get(VERSION_KEY);
             if (version == null) {
@@ -76,11 +90,27 @@ public class ClaimableCouponCache {
             }
             key = version == null ? null : VERSION_KEY + ":" + version + ":" + shopId;
             if (key != null) {
+                long deadline = System.nanoTime() + LOADING_TTL.toNanos();
                 String cached = redis.opsForValue().get(key);
-                if (cached != null) {
+                if (cached != null && !cached.startsWith(LOADING)) {
                     List<CouponTemplate> templates = json.readValue(cached, TEMPLATES);
                     metrics.hit();
                     return templates;
+                }
+                if (cached != null) {
+                    // 别的请求正持有占位票：等它填充，票过期还没值就自己回源。
+                    cached = awaitFill(key, deadline);
+                    if (cached != null) {
+                        return json.readValue(cached, TEMPLATES);
+                    }
+                }
+                ticket = LOADING + UUID.randomUUID();
+                owner = Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(key, ticket, LOADING_TTL));
+                if (!owner) {
+                    cached = awaitFill(key, deadline);
+                    if (cached != null) {
+                        return json.readValue(cached, TEMPLATES);
+                    }
                 }
             }
             // 版本键和数据键都读通了，只是没有缓存数据：算一次未命中
@@ -91,7 +121,13 @@ public class ClaimableCouponCache {
             key = null;
         }
 
-        List<CouponTemplate> templates = database.get();
+        List<CouponTemplate> templates;
+        try {
+            templates = database.get();
+        } catch (RuntimeException failure) {
+            releaseQuietly(key, ticket, owner);
+            throw failure;
+        }
         if (key != null && templates != null) {
             try {
                 // A fill started before an invalidation can only write under the old version.
@@ -101,6 +137,30 @@ public class ClaimableCouponCache {
             }
         }
         return templates;
+    }
+
+    /** 占位票期间轮询等待：返回别人写好的值；票消失或过期返回 null，交给调用方自己回源。 */
+    private String awaitFill(String key, long deadlineNanos) {
+        while (System.nanoTime() < deadlineNanos) {
+            String value = redis.opsForValue().get(key);
+            if (value == null || !value.startsWith(LOADING)) {
+                return value;
+            }
+            LockSupport.parkNanos(WAIT_STEP_NANOS);
+        }
+        return null;
+    }
+
+    /** 回源失败时立刻清掉自己的占位票，别让后续请求等到票过期；只删自己的那张。 */
+    private void releaseQuietly(String key, String ticket, boolean owner) {
+        if (!owner || key == null) {
+            return;
+        }
+        try {
+            redis.execute(RELEASE, List.of(key), ticket);
+        } catch (DataAccessException unavailable) {
+            log.debug("Claimable coupon cache ticket release failed for key {}", key, unavailable);
+        }
     }
 
     void invalidateAfterCommit() {

@@ -50,11 +50,12 @@ final class InMemoryRedis {
             entries.put(call.getArgument(0, String.class), call.getArgument(1, String.class));
             return null;
         }).when(values).set(anyString(), anyString(), any(Duration.class));
-        when(template.execute(any(), anyList(), any(Object[].class))).thenAnswer(call -> {
+        when(template.execute(any(), anyList(), any())).thenAnswer(call -> {
             List<String> keys = call.getArgument(1, List.class);
-            Object[] arguments = call.getArgument(2, Object[].class);
+            Object argument = call.getArgument(2);
+            Object ticket = argument instanceof Object[] varargs ? varargs[0] : argument;
             String key = keys.get(0);
-            if (arguments.length > 0 && String.valueOf(arguments[0]).equals(entries.get(key))) {
+            if (ticket != null && ticket.equals(entries.get(key))) {
                 entries.remove(key);
                 return 1L;
             }

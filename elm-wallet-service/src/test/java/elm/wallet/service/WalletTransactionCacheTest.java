@@ -2,6 +2,7 @@ package elm.wallet.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -135,7 +136,10 @@ class WalletTransactionCacheTest {
             assertThat(redis.holdsLoadingTicket()).as("回源失败后占位票必须立刻清除").isFalse();
 
             var databasePage = new PageResult<WalletQuery.Entry>(List.of(), 1L, 1, 10);
-            assertThat(cache.read(7, "CUSTOMER", new PageQuery(), "", ensureWallet, id -> databasePage).getTotal())
+            assertThat(cache.read(7, "CUSTOMER", new PageQuery(), "", ensureWallet, id -> {
+                databaseReads.incrementAndGet();
+                return databasePage;
+            }).getTotal())
                     .as("占位票清除后下一次读应能正常回源，而不是被永久挡住")
                     .isEqualTo(1L);
             assertThat(databaseReads).hasValue(2);
@@ -177,6 +181,7 @@ class WalletTransactionCacheTest {
                 new WalletCacheMetrics(new SimpleMeterRegistry()), new Random(7));
         var page = new PageResult<WalletQuery.Entry>(List.of(), 0L, 1, 10);
         ArgumentCaptor<Duration> ttls = ArgumentCaptor.forClass(Duration.class);
+        when(values.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
 
         for (int i = 0; i < 20; i++) {
             cache.read(7, "CUSTOMER", new PageQuery(), "", () -> {
