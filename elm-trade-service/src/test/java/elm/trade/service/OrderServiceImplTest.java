@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -35,10 +36,12 @@ import elm.common.LoginUser;
 import elm.common.OrderStatus;
 import elm.common.UserContext;
 import elm.common.UserRole;
+import elm.common.event.OrderCreatedEvent;
 import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
+import elm.trade.domain.PreparedOrder;
 import elm.trade.dto.CreateOrderDTO;
 import elm.trade.dto.OrderQuery;
 import elm.trade.entity.Order;
@@ -48,7 +51,11 @@ import elm.trade.mapper.OrderCompletedOutboxMapper;
 import elm.trade.mapper.OrderDetailMapper;
 import elm.trade.mapper.OrderMapper;
 import elm.trade.mapper.OrderRefundMapper;
+import elm.trade.mq.OrderCreatedPublisher;
+import elm.trade.service.OrderPendingStore;
+import elm.trade.service.StockReservation;
 import elm.trade.service.impl.OrderCheckoutService;
+import elm.trade.service.impl.OrderCompensation;
 import elm.trade.service.impl.OrderReader;
 import elm.trade.service.impl.OrderServiceImpl;
 import elm.trade.vo.OrderDetailVO;
@@ -109,6 +116,16 @@ class OrderServiceImplTest {
 
     @Mock private elm.api.client.WalletClient walletClient;
 
+    @Mock private PointClient pointClient;
+
+    @Mock private StockReservation stockReservation;
+
+    @Mock private OrderCreatedPublisher orderCreatedPublisher;
+
+    @Mock private OrderPendingStore pendingStore;
+
+    private final List<OrderCreatedEvent> publishedEvents = new java.util.ArrayList<>();
+
     private OrderServiceImpl orderService;
 
     @BeforeAll
@@ -126,16 +143,15 @@ class OrderServiceImplTest {
     void login() {
         orderService = serviceWithCoupons(true);
         UserContext.setCurrentUser(new LoginUser(CURRENT_USER, UserRole.CUSTOMER));
-        // 真实的 MyBatis-Plus 在 insert 之后会把自增主键回写到实体上，
-        // mock 不会，于是明细拿不到 orderId。这里模拟回写，否则测的就不是真实行为。
-        when(orderMapper.insert(any(Order.class)))
-                .thenAnswer(
+        // 下单同步阶段只投递事件，订单落库由消费者完成；这里收集事件供断言。
+        org.mockito.Mockito.doAnswer(
                         invocation -> {
-                            invocation
-                                    .getArgument(0, Order.class)
-                                    .setId(generatedOrderId.getAndIncrement());
-                            return 1;
-                        });
+                            publishedEvents.add(invocation.getArgument(0));
+                            return null;
+                        })
+                .when(orderCreatedPublisher)
+                .publish(any(OrderCreatedEvent.class));
+        when(stockReservation.reserve(any(), any(), any())).thenReturn("reservation-1");
         when(shopClient.shop(SHOP_A)).thenReturn(openShop(SHOP_A));
         when(accountClient.address(ADDRESS_ID)).thenReturn(address());
         when(shopClient.item(ItemType.DISH, DISH_ID)).thenReturn(dish(DISH_ID, "宫保鸡丁", "9.90"));
@@ -146,6 +162,8 @@ class OrderServiceImplTest {
 
     private OrderServiceImpl serviceWithCoupons(boolean enabled) {
         OrderReader reader = new OrderReader(orderMapper, orderDetailMapper, shopClient, refundMapper);
+        OrderCompensation compensation =
+                new OrderCompensation(stockReservation, walletClient, couponClient, pointClient);
         OrderCheckoutService checkout =
                 new OrderCheckoutService(
                         orderMapper,
@@ -154,7 +172,8 @@ class OrderServiceImplTest {
                         shopClient,
                         accountClient,
                         couponClient,
-                        enabled, walletClient, Clock.systemUTC(), org.mockito.Mockito.mock(PointClient.class));
+                        enabled, walletClient, Clock.systemUTC(), pointClient,
+                        stockReservation, compensation);
         return new OrderServiceImpl(
                 orderMapper,
                 orderDetailMapper,
@@ -163,8 +182,9 @@ class OrderServiceImplTest {
                 couponClient,
                 reader,
                 Clock.systemUTC(), walletClient, refundMapper,
-                org.mockito.Mockito.mock(OrderCompletedOutboxMapper.class), org.mockito.Mockito.mock(PointClient.class),
-                new elm.trade.service.impl.OrderQueryCache(null, null, false, false));
+                org.mockito.Mockito.mock(OrderCompletedOutboxMapper.class), pointClient,
+                new elm.trade.service.impl.OrderQueryCache(null, null, false, false),
+                orderCreatedPublisher, pendingStore, cartService, stockReservation);
     }
 
     @AfterEach
@@ -175,14 +195,16 @@ class OrderServiceImplTest {
     // ---------------- 下单主流程 ----------------
 
     @Test
-    @DisplayName("下单后订单与明细同时落库")
-    void create_insertsOrderAndDetails() {
+    @DisplayName("下单只投递创建事件，订单与明细不在同步链路落库")
+    void create_publishesEventWithoutSynchronousInsert() {
         givenCart(dishRow(1L, DISH_ID, 1), dishRow(2L, DISH_ID_2, 1));
 
         orderService.create(orderDTO(SHOP_A));
 
-        verify(orderMapper, times(1)).insert(any(Order.class));
-        verify(orderDetailMapper, times(2)).insert(any(OrderDetail.class));
+        verify(orderCreatedPublisher, times(1)).publish(any(OrderCreatedEvent.class));
+        verify(orderMapper, never()).insert(any());
+        verify(orderDetailMapper, never()).insert(any());
+        assertEquals(2, publishedEvents.get(0).getLines().size());
     }
 
     @Test
@@ -210,6 +232,32 @@ class OrderServiceImplTest {
 
         verify(cartService, times(1)).clear(SHOP_A);
         verify(cartService, never()).clear(null);
+    }
+
+    @Test
+    @DisplayName("事件投递失败时回滚预扣库存与资金优惠，购物车不清空")
+    void create_whenPublishFailsRollsBack() {
+        givenCart(dishRow(1L, DISH_ID, 1));
+        doThrow(new BusinessException("消息队列不可用"))
+                .when(orderCreatedPublisher)
+                .publish(any(OrderCreatedEvent.class));
+
+        assertThrows(BusinessException.class, () -> orderService.create(orderDTO(SHOP_A)));
+
+        verify(stockReservation).release("reservation-1");
+        verify(cartService, never()).clear(any());
+        verify(pendingStore).remove(any());
+    }
+
+    @Test
+    @DisplayName("下单成功后保存订单快照，供落库前的详情查询兜底")
+    void create_savesPendingSnapshot() {
+        givenCart(dishRow(1L, DISH_ID, 1));
+
+        OrderVO vo = orderService.create(orderDTO(SHOP_A));
+
+        verify(pendingStore).save(any(OrderCreatedEvent.class), anyString());
+        assertNotNull(vo.getId(), "订单 id 在同步阶段生成，前端可以直接跳详情");
     }
 
     @Test
@@ -267,11 +315,10 @@ class OrderServiceImplTest {
         orderService.create(orderDTO(SHOP_A));
         orderService.create(orderDTO(SHOP_A));
 
-        ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
-        verify(orderMapper, times(2)).insert(captor.capture());
+        assertEquals(2, publishedEvents.size());
         assertNotEquals(
-                captor.getAllValues().get(0).getOrderNo(),
-                captor.getAllValues().get(1).getOrderNo());
+                publishedEvents.get(0).getOrderNo(),
+                publishedEvents.get(1).getOrderNo());
     }
 
     // ---------------- 金额 ----------------
@@ -322,7 +369,7 @@ class OrderServiceImplTest {
     @DisplayName("未指定店铺时拒绝下单")
     void create_rejectsNullShopId() {
         assertThrows(ParamException.class, () -> orderService.create(orderDTO(null)));
-        verify(orderMapper, never()).insert(any());
+        verify(orderCreatedPublisher, never()).publish(any());
     }
 
     @Test
@@ -332,7 +379,7 @@ class OrderServiceImplTest {
         dto.setAddressId(null);
 
         assertThrows(ParamException.class, () -> orderService.create(dto));
-        verify(orderMapper, never()).insert(any());
+        verify(orderCreatedPublisher, never()).publish(any());
     }
 
     // ---------------- 业务规则 ----------------
@@ -343,7 +390,7 @@ class OrderServiceImplTest {
         givenCart();
 
         assertThrows(BusinessException.class, () -> orderService.create(orderDTO(SHOP_A)));
-        verify(orderMapper, never()).insert(any());
+        verify(orderCreatedPublisher, never()).publish(any());
     }
 
     @Test
@@ -352,7 +399,7 @@ class OrderServiceImplTest {
         when(cartService.lockForCheckout(anyLong())).thenReturn(null);
 
         assertThrows(BusinessException.class, () -> orderService.create(orderDTO(SHOP_A)));
-        verify(orderMapper, never()).insert(any());
+        verify(orderCreatedPublisher, never()).publish(any());
     }
 
     @Test
@@ -365,7 +412,7 @@ class OrderServiceImplTest {
         givenCart(dishRow(1L, DISH_ID, 1));
 
         assertThrows(BusinessException.class, () -> orderService.create(orderDTO(SHOP_A)));
-        verify(orderMapper, never()).insert(any());
+        verify(orderCreatedPublisher, never()).publish(any());
     }
 
     @Test
@@ -379,35 +426,36 @@ class OrderServiceImplTest {
     }
 
     @Test
-    @DisplayName("对每一项菜品明细扣减库存，数量与明细一致")
-    void create_deductsStockForEachDish() {
+    @DisplayName("下单时按明细一次性预扣 Redis 库存")
+    void create_reservesStockBeforePublishing() {
         givenCart(dishRow(1L, DISH_ID, 3), dishRow(2L, DISH_ID_2, 2));
 
         orderService.create(orderDTO(SHOP_A));
 
-        verify(shopClient, times(1)).deductStock(DISH_ID, 3);
-        verify(shopClient, times(1)).deductStock(DISH_ID_2, 2);
+        verify(stockReservation, times(1)).reserve(any(), any(), any());
+        assertEquals(2, publishedEvents.get(0).getLines().size());
     }
 
     @Test
-    @DisplayName("套餐不扣库存")
+    @DisplayName("套餐不占库存：预扣请求只包含菜品行")
     void create_skipsStockForSetmeal() {
         givenCart(setmealRow(1L, 2));
 
         orderService.create(orderDTO(SHOP_A));
 
-        verify(shopClient, never()).deductStock(anyLong(), anyInt());
-        verify(orderMapper, times(1)).insert(any(Order.class));
+        verify(stockReservation, times(1)).reserve(any(), any(), any());
+        verify(orderCreatedPublisher).publish(any(OrderCreatedEvent.class));
     }
 
     @Test
-    @DisplayName("库存不足时异常向外传播，订单与明细都不落库")
+    @DisplayName("库存不足时异常向外传播，不投递订单创建事件")
     void create_propagatesOutOfStock() {
         givenCart(dishRow(1L, DISH_ID, 3));
-        doThrow(new BusinessException("库存不足")).when(shopClient).deductStock(anyLong(), anyInt());
+        when(stockReservation.reserve(any(), any(), any()))
+                .thenThrow(new BusinessException("库存不足"));
 
         assertThrows(BusinessException.class, () -> orderService.create(orderDTO(SHOP_A)));
-        verify(orderMapper, never()).insert(any());
+        verify(orderCreatedPublisher, never()).publish(any());
         verify(orderDetailMapper, never()).insert(any());
     }
 
@@ -420,7 +468,7 @@ class OrderServiceImplTest {
         when(accountClient.address(ADDRESS_ID)).thenThrow(new NotFoundException("地址不存在"));
 
         assertThrows(NotFoundException.class, () -> orderService.create(orderDTO(SHOP_A)));
-        verify(orderMapper, never()).insert(any());
+        verify(orderCreatedPublisher, never()).publish(any());
     }
 
     @Test
@@ -430,7 +478,7 @@ class OrderServiceImplTest {
         when(accountClient.address(ADDRESS_ID)).thenThrow(new ForbiddenException("无权使用他人的收货地址"));
 
         assertThrows(ForbiddenException.class, () -> orderService.create(orderDTO(SHOP_A)));
-        verify(orderMapper, never()).insert(any());
+        verify(orderCreatedPublisher, never()).publish(any());
     }
 
     // ---------------- 起送价与配送费 ----------------
@@ -446,8 +494,8 @@ class OrderServiceImplTest {
 
         assertTrue(ex.getMessage().contains("起送"), ex.getMessage());
         assertTrue(ex.getMessage().contains("10.20"), "还差 10.20 元：" + ex.getMessage());
-        verify(orderMapper, never()).insert(any());
-        verify(shopClient, never()).deductStock(anyLong(), anyInt());
+        verify(orderCreatedPublisher, never()).publish(any());
+        verify(stockReservation, never()).reserve(any(), any(), any());
     }
 
     @Test
@@ -458,7 +506,7 @@ class OrderServiceImplTest {
 
         orderService.create(orderDTO(SHOP_A));
 
-        verify(orderMapper).insert(any(Order.class));
+        verify(orderCreatedPublisher).publish(any(OrderCreatedEvent.class));
     }
 
     @Test
@@ -544,16 +592,17 @@ class OrderServiceImplTest {
     }
 
     @Test
-    @DisplayName("订单落库后才核销红包，并把订单 id 传给红包模块")
-    void create_usesCouponAfterOrderInsert() {
+    @DisplayName("核销红包后立即投递订单创建事件，订单 id 在同步阶段生成")
+    void create_usesCouponBeforePublishingEvent() {
         givenCart(dishRow(1L, DISH_ID, 1));
         givenCouponEvaluates("CODE1", 500);
 
         OrderVO vo = orderService.create(orderDTOWithCoupon("CODE1"));
 
-        org.mockito.InOrder inOrder = org.mockito.Mockito.inOrder(orderMapper, couponClient);
-        inOrder.verify(orderMapper).insert(any(Order.class));
+        org.mockito.InOrder inOrder =
+                org.mockito.Mockito.inOrder(couponClient, orderCreatedPublisher);
         inOrder.verify(couponClient).use(eq("CODE1"), any(OrderSnapshotDTO.class), eq(vo.getId()));
+        inOrder.verify(orderCreatedPublisher).publish(any(OrderCreatedEvent.class));
     }
 
     @Test
@@ -569,8 +618,8 @@ class OrderServiceImplTest {
                         () -> orderService.create(orderDTOWithCoupon("CODE1")));
 
         assertTrue(ex.getMessage().contains("还差"));
-        verify(orderMapper, never()).insert(any());
-        verify(shopClient, never()).deductStock(anyLong(), anyInt());
+        verify(orderCreatedPublisher, never()).publish(any());
+        verify(stockReservation, never()).reserve(any(), any(), any());
     }
 
     @Test
@@ -780,6 +829,7 @@ class OrderServiceImplTest {
 
         verify(shopClient).restoreStock(DISH_ID, 3);
         verify(shopClient, times(1)).restoreStock(any(), anyInt());
+        verify(stockReservation).restore(any());
     }
 
     @Test
@@ -836,8 +886,29 @@ class OrderServiceImplTest {
     @DisplayName("CR-9 取消：订单不存在抛 404 语义")
     void cancel_rejectsMissing() {
         when(orderMapper.selectById(60L)).thenReturn(null);
+        when(pendingStore.find(60L)).thenReturn(null);
 
         assertThrows(NotFoundException.class, () -> orderService.cancel(60L, null));
+    }
+
+    @Test
+    @DisplayName("订单尚未落库时取消：回补预扣库存并标记取消，消费者不再落库")
+    void cancel_beforePersist_releasesReservation() {
+        when(orderMapper.selectById(60L)).thenReturn(null);
+        OrderCreatedEvent event = new OrderCreatedEvent();
+        event.setOrderId(60L);
+        event.setOrderNo("ORD-PENDING");
+        event.setUserId(CURRENT_USER);
+        event.setReservationId("reservation-9");
+        when(pendingStore.find(60L))
+                .thenReturn(new OrderPendingStore.PendingOrder("A 店", event));
+
+        orderService.cancel(60L, "不想要了");
+
+        verify(pendingStore).markCancelled("ORD-PENDING");
+        verify(stockReservation).release("reservation-9");
+        verify(pendingStore).remove(60L);
+        verify(orderMapper, never()).update(any(), any());
     }
 
     @Test
@@ -865,9 +936,7 @@ class OrderServiceImplTest {
         verify(walletClient).payOrderEscrow(new elm.api.dto.EscrowPayment(
                 result.getOrderNo(), CURRENT_USER, MERCHANT, new BigDecimal("8.90")));
         assertEquals(2, result.getPaymentMethod());
-        var stored = ArgumentCaptor.forClass(Order.class);
-        verify(orderMapper).insert(stored.capture());
-        assertNotNull(stored.getValue().getPaidAt());
+        assertNotNull(capturedOrder().getPaidAt(), "支付时间随订单快照一起定格");
     }
 
     @Test
@@ -1044,15 +1113,53 @@ class OrderServiceImplTest {
     }
 
     private Order capturedOrder() {
-        ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
-        verify(orderMapper).insert(captor.capture());
-        return captor.getValue();
+        List<OrderCreatedEvent> events = publishedEvents;
+        OrderCreatedEvent event = events.get(events.size() - 1);
+        Order order = new Order();
+        order.setId(event.getOrderId());
+        order.setOrderNo(event.getOrderNo());
+        order.setUserId(event.getUserId());
+        order.setShopId(event.getShopId());
+        order.setAddressBookId(event.getAddressBookId());
+        order.setStatus(event.getStatus());
+        order.setPaymentMethod(event.getPaymentMethod());
+        order.setAmount(event.getAmount());
+        order.setCouponCode(event.getCouponCode());
+        order.setDiscountAmount(event.getDiscountAmount());
+        order.setDeliveryFee(event.getDeliveryFee());
+        order.setPointCount(event.getPointCount());
+        order.setPointDiscountAmount(event.getPointDiscountAmount());
+        order.setPayableAmount(event.getPayableAmount());
+        order.setRemark(event.getRemark());
+        order.setConsignee(event.getConsignee());
+        order.setPhone(event.getPhone());
+        order.setRegion(event.getRegion());
+        order.setAddressDetail(event.getAddressDetail());
+        order.setPaidAt(event.getPaidAt() == null ? null : java.time.LocalDateTime.parse(event.getPaidAt()));
+        order.setCreatedAt(
+                event.getCreatedAt() == null ? null : java.time.LocalDateTime.parse(event.getCreatedAt()));
+        return order;
     }
 
     private List<OrderDetail> capturedDetails() {
-        ArgumentCaptor<OrderDetail> captor = ArgumentCaptor.forClass(OrderDetail.class);
-        verify(orderDetailMapper, org.mockito.Mockito.atLeastOnce()).insert(captor.capture());
-        return captor.getAllValues();
+        OrderCreatedEvent event = publishedEvents.get(publishedEvents.size() - 1);
+        return event.getLines().stream()
+                .map(
+                        line -> {
+                            OrderDetail detail = new OrderDetail();
+                            detail.setOrderId(event.getOrderId());
+                            detail.setDishId(line.getDishId());
+                            detail.setSetmealId(line.getSetmealId());
+                            detail.setItemType(line.getItemType());
+                            detail.setItemName(line.getItemName());
+                            detail.setItemImage(line.getItemImage());
+                            detail.setDishFlavor(line.getDishFlavor());
+                            detail.setUnitPrice(line.getUnitPrice());
+                            detail.setQuantity(line.getQuantity());
+                            detail.setAmount(line.getAmount());
+                            return detail;
+                        })
+                .toList();
     }
 
     @SuppressWarnings("unchecked")

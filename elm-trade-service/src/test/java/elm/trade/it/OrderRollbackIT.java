@@ -2,16 +2,17 @@ package elm.trade.it;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verify;
 
 import elm.common.LoginUser;
 import elm.common.UserContext;
 import elm.common.UserRole;
+import elm.common.exception.BusinessException;
 import elm.trade.dto.CreateOrderDTO;
 import elm.trade.service.OrderService;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 
 class OrderRollbackIT extends TradeIntegrationTest {
 
@@ -29,7 +30,8 @@ class OrderRollbackIT extends TradeIntegrationTest {
         dto.setAddressId(ADDRESS);
         UserContext.setCurrentUser(new LoginUser(ALICE, UserRole.CUSTOMER));
         try {
-            assertThrows(DataIntegrityViolationException.class, () -> service.create(dto));
+            // 消费端写明细失败会回滚整单，同步链路收到投递失败后回滚预扣并返回业务异常
+            assertThrows(BusinessException.class, () -> service.create(dto));
         } finally {
             UserContext.remove();
             jdbc.execute("ALTER TABLE order_details DROP CONSTRAINT test_rejected_dish");
@@ -38,5 +40,6 @@ class OrderRollbackIT extends TradeIntegrationTest {
         assertEquals(0, orders.selectCount(null));
         assertEquals(0, details.selectCount(null));
         assertEquals(2, cartOf(ALICE).size());
+        verify(stockReservation).release("reservation-1");
     }
 }

@@ -16,10 +16,12 @@ import elm.api.dto.ShopTradeSnapshotDTO;
 import elm.common.ItemType;
 import elm.common.OrderStatus;
 import elm.common.UserContext;
+import elm.common.event.OrderCreatedEvent;
 import elm.common.exception.BusinessException;
 import elm.common.exception.ParamException;
 import elm.trade.domain.Checkout;
 import elm.trade.domain.PaymentMethod;
+import elm.trade.domain.PreparedOrder;
 import elm.api.dto.EscrowPayment;
 import elm.trade.dto.CreateOrderDTO;
 import elm.trade.entity.Order;
@@ -36,6 +38,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -53,6 +56,8 @@ public class OrderCheckoutService {
     private final java.time.Clock clock;
     private final elm.api.client.WalletClient walletClient;
     private final PointClient points;
+    private final elm.trade.service.StockReservation stockReservation;
+    private final OrderCompensation compensation;
 
     public OrderCheckoutService(
             OrderMapper orderMapper,
@@ -62,7 +67,8 @@ public class OrderCheckoutService {
             AccountClient accountClient,
             CouponClient couponClient,
             @Value("${elm.coupon.enabled:true}") boolean couponEnabled,
-            elm.api.client.WalletClient walletClient, java.time.Clock clock, PointClient points) {
+            elm.api.client.WalletClient walletClient, java.time.Clock clock, PointClient points,
+            elm.trade.service.StockReservation stockReservation, OrderCompensation compensation) {
         this.points = points;
         this.clock = clock;
         this.walletClient = walletClient;
@@ -73,69 +79,16 @@ public class OrderCheckoutService {
         this.accountClient = accountClient;
         this.couponClient = couponClient;
         this.couponEnabled = couponEnabled;
+        this.stockReservation = stockReservation;
+        this.compensation = compensation;
     }
 
-    OrderVO create(CreateOrderDTO dto) {
-        PaymentMethod.validate(dto.getPaymentMethod());
-        int requestedPoints = dto.getRequestedPoints() == null ? 0 : dto.getRequestedPoints();
-        if (requestedPoints < 0) {
-            throw new ParamException("抵扣积分不能为负数");
-        }
-        Long shopId = dto.getShopId();
-        if (shopId == null) {
-            throw new ParamException("shopId 不能为空，一个订单只能属于一家店铺");
-        }
-        if (dto.getAddressId() == null) {
-            throw new ParamException("addressId 不能为空");
-        }
+    PreparedOrder prepare(CreateOrderDTO dto) {
+        throw new UnsupportedOperationException();
+    }
 
-        ShopTradeSnapshotDTO shop = Catalog.requireAvailable(shopClient.shop(shopId));
-        AddressSnapshotDTO address = accountClient.address(dto.getAddressId());
-        // 只锁本人的本店购物车，防止两个交易实例同时结算同一批条目。
-        List<ShoppingCartItem> rows = cartService.lockForCheckout(shopId);
-        if (rows == null || rows.isEmpty()) {
-            throw new BusinessException("该店铺的购物车为空，不能下单");
-        }
-        Checkout checkout =
-                Checkout.price(shopId, shop, rows, row -> Catalog.findItem(shopClient, row));
-        checkout.requireMinimum(shop.getMinOrderAmount());
-        String code = dto.getCouponCode();
-        CouponEvaluationDTO coupon = null;
-        if (couponEnabled && code != null && !code.isBlank()) {
-            coupon = couponClient.evaluate(code.trim(), checkout.snapshot());
-        }
-
-        for (ShoppingCartItem row : rows) {
-            if (Objects.equals(row.getItemType(), ItemType.DISH)) {
-                shopClient.deductStock(row.getDishId(), row.getQuantity());
-            }
-        }
-        Order order = newOrder(dto, address, checkout, coupon);
-        if (requestedPoints > 0 && order.getPayableAmount().signum() > 0) {
-            applyPoints(order, requestedPoints);
-        }
-        orderMapper.insert(order);
-        for (OrderDetail detail : checkout.details()) {
-            detail.setOrderId(order.getId());
-            orderDetailMapper.insert(detail);
-        }
-
-        if (coupon != null) {
-            long used = couponClient.use(coupon.getCode(), checkout.snapshot(), order.getId());
-            if (used != coupon.getDiscount()) {
-                throw new BusinessException("红包优惠已变化，请重新下单");
-            }
-        }
-        if (PaymentMethod.usesWallet(order.getPaymentMethod())) {
-            if (shop.getMerchantId() == null) {
-                throw new BusinessException("未找到店铺的收款商家");
-            }
-            walletClient.payOrderEscrow(new EscrowPayment(order.getOrderNo(), order.getUserId(),
-                    shop.getMerchantId(), order.getPayableAmount()));
-        }
-        cartService.clear(shopId);
-        log.info("已创建订单，订单号 {}，店铺 {}", order.getOrderNo(), shopId);
-        return OrderReader.summary(order, shop.getShopName());
+    void compensate(PreparedOrder prepared) {
+        throw new UnsupportedOperationException();
     }
 
     private Order newOrder(
@@ -144,9 +97,11 @@ public class OrderCheckoutService {
             Checkout checkout,
             CouponEvaluationDTO coupon) {
         Order order = new Order();
+        order.setId(IdWorker.getId());
         order.setPaymentMethod(dto.getPaymentMethod() == null
                 ? PaymentMethod.THIRD_PARTY : dto.getPaymentMethod());
         order.setPaidAt(java.time.LocalDateTime.now(clock));
+        order.setCreatedAt(java.time.LocalDateTime.now(clock));
         order.setOrderNo(IdWorker.getIdStr());
         order.setUserId(UserContext.getCurrentId());
         order.setShopId(dto.getShopId());
@@ -181,6 +136,49 @@ public class OrderCheckoutService {
         order.setPointCount(deduction.points());
         order.setPointDiscountAmount(discount);
         order.setPayableAmount(order.getPayableAmount().subtract(discount));
+    }
+
+    private OrderCreatedEvent eventOf(
+            Order order, List<OrderDetail> details, String reservationId) {
+        OrderCreatedEvent event = new OrderCreatedEvent();
+        event.setOrderId(order.getId());
+        event.setOrderNo(order.getOrderNo());
+        event.setUserId(order.getUserId());
+        event.setShopId(order.getShopId());
+        event.setAddressBookId(order.getAddressBookId());
+        event.setStatus(order.getStatus());
+        event.setPaymentMethod(order.getPaymentMethod());
+        event.setPaidAt(order.getPaidAt() == null ? null : order.getPaidAt().toString());
+        event.setCreatedAt(order.getCreatedAt() == null ? null : order.getCreatedAt().toString());
+        event.setAmount(order.getAmount());
+        event.setCouponCode(order.getCouponCode());
+        event.setDiscountAmount(order.getDiscountAmount());
+        event.setDeliveryFee(order.getDeliveryFee());
+        event.setPointCount(order.getPointCount());
+        event.setPointDiscountAmount(order.getPointDiscountAmount());
+        event.setPayableAmount(order.getPayableAmount());
+        event.setRemark(order.getRemark());
+        event.setConsignee(order.getConsignee());
+        event.setPhone(order.getPhone());
+        event.setRegion(order.getRegion());
+        event.setAddressDetail(order.getAddressDetail());
+        event.setReservationId(reservationId);
+        List<OrderCreatedEvent.Line> lines = new ArrayList<>();
+        for (OrderDetail detail : details) {
+            OrderCreatedEvent.Line line = new OrderCreatedEvent.Line();
+            line.setDishId(detail.getDishId());
+            line.setSetmealId(detail.getSetmealId());
+            line.setItemType(detail.getItemType());
+            line.setItemName(detail.getItemName());
+            line.setItemImage(detail.getItemImage());
+            line.setDishFlavor(detail.getDishFlavor());
+            line.setUnitPrice(detail.getUnitPrice());
+            line.setQuantity(detail.getQuantity());
+            line.setAmount(detail.getAmount());
+            lines.add(line);
+        }
+        event.setLines(lines);
+        return event;
     }
 
     List<CouponOptionDTO> couponOptions(Long shopId) {

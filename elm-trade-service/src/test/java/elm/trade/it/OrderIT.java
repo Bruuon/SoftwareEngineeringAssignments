@@ -47,7 +47,10 @@ class OrderIT extends TradeIntegrationTest {
     @Test
     void create_outOfStock_leavesTradeTablesUnchanged() throws Exception {
         addDish(ALICE, DISH_A, 3);
-        doThrow(new BusinessException("库存不足")).when(shops).deductStock(DISH_A, 3);
+        doThrow(new BusinessException("库存不足"))
+                .when(stockReservation)
+                .reserve(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.any());
         order(ALICE, SHOP_A)
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.msg").value("库存不足"));

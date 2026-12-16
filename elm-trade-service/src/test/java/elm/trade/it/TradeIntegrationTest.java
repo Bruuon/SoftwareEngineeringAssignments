@@ -47,6 +47,9 @@ import javax.annotation.Resource;
             "spring.cloud.discovery.enabled=false",
             "spring.cloud.service-registry.auto-registration.enabled=false",
             "elm.order-completed.publisher.enabled=false",
+            "elm.order-async.mode=inline",
+            "elm.order-async.consumer.enabled=false",
+            "elm.order-async.stock.sweeper-enabled=false",
             "spring.autoconfigure.exclude=org.apache.rocketmq.spring.autoconfigure.RocketMQAutoConfiguration",
             "seata.enabled=false",
             "spring.cloud.alibaba.seata.enabled=false"
@@ -84,6 +87,10 @@ abstract class TradeIntegrationTest {
 
     @MockBean protected elm.api.client.PointClient points;
 
+    @MockBean protected elm.trade.service.StockReservation stockReservation;
+
+    @MockBean protected elm.trade.service.OrderPendingStore pendingStore;
+
     protected ItemPriceSnapshotDTO dish;
     protected ShopTradeSnapshotDTO shop;
 
@@ -94,6 +101,11 @@ abstract class TradeIntegrationTest {
         jdbc.update("DELETE FROM order_details");
         jdbc.update("DELETE FROM orders");
         jdbc.update("DELETE FROM shopping_cart_items");
+        when(stockReservation.reserve(
+                        org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.any()))
+                .thenReturn("reservation-1");
         shop = new ShopTradeSnapshotDTO("A 店", BigDecimal.ZERO, BigDecimal.ZERO, null);
         when(shops.shop(SHOP_A)).thenReturn(shop);
         when(shops.shop(SHOP_B))
