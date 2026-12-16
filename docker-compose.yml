@@ -17,7 +17,19 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes"]
+    # 内存上限 256MB：本地/联调数据量是几万条 30 秒量级的订单、钱包、积分与领券 JSON（单条 1～3KB），
+    # 加上 agent 会话（最多 1000 个会话、每会话消息数有上限），常态只占几十 MB，256MB 留足突发余量，
+    # 又能把异常增长限制在 Docker Desktop 虚拟机可承受的范围内。
+    # 淘汰策略 volatile-lru：所有读缓存键都带 TTL，而 agent 会话键没有 TTL；
+    # 只用“过期键优先淘汰”可以在内存吃紧时只丢缓存，不丢对话历史与其它持久数据。
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - volatile-lru
     volumes:
       - redis-data:/data
     healthcheck:
