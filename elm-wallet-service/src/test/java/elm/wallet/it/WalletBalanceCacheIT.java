@@ -47,7 +47,10 @@ import org.springframework.test.web.servlet.MockMvc;
     "spring.cloud.alibaba.seata.enabled=false",
     "elm.wallet-balance-cache.enabled=true",
     "spring.redis.port=${ORDER_CACHE_TEST_REDIS_PORT:6379}",
-    "spring.redis.database=6"
+    "spring.redis.database=6",
+    // 首条命令要建连，Docker Desktop 的端口代理下 150ms 不够；这里只放宽测试环境的连接超时。
+    "spring.redis.timeout=2s",
+    "spring.redis.connect-timeout=2s"
 })
 @EnabledIf(
         value = "localRedisAvailable",
