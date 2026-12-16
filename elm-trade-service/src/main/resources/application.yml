@@ -39,6 +39,8 @@ elm:
     enabled: ${TRADE_ORDER_DETAIL_CACHE_ENABLED:true}
   merchant-order-list-cache:
     enabled: ${TRADE_MERCHANT_ORDER_LIST_CACHE_ENABLED:true}
+  refund-list-cache:
+    enabled: ${TRADE_REFUND_LIST_CACHE_ENABLED:true}
   coupon:
     enabled: ${COUPON_ENABLED:true}
 
