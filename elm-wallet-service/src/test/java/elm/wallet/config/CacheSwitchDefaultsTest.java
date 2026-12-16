@@ -28,7 +28,22 @@ class CacheSwitchDefaultsTest {
         assertThat(composeDefault("WALLET_TRANSACTION_CACHE_ENABLED")).isEqualTo("true");
     }
 
+    @Test
+    void walletBalanceCacheSwitchDefaultsToEnabled() throws IOException {
+        assertThat(applicationDeclared("elm.wallet-balance-cache.enabled"))
+                .as("application.yml 需把余额缓存开关的默认值写成 true，否则裸跑时缓存静默关闭")
+                .isEqualTo("true");
+    }
+
     private static String applicationDefault(String key) throws IOException {
+        String value = applicationDeclared(key);
+        if (value == null) {
+            throw new AssertionError("application.yml 未声明 " + key);
+        }
+        return value;
+    }
+
+    private static String applicationDeclared(String key) throws IOException {
         for (PropertySource<?> source :
                 new YamlPropertySourceLoader()
                         .load("application.yml", new ClassPathResource("application.yml"))) {
@@ -37,7 +52,7 @@ class CacheSwitchDefaultsTest {
                 return declaredDefault(value.toString());
             }
         }
-        throw new AssertionError("application.yml 未声明 " + key);
+        return null;
     }
 
     @SuppressWarnings("unchecked")
