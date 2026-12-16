@@ -29,6 +29,7 @@ public class WalletQuery {
     private final WalletAccountMapper accounts;
     private final WalletTransactionMapper ledger;
     private final WalletTransactionCache transactionCache;
+    private final WalletBalanceCache balanceCache;
 
     public record Balance(
             Long id,
@@ -59,8 +60,10 @@ public class WalletQuery {
             LocalDateTime createdAt) {}
 
     public Details detail(long owner, String role) {
+        int graceDays = rules.credit().graceDays();
         return new Details(
-                balance(wallets.account(owner, role), rules.credit().graceDays()),
+                balanceCache.read(
+                        owner, role, () -> balance(wallets.account(owner, role), graceDays)),
                 rules.list().stream()
                         .filter(rule -> Boolean.TRUE.equals(rule.getEnabled()))
                         .map(WalletRuleData::from)

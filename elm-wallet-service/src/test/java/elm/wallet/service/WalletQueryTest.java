@@ -25,6 +25,8 @@ class WalletQueryTest {
     private final WalletTransactionMapper ledger = mock(WalletTransactionMapper.class);
     private final WalletQuery queries = new WalletQuery(wallets, rules, accounts, ledger,
             new WalletTransactionCache(accounts, null, null, false,
+                    new WalletCacheMetrics(new SimpleMeterRegistry())),
+            new WalletBalanceCache(accounts, null, null, false,
                     new WalletCacheMetrics(new SimpleMeterRegistry())));
 
     @Test

@@ -35,6 +35,8 @@ seata:
 elm:
   wallet-transaction-cache:
     enabled: ${WALLET_TRANSACTION_CACHE_ENABLED:true}
+  wallet-balance-cache:
+    enabled: ${WALLET_BALANCE_CACHE_ENABLED:true}
 
 management:
   endpoints:

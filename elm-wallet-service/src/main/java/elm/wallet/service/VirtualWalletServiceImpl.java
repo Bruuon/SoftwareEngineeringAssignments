@@ -215,6 +215,8 @@ public class VirtualWalletServiceImpl {
             wallet.activateVip(rules.credit().defaultLimit());
             row.setVipFlag(true);
             save(row, wallet);
+            // 会员标记和透支额度也参与余额展示，没有流水时同样要换版本号失效余额缓存。
+            transactionCache.ledgerChanged(row.getId(), null);
         }
     }
 
@@ -227,6 +229,7 @@ public class VirtualWalletServiceImpl {
         wallet.adjustOverdraftLimit(limit);
         row.setVipFlag(true);
         save(row, wallet);
+        transactionCache.ledgerChanged(row.getId(), null);
     }
 
     public void repay(long owner, BigDecimal amount, String requestNo) {
