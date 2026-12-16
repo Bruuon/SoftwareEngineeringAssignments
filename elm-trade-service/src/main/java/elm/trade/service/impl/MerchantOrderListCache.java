@@ -14,6 +14,7 @@ import io.seata.tm.api.transaction.TransactionHookManager;
 
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -23,6 +24,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -40,6 +42,8 @@ import java.util.function.Supplier;
 public class MerchantOrderListCache {
 
     private static final Duration TTL = Duration.ofSeconds(30);
+    /** TTL 抖动幅度：基线的 10%，只往短的一侧抖，避免越过 30 秒的既有上界。 */
+    private static final int TTL_JITTER_MILLIS = (int) (TTL.toMillis() / 10);
     private static final String PREFIX = "trade:merchant-order-list:v1:";
     private static final TypeReference<PageResult<OrderVO>> PAGE = new TypeReference<>() {};
 
@@ -47,13 +51,21 @@ public class MerchantOrderListCache {
     private final ObjectMapper json;
     private final OrderCacheMetrics metrics;
     private final boolean enabled;
+    private final Random random;
 
+    @Autowired
     public MerchantOrderListCache(StringRedisTemplate redis, ObjectMapper json, OrderCacheMetrics metrics,
             @Value("${elm.merchant-order-list-cache.enabled:true}") boolean enabled) {
+        this(redis, json, metrics, enabled, new Random());
+    }
+
+    MerchantOrderListCache(StringRedisTemplate redis, ObjectMapper json, OrderCacheMetrics metrics,
+            boolean enabled, Random random) {
         this.redis = redis;
         this.json = json;
         this.metrics = metrics;
         this.enabled = enabled;
+        this.random = random;
     }
 
     PageResult<OrderVO> readList(Long shopId, OrderQuery query, Supplier<PageResult<OrderVO>> database) {
@@ -73,7 +85,7 @@ public class MerchantOrderListCache {
             String version = redis.opsForValue().get(versionKey);
             if (version == null) {
                 String candidate = UUID.randomUUID().toString();
-                if (Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(versionKey, candidate, TTL))) {
+                if (Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(versionKey, candidate, ttl()))) {
                     version = candidate;
                 } else {
                     version = redis.opsForValue().get(versionKey);
@@ -99,8 +111,8 @@ public class MerchantOrderListCache {
         PageResult<OrderVO> page = database.get();
         if (cacheKey != null) {
             try {
-                // 版本键被删除后旧键不可达，写入竞态最多留下一个 30 秒后过期的孤立键。
-                redis.opsForValue().set(cacheKey, json.writeValueAsString(page), TTL);
+                // 版本键被删除后旧键不可达，写入竞态最多留下一个 30 秒内过期的孤立键。
+                redis.opsForValue().set(cacheKey, json.writeValueAsString(page), ttl());
             } catch (DataAccessException | JsonProcessingException unavailable) {
                 log.debug("Merchant order list cache write failed", unavailable);
             }
@@ -148,5 +160,10 @@ public class MerchantOrderListCache {
 
     static String versionKey(Long shopId) {
         return PREFIX + shopId;
+    }
+
+    /** 每次写入独立抖动：同批键不再同时过期。 */
+    private Duration ttl() {
+        return TTL.minusMillis(random.nextInt(TTL_JITTER_MILLIS + 1));
     }
 }

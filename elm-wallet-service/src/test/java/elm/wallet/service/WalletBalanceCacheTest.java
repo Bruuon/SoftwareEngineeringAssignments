@@ -1,7 +1,10 @@
 package elm.wallet.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -15,6 +18,7 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
@@ -22,6 +26,7 @@ import org.springframework.data.redis.core.ValueOperations;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** 余额缓存的键、TTL、命中计数，以及 Redis 不可用或缓存开关关闭时的回源行为。 */
@@ -41,12 +46,36 @@ class WalletBalanceCacheTest {
         ValueOperations<String, String> values = values(redis);
         WalletBalanceCache cache = new WalletBalanceCache(accounts, redis, JSON, true, metrics);
         WalletQuery.Balance database = balance("10.00");
+        ArgumentCaptor<Duration> ttl = ArgumentCaptor.forClass(Duration.class);
 
         assertThat(cache.read(7, "CUSTOMER", () -> database)).isEqualTo(database);
 
-        verify(values).set(KEY, JSON.writeValueAsString(database), Duration.ofSeconds(30));
+        verify(values).set(eq(KEY), eq(JSON.writeValueAsString(database)), ttl.capture());
+        assertThat(ttl.getValue()).as("余额缓存 TTL 必须落在 27～30 秒").isBetween(
+                Duration.ofSeconds(27), Duration.ofSeconds(30));
         assertThat(counter("elm.cache.misses")).as("首次余额查询应记未命中").isEqualTo(1.0);
         assertThat(counter("elm.cache.hits")).isZero();
+    }
+
+    @Test
+    void ttlIsJitteredAcrossWrites() throws Exception {
+        WalletAccountMapper accounts = mock(WalletAccountMapper.class);
+        when(accounts.findLedgerVersion(7, "CUSTOMER")).thenReturn(versionedWallet());
+        StringRedisTemplate redis = mock(StringRedisTemplate.class);
+        ValueOperations<String, String> values = values(redis);
+        WalletBalanceCache cache = new WalletBalanceCache(accounts, redis, JSON, true, metrics, new Random(7));
+        ArgumentCaptor<Duration> ttls = ArgumentCaptor.forClass(Duration.class);
+
+        for (int i = 0; i < 20; i++) {
+            cache.read(7, "CUSTOMER", () -> balance("10.00"));
+        }
+
+        verify(values, times(20)).set(anyString(), anyString(), ttls.capture());
+        assertThat(ttls.getAllValues()).allSatisfy(ttl -> assertThat(ttl).isBetween(
+                Duration.ofSeconds(27), Duration.ofSeconds(30)));
+        assertThat(ttls.getAllValues().stream().distinct().count())
+                .as("抖动应让不同次生成的 TTL 不完全相同")
+                .isGreaterThan(1);
     }
 
     @Test

@@ -14,6 +14,7 @@ import io.seata.tm.api.transaction.TransactionHookManager;
 
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -23,6 +24,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -41,6 +43,8 @@ import java.util.function.Supplier;
 public class RefundListCache {
 
     private static final Duration TTL = Duration.ofSeconds(30);
+    /** TTL 抖动幅度：基线的 10%，只往短的一侧抖，避免越过 30 秒的既有上界。 */
+    private static final int TTL_JITTER_MILLIS = (int) (TTL.toMillis() / 10);
     private static final String VERSION_KEY = "trade:refund-list:v1:platform";
     private static final int MAX_ORDER_NO = 128;
     private static final TypeReference<PageResult<RefundSummaryVO>> PAGE = new TypeReference<>() {};
@@ -49,13 +53,21 @@ public class RefundListCache {
     private final ObjectMapper json;
     private final OrderCacheMetrics metrics;
     private final boolean enabled;
+    private final Random random;
 
+    @Autowired
     public RefundListCache(StringRedisTemplate redis, ObjectMapper json, OrderCacheMetrics metrics,
             @Value("${elm.refund-list-cache.enabled:true}") boolean enabled) {
+        this(redis, json, metrics, enabled, new Random());
+    }
+
+    RefundListCache(StringRedisTemplate redis, ObjectMapper json, OrderCacheMetrics metrics,
+            boolean enabled, Random random) {
         this.redis = redis;
         this.json = json;
         this.metrics = metrics;
         this.enabled = enabled;
+        this.random = random;
     }
 
     PageResult<RefundSummaryVO> readList(RefundQuery query, Supplier<PageResult<RefundSummaryVO>> database) {
@@ -74,7 +86,7 @@ public class RefundListCache {
             String version = redis.opsForValue().get(VERSION_KEY);
             if (version == null) {
                 String candidate = UUID.randomUUID().toString();
-                if (Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(VERSION_KEY, candidate, TTL))) {
+                if (Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(VERSION_KEY, candidate, ttl()))) {
                     version = candidate;
                 } else {
                     version = redis.opsForValue().get(VERSION_KEY);
@@ -100,8 +112,8 @@ public class RefundListCache {
         PageResult<RefundSummaryVO> page = database.get();
         if (cacheKey != null) {
             try {
-                // 版本键被删除后旧键不可达，写入竞态最多留下一个 30 秒后过期的孤立键。
-                redis.opsForValue().set(cacheKey, json.writeValueAsString(page), TTL);
+                // 版本键被删除后旧键不可达，写入竞态最多留下一个 30 秒内过期的孤立键。
+                redis.opsForValue().set(cacheKey, json.writeValueAsString(page), ttl());
             } catch (DataAccessException | JsonProcessingException unavailable) {
                 log.debug("Refund list cache write failed", unavailable);
             }
@@ -149,5 +161,10 @@ public class RefundListCache {
 
     static String versionKey() {
         return VERSION_KEY;
+    }
+
+    /** 每次写入独立抖动：同批键不再同时过期。 */
+    private Duration ttl() {
+        return TTL.minusMillis(random.nextInt(TTL_JITTER_MILLIS + 1));
     }
 }

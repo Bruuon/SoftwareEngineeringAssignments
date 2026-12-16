@@ -16,6 +16,7 @@ import io.seata.tm.api.transaction.TransactionHookManager;
 
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -26,6 +27,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -37,6 +39,8 @@ import static elm.trade.service.impl.OrderCacheMetrics.ORDER_LIST;
 public class OrderQueryCache {
 
     private static final Duration TTL = Duration.ofSeconds(30);
+    /** TTL 抖动幅度：基线的 10%，只往短的一侧抖，避免越过 30 秒的既有上界。 */
+    private static final int TTL_JITTER_MILLIS = (int) (TTL.toMillis() / 10);
     private static final String LOADING = "loading:";
     private static final DefaultRedisScript<Long> STORE = new DefaultRedisScript<>("""
             if redis.call('GET', KEYS[1]) == ARGV[1] then
@@ -50,17 +54,25 @@ public class OrderQueryCache {
     private final OrderCacheMetrics metrics;
     private final boolean detailEnabled;
     private final boolean listEnabled;
+    private final Random random;
 
     private static final TypeReference<PageResult<OrderVO>> ORDER_PAGE = new TypeReference<>() {};
 
+    @Autowired
     public OrderQueryCache(StringRedisTemplate redis, ObjectMapper json, OrderCacheMetrics metrics,
             @Value("${elm.order-detail-cache.enabled:true}") boolean detailEnabled,
             @Value("${elm.order-list-cache.enabled:true}") boolean listEnabled) {
+        this(redis, json, metrics, detailEnabled, listEnabled, new Random());
+    }
+
+    OrderQueryCache(StringRedisTemplate redis, ObjectMapper json, OrderCacheMetrics metrics,
+            boolean detailEnabled, boolean listEnabled, Random random) {
         this.redis = redis;
         this.json = json;
         this.metrics = metrics;
         this.detailEnabled = detailEnabled;
         this.listEnabled = listEnabled;
+        this.random = random;
     }
 
     OrderDetailVO read(Long userId, Long orderId, Supplier<OrderDetailVO> database) {
@@ -69,6 +81,7 @@ public class OrderQueryCache {
         }
         String key = key(userId, orderId);
         String ticket = LOADING + UUID.randomUUID();
+        Duration ttl = ttl();
         boolean canStore;
         try {
             String cached = redis.opsForValue().get(key);
@@ -77,7 +90,7 @@ public class OrderQueryCache {
                 return json.readValue(cached, OrderDetailVO.class);
             }
             metrics.miss(ORDER_DETAIL);
-            canStore = cached == null && Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(key, ticket, TTL));
+            canStore = cached == null && Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(key, ticket, ttl));
         } catch (DataAccessException | JsonProcessingException unavailable) {
             log.debug("Order detail cache read failed", unavailable);
             metrics.readFailure(ORDER_DETAIL);
@@ -88,7 +101,7 @@ public class OrderQueryCache {
             try {
                 // A concurrent commit can delete this ticket while the database read is in flight.
                 redis.execute(STORE, List.of(key), ticket, json.writeValueAsString(detail),
-                        Long.toString(TTL.toSeconds()));
+                        Long.toString(ttl.toSeconds()));
             } catch (DataAccessException | JsonProcessingException unavailable) {
                 log.debug("Order detail cache write failed", unavailable);
             }
@@ -113,7 +126,7 @@ public class OrderQueryCache {
             String version = redis.opsForValue().get(versionKey);
             if (version == null) {
                 String candidate = UUID.randomUUID().toString();
-                if (Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(versionKey, candidate, TTL))) {
+                if (Boolean.TRUE.equals(redis.opsForValue().setIfAbsent(versionKey, candidate, ttl()))) {
                     version = candidate;
                 } else {
                     version = redis.opsForValue().get(versionKey);
@@ -140,7 +153,7 @@ public class OrderQueryCache {
         if (cacheKey != null) {
             try {
                 // An in-flight fill may write to an old version, which subsequent requests cannot reach.
-                redis.opsForValue().set(cacheKey, json.writeValueAsString(page), TTL);
+                redis.opsForValue().set(cacheKey, json.writeValueAsString(page), ttl());
             } catch (DataAccessException | JsonProcessingException unavailable) {
                 log.debug("Order list cache write failed", unavailable);
             }
@@ -202,6 +215,11 @@ public class OrderQueryCache {
 
     static String listVersionKey(Long userId) {
         return "trade:order-list:v1:" + userId;
+    }
+
+    /** 每次写入独立抖动：同批键不再同时过期。 */
+    private Duration ttl() {
+        return TTL.minusMillis(random.nextInt(TTL_JITTER_MILLIS + 1));
     }
 
     private static String key(Long userId, Long orderId) {

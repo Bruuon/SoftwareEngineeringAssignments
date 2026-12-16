@@ -22,6 +22,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -31,24 +32,33 @@ public class ClaimableCouponCache {
 
     private static final String VERSION_KEY = "coupon:claimable:v1";
     private static final Duration TTL = Duration.ofSeconds(15);
+    /** TTL 抖动幅度：基线的 10%，只往短的一侧抖，避免越过 15 秒的既有上界。 */
+    private static final int TTL_JITTER_MILLIS = (int) (TTL.toMillis() / 10);
     private static final TypeReference<List<CouponTemplate>> TEMPLATES = new TypeReference<>() {};
 
     private final ObjectMapper json = Jackson2ObjectMapperBuilder.json().build();
     private final StringRedisTemplate redis;
     private final ClaimableCouponCacheMetrics metrics;
+    private final Random random;
 
     /** 不走 Spring 上下文直接构造时（单测）用空注册表，指标不影响缓存行为。 */
     public ClaimableCouponCache(ObjectProvider<StringRedisTemplate> redis,
             @Value("${elm.coupon.claimable-cache.enabled:false}") boolean enabled) {
-        this(redis, enabled, new ClaimableCouponCacheMetrics(new SimpleMeterRegistry()));
+        this(redis, enabled, new ClaimableCouponCacheMetrics(new SimpleMeterRegistry()), new Random());
     }
 
     @Autowired
     public ClaimableCouponCache(ObjectProvider<StringRedisTemplate> redis,
             @Value("${elm.coupon.claimable-cache.enabled:false}") boolean enabled,
             ClaimableCouponCacheMetrics metrics) {
+        this(redis, enabled, metrics, new Random());
+    }
+
+    ClaimableCouponCache(ObjectProvider<StringRedisTemplate> redis, boolean enabled,
+            ClaimableCouponCacheMetrics metrics, Random random) {
         this.redis = enabled ? redis.getIfAvailable() : null;
         this.metrics = metrics;
+        this.random = random;
     }
 
     List<CouponTemplate> read(Long shopId, Supplier<List<CouponTemplate>> database) {
@@ -85,7 +95,7 @@ public class ClaimableCouponCache {
         if (key != null && templates != null) {
             try {
                 // A fill started before an invalidation can only write under the old version.
-                redis.opsForValue().set(key, json.writeValueAsString(templates), TTL);
+                redis.opsForValue().set(key, json.writeValueAsString(templates), ttl());
             } catch (DataAccessException | JsonProcessingException unavailable) {
                 log.debug("Claimable coupon cache write failed", unavailable);
             }
@@ -116,5 +126,10 @@ public class ClaimableCouponCache {
             metrics.invalidationFailure();
             log.warn("Claimable coupon cache invalidation failed", unavailable);
         }
+    }
+
+    /** 每次写入独立抖动：同批键不再同时过期。 */
+    private Duration ttl() {
+        return TTL.minusMillis(random.nextInt(TTL_JITTER_MILLIS + 1));
     }
 }
