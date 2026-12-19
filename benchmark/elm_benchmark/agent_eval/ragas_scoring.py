@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import math
+import os
 from dataclasses import dataclass
 
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
@@ -59,6 +60,8 @@ class RagasScorer:
                 base_url=settings.base_url,
                 api_key=settings.api_key,
                 temperature=0,
+                timeout=45,
+                max_retries=2,
             )
         )
         # 百炼的向量接口只接受文本，关闭按 token 切分长度的检查。
@@ -68,10 +71,12 @@ class RagasScorer:
                 base_url=settings.base_url,
                 api_key=settings.api_key,
                 check_embedding_ctx_length=False,
+                timeout=45,
+                max_retries=2,
             )
         )
-        # 免费额度有限流，并发和重试都保守一些。
-        self._run_config = RunConfig(max_workers=2, timeout=180, max_retries=3)
+        max_workers = max(1, int(os.environ.get("RAGAS_MAX_WORKERS", "8")))
+        self._run_config = RunConfig(max_workers=max_workers, timeout=90, max_retries=2)
 
     def score(self, inputs: list[RagasInput]) -> dict[str, dict[str, float | None]]:
         with_contexts = [item for item in inputs if item.contexts]
