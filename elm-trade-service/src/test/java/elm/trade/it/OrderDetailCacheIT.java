@@ -1,5 +1,6 @@
 package elm.trade.it;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -7,24 +8,33 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import elm.common.OrderStatus;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIf;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.ResultActions;
 
-@org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named = "ORDER_CACHE_TEST_REDIS_PORT", matches = "[0-9]+")
-@org.springframework.test.context.TestPropertySource(properties = {
+@EnabledIf(
+        value = "localRedisAvailable",
+        disabledReason = "未检测到本地 Redis（默认 127.0.0.1:6379），跳过订单详情缓存集成测试")
+@TestPropertySource(properties = {
     "elm.order-detail-cache.enabled=true",
-    "spring.redis.port=${ORDER_CACHE_TEST_REDIS_PORT}"
+    "spring.redis.port=${ORDER_CACHE_TEST_REDIS_PORT:6379}"
 })
 class OrderDetailCacheIT extends TradeIntegrationTest {
 
-
-    @org.springframework.beans.factory.annotation.Autowired
-    private org.springframework.data.redis.core.StringRedisTemplate redis;
+    @Autowired private StringRedisTemplate redis;
+    @Autowired private MeterRegistry meters;
 
     private long orderId;
 
-    @org.junit.jupiter.api.AfterEach
+    @AfterEach
     void removeTestCacheEntry() {
         redis.delete("trade:order-detail:v1:" + ALICE + ":" + orderId);
         redis.delete("trade:order-detail:v1:" + BOB + ":" + orderId);
@@ -42,12 +52,28 @@ class OrderDetailCacheIT extends TradeIntegrationTest {
     void repeatReadUsesCacheWithoutQueryingTheOrderAgain() throws Exception {
         detail(ALICE).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value(OrderStatus.PENDING_DISPATCH));
-        org.assertj.core.api.Assertions.assertThat(redis.getExpire("trade:order-detail:v1:" + ALICE + ":" + orderId))
+        assertThat(redis.getExpire("trade:order-detail:v1:" + ALICE + ":" + orderId))
                 .isBetween(1L, 30L);
         jdbc.update("UPDATE orders SET status = ? WHERE id = ?", OrderStatus.DISPATCHED, orderId);
         detail(ALICE).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.status").value(OrderStatus.PENDING_DISPATCH));
 
+    }
+
+    @Test
+    void cachedReadsCountHitsAndMisses() throws Exception {
+        double hitsBefore = counter("elm.cache.hits", "order-detail");
+        double missesBefore = counter("elm.cache.misses", "order-detail");
+
+        detail(ALICE).andExpect(status().isOk());
+        detail(ALICE).andExpect(status().isOk());
+
+        assertThat(counter("elm.cache.hits", "order-detail") - hitsBefore)
+                .as("相同的第二次详情读取应命中缓存")
+                .isEqualTo(1.0);
+        assertThat(counter("elm.cache.misses", "order-detail") - missesBefore)
+                .as("第一次详情读取应未命中缓存")
+                .isEqualTo(1.0);
     }
 
     @Test
@@ -69,5 +95,10 @@ class OrderDetailCacheIT extends TradeIntegrationTest {
 
     private ResultActions detail(long userId) throws Exception {
         return mvc.perform(get("/api/v1/orders/{id}", orderId).with(as(userId)));
+    }
+
+    private double counter(String name, String cache) {
+        Counter counter = meters.find(name).tag("cache", cache).counter();
+        return counter == null ? 0 : counter.count();
     }
 }

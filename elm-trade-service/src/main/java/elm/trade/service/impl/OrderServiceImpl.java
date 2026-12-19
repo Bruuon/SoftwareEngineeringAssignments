@@ -61,6 +61,7 @@ public class OrderServiceImpl implements OrderService {
     private final OrderCompletedOutboxMapper completedOutbox;
     private final PointClient points;
     private final OrderQueryCache orderCache;
+    private final MerchantOrderListCache merchantOrderListCache;
 
     @Override
     @GlobalTransactional(name = "trade-confirm-order", rollbackFor = Exception.class)
@@ -80,6 +81,7 @@ public class OrderServiceImpl implements OrderService {
     public OrderVO create(CreateOrderDTO dto) {
         OrderVO order = checkout.create(dto);
         orderCache.invalidateListAfterCommit(UserContext.getCurrentId());
+        merchantOrderListCache.invalidateAfterCommit(order.getShopId());
         return order;
     }
 
@@ -138,7 +140,7 @@ public class OrderServiceImpl implements OrderService {
             throw new ParamException("店铺ID不能为空");
         }
         shopClient.assertOwnedBy(shopId, merchantId);
-        return orderReader.forShop(shopId, query);
+        return merchantOrderListCache.readList(shopId, query, () -> orderReader.forShop(shopId, query));
     }
 
     @Override
@@ -230,5 +232,6 @@ public class OrderServiceImpl implements OrderService {
             throw new BusinessException("订单状态已变化，请刷新后重试");
         }
         orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        merchantOrderListCache.invalidateAfterCommit(order.getShopId());
     }
 }

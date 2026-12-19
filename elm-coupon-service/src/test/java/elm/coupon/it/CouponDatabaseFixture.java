@@ -27,6 +27,9 @@ import elm.coupon.service.CouponQueryService;
 import elm.coupon.service.CouponRecallService;
 import elm.coupon.service.CouponUsageService;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -114,7 +117,8 @@ abstract class CouponDatabaseFixture {
         "elm.coupon.service",
         "elm.coupon.rule",
         "elm.coupon.inflate",
-        "elm.coupon.policy"
+        "elm.coupon.policy",
+        "elm.common.metrics"
     })
     @Import({
         MybatisPlusConfig.class,
@@ -154,6 +158,11 @@ abstract class CouponDatabaseFixture {
         @Bean
         public CustomerActivityPort customerActivity() {
             return mock(CustomerActivityPort.class);
+        }
+
+        @Bean
+        public MeterRegistry meterRegistry() {
+            return new SimpleMeterRegistry();
         }
     }
 }

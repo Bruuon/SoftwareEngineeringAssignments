@@ -6,26 +6,51 @@ import elm.coupon.constant.CouponType;
 import elm.coupon.service.CouponTemplateService;
 import elm.coupon.vo.ClaimableCouponTemplateVO;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.condition.EnabledIf;
 import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.beans.factory.annotation.Autowired;
 
-@EnabledIfEnvironmentVariable(named = "ORDER_CACHE_TEST_REDIS_PORT", matches = "[0-9]+")
+@EnabledIf(
+        value = "localRedisAvailable",
+        disabledReason = "未检测到本地 Redis（默认 127.0.0.1:6379），跳过领券中心缓存集成测试")
 @Import(RedisAutoConfiguration.class)
 @TestPropertySource(properties = {
     "elm.coupon.claimable-cache.enabled=true",
-    "spring.redis.port=${ORDER_CACHE_TEST_REDIS_PORT}",
+    "spring.redis.port=${ORDER_CACHE_TEST_REDIS_PORT:6379}",
     "spring.redis.database=2"
 })
 class ClaimableCouponCacheIT extends CouponDatabaseFixture {
 
     @Autowired private StringRedisTemplate redis;
+    @Autowired private MeterRegistry meters;
+
+    /** 缓存集成测试只在检测到本地 Redis 时执行；可用 ORDER_CACHE_TEST_REDIS_PORT 覆盖默认端口。 */
+    static boolean localRedisAvailable() {
+        String configured = System.getProperty("ORDER_CACHE_TEST_REDIS_PORT");
+        if (configured == null) {
+            configured = System.getenv("ORDER_CACHE_TEST_REDIS_PORT");
+        }
+        int port = configured == null || configured.isBlank() ? 6379 : Integer.parseInt(configured);
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress("127.0.0.1", port), 300);
+            return true;
+        } catch (IOException unavailable) {
+            return false;
+        }
+    }
 
     @BeforeEach
     @AfterEach
@@ -38,6 +63,9 @@ class ClaimableCouponCacheIT extends CouponDatabaseFixture {
     @Test
     void repeatedShopReadUsesCachedTemplateData() {
         var template = template(CouponType.NO_THRESHOLD, 500, 0, 2);
+        double hitsBefore = counter("elm.cache.hits", "claimable-coupons");
+        double missesBefore = counter("elm.cache.misses", "claimable-coupons");
+
         assertThat(offers.listClaimable(3L)).extracting(ClaimableCouponTemplateVO::getName)
                 .containsExactly("测试红包");
 
@@ -46,6 +74,13 @@ class ClaimableCouponCacheIT extends CouponDatabaseFixture {
 
         assertThat(offers.listClaimable(3L)).extracting(ClaimableCouponTemplateVO::getName)
                 .containsExactly("测试红包");
+
+        assertThat(counter("elm.cache.hits", "claimable-coupons") - hitsBefore)
+                .as("相同的第二次领券列表查询应命中缓存")
+                .isEqualTo(1.0);
+        assertThat(counter("elm.cache.misses", "claimable-coupons") - missesBefore)
+                .as("第一次领券列表查询应未命中缓存")
+                .isEqualTo(1.0);
     }
 
     @Test
@@ -85,5 +120,10 @@ class ClaimableCouponCacheIT extends CouponDatabaseFixture {
         assertThat(offers.listClaimable(3L)).isEmpty();
         offers.activate(template.getId());
         assertThat(offers.listClaimable(3L)).hasSize(1);
+    }
+
+    private double counter(String name, String cache) {
+        Counter counter = meters.find(name).tag("cache", cache).counter();
+        return counter == null ? 0 : counter.count();
     }
 }

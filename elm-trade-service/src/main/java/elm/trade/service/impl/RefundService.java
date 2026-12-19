@@ -56,6 +56,8 @@ public class RefundService {
     private final ShopClient shops;
     private final WalletClient wallet;
     private final OrderQueryCache orderCache;
+    private final MerchantOrderListCache merchantOrderListCache;
+    private final RefundListCache refundListCache;
     private final CouponClient coupons;
     private final PointClient points;
     private final Clock clock;
@@ -82,6 +84,8 @@ public class RefundService {
         refund.setMerchantDueAt(now.plusHours(MERCHANT_RESPONSE_HOURS));
         refunds.insert(refund);
         orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        merchantOrderListCache.invalidateAfterCommit(order.getShopId());
+        refundListCache.invalidateAfterCommit();
     }
 
     @GlobalTransactional(name = "trade-withdraw-refund", rollbackFor = Exception.class)
@@ -94,6 +98,8 @@ public class RefundService {
         settleCompleted(order);
         refunds.updateById(refund);
         orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        merchantOrderListCache.invalidateAfterCommit(order.getShopId());
+        refundListCache.invalidateAfterCommit();
     }
 
     @Transactional
@@ -105,6 +111,8 @@ public class RefundService {
         refund.setPlatformReceivedAt(LocalDateTime.now(clock));
         refunds.updateById(refund);
         orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        merchantOrderListCache.invalidateAfterCommit(order.getShopId());
+        refundListCache.invalidateAfterCommit();
     }
 
     @GlobalTransactional(name = "trade-merchant-refund-review", rollbackFor = Exception.class)
@@ -156,6 +164,8 @@ public class RefundService {
         }
         refunds.updateById(refund);
         orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
+        merchantOrderListCache.invalidateAfterCommit(order.getShopId());
+        refundListCache.invalidateAfterCommit();
     }
 
     private void settleCompleted(Order order) {
@@ -182,6 +192,8 @@ public class RefundService {
             if (updated > 0) {
                 Order order = requireOrder(orderId, false);
                 orderCache.invalidateAfterCommit(order.getUserId(), orderId);
+                merchantOrderListCache.invalidateAfterCommit(order.getShopId());
+                refundListCache.invalidateAfterCommit();
             }
         }
     }
@@ -210,6 +222,10 @@ public class RefundService {
 
     public PageResult<RefundSummaryVO> platformQueue(RefundQuery query) {
         UserContext.requireRole(UserRole.ADMIN, "仅管理员可查看退款申诉");
+        return refundListCache.readList(query, () -> platformQueuePage(query));
+    }
+
+    private PageResult<RefundSummaryVO> platformQueuePage(RefundQuery query) {
         query.normalize();
         LambdaQueryWrapper<OrderRefund> filter = new LambdaQueryWrapper<OrderRefund>()
                 .isNotNull(OrderRefund::getPlatformReceivedAt)

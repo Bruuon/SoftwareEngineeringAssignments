@@ -8,6 +8,13 @@ spring:
     nacos:
       discovery:
         server-addr: ${NACOS_ADDR:localhost:8848}
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    database: ${POINT_REDIS_DATABASE:3}
+    # 首连 localhost 在部分环境要先尝试 IPv6 再回退 IPv4，超时留出回退时间；连接失败只降级为回源。
+    connect-timeout: 1s
+    timeout: 1s
   datasource:
     url: "${DB_URL:jdbc:mysql://localhost:3306/elm_point?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}"
     username: ${DB_USERNAME:elm_point}
@@ -24,3 +31,7 @@ seata:
 
 rocketmq:
   name-server: ${ROCKETMQ_NAMESRV_ADDR:localhost:9876}
+
+elm:
+  point-cache:
+    enabled: ${POINT_CACHE_ENABLED:true}

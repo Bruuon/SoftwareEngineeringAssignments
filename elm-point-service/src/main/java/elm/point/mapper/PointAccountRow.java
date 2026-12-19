@@ -6,4 +6,5 @@ import lombok.Data;
 public class PointAccountRow {
     private long id;
     private int balance;
+    private String cacheVersion;
 }
