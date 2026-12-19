@@ -18,6 +18,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -68,9 +70,10 @@ public class OrderAsyncWriter {
             lines.add(detail);
         }
 
+        boolean stockDeducted = false;
         try {
             deductDatabaseStock(event);
-            stockReservation.confirm(event.getReservationId());
+            stockDeducted = true;
         } catch (RuntimeException stockFailure) {
             // Redis 与数据库库存不一致：回补 Redis 并把订单置为已取消，资金原路退回
             log.warn("订单 {} 数据库库存扣减失败，回补并取消", event.getOrderNo(), stockFailure);
@@ -78,9 +81,30 @@ public class OrderAsyncWriter {
             cancelPersisted(order);
             compensation.releaseBenefits(order);
         }
-        pendingStore.remove(order.getId());
+        boolean confirmAfterCommit = stockDeducted;
+        runAfterCommit(
+                () -> {
+                    if (confirmAfterCommit) {
+                        stockReservation.confirm(event.getReservationId());
+                    }
+                    pendingStore.remove(order.getId());
+                });
         orderCache.invalidateAfterCommit(order.getUserId(), order.getId());
         merchantOrderListCache.invalidateAfterCommit(order.getShopId());
+    }
+
+    private static void runAfterCommit(Runnable action) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(
+                    new TransactionSynchronization() {
+                        @Override
+                        public void afterCommit() {
+                            action.run();
+                        }
+                    });
+        } else {
+            action.run();
+        }
     }
 
     private boolean alreadyPersisted(String orderNo) {

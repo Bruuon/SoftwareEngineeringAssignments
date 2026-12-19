@@ -46,6 +46,10 @@ import java.util.Objects;
 @Service
 public class OrderCheckoutService {
 
+    private static final long ORDER_ID_EPOCH_MS = 1_735_689_600_000L; // 2025-01-01T00:00:00Z
+    private static final java.util.concurrent.atomic.AtomicLong LAST_ORDER_ID =
+            new java.util.concurrent.atomic.AtomicLong(0L);
+
     private final OrderMapper orderMapper;
     private final OrderDetailMapper orderDetailMapper;
     private final CartService cartService;
@@ -161,7 +165,7 @@ public class OrderCheckoutService {
             Checkout checkout,
             CouponEvaluationDTO coupon) {
         Order order = new Order();
-        order.setId(IdWorker.getId());
+        order.setId(nextSafeOrderId());
         order.setPaymentMethod(dto.getPaymentMethod() == null
                 ? PaymentMethod.THIRD_PARTY : dto.getPaymentMethod());
         order.setPaidAt(java.time.LocalDateTime.now(clock));
@@ -185,6 +189,12 @@ public class OrderCheckoutService {
         order.setRegion(address.getRegion());
         order.setAddressDetail(address.getAddressDetail());
         return order;
+    }
+
+    /** 生成落在 JavaScript 安全整数范围（<= 2^53 - 1）内的全局单调递增订单 ID。 */
+    static long nextSafeOrderId() {
+        long base = Math.max(1L, System.currentTimeMillis() - ORDER_ID_EPOCH_MS) << 12;
+        return LAST_ORDER_ID.updateAndGet(prev -> Math.max(base, prev + 1));
     }
 
     private void applyPoints(Order order, int requestedPoints) {

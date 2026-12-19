@@ -38,6 +38,7 @@ public class RedisStockReservation implements StockReservation {
     static final String RESERVATIONS_KEY = "trade:stock:v1:reservations";
 
     private static final Duration STOCK_TTL = Duration.ofHours(1);
+    private static final long RESERVATION_HASH_EXTRA_TTL_SECONDS = 3600L;
 
     private static final DefaultRedisScript<Long> RESERVE_SCRIPT =
             new DefaultRedisScript<>(
@@ -114,7 +115,8 @@ public class RedisStockReservation implements StockReservation {
         }
         try {
             redis.opsForHash().putAll(key, record);
-            redis.expire(key, Duration.ofSeconds(ttlSeconds));
+            // 预扣哈希键的过期时间必须明显长于超时扫描阈值，确保扫描回补时仍能读到各菜品预扣数量。
+            redis.expire(key, Duration.ofSeconds(ttlSeconds + RESERVATION_HASH_EXTRA_TTL_SECONDS));
             redis.opsForZSet()
                     .add(
                             RESERVATIONS_KEY,
