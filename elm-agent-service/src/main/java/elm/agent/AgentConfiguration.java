@@ -60,6 +60,25 @@ public class AgentConfiguration {
     }
 
     @Bean
+    RerankPort rerankPort(
+            @Value("${elm.agent.dashscope.api-key}") String key,
+            @Value("${elm.agent.dashscope.rerank-model:qwen3-rerank}") String rerankModel,
+            @Value(
+                            "${elm.agent.dashscope.rerank-url:https://dashscope.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank}")
+                    String rerankUrl,
+            @Value("${elm.agent.dashscope.timeout-seconds}") int seconds,
+            AgentMetrics metrics) {
+        Duration timeout = Duration.ofSeconds(seconds);
+        return new DashScopeRerankClient(
+                HttpClient.newBuilder().connectTimeout(timeout).build(),
+                URI.create(rerankUrl),
+                key,
+                rerankModel,
+                timeout,
+                metrics);
+    }
+
+    @Bean
     ConversationStore conversations(
             StringRedisTemplate redis,
             @Value("${elm.agent.max-history-messages}") int maxMessages) {
