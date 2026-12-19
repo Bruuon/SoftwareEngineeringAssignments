@@ -77,6 +77,18 @@ public class AgentMetrics {
                 .record(duration);
     }
 
+    public void recordRerankCall(String model, String outcome, Duration duration) {
+        Timer.builder("elm.agent.rerank.calls")
+                .description("调用文本重排序模型的耗时")
+                .tag("model", model)
+                .tag("outcome", outcome)
+                .publishPercentileHistogram()
+                .minimumExpectedValue(Duration.ofMillis(10))
+                .maximumExpectedValue(Duration.ofSeconds(30))
+                .register(registry)
+                .record(duration);
+    }
+
     public void recordToolCall(String tool, String outcome, Duration duration) {
         Timer.builder("elm.agent.tool.calls")
                 .description("导购工具的调用耗时")

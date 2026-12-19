@@ -21,12 +21,17 @@ public class SearchMenuTool implements AgentTool {
     private static final Logger LOG = LoggerFactory.getLogger(SearchMenuTool.class);
     private static final int MAX_SHOPS = 12;
     private static final int MAX_ITEMS = 20;
-    private static final int DEFAULT_VECTOR_TOP_K = 8;
+    private static final int DEFAULT_VECTOR_TOP_K = 5;
+    private static final int RERANK_POOL_SIZE = 12;
+    private static final int RRF_K = 20;
     private static final int MAX_CACHE_ENTRIES = 4096;
     private static final double MIN_VECTOR_SIMILARITY = 0.30;
+    private static final double MIN_RERANK_SCORE = 0.30;
+    private static final double RELATIVE_RERANK_RATIO = 0.55;
 
     private final AgentMenuClient menu;
     private final EmbeddingPort embedding;
+    private final RerankPort rerank;
     private final Map<String, CachedItemVector> itemVectorCache = new ConcurrentHashMap<>();
 
     private record CachedItemVector(String semanticText, float[] vector) {}
@@ -36,18 +41,21 @@ public class SearchMenuTool implements AgentTool {
     private record ShopHits(JsonNode shop, List<Hit> hits) {}
 
     private record VectorCandidate(
-            JsonNode shop, JsonNode item, String cacheKey, String semanticText) {}
-
-    private record ScoredCandidate(JsonNode shop, JsonNode item, double similarity) {}
+            JsonNode shop, JsonNode item, String cacheKey, String semanticText, String shopName) {}
 
     public SearchMenuTool(AgentMenuClient menu) {
-        this(menu, EmbeddingPort.disabled());
+        this(menu, EmbeddingPort.disabled(), RerankPort.disabled());
+    }
+
+    public SearchMenuTool(AgentMenuClient menu, EmbeddingPort embedding) {
+        this(menu, embedding, RerankPort.disabled());
     }
 
     @Autowired
-    public SearchMenuTool(AgentMenuClient menu, EmbeddingPort embedding) {
+    public SearchMenuTool(AgentMenuClient menu, EmbeddingPort embedding, RerankPort rerank) {
         this.menu = menu;
         this.embedding = embedding == null ? EmbeddingPort.disabled() : embedding;
+        this.rerank = rerank == null ? RerankPort.disabled() : rerank;
     }
 
     @Override
@@ -109,18 +117,19 @@ public class SearchMenuTool implements AgentTool {
                                 Math.min(
                                         MAX_ITEMS,
                                         args.path("topK").asInt(DEFAULT_VECTOR_TOP_K)));
-                return executeVectorSearch(
-                        snapshot, rawQuery.strip(), exclusions, maxPrice, freeDeliveryOnly, topK);
+                return executeHybridSearch(
+                        snapshot, rawQuery.strip(), keyword, exclusions, maxPrice, freeDeliveryOnly, topK);
             } catch (RuntimeException failure) {
-                LOG.warn("菜单向量语义检索失败，降级为关键词字段检索: {}", failure.getMessage());
+                LOG.warn("菜单混合语义检索失败，降级为关键词字段检索: {}", failure.getMessage());
             }
         }
         return executeLexicalSearch(snapshot, keyword, exclusions, maxPrice, freeDeliveryOnly);
     }
 
-    private ToolExecutionResult executeVectorSearch(
+    private ToolExecutionResult executeHybridSearch(
             JsonNode snapshot,
             String queryText,
+            String normalizedKeyword,
             List<String> exclusions,
             BigDecimal maxPrice,
             boolean freeDeliveryOnly,
@@ -143,7 +152,8 @@ public class SearchMenuTool implements AgentTool {
                                 + ":"
                                 + item.path("itemId").asText();
                 candidates.add(
-                        new VectorCandidate(shop, item, itemKey, semanticText(shop, item)));
+                        new VectorCandidate(
+                                shop, item, itemKey, semanticText(shop, item), shopName));
             }
         }
         if (candidates.isEmpty()) {
@@ -153,25 +163,67 @@ public class SearchMenuTool implements AgentTool {
         ensureItemVectorsCached(candidates);
         float[] queryVector = embedding.embedOne(queryText);
 
-        List<ScoredCandidate> scored = new ArrayList<>(candidates.size());
-        for (VectorCandidate candidate : candidates) {
-            CachedItemVector cached = itemVectorCache.get(candidate.cacheKey());
+        int count = candidates.size();
+        double[] vectorSims = new double[count];
+        List<Integer> vectorOrder = new ArrayList<>();
+        Set<Integer> vectorHitSet = new HashSet<>();
+        for (int i = 0; i < count; i++) {
+            CachedItemVector cached = itemVectorCache.get(candidates.get(i).cacheKey());
             if (cached == null) {
                 continue;
             }
             double similarity = EmbeddingPort.cosineSimilarity(queryVector, cached.vector());
+            vectorSims[i] = similarity;
             if (similarity >= MIN_VECTOR_SIMILARITY) {
-                scored.add(new ScoredCandidate(candidate.shop(), candidate.item(), similarity));
+                vectorOrder.add(i);
+                vectorHitSet.add(i);
             }
         }
-        scored.sort(Comparator.comparingDouble(ScoredCandidate::similarity).reversed());
-        List<ScoredCandidate> topHits =
-                scored.size() > topK ? scored.subList(0, topK) : scored;
+        vectorOrder.sort(Comparator.comparingDouble((Integer idx) -> vectorSims[idx]).reversed());
 
-        // 检索证据严格按全局余弦相似度从高到低输出，保证跨店最相关的前 K 道商品排在最前。
-        List<RetrievedContext> contexts = new ArrayList<>(topHits.size());
+        List<String> semanticTexts = candidates.stream().map(VectorCandidate::semanticText).toList();
+        List<HybridTextScorer.LexicalMatch> bm25 = HybridTextScorer.scoreBm25(queryText, semanticTexts);
+        double[] lexicalScores = new double[count];
+        List<Integer> lexicalOrder = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            VectorCandidate candidate = candidates.get(i);
+            int exactFieldRank = rank(candidate.shopName(), candidate.item(), normalizedKeyword);
+            HybridTextScorer.LexicalMatch bm25Match = bm25.get(i);
+            double score = 0.0;
+            if (exactFieldRank >= 0) {
+                score = (4 - exactFieldRank) * 2.5 + bm25Match.score();
+            } else if (bm25Match.score() > 0.0
+                    && (vectorHitSet.contains(i) || bm25Match.matchedTerms() >= 2)) {
+                score = bm25Match.score();
+            }
+            lexicalScores[i] = score;
+            if (score > 0.0) {
+                lexicalOrder.add(i);
+            }
+        }
+        lexicalOrder.sort(Comparator.comparingDouble((Integer idx) -> lexicalScores[idx]).reversed());
+
+        Map<Integer, Double> rrf = HybridTextScorer.rrfScores(vectorOrder, lexicalOrder, RRF_K);
+        List<Integer> fusedOrder = new ArrayList<>(rrf.keySet());
+        fusedOrder.sort(
+                Comparator.comparingDouble((Integer idx) -> rrf.get(idx))
+                        .reversed()
+                        .thenComparing(
+                                Comparator.comparingDouble((Integer idx) -> vectorSims[idx])
+                                        .reversed())
+                        .thenComparing(
+                                Comparator.comparingDouble((Integer idx) -> lexicalScores[idx])
+                                        .reversed()));
+
+        int poolLimit = Math.min(Math.max(topK, RERANK_POOL_SIZE), fusedOrder.size());
+        List<Integer> poolIndices = fusedOrder.subList(0, poolLimit);
+        List<Integer> selectedIndices = applyMenuRerank(queryText, candidates, poolIndices, topK);
+
+        // 检索证据严格按精排最终相关性从高到低输出，保证跨店最相关的前 K 道商品排在最前。
+        List<RetrievedContext> contexts = new ArrayList<>(selectedIndices.size());
         Map<JsonNode, List<JsonNode>> groupedByShop = new LinkedHashMap<>();
-        for (ScoredCandidate hit : topHits) {
+        for (int idx : selectedIndices) {
+            VectorCandidate hit = candidates.get(idx);
             contexts.add(context(hit.shop(), hit.item()));
             groupedByShop
                     .computeIfAbsent(hit.shop(), ignored -> new ArrayList<>())
@@ -188,6 +240,46 @@ public class SearchMenuTool implements AgentTool {
         }
         return new ToolExecutionResult(
                 matches, cards, "已检索 " + matches.size() + " 家营业店铺", contexts);
+    }
+
+    private List<Integer> applyMenuRerank(
+            String queryText,
+            List<VectorCandidate> candidates,
+            List<Integer> poolIndices,
+            int topK) {
+        if (poolIndices.isEmpty()) {
+            return List.of();
+        }
+        if (!rerank.configured()) {
+            return poolIndices.subList(0, Math.min(topK, poolIndices.size()));
+        }
+        List<String> poolTexts =
+                poolIndices.stream().map(idx -> candidates.get(idx).semanticText()).toList();
+        try {
+            List<RerankPort.RankedDocument> ranked =
+                    rerank.rerank(queryText, poolTexts, Math.min(topK, poolTexts.size()));
+            if (ranked.isEmpty()) {
+                return List.of();
+            }
+            double topScore = ranked.get(0).score();
+            if (topScore < MIN_RERANK_SCORE) {
+                return List.of();
+            }
+            double minAllowed = Math.max(MIN_RERANK_SCORE, topScore * RELATIVE_RERANK_RATIO);
+            List<Integer> pruned = new ArrayList<>(ranked.size());
+            for (RerankPort.RankedDocument doc : ranked) {
+                if (doc.score() >= minAllowed) {
+                    pruned.add(poolIndices.get(doc.index()));
+                }
+                if (pruned.size() == topK) {
+                    break;
+                }
+            }
+            return pruned;
+        } catch (RuntimeException failure) {
+            LOG.warn("菜单重排序精排失败，回退至混合检索 RRF 排序: {}", failure.getMessage());
+            return poolIndices.subList(0, Math.min(topK, poolIndices.size()));
+        }
     }
 
     private void ensureItemVectorsCached(List<VectorCandidate> candidates) {

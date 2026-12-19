@@ -22,25 +22,39 @@ public class PlatformRulesTool implements AgentTool {
     private static final Logger LOG = LoggerFactory.getLogger(PlatformRulesTool.class);
     private static final String KNOWLEDGE_RESOURCE = "knowledge/platform-rules.md";
     private static final double MIN_VECTOR_SIMILARITY = 0.50;
+    private static final double MIN_RERANK_SCORE = 0.35;
+    private static final double RELATIVE_RERANK_RATIO = 0.60;
+    private static final int RERANK_POOL_SIZE = 6;
+    private static final int RRF_K = 20;
     private static final int DEFAULT_TOP_K = 3;
     private static final int MAX_TOP_K = 5;
 
     private final EmbeddingPort embedding;
+    private final RerankPort rerank;
     private final List<RuleChunk> chunks;
     private final Set<String> supportedTopics;
     private volatile List<float[]> cachedChunkVectors;
 
     public PlatformRulesTool() {
-        this(EmbeddingPort.disabled());
+        this(EmbeddingPort.disabled(), RerankPort.disabled());
+    }
+
+    public PlatformRulesTool(EmbeddingPort embedding) {
+        this(embedding, RerankPort.disabled());
     }
 
     @Autowired
-    public PlatformRulesTool(EmbeddingPort embedding) {
-        this(embedding, new MarkdownRuleChunker().chunkResource(KNOWLEDGE_RESOURCE));
+    public PlatformRulesTool(EmbeddingPort embedding, RerankPort rerank) {
+        this(embedding, rerank, new MarkdownRuleChunker().chunkResource(KNOWLEDGE_RESOURCE));
     }
 
     public PlatformRulesTool(EmbeddingPort embedding, List<RuleChunk> chunks) {
+        this(embedding, RerankPort.disabled(), chunks);
+    }
+
+    public PlatformRulesTool(EmbeddingPort embedding, RerankPort rerank, List<RuleChunk> chunks) {
         this.embedding = embedding == null ? EmbeddingPort.disabled() : embedding;
+        this.rerank = rerank == null ? RerankPort.disabled() : rerank;
         this.chunks = List.copyOf(chunks);
         var topics = new LinkedHashSet<String>();
         for (RuleChunk chunk : this.chunks) {
@@ -119,31 +133,110 @@ public class PlatformRulesTool implements AgentTool {
 
         if (embedding.configured()) {
             try {
-                return buildResult(vectorSearch(query, topic, topK));
+                return buildResult(hybridSearch(query, topic, topK));
             } catch (RuntimeException failure) {
-                LOG.warn("平台规则向量检索失败，降级为词面匹配: {}", failure.getMessage());
+                LOG.warn("平台规则混合检索失败，降级为词面匹配: {}", failure.getMessage());
             }
         }
         return buildResult(lexicalSearch(query, topic, topK));
     }
 
-    private List<RuleChunk> vectorSearch(String query, String topicFilter, int topK) {
+    private List<RuleChunk> hybridSearch(String query, String topicFilter, int topK) {
         List<float[]> vectors = ensureChunkVectors();
         float[] queryVector = embedding.embedOne(query);
-        record ScoredChunk(RuleChunk chunk, double similarity) {}
-        List<ScoredChunk> scored = new ArrayList<>(chunks.size());
+
+        List<Integer> scopedGlobalIndices = new ArrayList<>();
+        List<String> scopedTexts = new ArrayList<>();
         for (int i = 0; i < chunks.size(); i++) {
             RuleChunk chunk = chunks.get(i);
             if (!topicFilter.isEmpty() && !topicFilter.equals(chunk.topic())) {
                 continue;
             }
-            double similarity = EmbeddingPort.cosineSimilarity(queryVector, vectors.get(i));
+            scopedGlobalIndices.add(i);
+            scopedTexts.add(chunk.contextualText());
+        }
+        if (scopedGlobalIndices.isEmpty()) {
+            return List.of();
+        }
+
+        int count = scopedGlobalIndices.size();
+        double[] vectorSims = new double[count];
+        List<Integer> vectorOrder = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            double similarity =
+                    EmbeddingPort.cosineSimilarity(
+                            queryVector, vectors.get(scopedGlobalIndices.get(i)));
+            vectorSims[i] = similarity;
             if (similarity >= MIN_VECTOR_SIMILARITY) {
-                scored.add(new ScoredChunk(chunk, similarity));
+                vectorOrder.add(i);
             }
         }
-        scored.sort(Comparator.comparingDouble(ScoredChunk::similarity).reversed());
-        return scored.stream().limit(topK).map(ScoredChunk::chunk).toList();
+        vectorOrder.sort(Comparator.comparingDouble((Integer idx) -> vectorSims[idx]).reversed());
+
+        List<HybridTextScorer.LexicalMatch> bm25 = HybridTextScorer.scoreBm25(query, scopedTexts);
+        List<Integer> lexicalOrder = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            if (bm25.get(i).matchedTerms() >= 2 && bm25.get(i).score() > 0.0) {
+                lexicalOrder.add(i);
+            }
+        }
+        lexicalOrder.sort(
+                Comparator.comparingDouble((Integer idx) -> bm25.get(idx).score()).reversed());
+
+        Map<Integer, Double> rrf = HybridTextScorer.rrfScores(vectorOrder, lexicalOrder, RRF_K);
+        List<Integer> fusedOrder = new ArrayList<>(rrf.keySet());
+        fusedOrder.sort(
+                Comparator.comparingDouble((Integer idx) -> rrf.get(idx))
+                        .reversed()
+                        .thenComparing(
+                                Comparator.comparingDouble((Integer idx) -> vectorSims[idx])
+                                        .reversed())
+                        .thenComparing(
+                                Comparator.comparingDouble((Integer idx) -> bm25.get(idx).score())
+                                        .reversed()));
+        if (fusedOrder.isEmpty()) {
+            return List.of();
+        }
+
+        int poolLimit = Math.min(Math.max(topK, RERANK_POOL_SIZE), fusedOrder.size());
+        List<Integer> poolIndices = fusedOrder.subList(0, poolLimit);
+        List<Integer> selected = applyRuleRerank(query, scopedTexts, poolIndices, topK);
+        return selected.stream()
+                .map(localIdx -> chunks.get(scopedGlobalIndices.get(localIdx)))
+                .toList();
+    }
+
+    private List<Integer> applyRuleRerank(
+            String query, List<String> scopedTexts, List<Integer> poolIndices, int topK) {
+        if (!rerank.configured()) {
+            return poolIndices.subList(0, Math.min(topK, poolIndices.size()));
+        }
+        List<String> poolTexts = poolIndices.stream().map(scopedTexts::get).toList();
+        try {
+            List<RerankPort.RankedDocument> ranked =
+                    rerank.rerank(query, poolTexts, Math.min(topK, poolTexts.size()));
+            if (ranked.isEmpty()) {
+                return List.of();
+            }
+            double topScore = ranked.get(0).score();
+            if (topScore < MIN_RERANK_SCORE) {
+                return List.of();
+            }
+            double minAllowed = Math.max(MIN_RERANK_SCORE, topScore * RELATIVE_RERANK_RATIO);
+            List<Integer> pruned = new ArrayList<>(ranked.size());
+            for (RerankPort.RankedDocument doc : ranked) {
+                if (doc.score() >= minAllowed) {
+                    pruned.add(poolIndices.get(doc.index()));
+                }
+                if (pruned.size() == topK) {
+                    break;
+                }
+            }
+            return pruned;
+        } catch (RuntimeException failure) {
+            LOG.warn("平台规则重排序精排失败，回退至混合检索 RRF 排序: {}", failure.getMessage());
+            return poolIndices.subList(0, Math.min(topK, poolIndices.size()));
+        }
     }
 
     private List<float[]> ensureChunkVectors() {
