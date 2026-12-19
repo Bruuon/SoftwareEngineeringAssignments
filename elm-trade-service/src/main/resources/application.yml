@@ -33,6 +33,16 @@ seata:
       default: ${SEATA_ADDR:localhost:8091}
 
 elm:
+  order-async:
+    # mq：下单只做 Redis 预扣并把事件投递 RocketMQ，由消费者异步落库；inline 仅供测试使用
+    mode: ${TRADE_ORDER_ASYNC_MODE:mq}
+    pending-ttl-seconds: ${TRADE_ORDER_PENDING_TTL_SECONDS:600}
+    consumer:
+      enabled: ${TRADE_ORDER_ASYNC_CONSUMER_ENABLED:true}
+    stock:
+      reservation-ttl-seconds: ${TRADE_STOCK_RESERVATION_TTL_SECONDS:300}
+      sweeper-enabled: ${TRADE_STOCK_SWEEPER_ENABLED:true}
+      sweep-delay-ms: ${TRADE_STOCK_SWEEP_DELAY_MS:10000}
   order-list-cache:
     enabled: ${TRADE_ORDER_LIST_CACHE_ENABLED:true}
   order-detail-cache:

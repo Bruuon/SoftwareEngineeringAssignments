@@ -14,10 +14,12 @@ import elm.common.ItemType;
 import elm.common.OrderStatus;
 import elm.common.PageResult;
 import elm.common.UserContext;
+import elm.common.event.OrderCreatedEvent;
 import elm.common.exception.BusinessException;
 import elm.common.exception.ForbiddenException;
 import elm.common.exception.NotFoundException;
 import elm.common.exception.ParamException;
+import elm.trade.domain.PreparedOrder;
 import elm.trade.dto.CreateOrderDTO;
 import elm.trade.dto.OrderQuery;
 import elm.trade.entity.Order;
@@ -27,7 +29,11 @@ import elm.trade.mapper.OrderCompletedOutboxMapper;
 import elm.trade.mapper.OrderDetailMapper;
 import elm.trade.mapper.OrderMapper;
 import elm.trade.mapper.OrderRefundMapper;
+import elm.trade.mq.OrderCreatedPublisher;
+import elm.trade.service.CartService;
+import elm.trade.service.OrderPendingStore;
 import elm.trade.service.OrderService;
+import elm.trade.service.StockReservation;
 import elm.trade.vo.OrderDetailVO;
 import elm.trade.vo.OrderVO;
 
@@ -62,6 +68,10 @@ public class OrderServiceImpl implements OrderService {
     private final PointClient points;
     private final OrderQueryCache orderCache;
     private final MerchantOrderListCache merchantOrderListCache;
+    private final OrderCreatedPublisher orderCreatedPublisher;
+    private final OrderPendingStore pendingStore;
+    private final CartService cartService;
+    private final StockReservation stockReservation;
 
     @Override
     @GlobalTransactional(name = "trade-confirm-order", rollbackFor = Exception.class)
@@ -76,20 +86,34 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    @GlobalTransactional(name = "trade-create-order", rollbackFor = Exception.class)
     @Transactional
     public OrderVO create(CreateOrderDTO dto) {
-        OrderVO order = checkout.create(dto);
-        orderCache.invalidateListAfterCommit(UserContext.getCurrentId());
-        merchantOrderListCache.invalidateAfterCommit(order.getShopId());
-        return order;
+        PreparedOrder prepared = checkout.prepare(dto);
+        Long userId = UserContext.getCurrentId();
+        pendingStore.save(prepared.event(), prepared.shopName());
+        try {
+            orderCreatedPublisher.publish(prepared.event());
+        } catch (RuntimeException publishFailure) {
+            log.warn("订单创建消息投递失败，回滚预扣与优惠 orderNo={}", prepared.order().getOrderNo(), publishFailure);
+            pendingStore.remove(prepared.order().getId());
+            checkout.compensate(prepared);
+            throw new BusinessException("下单失败，请稍后重试");
+        }
+        cartService.clear(dto.getShopId());
+        orderCache.invalidateListAfterCommit(userId);
+        merchantOrderListCache.invalidateAfterCommit(prepared.order().getShopId());
+        return OrderReader.summary(prepared.order(), prepared.shopName());
     }
 
     @Override
     @GlobalTransactional(name = "trade-cancel-order", rollbackFor = Exception.class)
     @Transactional
     public void cancel(Long orderId, String reason) {
-        Order order = requireOrder(orderId);
+        Order order = orderMapper.selectById(orderId);
+        if (order == null) {
+            cancelBeforePersist(orderId);
+            return;
+        }
         if (!Objects.equals(order.getUserId(), UserContext.getCurrentId())) {
             throw new ForbiddenException("无权取消他人的订单");
         }
@@ -110,6 +134,8 @@ public class OrderServiceImpl implements OrderService {
                 shopClient.restoreStock(detail.getDishId(), detail.getQuantity());
             }
         }
+        // 数据库库存回补之外，Redis 预扣库存也要还回去，否则热库存会越卖越少
+        stockReservation.restore(details);
         if (order.getCouponCode() != null && !order.getCouponCode().isEmpty()) {
             couponClient.release(order.getCouponCode(), orderId);
         }
@@ -147,7 +173,10 @@ public class OrderServiceImpl implements OrderService {
     public OrderDetailVO getDetail(Long orderId) {
         Long userId = UserContext.getCurrentId();
         return orderCache.read(userId, orderId, () -> {
-            Order order = requireOrder(orderId);
+            Order order = orderMapper.selectById(orderId);
+            if (order == null) {
+                return pendingDetail(orderId, userId);
+            }
             if (!Objects.equals(order.getUserId(), userId)) {
                 throw new ForbiddenException("无权查看他人的订单");
             }
@@ -218,6 +247,97 @@ public class OrderServiceImpl implements OrderService {
             throw new NotFoundException("订单不存在");
         }
         return order;
+    }
+
+    /** 订单还没被消费者写入数据库时取消：标记取消并回补预扣，消费者看到标记后不再落库。 */
+    private void cancelBeforePersist(Long orderId) {
+        OrderPendingStore.PendingOrder pending = pendingStore.find(orderId);
+        if (pending == null) {
+            throw new NotFoundException("订单不存在");
+        }
+        OrderCreatedEvent event = pending.event();
+        if (!Objects.equals(event.getUserId(), UserContext.getCurrentId())) {
+            throw new ForbiddenException("无权取消他人的订单");
+        }
+        pendingStore.markCancelled(event.getOrderNo());
+        stockReservation.release(event.getReservationId());
+        releaseBenefits(OrderAsyncWriter.toOrder(event));
+        pendingStore.remove(orderId);
+        orderCache.invalidateListAfterCommit(UserContext.getCurrentId());
+        merchantOrderListCache.invalidateAfterCommit(event.getShopId());
+        log.info("订单 {} 在落库前取消，已回补预扣库存", event.getOrderNo());
+    }
+
+    /** 落库前的详情查询走 Redis 快照，避免下单后立即跳详情出现 404。 */
+    private OrderDetailVO pendingDetail(Long orderId, Long userId) {
+        OrderPendingStore.PendingOrder pending = pendingStore.find(orderId);
+        if (pending == null) {
+            throw new NotFoundException("订单不存在");
+        }
+        OrderCreatedEvent event = pending.event();
+        if (!Objects.equals(event.getUserId(), userId)) {
+            throw new ForbiddenException("无权查看他人的订单");
+        }
+        OrderDetailVO detail = new OrderDetailVO();
+        detail.setId(event.getOrderId());
+        detail.setOrderNo(event.getOrderNo());
+        detail.setShopId(event.getShopId());
+        detail.setShopName(pending.shopName());
+        detail.setStatus(event.getStatus());
+        detail.setPaymentMethod(event.getPaymentMethod());
+        detail.setAmount(event.getAmount());
+        detail.setCouponCode(event.getCouponCode());
+        detail.setDiscountAmount(event.getDiscountAmount());
+        detail.setDeliveryFee(event.getDeliveryFee());
+        detail.setPointCount(event.getPointCount());
+        detail.setPointDiscountAmount(event.getPointDiscountAmount());
+        detail.setPayableAmount(event.getPayableAmount());
+        detail.setRemark(event.getRemark());
+        detail.setConsignee(event.getConsignee());
+        detail.setPhone(event.getPhone());
+        detail.setRegion(event.getRegion());
+        detail.setAddressDetail(event.getAddressDetail());
+        detail.setPaidAt(parseTime(event.getPaidAt()));
+        detail.setCreatedAt(parseTime(event.getCreatedAt()));
+        List<elm.trade.vo.OrderItemVO> items = new java.util.ArrayList<>();
+        for (OrderCreatedEvent.Line line : event.getLines()) {
+            elm.trade.vo.OrderItemVO item = new elm.trade.vo.OrderItemVO();
+            item.setItemType(line.getItemType());
+            item.setDishId(line.getDishId());
+            item.setSetmealId(line.getSetmealId());
+            item.setItemName(line.getItemName());
+            item.setItemImage(line.getItemImage());
+            item.setDishFlavor(line.getDishFlavor());
+            item.setUnitPrice(line.getUnitPrice());
+            item.setQuantity(line.getQuantity());
+            item.setAmount(line.getAmount());
+            items.add(item);
+        }
+        detail.setDetails(items);
+        return detail;
+    }
+
+    private void releaseBenefits(Order order) {
+        if (order.getCouponCode() != null && !order.getCouponCode().isEmpty()) {
+            couponClient.release(order.getCouponCode(), order.getId());
+        }
+        if (PaymentMethod.usesWallet(order.getPaymentMethod())) {
+            walletClient.refundOrderEscrow(new EscrowOrder(order.getOrderNo()));
+        }
+        if (order.usedPoints()) {
+            points.refund(new PointOrderRefund(order.getOrderNo()));
+        }
+    }
+
+    private static LocalDateTime parseTime(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDateTime.parse(value);
+        } catch (RuntimeException ex) {
+            return null;
+        }
     }
 
     private void changeStatus(Order order, Order changes) {
