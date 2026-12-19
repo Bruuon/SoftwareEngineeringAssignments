@@ -223,6 +223,7 @@ services:
       REDIS_HOST: redis
       SHOP_REDIS_DATABASE: ${SHOP_REDIS_DATABASE:-2}
       SHOP_CATALOG_CACHE_ENABLED: ${SHOP_CATALOG_CACHE_ENABLED:-true}
+      JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=4 -Dnacos.remote.client.grpc.server.check.timeout=15000 -DnamingRequestTimeout=15000 -Xms128m -Xmx512m --add-opens=java.base/java.lang.reflect=ALL-UNNAMED"
     volumes:
       - uploads:/app/uploads
 
@@ -263,6 +264,7 @@ services:
       TRADE_REDIS_DATABASE: ${TRADE_REDIS_DATABASE:-2}
       TRADE_ORDER_LIST_CACHE_ENABLED: ${TRADE_ORDER_LIST_CACHE_ENABLED:-true}
       TRADE_ORDER_DETAIL_CACHE_ENABLED: ${TRADE_ORDER_DETAIL_CACHE_ENABLED:-true}
+      JAVA_TOOL_OPTIONS: "-XX:ActiveProcessorCount=4 -Dnacos.remote.client.grpc.server.check.timeout=15000 -DnamingRequestTimeout=15000 -Xms128m -Xmx512m --add-opens=java.base/java.lang.reflect=ALL-UNNAMED"
 
   elm-point-service:
     <<: *backend

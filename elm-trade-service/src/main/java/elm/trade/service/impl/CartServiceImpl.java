@@ -21,6 +21,7 @@ import elm.trade.vo.CartShopGroupVO;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -41,7 +42,7 @@ public class CartServiceImpl implements CartService {
     private final ShopClient shopClient;
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public CartItemVO addItem(AddCartItemDTO dto) {
         int type = itemType(dto);
         Long id = type == ItemType.DISH ? dto.getProductId() : dto.getSetmealId();

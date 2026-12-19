@@ -4,6 +4,8 @@ server:
     # 让 Tomcat 线程池指标（忙碌线程数、最大线程数）进入 /actuator/prometheus。
     mbeanregistry:
       enabled: true
+    threads:
+      max: ${TOMCAT_MAX_THREADS:200}
 
 spring:
   application:
@@ -22,6 +24,9 @@ spring:
     url: "${DB_URL:jdbc:mysql://localhost:3306/elm_trade?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}"
     username: ${DB_USERNAME:elm_trade}
     password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:30}
+      minimum-idle: ${DB_POOL_MIN_IDLE:10}
 
 seata:
   enabled: ${SEATA_ENABLED:true}

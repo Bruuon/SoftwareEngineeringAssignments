@@ -1,5 +1,7 @@
 package elm.shop.controller;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+
 import elm.api.client.ShopClient;
 import elm.api.dto.ItemPriceSnapshotDTO;
 import elm.api.dto.ShopTradeSnapshotDTO;
@@ -20,6 +22,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class ShopInternalController implements ShopClient {
+    private static final TypeReference<ShopTradeSnapshotDTO> SHOP_SNAPSHOT_TYPE =
+            new TypeReference<>() {};
+
     private final ShopService shops;
     private final DishService dishes;
     private final SetmealService setmeals;
@@ -47,12 +52,21 @@ public class ShopInternalController implements ShopClient {
 
     @Override
     public ShopTradeSnapshotDTO shop(Long id) {
+        if (catalogCache == null || id == null) {
+            return loadShopSnapshot(id);
+        }
+        return catalogCache.readDirectory(
+                "trade-shop:" + id, SHOP_SNAPSHOT_TYPE, () -> loadShopSnapshot(id));
+    }
+
+    private ShopTradeSnapshotDTO loadShopSnapshot(Long id) {
         Shop shop = shops.getById(id);
         return new ShopTradeSnapshotDTO(
                 shop.getShopName(),
                 shop.getMinOrderAmount(),
                 shop.getDeliveryFee(),
-                ShopAvailability.unavailableReason(shop), shop.getMerchantId());
+                ShopAvailability.unavailableReason(shop),
+                shop.getMerchantId());
     }
 
     @Override
