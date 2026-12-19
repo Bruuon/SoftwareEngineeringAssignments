@@ -505,4 +505,36 @@ class SearchMenuToolTest extends ToolFixtures {
         assertFalse(result.contexts().isEmpty());
         assertEquals("dish:900008", result.contexts().get(0).id());
     }
+
+    @Test
+    void surfacesClosedShopNoticeWhenQueryMatchesTemporarilyClosedShop() throws Exception {
+        when(menu.snapshot(null))
+                .thenReturn(
+                        json(
+                                """
+                                [
+                                  {"shopId":1,"shopName":"演示轻食店","open":true,"minOrderAmount":20,"deliveryFee":3,
+                                   "items":[{"itemType":1,"itemId":101,"name":"番茄鸡蛋面","price":16,"stock":10,"onSale":true}]},
+                                  {"shopId":5,"shopName":"演示早餐铺","open":false,"minOrderAmount":10,"deliveryFee":2,
+                                   "items":[{"itemType":1,"itemId":501,"name":"小米粥","price":6,"stock":10,"onSale":true}]}
+                                ]
+                                """));
+
+        var result = tool.execute(AgentJson.object().put("keyword", "演示早餐铺的小米粥"));
+
+        assertTrue(result.cards().isEmpty(), "临时闭店店铺不应生成可下单跳转卡片");
+        assertTrue(result.contexts().isEmpty(), "临时闭店店铺不应混入可点菜品检索证据");
+        assertTrue(
+                result.data().toString().contains("演示早餐铺")
+                        && result.data().toString().contains("临时闭店"),
+                "工具结果应告知大模型匹配到了临时闭店的店铺，避免误报店铺不存在: " + result.data());
+    }
+
+    @Test
+    void hybridTokenizerAvoidsNoisySingleCharCjkTokens() {
+        var tokens = HybridTextScorer.tokenize("今天想来点下饭的菜");
+        assertTrue(tokens.contains("下饭"), "应保留完整核心词元“下饭”");
+        assertFalse(tokens.contains("饭"), "多字句中不应拆出孤立单字“饭”以免误匹配白米饭");
+        assertFalse(tokens.contains("菜"), "多字句中不应拆出孤立单字“菜”");
+    }
 }
