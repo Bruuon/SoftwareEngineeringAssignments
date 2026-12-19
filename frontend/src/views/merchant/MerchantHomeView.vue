@@ -25,6 +25,12 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 const router = useRouter()
 const entries = [
   {
+    path: '/merchant/analytics',
+    icon: 'chart',
+    title: '经营看板',
+    description: '查看营业额趋势、订单完成率与热销榜',
+  },
+  {
     path: '/merchant/shops',
     icon: 'store',
     title: '店铺管理',
@@ -75,10 +81,16 @@ function handleLogout() {
   box-shadow: var(--shadow-card);
   color: var(--ink-primary);
   text-decoration: none;
+  transition:
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
 }
 
 .entry-card:hover {
   border-color: var(--border-strong);
+  box-shadow: var(--shadow-float);
+  transform: translateY(-2px);
 }
 
 .entry-card h2 {

@@ -62,6 +62,7 @@ const paths = {
   close: 'M6 6l12 12M18 6 6 18',
   lock: 'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9Z',
   chip: 'M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5M9 9h6v6H9z',
+  chart: 'M4 19h16M7 15v-4M12 15V7M17 15v-6',
 }
 </script>
 

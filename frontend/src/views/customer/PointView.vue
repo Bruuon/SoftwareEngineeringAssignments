@@ -142,29 +142,128 @@ onMounted(() => {
 <style scoped>
 .point-view {
   display: grid;
-  gap: 1rem;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .point-view .section-head,
 .point-balance,
+.point-sign-in,
 .point-pagination,
 .point-error {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 12px;
 }
 
 .point-view .section-head {
   justify-content: space-between;
 }
 
+.point-view .section-head h2 {
+  margin: 0;
+  color: var(--ink-primary);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.point-balance {
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-amber-soft);
+}
+
+.point-balance .meta {
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .point-balance strong {
-  font-size: 1.6rem;
+  color: var(--ink-primary);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.point-sign-in {
+  padding: 14px 16px;
+  border-radius: var(--radius-control);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 700;
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    transform 180ms var(--spring);
+}
+
+.point-sign-in .action:not(:disabled) {
+  border-color: var(--accent-amber);
+  background: var(--accent-amber);
+  color: var(--on-amber);
+}
+
+.point-sign-in .action:not(:disabled):hover {
+  border-color: var(--accent-amber-hover);
+  background: var(--accent-amber-hover);
+}
+
+.action:not(:disabled):hover {
+  border-color: var(--ink-primary);
+  background: var(--bg-subtle);
+}
+
+.action:disabled {
+  background: var(--bg-subtle);
+  border-color: var(--border-hairline);
+  color: var(--ink-muted);
+}
+
+.point-sign-in span[role='status'] {
+  color: var(--status-sage);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.error {
+  margin: 0;
+  color: var(--status-clay);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.state {
+  margin: 0;
+  padding: 28px 16px;
+  border-radius: var(--radius-control);
+  background: var(--bg-canvas);
+  color: var(--ink-muted);
+  font-size: 14px;
+  text-align: center;
 }
 
 .point-table {
   overflow-x: auto;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-control);
 }
 
 table {
@@ -175,13 +274,37 @@ table {
 
 th,
 td {
-  padding: 0.75rem 0.65rem;
-  border-bottom: 1px solid currentColor;
-  border-color: color-mix(in srgb, currentColor 15%, transparent);
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--border-hairline);
   white-space: nowrap;
+}
+
+th {
+  background: var(--bg-canvas);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+td {
+  color: var(--ink-secondary);
+  font-size: 14px;
+}
+
+tbody tr:hover td {
+  background: var(--bg-canvas);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .point-pagination {
   justify-content: flex-end;
+}
+
+.point-pagination .meta {
+  color: var(--ink-muted);
+  font-size: 13px;
 }
 </style>

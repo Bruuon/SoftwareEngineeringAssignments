@@ -467,7 +467,9 @@ td {
 }
 
 .severity[data-severity='CRITICAL'] {
-  background: var(--accent-red-soft, #fde8e8);
+  background: var(--status-clay-bg);
+  color: var(--status-clay);
+  font-weight: 600;
 }
 
 .rule-pages {

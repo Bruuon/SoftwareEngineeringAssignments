@@ -42,6 +42,7 @@ const routes = [
     path: '/merchant',
     component: MerchantLayout,
     children: [
+      { path: 'analytics', component: () => import('../views/merchant/AnalyticsView.vue') },
       { path: 'wallet', component: () => import('../views/merchant/MerchantWalletView.vue') },
       { path: '', redirect: '/merchant/shops' },
       { path: 'shops', component: () => import('../views/merchant/ShopManageView.vue') },
