@@ -25,7 +25,7 @@ elm:
       embedding-dimensions: ${DASHSCOPE_EMBEDDING_DIMENSIONS:1024}
       rerank-model: ${DASHSCOPE_RERANK_MODEL:qwen3-rerank}
       timeout-seconds: ${DASHSCOPE_TIMEOUT_SECONDS:30}
-    max-tool-steps: 5
+    max-tool-steps: 8
     max-history-messages: 16
 
 management:

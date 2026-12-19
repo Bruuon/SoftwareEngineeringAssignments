@@ -238,8 +238,10 @@ public class SearchMenuTool implements AgentTool {
                 break;
             }
         }
+        int openShopCount = matches.size();
+        appendClosedShopNotices(matches, snapshot, normalizedKeyword);
         return new ToolExecutionResult(
-                matches, cards, "已检索 " + matches.size() + " 家营业店铺", contexts);
+                matches, cards, "已检索 " + openShopCount + " 家营业店铺", contexts);
     }
 
     private List<Integer> applyMenuRerank(
@@ -365,8 +367,50 @@ public class SearchMenuTool implements AgentTool {
                 break;
             }
         }
+        int openShopCount = matches.size();
+        appendClosedShopNotices(matches, snapshot, keyword);
         return new ToolExecutionResult(
-                matches, cards, "已检索 " + matches.size() + " 家营业店铺", contexts);
+                matches, cards, "已检索 " + openShopCount + " 家营业店铺", contexts);
+    }
+
+    /** 若查询命中了临时闭店的店铺名或店内商品名，向模型补充闭店状态提示，避免误判为“店铺不存在”。 */
+    private static void appendClosedShopNotices(
+            ArrayNode matches, JsonNode snapshot, String normalizedKeyword) {
+        if (normalizedKeyword == null || normalizedKeyword.isEmpty()) {
+            return;
+        }
+        Set<String> queryTokens = new HashSet<>(HybridTextScorer.tokenize(normalizedKeyword));
+        for (var shop : snapshot) {
+            if (shop.path("open").asBoolean()) {
+                continue;
+            }
+            String rawShopName = shop.path("shopName").asText("").strip();
+            if (rawShopName.isEmpty()) {
+                continue;
+            }
+            String shopNameLower = rawShopName.toLowerCase(Locale.ROOT);
+            boolean matched =
+                    normalizedKeyword.contains(shopNameLower)
+                            || shopNameLower.contains(normalizedKeyword);
+            if (!matched && !queryTokens.isEmpty()) {
+                for (var item : shop.path("items")) {
+                    String itemName = normalized(item.path("name"));
+                    if (!itemName.isEmpty()
+                            && (normalizedKeyword.contains(itemName)
+                                    || itemName.contains(normalizedKeyword))) {
+                        matched = true;
+                        break;
+                    }
+                }
+            }
+            if (matched) {
+                matches.addObject()
+                        .put("closedShopNotice", true)
+                        .put("shopName", rawShopName)
+                        .put("open", false)
+                        .put("status", "临时闭店，当前暂不可下单");
+            }
+        }
     }
 
     private static void appendShopResult(

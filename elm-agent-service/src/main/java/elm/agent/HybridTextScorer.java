@@ -16,7 +16,7 @@ final class HybridTextScorer {
     private static final double BM25_B = 0.75;
     private static final Set<Character> STOP_CHARS =
             Set.of(
-                    '想', '吃', '点', '的', '了', '有', '什', '么', '吗', '呢', '呀', '吧', '一', '下',
+                    '想', '吃', '的', '了', '有', '什', '么', '吗', '呢', '呀', '吧', '一',
                     '帮', '我', '推', '荐', '可', '以', '给', '来', '个', '份', '要', '能', '还', '和',
                     '与', '跟', '或', '是', '在', '这', '那', '怎', '样', '多', '少', '几', '请', '问',
                     '买', '用', '会', '被', '把', '到', '去', '里', '上', '中', '很', '太', '比', '较',
@@ -132,16 +132,12 @@ final class HybridTextScorer {
     }
 
     private static void flushCjk(StringBuilder run, List<String> tokens) {
-        if (run.length() == 0) {
+        if (run.length() < 2) {
+            run.setLength(0);
             return;
         }
-        if (run.length() == 1) {
-            // 保留单字核心实词（如“辣”“面”“饭”“茶”“鸡”“牛”）以支持短需求，但仅作补充词元
-            tokens.add(run.toString());
-        } else {
-            for (int i = 0; i < run.length() - 1; i++) {
-                tokens.add(run.substring(i, i + 2));
-            }
+        for (int i = 0; i < run.length() - 1; i++) {
+            tokens.add(run.substring(i, i + 2));
         }
         run.setLength(0);
     }
