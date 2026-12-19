@@ -98,6 +98,20 @@ class CartServiceImplTest {
         UserContext.remove();
     }
 
+    @Test
+    @DisplayName("加购事务使用 READ_COMMITTED 隔离级别，避免空表并发 FOR UPDATE 触发 MySQL 间隙锁死锁")
+    void addItemUsesReadCommittedIsolationToPreventGapLockDeadlock() throws Exception {
+        var method = CartServiceImpl.class.getMethod("addItem", AddCartItemDTO.class);
+        var tx =
+                method.getAnnotation(
+                        org.springframework.transaction.annotation.Transactional.class);
+        assertNotNull(tx);
+        assertEquals(
+                org.springframework.transaction.annotation.Isolation.READ_COMMITTED,
+                tx.isolation(),
+                "加购事务应显式使用 READ_COMMITTED 消除 InnoDB 间隙锁死锁");
+    }
+
     // ---------------- 加入购物车 ----------------
 
     @Test

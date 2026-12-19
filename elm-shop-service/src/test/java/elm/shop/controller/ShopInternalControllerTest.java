@@ -13,6 +13,7 @@ import elm.shop.entity.Dish;
 import elm.shop.entity.Shop;
 import elm.shop.service.DishService;
 import elm.shop.service.SetmealService;
+import elm.shop.service.ShopCatalogCache;
 import elm.shop.service.ShopOwnership;
 import elm.shop.service.ShopService;
 
@@ -37,6 +38,8 @@ class ShopInternalControllerTest {
 
     @MockBean private ShopOwnership ownership;
 
+    @MockBean private ShopCatalogCache catalogCache;
+
     @Autowired
     ShopInternalControllerTest(MockMvc mvc) {
         this.mvc = mvc;
@@ -51,6 +54,13 @@ class ShopInternalControllerTest {
         shop.setDeliveryFee(new BigDecimal("2.50"));
         shop.setBusinessStatus(2);
         when(shops.getById(7L)).thenReturn(shop);
+        when(catalogCache.readDirectory(
+                        org.mockito.ArgumentMatchers.anyString(),
+                        org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.any()))
+                .thenAnswer(
+                        inv ->
+                                ((java.util.function.Supplier<?>) inv.getArgument(2)).get());
 
         mvc.perform(get("/internal/shop/shops/7"))
                 .andExpect(status().isOk())
@@ -59,6 +69,11 @@ class ShopInternalControllerTest {
                 .andExpect(jsonPath("$.deliveryFee").value(2.5))
                 .andExpect(jsonPath("$.unavailableReason").value("该店铺临时闭店中，不可下单"))
                 .andExpect(jsonPath("$.merchantId").value(31));
+        org.mockito.Mockito.verify(catalogCache)
+                .readDirectory(
+                        org.mockito.ArgumentMatchers.eq("trade-shop:7"),
+                        org.mockito.ArgumentMatchers.any(),
+                        org.mockito.ArgumentMatchers.any());
     }
 
     @Test

@@ -11,20 +11,39 @@ import elm.shop.entity.Setmeal;
 import elm.shop.entity.Shop;
 import elm.shop.service.DishService;
 import elm.shop.service.SetmealService;
+import elm.shop.service.ShopCatalogCache;
 import elm.shop.service.ShopOwnership;
 import elm.shop.service.ShopService;
 
-import lombok.RequiredArgsConstructor;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequiredArgsConstructor
 public class ShopInternalController implements ShopClient {
     private final ShopService shops;
     private final DishService dishes;
     private final SetmealService setmeals;
     private final ShopOwnership ownership;
+    private final ShopCatalogCache catalogCache;
+
+    public ShopInternalController(
+            ShopService shops, DishService dishes, SetmealService setmeals, ShopOwnership ownership) {
+        this(shops, dishes, setmeals, ownership, null);
+    }
+
+    @Autowired
+    public ShopInternalController(
+            ShopService shops,
+            DishService dishes,
+            SetmealService setmeals,
+            ShopOwnership ownership,
+            ShopCatalogCache catalogCache) {
+        this.shops = shops;
+        this.dishes = dishes;
+        this.setmeals = setmeals;
+        this.ownership = ownership;
+        this.catalogCache = catalogCache;
+    }
 
     @Override
     public ShopTradeSnapshotDTO shop(Long id) {
