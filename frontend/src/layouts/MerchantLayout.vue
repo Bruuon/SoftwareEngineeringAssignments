@@ -6,6 +6,7 @@
 import WorkspaceLayout from './WorkspaceLayout.vue'
 
 const menu = [
+  { to: '/merchant/analytics', label: '经营看板', icon: 'chart' },
   { to: '/merchant/shops', label: '店铺管理', icon: 'store' },
   { to: '/merchant/categories', label: '分类管理', icon: 'grid' },
   { to: '/merchant/dishes', label: '菜品管理', icon: 'utensils' },

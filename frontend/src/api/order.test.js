@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import request from '../utils/request'
-import { cancelOrder, createOrder, getOrderDetail, getOrders } from './order'
+import {
+  cancelOrder,
+  createOrder,
+  getMerchantShopAnalytics,
+  getOrderDetail,
+  getOrders,
+} from './order'
 
 vi.mock('../utils/request', () => ({
   default: {
@@ -49,5 +55,13 @@ describe('order api contracts', () => {
     getOrderDetail(900001)
 
     expect(request.get).toHaveBeenCalledWith('/orders/900001')
+  })
+
+  it('gets merchant shop analytics with period days', () => {
+    getMerchantShopAnalytics(101, 14)
+
+    expect(request.get).toHaveBeenCalledWith('/merchant/shops/101/analytics', {
+      params: { days: 14 },
+    })
   })
 })

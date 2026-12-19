@@ -25,6 +25,12 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 const router = useRouter()
 const entries = [
   {
+    path: '/merchant/analytics',
+    icon: 'chart',
+    title: '经营看板',
+    description: '查看营业额趋势、订单完成率与热销榜',
+  },
+  {
     path: '/merchant/shops',
     icon: 'store',
     title: '店铺管理',
