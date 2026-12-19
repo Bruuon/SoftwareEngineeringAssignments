@@ -265,6 +265,9 @@ class OrderServiceImplTest {
 
         verify(pendingStore).save(any(OrderCreatedEvent.class), anyString());
         assertNotNull(vo.getId(), "订单 id 在同步阶段生成，前端可以直接跳详情");
+        assertTrue(
+                vo.getId() > 0 && vo.getId() <= 9_007_199_254_740_991L,
+                "订单 id 必须落在 JavaScript 安全整数范围内（<= 2^53 - 1），避免前端与压测解析丢精度: " + vo.getId());
     }
 
     @Test

@@ -73,7 +73,12 @@ class RedisStockReservationTest {
         verify(redis).execute(any(RedisScript.class), eq(List.of("trade:stock:v1:dish:21")), eq("3"));
         verify(hash).putAll(eq("trade:stock:v1:reservation:" + id), any(Map.class));
         verify(zset).add(eq("trade:stock:v1:reservations"), eq(id), any(Double.class));
-        verify(redis).expire(eq("trade:stock:v1:reservation:" + id), any(java.time.Duration.class));
+        org.mockito.ArgumentCaptor<java.time.Duration> ttlCaptor =
+                org.mockito.ArgumentCaptor.forClass(java.time.Duration.class);
+        verify(redis).expire(eq("trade:stock:v1:reservation:" + id), ttlCaptor.capture());
+        assertTrue(
+                ttlCaptor.getValue().getSeconds() > 300,
+                "预扣哈希键的 TTL 必须严格大于超时扫描阈值，避免扫描回补时哈希已被 Redis 过期删除");
     }
 
     @Test
