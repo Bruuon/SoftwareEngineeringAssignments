@@ -31,15 +31,23 @@ public class PlatformRulesTool implements AgentTool {
     private volatile List<float[]> cachedChunkVectors;
 
     public PlatformRulesTool() {
-        this(EmbeddingPort.disabled());
+        this(EmbeddingPort.disabled(), RerankPort.disabled());
+    }
+
+    public PlatformRulesTool(EmbeddingPort embedding) {
+        this(embedding, RerankPort.disabled());
     }
 
     @Autowired
-    public PlatformRulesTool(EmbeddingPort embedding) {
-        this(embedding, new MarkdownRuleChunker().chunkResource(KNOWLEDGE_RESOURCE));
+    public PlatformRulesTool(EmbeddingPort embedding, RerankPort rerank) {
+        this(embedding, rerank, new MarkdownRuleChunker().chunkResource(KNOWLEDGE_RESOURCE));
     }
 
     public PlatformRulesTool(EmbeddingPort embedding, List<RuleChunk> chunks) {
+        this(embedding, RerankPort.disabled(), chunks);
+    }
+
+    public PlatformRulesTool(EmbeddingPort embedding, RerankPort rerank, List<RuleChunk> chunks) {
         this.embedding = embedding == null ? EmbeddingPort.disabled() : embedding;
         this.chunks = List.copyOf(chunks);
         var topics = new LinkedHashSet<String>();

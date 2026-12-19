@@ -223,4 +223,138 @@ class PlatformRulesToolTest {
         assertTrue(result.data().path("answer").asText().contains("0.05%"));
         assertFalse(result.contexts().isEmpty());
     }
+
+    @Test
+    void fusesVectorAndLexicalRecallAndReranksRuleChunksToPruneDistractors() {
+        List<RuleChunk> sampleChunks =
+                List.of(
+                        new RuleChunk(
+                                "rule:wallet_overdraft",
+                                "wallet_overdraft",
+                                "虚拟钱包 > VIP 透支",
+                                "VIP 默认透支额度 500 元，7 天免息期后日利率 0.05%，先还利息再还本金。",
+                                "【虚拟钱包 > VIP 透支】VIP 默认透支额度 500 元，7 天免息期后日利率 0.05%，先还利息再还本金。"),
+                        new RuleChunk(
+                                "rule:wallet_withdrawal",
+                                "wallet_withdrawal",
+                                "虚拟钱包 > 提现手续费",
+                                "提现手续费 10%，最低 0.01 元。",
+                                "【虚拟钱包 > 提现手续费】提现手续费 10%，最低 0.01 元。"),
+                        new RuleChunk(
+                                "rule:wallet_recharge",
+                                "wallet_recharge",
+                                "虚拟钱包 > 充值赠金",
+                                "满 500 元赠 40 元，只取最高档。",
+                                "【虚拟钱包 > 充值赠金】满 500 元赠 40 元，只取最高档。"));
+
+        EmbeddingPort flatEmbedding =
+                new EmbeddingPort() {
+                    @Override
+                    public boolean configured() {
+                        return true;
+                    }
+
+                    @Override
+                    public String model() {
+                        return "text-embedding-v4";
+                    }
+
+                    @Override
+                    public int dimensions() {
+                        return 2;
+                    }
+
+                    @Override
+                    public List<float[]> embed(List<String> texts) {
+                        return texts.stream().map(t -> new float[] {0.8f, 0.6f}).toList();
+                    }
+                };
+
+        RerankPort stubRerank =
+                new RerankPort() {
+                    @Override
+                    public boolean configured() {
+                        return true;
+                    }
+
+                    @Override
+                    public String model() {
+                        return "qwen3-rerank";
+                    }
+
+                    @Override
+                    public List<RankedDocument> rerank(
+                            String query, List<String> documents, int topN) {
+                        var list = new ArrayList<RankedDocument>();
+                        for (int i = 0; i < documents.size(); i++) {
+                            double score = documents.get(i).contains("0.05%") ? 0.91 : 0.25;
+                            list.add(new RankedDocument(i, score));
+                        }
+                        list.sort(
+                                java.util.Comparator.comparingDouble(RankedDocument::score)
+                                        .reversed());
+                        return list.stream().limit(topN).toList();
+                    }
+                };
+
+        var ragTool = new PlatformRulesTool(flatEmbedding, stubRerank, sampleChunks);
+        var result =
+                ragTool.execute(AgentJson.object().put("query", "VIP 透支免息期和利息怎么算"));
+
+        assertTrue(result.data().path("found").asBoolean());
+        assertEquals(
+                List.of("rule:wallet_overdraft"),
+                result.contexts().stream().map(RetrievedContext::id).toList(),
+                "重排序精排应仅保留高相关的目标规则切片，剔除同目录低相关干扰切片");
+    }
+
+    @Test
+    void fallsBackToHybridRrfWhenRerankFails() {
+        List<RuleChunk> sampleChunks =
+                List.of(
+                        new RuleChunk(
+                                "rule:wallet_overdraft",
+                                "wallet_overdraft",
+                                "虚拟钱包 > VIP 透支",
+                                "VIP 默认透支额度 500 元，7 天免息期后日利率 0.05%。",
+                                "【虚拟钱包 > VIP 透支】VIP 默认透支额度 500 元，7 天免息期后日利率 0.05%。"),
+                        new RuleChunk(
+                                "rule:minimum_order",
+                                "minimum_order",
+                                "结算 > 起送价",
+                                "起送价只看商品小计，配送费不计入起送金额。",
+                                "【结算 > 起送价】起送价只看商品小计，配送费不计入起送金额。"));
+        EmbeddingPort flatEmbedding =
+                new EmbeddingPort() {
+                    @Override
+                    public boolean configured() {
+                        return true;
+                    }
+
+                    @Override
+                    public String model() {
+                        return "text-embedding-v4";
+                    }
+
+                    @Override
+                    public int dimensions() {
+                        return 2;
+                    }
+
+                    @Override
+                    public List<float[]> embed(List<String> texts) {
+                        return texts.stream().map(t -> new float[] {0.8f, 0.6f}).toList();
+                    }
+                };
+        RerankPort failingRerank = mock(RerankPort.class);
+        when(failingRerank.configured()).thenReturn(true);
+        when(failingRerank.rerank(anyString(), anyList(), anyInt()))
+                .thenThrow(new BusinessException("重排序超时"));
+
+        var ragTool = new PlatformRulesTool(flatEmbedding, failingRerank, sampleChunks);
+        var result = ragTool.execute(AgentJson.object().put("query", "VIP 透支利息怎么算"));
+
+        assertTrue(result.data().path("found").asBoolean());
+        assertEquals("rule:wallet_overdraft", result.contexts().get(0).id());
+    }
 }

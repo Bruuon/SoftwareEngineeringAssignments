@@ -313,4 +313,196 @@ class SearchMenuToolTest extends ToolFixtures {
         assertTrue(result.contexts().get(0).text().contains("包含菜品：回锅肉×1"));
         assertTrue(result.contexts().get(0).text().contains("双人套餐"));
     }
+
+    @Test
+    void fusesVectorAndLexicalRecallViaRrfSoKeywordMatchedDishBeatsGenericVectorTop1()
+            throws Exception {
+        when(menu.snapshot(null))
+                .thenReturn(
+                        json(
+                                """
+                                [
+                                  {"shopId":4,"shopName":"川香小馆","open":true,"minOrderAmount":30,"deliveryFee":0,
+                                   "items":[
+                                     {"itemType":1,"itemId":900019,"categoryName":"主食","name":"米饭","description":"东北五常大米现蒸","price":2,"stock":50,"onSale":true}]},
+                                  {"shopId":3,"shopName":"老张面馆","open":true,"minOrderAmount":15,"deliveryFee":2,
+                                   "items":[
+                                     {"itemType":1,"itemId":900008,"categoryName":"招牌面食","name":"番茄鸡蛋面","description":"清淡鲜香，酸甜开胃","price":18,"stock":50,"onSale":true}]}
+                                ]
+                                """));
+
+        EmbeddingPort stubEmbedding =
+                new EmbeddingPort() {
+                    @Override
+                    public boolean configured() {
+                        return true;
+                    }
+
+                    @Override
+                    public String model() {
+                        return "text-embedding-v4";
+                    }
+
+                    @Override
+                    public int dimensions() {
+                        return 2;
+                    }
+
+                    @Override
+                    public java.util.List<float[]> embed(java.util.List<String> texts) {
+                        return texts.stream()
+                                .map(
+                                        text -> {
+                                            if (text.contains("想吃点清淡的")) {
+                                                return new float[] {1.0f, 0.0f};
+                                            }
+                                            if (text.contains("米饭")) {
+                                                return new float[] {0.65f, 0.76f};
+                                            }
+                                            if (text.contains("番茄鸡蛋面")) {
+                                                return new float[] {0.60f, 0.80f};
+                                            }
+                                            return new float[] {0.0f, 1.0f};
+                                        })
+                                .toList();
+                    }
+                };
+
+        var hybridTool = new SearchMenuTool(menu, stubEmbedding, RerankPort.disabled());
+        var result = hybridTool.execute(AgentJson.object().put("keyword", "想吃点清淡的"));
+
+        assertFalse(result.contexts().isEmpty());
+        assertEquals(
+                "dish:900008",
+                result.contexts().get(0).id(),
+                "混合检索应通过词面匹配与向量 RRF 融合，把命中“清淡”的番茄鸡蛋面排在纯向量略高的白米饭之前");
+    }
+
+    @Test
+    void reranksHybridCandidatesAndPrunesLowRelevanceNoise() throws Exception {
+        when(menu.snapshot(null))
+                .thenReturn(
+                        json(
+                                """
+                                [
+                                  {"shopId":4,"shopName":"川香小馆","open":true,"minOrderAmount":30,"deliveryFee":0,
+                                   "items":[
+                                     {"itemType":1,"itemId":900019,"name":"米饭","description":"东北大米现蒸","price":2,"stock":50,"onSale":true},
+                                     {"itemType":1,"itemId":900016,"name":"麻婆豆腐","description":"麻辣鲜香下饭","price":22,"stock":50,"onSale":true}]},
+                                  {"shopId":1,"shopName":"绿野轻食","open":true,"minOrderAmount":20,"deliveryFee":3,
+                                   "items":[
+                                     {"itemType":1,"itemId":900001,"name":"香煎鸡胸肉轻食碗","description":"低脂高蛋白","price":32,"stock":50,"onSale":true},
+                                     {"itemType":1,"itemId":900002,"name":"牛肉牛油果能量碗","description":"高蛋白低脂饱腹","price":38,"stock":50,"onSale":true}]}
+                                ]
+                                """));
+
+        EmbeddingPort flatEmbedding =
+                new EmbeddingPort() {
+                    @Override
+                    public boolean configured() {
+                        return true;
+                    }
+
+                    @Override
+                    public String model() {
+                        return "text-embedding-v4";
+                    }
+
+                    @Override
+                    public int dimensions() {
+                        return 2;
+                    }
+
+                    @Override
+                    public java.util.List<float[]> embed(java.util.List<String> texts) {
+                        return texts.stream().map(t -> new float[] {0.8f, 0.6f}).toList();
+                    }
+                };
+
+        RerankPort stubRerank =
+                new RerankPort() {
+                    @Override
+                    public boolean configured() {
+                        return true;
+                    }
+
+                    @Override
+                    public String model() {
+                        return "qwen3-rerank";
+                    }
+
+                    @Override
+                    public java.util.List<RankedDocument> rerank(
+                            String query, java.util.List<String> documents, int topN) {
+                        var scored = new java.util.ArrayList<RankedDocument>();
+                        for (int i = 0; i < documents.size(); i++) {
+                            String doc = documents.get(i);
+                            double score =
+                                    doc.contains("香煎鸡胸肉轻食碗")
+                                            ? 0.85
+                                            : doc.contains("牛肉牛油果能量碗")
+                                                    ? 0.68
+                                                    : doc.contains("麻婆豆腐") ? 0.28 : 0.22;
+                            scored.add(new RankedDocument(i, score));
+                        }
+                        scored.sort(
+                                java.util.Comparator.comparingDouble(RankedDocument::score)
+                                        .reversed());
+                        return scored.stream().limit(topN).toList();
+                    }
+                };
+
+        var toolWithRerank = new SearchMenuTool(menu, flatEmbedding, stubRerank);
+        var result = toolWithRerank.execute(AgentJson.object().put("keyword", "减脂高蛋白"));
+
+        assertEquals(
+                java.util.List.of("dish:900001", "dish:900002"),
+                result.contexts().stream().map(RetrievedContext::id).toList(),
+                "重排序模型应按精细相关性排定次序，并裁掉分数远低于首位的噪声菜品");
+    }
+
+    @Test
+    void fallsBackToHybridRrfOrderWhenRerankCallFails() throws Exception {
+        when(menu.snapshot(null))
+                .thenReturn(
+                        json(
+                                """
+                                [{"shopId":3,"shopName":"老张面馆","open":true,"minOrderAmount":15,"deliveryFee":2,
+                                  "items":[
+                                    {"itemType":1,"itemId":900008,"name":"番茄鸡蛋面","description":"清淡鲜香","price":18,"stock":50,"onSale":true},
+                                    {"itemType":1,"itemId":900009,"name":"红烧牛肉面","description":"浓汤香辣","price":26,"stock":50,"onSale":true}]}]
+                                """));
+        EmbeddingPort flatEmbedding =
+                new EmbeddingPort() {
+                    @Override
+                    public boolean configured() {
+                        return true;
+                    }
+
+                    @Override
+                    public String model() {
+                        return "text-embedding-v4";
+                    }
+
+                    @Override
+                    public int dimensions() {
+                        return 2;
+                    }
+
+                    @Override
+                    public java.util.List<float[]> embed(java.util.List<String> texts) {
+                        return texts.stream().map(t -> new float[] {0.8f, 0.6f}).toList();
+                    }
+                };
+        RerankPort failingRerank = mock(RerankPort.class);
+        when(failingRerank.configured()).thenReturn(true);
+        when(failingRerank.rerank(anyString(), anyList(), anyInt()))
+                .thenThrow(new elm.common.exception.BusinessException("重排序服务超时"));
+
+        var hybridTool = new SearchMenuTool(menu, flatEmbedding, failingRerank);
+        var result = hybridTool.execute(AgentJson.object().put("keyword", "想吃清淡的面"));
+
+        assertFalse(result.contexts().isEmpty());
+        assertEquals("dish:900008", result.contexts().get(0).id());
+    }
 }

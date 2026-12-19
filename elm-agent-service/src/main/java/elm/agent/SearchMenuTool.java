@@ -41,11 +41,15 @@ public class SearchMenuTool implements AgentTool {
     private record ScoredCandidate(JsonNode shop, JsonNode item, double similarity) {}
 
     public SearchMenuTool(AgentMenuClient menu) {
-        this(menu, EmbeddingPort.disabled());
+        this(menu, EmbeddingPort.disabled(), RerankPort.disabled());
+    }
+
+    public SearchMenuTool(AgentMenuClient menu, EmbeddingPort embedding) {
+        this(menu, embedding, RerankPort.disabled());
     }
 
     @Autowired
-    public SearchMenuTool(AgentMenuClient menu, EmbeddingPort embedding) {
+    public SearchMenuTool(AgentMenuClient menu, EmbeddingPort embedding, RerankPort rerank) {
         this.menu = menu;
         this.embedding = embedding == null ? EmbeddingPort.disabled() : embedding;
     }
