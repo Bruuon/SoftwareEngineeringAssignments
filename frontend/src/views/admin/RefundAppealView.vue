@@ -128,7 +128,7 @@ onMounted(async () => {
 <style src="../../assets/workspace-pages.css"></style>
 <style scoped>
 .el-pagination { margin-top: 16px; }
-.queue-error { color: #a61b16; }
+.queue-error { color: var(--status-clay); }
 .refund-case-link {
   display: inline-flex;
   align-items: center;

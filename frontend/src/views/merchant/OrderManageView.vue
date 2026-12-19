@@ -226,7 +226,7 @@ onMounted(loadShops)
   align-items: center;
   min-height: 36px;
   margin-inline: 6px;
-  color: #a61b16;
+  color: var(--status-clay);
   font-weight: 600;
   text-decoration: none;
 }

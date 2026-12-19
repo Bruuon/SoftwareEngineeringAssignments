@@ -1,7 +1,10 @@
 <template>
   <div class="workspace-page point-rule-page">
     <header class="workspace-heading">
-      <h1>积分规则</h1>
+      <div>
+        <p class="eyebrow">Platform admin</p>
+        <h1>积分规则</h1>
+      </div>
     </header>
 
     <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -258,52 +261,105 @@ function summarize(rule) {
 onMounted(loadRules)
 </script>
 
+<style src="../../assets/workspace-pages.css"></style>
 <style scoped>
 .point-rule-page,
 .rule-section {
   display: grid;
-  gap: 1rem;
+  gap: 18px;
 }
 
 .rule-section {
-  padding: 1rem;
-  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-  border-radius: 0.75rem;
+  padding: 22px 24px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.rule-section h2 {
+  margin: 0;
+  color: var(--ink-primary);
+  font-size: 17px;
+  font-weight: 700;
 }
 
 .rule-fields {
   display: grid;
-  gap: 0.9rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 14px 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  align-items: end;
 }
 
 .rule-fields label {
   display: grid;
-  gap: 0.4rem;
+  gap: 6px;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .rule-fields :is(input:not([type='checkbox']), select) {
   min-width: 0;
-  padding: 0.5rem;
-  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-  border-radius: 0.35rem;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.rule-fields :is(input:not([type='checkbox']), select):focus {
+  outline: none;
+  border-color: var(--ink-primary);
 }
 
 .rule-fields .rule-enabled,
 .rule-actions {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
+.rule-fields .rule-enabled {
+  min-height: 38px;
+  cursor: pointer;
+}
+
+.rule-fields .rule-enabled input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--bg-espresso);
+}
+
 .rule-hint {
-  margin: 0.2rem 0 0;
-  opacity: 0.8;
+  margin: 4px 0 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .error {
-  color: #b42318;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  background: var(--status-clay-bg);
+  color: var(--status-clay);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+p[role='status'] {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  background: var(--accent-amber-soft);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .table-scroll {
@@ -318,7 +374,32 @@ table {
 
 th,
 td {
-  padding: 0.55rem;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--border-hairline);
+  vertical-align: middle;
+}
+
+th {
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 400;
+  background: var(--bg-canvas);
+}
+
+td {
+  color: var(--ink-secondary);
+  font-size: 14px;
+}
+
+td strong {
+  color: var(--ink-primary);
+}
+
+tbody tr:hover td {
+  background: var(--bg-canvas);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
 }
 </style>

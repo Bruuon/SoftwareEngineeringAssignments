@@ -81,10 +81,16 @@ function handleLogout() {
   box-shadow: var(--shadow-card);
   color: var(--ink-primary);
   text-decoration: none;
+  transition:
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
 }
 
 .entry-card:hover {
   border-color: var(--border-strong);
+  box-shadow: var(--shadow-float);
+  transform: translateY(-2px);
 }
 
 .entry-card h2 {

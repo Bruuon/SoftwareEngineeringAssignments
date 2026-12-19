@@ -756,9 +756,12 @@ onUnmounted(() => {
 }
 
 .cart-warning {
-  color: #000;
-  background: #ff5252;
-  font-size: 13px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  color: var(--status-clay);
+  background: var(--status-clay-bg);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .cart-fly-layer {

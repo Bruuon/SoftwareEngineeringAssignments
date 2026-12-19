@@ -92,9 +92,12 @@ watch(() => route.path, revealCurrentLink, { flush: 'post' })
 }
 
 .workspace-name {
-  margin: 36px 14px 12px;
-  color: var(--ink-secondary);
-  font-size: 13px;
+  margin: 28px 14px 10px;
+  color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .workspace-menu {
@@ -116,10 +119,15 @@ watch(() => route.path, revealCurrentLink, { flush: 'post' })
   text-decoration: none;
   font-size: 14px;
   white-space: nowrap;
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 }
 
 .workspace-menu a:hover {
   background: var(--bg-canvas);
+  color: var(--ink-primary);
 }
 
 .workspace-menu a.active {

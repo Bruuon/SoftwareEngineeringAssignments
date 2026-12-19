@@ -145,11 +145,40 @@ onMounted(() => load(1))
 </script>
 
 <style scoped>
-.point-mall,
-.point-mall-section,
+.point-mall {
+  display: grid;
+  gap: 20px;
+}
+
+.point-mall-section {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.point-mall-section h2 {
+  color: var(--ink-primary);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.point-mall .section-head > span.numeric {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-amber-soft);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
 .point-mall-item {
   display: grid;
-  gap: 1rem;
+  gap: 10px;
+  align-content: space-between;
 }
 
 .point-mall .section-head,
@@ -159,37 +188,140 @@ onMounted(() => load(1))
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
 .point-mall-goods {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 248px), 1fr));
+  gap: 16px;
 }
 
 .point-mall-item,
 .redemption-list li {
-  padding: 1rem;
-  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
-  border-radius: 0.75rem;
+  padding: 18px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-control);
+  background: var(--bg-canvas);
+  transition:
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 180ms var(--ease-out);
 }
 
-.point-mall-actions div,
-.redemption-list {
-  display: grid;
-  gap: 0.5rem;
+.point-mall-item:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
+}
+
+.point-mall-item h3 {
+  color: var(--ink-primary);
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .point-mall :is(h2, h3, p) {
   margin: 0;
 }
 
+.meta {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.point-mall-actions strong.numeric {
+  color: var(--accent-terracotta);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.point-mall-actions div,
+.redemption-list {
+  display: grid;
+  gap: 10px;
+}
+
 .redemption-list {
   padding: 0;
   margin: 0;
   list-style: none;
+}
+
+.redemption-list li > span.numeric {
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 700;
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
+}
+
+.action.primary:not(:disabled) {
+  border-color: var(--accent-amber);
+  background: var(--accent-amber);
+  color: var(--on-amber);
+}
+
+.action.primary:not(:disabled):hover {
+  border-color: var(--accent-amber-hover);
+  background: var(--accent-amber-hover);
+}
+
+.action:not(.primary):not(:disabled):hover {
+  border-color: var(--ink-primary);
+  background: var(--bg-subtle);
+}
+
+.action:disabled {
+  background: var(--bg-subtle);
+  border-color: var(--border-hairline);
+  color: var(--ink-muted);
+}
+
+.redemption-notice {
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  background: var(--status-sage-bg);
+  color: var(--status-sage);
+  font-size: 14px;
+}
+
+.error {
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: var(--status-clay-bg);
+  color: var(--status-clay);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.state {
+  padding: 28px 16px;
+  border-radius: var(--radius-control);
+  background: var(--bg-canvas);
+  color: var(--ink-muted);
+  font-size: 14px;
+  text-align: center;
 }
 
 .redemption-notice,
