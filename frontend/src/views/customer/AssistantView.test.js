@@ -43,4 +43,48 @@ describe('顾客点餐助手入口', () => {
     expect(getCartItems).toHaveBeenCalled()
     expect(getMyCoupons).toHaveBeenCalled()
   })
+
+  it('renders cleanly in non-secure HTTP contexts without crypto.randomUUID and hides floating dock on checkout', async () => {
+    const originalRandomUUID = globalThis.crypto?.randomUUID
+    if (globalThis.crypto) {
+      Object.defineProperty(globalThis.crypto, 'randomUUID', {
+        value: undefined,
+        configurable: true,
+      })
+    }
+    try {
+      sessionStorage.removeItem('agent-session')
+      api.getAgentStatus.mockResolvedValue({
+        configured: true,
+        model: 'qwen-plus',
+        suggestedPrompts: ['推荐午餐'],
+      })
+      api.getAgentHistory.mockResolvedValue([
+        {
+          role: 'assistant',
+          content: '可以领这张券',
+          cards: [{ type: 'COUPON_CLAIM_CARD', templateId: 9, name: '满减券', threshold: 20, amount: 5 }],
+        },
+      ])
+      getCartItems.mockResolvedValue([])
+      getMyCoupons.mockResolvedValue([])
+      const wrapper = mount(AssistantView, { global: { plugins: [router] } })
+      await flushPromises()
+      expect(wrapper.find('main').exists()).toBe(false)
+      expect(wrapper.text()).toContain('可以领这张券')
+
+      await router.push('/customer/checkout/900001')
+      const layoutWrapper = mount(CustomerLayout, {
+        global: { plugins: [router], stubs: { RouterView: true, AgentFloatingDock: true } },
+      })
+      expect(layoutWrapper.findComponent(AgentFloatingDock).exists()).toBe(false)
+    } finally {
+      if (globalThis.crypto) {
+        Object.defineProperty(globalThis.crypto, 'randomUUID', {
+          value: originalRandomUUID,
+          configurable: true,
+        })
+      }
+    }
+  })
 })

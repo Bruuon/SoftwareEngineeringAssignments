@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="24" failures="3" errors="0" time="0.426247083">
+    <testsuite name="src/views/customer/AssistantView.test.js" timestamp="2026-12-20T11:36:01.544Z" hostname="Davids-MacBook-Pro.local" tests="4" failures="1" errors="0" skipped="0" time="0.102039167">
+        <testcase classname="src/views/customer/AssistantView.test.js" name="顾客点餐助手入口 &gt; resolves the full-page route under the customer layout" time="0.001708833">
+        </testcase>
+        <testcase classname="src/views/customer/AssistantView.test.js" name="顾客点餐助手入口 &gt; provides both the global dock and navigation link on shop pages" time="0.086361">
+            <system-err>
+[Vue warn]: Failed to resolve component: el-form-item
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path=&quot;/login&quot; &gt; 
+  at &lt;SessionActions fallback=&quot;顾客&quot; &gt; 
+  at &lt;CustomerLayout ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+[Vue warn]: Failed to resolve component: el-form
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path=&quot;/login&quot; &gt; 
+  at &lt;SessionActions fallback=&quot;顾客&quot; &gt; 
+  at &lt;CustomerLayout ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+[Vue warn]: Failed to resolve component: el-button
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path=&quot;/login&quot; &gt; 
+  at &lt;SessionActions fallback=&quot;顾客&quot; &gt; 
+  at &lt;CustomerLayout ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+[Vue warn]: Failed to resolve component: el-dialog
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at &lt;ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path=&quot;/login&quot; &gt; 
+  at &lt;SessionActions fallback=&quot;顾客&quot; &gt; 
+  at &lt;CustomerLayout ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/views/customer/AssistantView.test.js" name="顾客点餐助手入口 &gt; shows empty state, suggestions and customer cart and coupon summaries" time="0.008240792">
+        </testcase>
+        <testcase classname="src/views/customer/AssistantView.test.js" name="顾客点餐助手入口 &gt; renders cleanly in non-secure HTTP contexts without crypto.randomUUID and hides floating dock on checkout" time="0.004766125">
+            <system-err>
+[Vue warn]: Invalid vnode type when creating vnode: undefined. 
+  at &lt;AgentConversation ref=&quot;chat&quot; full=&quot;&quot; onReady=fn &gt; 
+  at &lt;AssistantView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+[Vue warn]: Invalid vnode type when creating vnode: undefined. 
+  at &lt;AgentConversation ref=&quot;chat&quot; full=&quot;&quot; onReady=fn &gt; 
+  at &lt;AssistantView ref=&quot;VTU_COMPONENT&quot; &gt; 
+  at &lt;VTUROOT&gt;
+
+            </system-err>
+            <failure message="crypto.randomUUID is not a function" type="TypeError">
+TypeError: crypto.randomUUID is not a function
+ ❯ setup src/components/AgentConversation.vue:15:60
+ ❯ callWithErrorHandling node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:200:19
+ ❯ setupStatefulComponent node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:8231:25
+ ❯ setupComponent node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:8193:36
+ ❯ mountComponent node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6087:7
+ ❯ processComponent node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:6053:9
+ ❯ patch node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5558:11
+ ❯ mountChildren node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5809:7
+ ❯ mountElement node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5725:7
+ ❯ processElement node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:5680:7
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/customer/CartView.test.js" timestamp="2026-12-20T11:36:01.548Z" hostname="Davids-MacBook-Pro.local" tests="17" failures="1" errors="0" skipped="0" time="0.121095333">
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; loads cart items on mount" time="0.028202833">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows cart shop, product, quantity and total amount" time="0.00704025">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; updates item quantity" time="0.020638333">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; deletes one item" time="0.00611175">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; clears a shop cart" time="0.01477175">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; reloads cart after update, delete or clear succeeds" time="0.0066465">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows empty cart message" time="0.001564916">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows an error message when loading cart fails" time="0.001391666">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows unorderable reason when shop cannot receive orders" time="0.003750083">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows checkout action for an orderable shop cart" time="0.003788875">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; navigates to checkout for the selected shop" time="0.003447916">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; does not allow checkout for an unorderable shop cart" time="0.003759333">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; does not show checkout action for an empty cart" time="0.001374375">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; shows delivery fee and min order amount" time="0.002872208">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; does not allow checkout below min order amount" time="0.003176792">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; allows checkout when reaching min order amount" time="0.003218542">
+        </testcase>
+        <testcase classname="src/views/customer/CartView.test.js" name="CartView &gt; falls back to placeholder icon when cart item image fails to load" time="0.008136292">
+            <failure message="expected &apos;images/dishes/broken.png&apos; to be &apos;/images/dishes/broken.png&apos; // Object.is equality" type="AssertionError">
+AssertionError: expected &apos;images/dishes/broken.png&apos; to be &apos;/images/dishes/broken.png&apos; // Object.is equality
+
+Expected: &quot;/images/dishes/broken.png&quot;
+Received: &quot;images/dishes/broken.png&quot;
+
+ ❯ src/views/customer/CartView.test.js:305:35
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/views/merchant/AnalyticsView.test.js" timestamp="2026-12-20T11:36:01.550Z" hostname="Davids-MacBook-Pro.local" tests="3" failures="1" errors="0" skipped="0" time="0.203112583">
+        <testcase classname="src/views/merchant/AnalyticsView.test.js" name="Merchant AnalyticsView &gt; loads first shop analytics and renders KPI cards, daily trend, and top items" time="0.135923208">
+        </testcase>
+        <testcase classname="src/views/merchant/AnalyticsView.test.js" name="Merchant AnalyticsView &gt; reloads analytics when switching time period to 14 days" time="0.032838084">
+        </testcase>
+        <testcase classname="src/views/merchant/AnalyticsView.test.js" name="Merchant AnalyticsView &gt; prefers the first open shop when shop list begins with closed shops and renders retry card on load error" time="0.033377708">
+            <failure message="expected &quot;vi.fn()&quot; to be called with arguments: [ 900001, 7 ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   900001,
++   900003,
+    7,
+  ]
+
+
+Number of calls: 1
+" type="AssertionError">
+AssertionError: expected &quot;vi.fn()&quot; to be called with arguments: [ 900001, 7 ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+-   900001,
++   900003,
+    7,
+  ]
+
+
+Number of calls: 1
+
+ ❯ src/views/merchant/AnalyticsView.test.js:88:38
+            </failure>
+        </testcase>
+    </testsuite>
+</testsuites>

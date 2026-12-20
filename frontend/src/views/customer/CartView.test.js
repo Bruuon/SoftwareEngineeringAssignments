@@ -283,4 +283,29 @@ describe('CartView', () => {
     expect(checkoutButton.attributes('disabled')).toBeUndefined()
     expect(wrapper.text()).not.toContain('还差')
   })
+
+  it('falls back to placeholder icon when cart item image fails to load', async () => {
+    getCartItems.mockResolvedValue([
+      {
+        ...cartGroups[0],
+        items: [
+          {
+            ...cartGroups[0].items[0],
+            itemImage: 'images/dishes/broken.png',
+          },
+        ],
+      },
+    ])
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    const img = wrapper.find('.item-image img')
+    expect(img.exists()).toBe(true)
+    expect(img.attributes('src')).toBe('/images/dishes/broken.png')
+
+    await img.trigger('error')
+    expect(wrapper.find('.item-image img').exists()).toBe(false)
+    expect(wrapper.find('.item-image svg').exists()).toBe(true)
+  })
 })

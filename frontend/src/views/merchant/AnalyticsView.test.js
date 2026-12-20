@@ -72,4 +72,21 @@ describe('Merchant AnalyticsView', () => {
 
     expect(getMerchantShopAnalytics).toHaveBeenLastCalledWith(101, 14)
   })
+
+  it('prefers the first open shop when shop list begins with closed shops and renders retry card on load error', async () => {
+    getMerchantShopList.mockResolvedValue([
+      { id: 900003, shopName: '演示早餐铺', businessStatus: 2 },
+      { id: 900001, shopName: '演示轻食店', businessStatus: 1 },
+    ])
+    getMerchantShopAnalytics.mockRejectedValueOnce(new Error('网络异常'))
+
+    const wrapper = mount(AnalyticsView, {
+      global: { plugins: [ElementPlus] },
+    })
+    await flushPromises()
+
+    expect(getMerchantShopAnalytics).toHaveBeenCalledWith(900001, 7)
+    expect(wrapper.text()).toContain('网络异常')
+    expect(wrapper.text()).toContain('重新加载')
+  })
 })

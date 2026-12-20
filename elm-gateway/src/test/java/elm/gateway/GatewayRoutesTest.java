@@ -41,6 +41,7 @@ class GatewayRoutesTest {
         assertRoute(
                 "trade",
                 "/merchant/shops/42/orders",
+                "/merchant/shops/42/analytics",
                 "/merchant/orders/4/dispatch",
                 "/orders",
                 "/orders/4/cancel",
