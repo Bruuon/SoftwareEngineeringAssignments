@@ -1,0 +1,372 @@
+
+ RUN  v5.0.0 /Users/david/study/SoftwareEngineeringAssignments/frontend
+      Coverage enabled with v8
+
+ ✓ src/views/customer/OrderDetailView.test.js (13 tests) 478ms
+   ✓ OrderDetailView (13)
+     ✓ 已派送的钱包订单可确认收货 310ms
+ ✓ src/views/refund/RefundCaseView.test.js (5 tests) 219ms
+ ✓ src/views/admin/CouponTemplateView.test.js (7 tests) 256ms
+ ✓ src/views/customer/CartView.test.js (17 tests) 287ms
+ ✓ src/views/customer/PaymentView.test.js (19 tests) 587ms
+ ✓ src/views/merchant/AnalyticsView.test.js (3 tests) 320ms
+ ✓ src/views/customer/CouponView.test.js (18 tests) 287ms
+ ✓ src/router/customerOrderRoutes.test.js (12 tests) 1162ms
+   ✓ customer order routes (12)
+     ✓ resolves /customer/orders 711ms
+ ✓ src/views/customer/ShopDetailView.test.js (32 tests) 642ms
+ ✓ src/views/merchant/ShopCouponView.test.js (5 tests) 170ms
+ ✓ src/components/moments/moments.test.js (5 tests) 230ms
+ ✓ src/views/merchant/SetmealManageView.test.js (10 tests) 277ms
+ ✓ src/views/merchant/ShopManageView.test.js (6 tests) 217ms
+ ✓ src/views/admin/WalletRuleView.test.js (4 tests) 143ms
+ ✓ src/views/merchant/DishManageView.test.js (4 tests) 151ms
+ ✓ src/views/customer/AddressView.test.js (7 tests) 209ms
+ ✓ src/views/customer/WalletView.test.js (6 tests) 198ms
+ ✓ src/views/admin/ApiAlertView.test.js (4 tests) 181ms
+stderr | src/views/customer/AssistantView.test.js > 顾客点餐助手入口 > provides both the global dock and navigation link on shop pages
+[Vue warn]: Failed to resolve component: el-form-item
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-form
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-button
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-dialog
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/ShopListView.test.js > ShopListView > navigates to shop detail when entering a shop
+[Vue warn]: Failed to resolve component: el-empty
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ShopListView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/customer/AssistantView.test.js > 顾客点餐助手入口 > renders cleanly in non-secure HTTP contexts without crypto.randomUUID and hides floating dock on checkout
+[Vue warn]: Failed to resolve component: el-form-item
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > > 
+  at <RouterView key="900001" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-form
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > > 
+  at <RouterView key="900001" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-button
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > > 
+  at <RouterView key="900001" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-dialog
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > > 
+  at <RouterView key="900001" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-input
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <PaymentView onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > > 
+  at <RouterView key="900001" > 
+  at <CustomerLayout onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< undefined > > 
+  at <RouterView key="900001" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-input
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <PaymentView onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< {} > > 
+  at <RouterView key="900001" > 
+  at <CustomerLayout onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< {} > > 
+  at <RouterView key="900001" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-form-item
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-form
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-button
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-dialog
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/views/customer/ShopListView.test.js (5 tests) 114ms
+ ✓ src/views/customer/AssistantView.test.js (4 tests) 140ms
+ ✓ src/views/customer/ShopBrowsing.test.js (6 tests) 225ms
+ ✓ src/components/ui/ChangePasswordDialog.test.js (2 tests) 93ms
+ ✓ src/views/customer/FoodMapView.test.js (6 tests) 159ms
+ ✓ src/views/customer/PointView.test.js (5 tests) 91ms
+stderr | src/views/merchant/OrderManageView.test.js > OrderManageView > shows merchant order statuses as Chinese text and handles unknown values
+[Vue warn]: Failed to resolve component: el-pagination
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <OrderManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/OrderManageView.test.js > OrderManageView > shows merchant order statuses as Chinese text and handles unknown values
+[Vue warn]: Failed to resolve component: el-pagination
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <OrderManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/OrderManageView.test.js > OrderManageView > shows merchant order statuses as Chinese text and handles unknown values
+[Vue warn]: Failed to resolve component: el-pagination
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <OrderManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/OrderManageView.test.js > OrderManageView > puts every refund tag immediately after the fulfilment tag and removes completion after refund
+[Vue warn]: Failed to resolve component: el-pagination
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <OrderManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/OrderManageView.test.js > OrderManageView > puts every refund tag immediately after the fulfilment tag and removes completion after refund
+[Vue warn]: Failed to resolve component: el-pagination
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <OrderManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+stderr | src/views/merchant/OrderManageView.test.js > OrderManageView > puts every refund tag immediately after the fulfilment tag and removes completion after refund
+[Vue warn]: Failed to resolve component: el-pagination
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <OrderManageView ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/components/ShopLocationPicker.test.js (2 tests) 121ms
+ ✓ src/components/AgentFloatingDock.test.js (3 tests) 154ms
+ ✓ src/views/merchant/OrderManageView.test.js (2 tests) 91ms
+ ✓ src/views/customer/OrderListView.test.js (7 tests) 162ms
+stderr | src/views/customer/ProfileView.test.js > 顾客顶栏收拢与个人中心集成 > 路由在 CustomerLayout 下注册 /customer/profile，且顶栏收拢不再平铺钱包、红包、地址
+[Vue warn]: Failed to resolve component: el-form-item
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-form
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-button
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+[Vue warn]: Failed to resolve component: el-dialog
+If this is a native custom element, make sure to exclude it from component resolution via compilerOptions.isCustomElement. 
+  at <ChangePasswordDialog modelValue=false onUpdate:modelValue=fn login-path="/login" > 
+  at <SessionActions fallback="顾客" > 
+  at <CustomerLayout ref="VTU_COMPONENT" > 
+  at <VTUROOT>
+
+ ✓ src/views/customer/ProfileView.test.js (5 tests) 169ms
+ ✓ src/views/merchant/MerchantWalletView.test.js (1 test) 57ms
+ ✓ src/views/customer/CartRefresh.test.js (1 test) 62ms
+ ✓ src/views/customer/PointMallView.test.js (3 tests) 45ms
+ ✓ src/api/cart.test.js (5 tests) 4ms
+ ✓ src/utils/request.test.js (4 tests) 18ms
+ ✓ src/utils/amap.test.js (2 tests) 6ms
+ ✓ src/api/address.test.js (6 tests) 28ms
+ ✓ src/views/admin/PointRuleView.test.js (4 tests) 158ms
+ ✓ src/components/AgentActionCard.test.js (4 tests) 66ms
+ ✓ src/api/coupon.test.js (12 tests) 5ms
+ ✓ src/api/order.test.js (5 tests) 8ms
+ ✓ src/api/agent.test.js (4 tests) 4ms
+ ✓ src/api/customerShop.test.js (4 tests) 4ms
+ ✓ src/api/shop.test.js (6 tests) 7ms
+ ✓ src/api/setmeal.test.js (5 tests) 5ms
+ ✓ tests/environment.test.js (1 test) 3ms
+ ✓ src/api/user.test.js (3 tests) 4ms
+ ✓ src/api/alert.test.js (4 tests) 4ms
+ ✓ src/api/wallet.test.js (5 tests) 4ms
+ ✓ src/api/auth.test.js (2 tests) 3ms
+ ✓ src/utils/orderStatus.test.js (3 tests) 3ms
+ ✓ src/api/merchant.test.js (1 test) 3ms
+
+ Test Files  51 passed (51)
+      Tests  309 passed (309)
+   Start at  21:21:42
+   Duration  8.76s (environment 59%, import 18%, tests 13%, transform 7%, worker 3%)
+
+Environment  jsdom was created 51 times · 37.88s total, 59% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   73.56 |    67.17 |   66.35 |   74.65 |                   
+ src               |       0 |      100 |       0 |       0 |                   
+  App.vue          |       0 |      100 |       0 |       0 | 2-3               
+  main.js          |       0 |      100 |     100 |       0 | 29-56             
+ src/api           |   82.67 |    42.85 |   68.04 |   94.69 |                   
+  .gitkeep         |       0 |        0 |       0 |       0 |                   
+  address.js       |     100 |      100 |     100 |     100 |                   
+  agent.js         |     100 |      100 |     100 |     100 |                   
+  alert.js         |     100 |      100 |     100 |     100 |                   
+  auth.js          |     100 |      100 |     100 |     100 |                   
+  cart.js          |     100 |      100 |     100 |     100 |                   
+  coupon.js        |     100 |      100 |     100 |     100 |                   
+  customerShop.js  |   83.33 |      100 |   66.66 |     100 |                   
+  merchant.js      |     100 |      100 |     100 |     100 |                   
+  ...antProduct.js |     100 |      100 |     100 |     100 |                   
+  order.js         |   91.66 |      100 |   83.33 |     100 |                   
+  pointRules.js    |       0 |        0 |       0 |       0 | 3-9               
+  points.js        |   53.33 |      100 |       0 |     100 |                   
+  refund.js        |      50 |      100 |       0 |     100 |                   
+  setmeal.js       |     100 |      100 |     100 |     100 |                   
+  shop.js          |     100 |      100 |     100 |     100 |                   
+  user.js          |     100 |      100 |     100 |     100 |                   
+  wallet.js        |   77.77 |        0 |      50 |     100 | 16                
+ src/assets        |       0 |        0 |       0 |       0 |                   
+  .gitkeep         |       0 |        0 |       0 |       0 |                   
+  agent.css        |       0 |        0 |       0 |       0 |                   
+  global.css       |       0 |        0 |       0 |       0 |                   
+  ...ace-pages.css |       0 |        0 |       0 |       0 |                   
+ src/components    |   85.78 |    76.33 |   79.77 |   87.79 |                   
+  .gitkeep         |       0 |        0 |       0 |       0 |                   
+  ...ctionCard.vue |    93.1 |    82.97 |     100 |   96.15 | 39                
+  ...versation.vue |    82.6 |    82.97 |   73.33 |   85.93 | ...,83-84,100,141 
+  ...atingDock.vue |      80 |      100 |      50 |      75 | 12                
+  ...Animation.vue |   87.23 |    68.42 |    87.5 |   86.95 | 46,80-88          
+  ...ionPicker.vue |   84.84 |    67.85 |   77.77 |   91.11 | ...22,148,172-173 
+  WalletPanel.vue  |   86.18 |    74.79 |      80 |   85.71 | ...83,396,404,411 
+ ...onents/moments |   82.05 |    79.44 |   84.28 |   81.92 |                   
+  ...opyButton.vue |    31.7 |    53.33 |      40 |    31.7 | 37,40,48-84       
+  ...oldButton.vue |    87.5 |    77.77 |   81.81 |    87.5 | ...8,78,91,99-101 
+  ...InkSwitch.vue |   93.93 |    84.61 |     100 |   93.93 | 50,72             
+  ...sLeafTabs.vue |   91.89 |    78.94 |    92.3 |   93.54 | 49,71             
+  ...wordInput.vue |    87.5 |    68.96 |      70 |   85.71 | 90-96             
+  ...lanPicker.vue |     100 |     90.9 |     100 |     100 | 6                 
+  ...tsStepper.vue |    91.3 |     90.9 |   86.66 |   93.18 | 34,81,115         
+ ...ponents/refund |   90.24 |    80.55 |     100 |     100 |                   
+  ...dProgress.vue |   81.25 |     62.5 |     100 |     100 | 28-54             
+  ...StatusTag.vue |     100 |      100 |     100 |     100 |                   
+  ...ndStepper.vue |   95.83 |    94.73 |     100 |     100 | 26                
+ src/components/ui |   70.51 |    63.88 |      68 |   71.62 |                   
+  AppBrand.vue     |     100 |      100 |     100 |     100 |                   
+  AppIcon.vue      |     100 |      100 |     100 |     100 |                   
+  AuthCard.vue     |   85.71 |        0 |     100 |     100 | 6                 
+  ...ordDialog.vue |    67.3 |    59.09 |      75 |   68.62 | ...16-122,131,135 
+  ...onActions.vue |   63.63 |      100 |   33.33 |      60 | 25,46-48          
+  ...paceTable.vue |   66.66 |        0 |      50 |   66.66 | 10                
+ src/layouts       |      50 |    53.57 |   61.53 |      50 |                   
+  .gitkeep         |       0 |        0 |       0 |       0 |                   
+  AdminLayout.vue  |       0 |      100 |     100 |       0 | 2-8               
+  ...merLayout.vue |     100 |    93.75 |     100 |     100 | 25                
+  ...antLayout.vue |       0 |      100 |     100 |       0 | 2-8               
+  ...aceLayout.vue |      16 |        0 |       0 |   17.39 | 5,9-17,43-67      
+ src/router        |   54.05 |    71.42 |   51.61 |   52.77 |                   
+  index.js         |   54.05 |    71.42 |   51.61 |   52.77 | ...64,66-72,85,88 
+ src/utils         |   51.89 |    54.54 |    54.9 |   53.28 |                   
+  amap.js          |   38.88 |       30 |   40.62 |   41.33 | ...02,105,131-157 
+  coupon.js        |     100 |      100 |     100 |     100 |                   
+  motion.js        |   42.42 |    52.94 |   55.55 |   42.42 | ...59-60,67-82,90 
+  orderStatus.js   |     100 |      100 |     100 |     100 |                   
+  refund.js        |   88.88 |       50 |     100 |     100 | 18-23             
+  request.js       |   92.85 |       75 |     100 |   92.85 | 12                
+ src/views/admin   |   50.92 |    49.81 |    44.2 |   51.64 |                   
+  ...anageView.vue |       0 |        0 |       0 |       0 | 2-104             
+  ...nHomeView.vue |       0 |        0 |       0 |       0 |                   
+  ...LoginView.vue |       0 |        0 |       0 |       0 | 2-80              
+  ApiAlertView.vue |    87.9 |    84.78 |    77.5 |   87.93 | ...11,321,329,337 
+  ...plateView.vue |   79.16 |    61.38 |   69.35 |   84.84 | ...96,222,235,244 
+  ...AuditView.vue |       0 |        0 |       0 |       0 | 2-124             
+  ...tRuleView.vue |   85.18 |    83.72 |   77.41 |   86.66 | ...79,175,254-255 
+  ...ppealView.vue |       0 |        0 |       0 |       0 | 2-126             
+  ...AuditView.vue |       0 |        0 |       0 |       0 | 2-250             
+  ...tRuleView.vue |   88.29 |    76.47 |   77.41 |   88.63 | ...30,252,259,263 
+ src/views/auth    |       0 |        0 |       0 |       0 |                   
+  LoginView.vue    |       0 |        0 |       0 |       0 | 2-90              
+  ...isterView.vue |       0 |      100 |     100 |       0 | 2                 
+  RegisterView.vue |       0 |      100 |     100 |       0 | 2                 
+  ...ationForm.vue |       0 |        0 |       0 |       0 | 2-143             
+ ...views/customer |   84.71 |    75.03 |      80 |   84.79 |                   
+  AddressView.vue  |   91.34 |    80.88 |   90.62 |   91.57 | ...77,186,193,209 
+  ...stantView.vue |   81.81 |       75 |    62.5 |      85 | 19,35,39          
+  CartView.vue     |      90 |    73.43 |   88.88 |   90.66 | ...38,150,160,166 
+  CouponView.vue   |   72.96 |    58.08 |   77.96 |   71.81 | ...36,539,544-556 
+  ...rHomeView.vue |       0 |        0 |       0 |       0 | 2-57              
+  ...ryArtwork.vue |     100 |      100 |     100 |     100 |                   
+  FoodMapView.vue  |   95.94 |    79.59 |     100 |     100 | 60-92,120         
+  MenuCard.vue     |   86.66 |       75 |      70 |   85.18 | 9,78-79,94        
+  ...etailView.vue |   96.38 |    87.17 |     100 |   96.15 | 143,193,201       
+  ...rListView.vue |   86.15 |    73.91 |   76.92 |   85.24 | ...00,105,130,138 
+  PaymentView.vue  |   86.82 |    86.48 |   83.87 |   86.06 | ...93,296-297,325 
+  ...tMallView.vue |   90.32 |    71.01 |   72.72 |   92.85 | 14,62-66,117      
+  PointView.vue    |   91.52 |    80.35 |      90 |   94.54 | 49,116,130        
+  ProfileView.vue  |   83.52 |    83.72 |   66.66 |   83.54 | ...67,270,290-292 
+  ...etailView.vue |   84.93 |    73.41 |   78.87 |   85.41 | ...96,601-602,618 
+  ShopListView.vue |    86.2 |    75.23 |   78.04 |   84.76 | ...79,288,301-304 
+  WalletView.vue   |     100 |      100 |     100 |     100 |                   
+  customer.css     |       0 |        0 |       0 |       0 |                   
+ ...views/merchant |   72.23 |    64.01 |   69.45 |    73.9 |                   
+  ...yticsView.vue |   92.63 |    71.05 |   95.23 |   96.55 | 25,223-224        
+  ...anageView.vue |       0 |        0 |       0 |       0 | 2-170             
+  ...anageView.vue |   76.83 |    67.44 |   71.92 |   77.91 | ...23-329,334-340 
+  ...tHomeView.vue |       0 |        0 |       0 |       0 | 2-62              
+  ...alletView.vue |     100 |      100 |     100 |     100 |                   
+  ...anageView.vue |   71.26 |    67.85 |   61.29 |   72.72 | ...87-197,206-212 
+  ...anageView.vue |   89.85 |    73.68 |   91.52 |   90.98 | ...07,233,243,254 
+  ...ouponView.vue |   81.08 |    67.39 |   76.47 |   84.21 | ...96,208,214,221 
+  ...anageView.vue |    83.7 |    76.74 |   84.31 |   86.48 | ...25,232-238,248 
+ src/views/refund  |   91.55 |    83.51 |   91.42 |   96.12 |                   
+  ...dCaseView.vue |   91.55 |    83.51 |   91.42 |   96.12 | ...08,266,300,345 
+  refund-case.css  |       0 |        0 |       0 |       0 |                   
+-------------------|---------|----------|---------|---------|-------------------

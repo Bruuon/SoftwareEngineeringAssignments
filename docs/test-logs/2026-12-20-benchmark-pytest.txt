@@ -1,0 +1,36 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.7, pytest-9.2.0, pluggy-1.7.0 -- /Users/david/study/SoftwareEngineeringAssignments/benchmark/.venv/bin/python3.12
+cachedir: .pytest_cache
+rootdir: /Users/david/study/SoftwareEngineeringAssignments/benchmark
+configfile: pytest.ini
+testpaths: tests
+plugins: langsmith-0.16.9, anyio-4.16.0
+collecting ... collected 25 items
+
+tests/test_aggregate.py::test_rates_use_all_cases_including_system_errors_as_denominator PASSED [  4%]
+tests/test_aggregate.py::test_hallucination_rate_only_counts_judged_answers PASSED [  8%]
+tests/test_aggregate.py::test_means_skip_missing_values_and_categories_are_split PASSED [ 12%]
+tests/test_aggregate.py::test_latency_excludes_failed_calls PASSED       [ 16%]
+tests/test_aggregate.py::test_percentile_uses_nearest_rank PASSED        [ 20%]
+tests/test_dataset.py::test_dataset_is_well_formed PASSED                [ 24%]
+tests/test_dataset.py::test_seed_parser_finds_expected_items PASSED      [ 28%]
+tests/test_dataset.py::test_labelled_evidence_exists_and_is_purchasable PASSED [ 32%]
+tests/test_dataset.py::test_refusal_cases_have_no_labelled_evidence PASSED [ 36%]
+tests/test_judge.py::test_parses_plain_json PASSED                       [ 40%]
+tests/test_judge.py::test_parses_json_wrapped_in_code_fence_and_string_boolean PASSED [ 44%]
+tests/test_judge.py::test_rejects_unusable_output[\u6ca1\u6709\u5224\u5b9a] PASSED [ 48%]
+tests/test_judge.py::test_rejects_unusable_output[{"verdict": "maybe"}] PASSED [ 52%]
+tests/test_judge.py::test_prompt_tells_judge_when_refusal_is_the_right_answer PASSED [ 56%]
+tests/test_judge.py::test_long_contexts_are_truncated PASSED             [ 60%]
+tests/test_retrieval.py::test_ranking_keeps_first_occurrence_and_skips_whole_tool_results PASSED [ 64%]
+tests/test_retrieval.py::test_hit_at_k_only_looks_at_top_k PASSED        [ 68%]
+tests/test_retrieval.py::test_recall_at_k_counts_each_relevant_item_once PASSED [ 72%]
+tests/test_retrieval.py::test_recall_requires_labelled_items PASSED      [ 76%]
+tests/test_retrieval.py::test_reciprocal_rank_uses_first_relevant_position PASSED [ 80%]
+tests/test_store.py::test_same_version_is_reused_but_a_different_commit_is_rejected SKIPPED [ 84%]
+tests/test_store.py::test_version_summary_uses_the_median_run_as_a_whole SKIPPED [ 88%]
+tests/test_store.py::test_run_without_any_passing_step_is_stored_with_empty_metrics SKIPPED [ 92%]
+tests/test_store.py::test_versions_are_numbered_by_deployment_time SKIPPED [ 96%]
+tests/test_store.py::test_agent_summary_reads_the_latest_evaluation_of_each_version SKIPPED [100%]
+
+======================== 20 passed, 5 skipped in 0.53s =========================
