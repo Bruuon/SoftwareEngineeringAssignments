@@ -364,10 +364,13 @@ p[role='status'] {
 
 .table-scroll {
   overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
 }
 
 table {
   width: 100%;
+  min-width: 640px;
   text-align: left;
   border-collapse: collapse;
 }
@@ -377,6 +380,13 @@ td {
   padding: 13px 12px;
   border-bottom: 1px solid var(--border-hairline);
   vertical-align: middle;
+}
+
+th,
+td:nth-child(3),
+td:nth-child(4),
+td:nth-child(5) {
+  white-space: nowrap;
 }
 
 th {

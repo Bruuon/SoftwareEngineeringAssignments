@@ -30,7 +30,12 @@
 
         <div v-for="item in group.items" :key="item.id" class="cart-item">
           <div class="item-image">
-            <img v-if="item.itemImage" :src="item.itemImage" :alt="item.itemName" />
+            <img
+              v-if="item.itemImage && !failedImages[item.id]"
+              :src="normalizeImagePath(item.itemImage)"
+              :alt="item.itemName"
+              @error="failedImages[item.id] = true"
+            />
             <AppIcon v-else name="utensils" :size="26" />
           </div>
           <div class="item-info">
@@ -90,6 +95,7 @@ import MomentsStepper from '../../components/moments/MomentsStepper.vue'
 import './customer.css'
 
 const pendingItems = reactive(new Set())
+const failedImages = reactive({})
 const actionError = ref('')
 const instance = getCurrentInstance()
 const loading = ref(false)
@@ -164,6 +170,11 @@ const goCheckout = (group) => {
 
 const formatMoney = (value) => Number(value || 0).toFixed(2)
 
+const normalizeImagePath = (path) => {
+  if (!path) return ''
+  return /^(https?:)?\//.test(path) ? path : `/${path}`
+}
+
 // 距起送价还差多少，<= 0 表示已达到
 const shortAmount = (group) => Number(group.minOrderAmount || 0) - Number(group.totalAmount || 0)
 
@@ -198,9 +209,11 @@ onMounted(loadCart)
 }
 
 .item-image {
+  position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 1;
+  width: 72px;
+  height: 72px;
   overflow: hidden;
   border-radius: 14px;
   background: var(--bg-subtle);
@@ -208,6 +221,9 @@ onMounted(loadCart)
 }
 
 .item-image img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -245,6 +261,11 @@ onMounted(loadCart)
   .cart-item {
     grid-template-columns: 54px minmax(0, 1fr) auto;
     gap: 9px;
+  }
+
+  .item-image {
+    width: 54px;
+    height: 54px;
   }
 
   .item-actions {

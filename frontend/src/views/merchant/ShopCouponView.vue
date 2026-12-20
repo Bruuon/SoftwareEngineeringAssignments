@@ -151,9 +151,11 @@ const statusTagType = (s) => ['info', 'success', 'warning', 'danger'][s] ?? 'inf
 const loadShops = async () => {
   loadingShops.value = true
   try {
-    shops.value = (await getMerchantShopList()) || []
+    const res = await getMerchantShopList()
+    shops.value = Array.isArray(res) ? res : res?.records || []
     if (shops.value.length > 0) {
-      shopId.value = shops.value[0].id
+      const preferred = shops.value.find((s) => s.businessStatus === 1) || shops.value[0]
+      shopId.value = preferred.id
       await loadTemplates()
     }
   } catch (e) {

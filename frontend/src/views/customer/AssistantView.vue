@@ -22,7 +22,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="agent-page">
+  <div class="agent-page">
     <aside class="agent-summary">
       <h1>用餐计划</h1>
       <div class="agent-prompts">
@@ -40,5 +40,5 @@ onMounted(async () => {
       <p v-if="error" role="alert">{{ error }}</p>
     </aside>
     <AgentConversation ref="chat" full @ready="(state) => (prompts = state.suggestedPrompts)" />
-  </main>
+  </div>
 </template>

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { addCartItem } from '../api/cart'
 import { claimCoupon } from '../api/coupon'
+import { newRequestId } from '../utils/coupon'
 
 const props = defineProps({ card: { type: Object, required: true } })
 const busy = ref(false)
@@ -10,7 +11,7 @@ const error = ref('')
 const added = ref(0)
 const coupon = computed(() => props.card.type === 'COUPON_CLAIM_CARD')
 const money = (value) => Number(value ?? 0).toFixed(2)
-const claimId = crypto.randomUUID()
+const claimId = newRequestId()
 
 async function confirmAction() {
   if (busy.value || done.value) return

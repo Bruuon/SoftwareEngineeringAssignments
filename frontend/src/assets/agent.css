@@ -1,10 +1,9 @@
 .agent-dock {
   position: fixed;
-  right: 28px;
-  bottom: 28px;
-  z-index: 80;
+  right: 10px;
+  bottom: 16px;
+  z-index: 25;
 }
-.agent-launch,
 .agent-compose button,
 .agent-card button {
   border: 0;
@@ -13,14 +12,44 @@
   cursor: pointer;
 }
 .agent-launch {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 48px;
+  justify-content: center;
+  gap: 0;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
   color: var(--bg-canvas);
   background: var(--bg-espresso);
   box-shadow: var(--shadow-float);
-  transition: transform 0.2s var(--spring);
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--spring),
+    gap 0.18s var(--ease-out),
+    padding 0.18s var(--ease-out);
+}
+.agent-launch-label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  transition:
+    max-width 0.2s var(--ease-out),
+    opacity 0.16s var(--ease-out);
+}
+.agent-launch:hover,
+.agent-launch:focus-visible {
+  gap: 7px;
+  padding: 0 16px;
+}
+.agent-launch:hover .agent-launch-label,
+.agent-launch:focus-visible .agent-launch-label {
+  max-width: 80px;
+  opacity: 1;
 }
 .agent-launch:active {
   transform: scale(0.96);
@@ -184,8 +213,8 @@
 }
 @media (max-width: 700px) {
   .agent-dock {
-    right: 16px;
-    bottom: 88px;
+    right: 12px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
   }
   .agent-dock .agent-chat {
     max-height: calc(100dvh - 110px);

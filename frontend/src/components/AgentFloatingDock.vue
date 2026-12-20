@@ -10,8 +10,16 @@ const open = ref(false)
 <template>
   <aside class="agent-dock">
     <AgentConversation v-if="open" @close="open = false" />
-    <button v-else class="agent-launch" type="button" @click="open = true">
-      <AppIcon name="sparkle" :size="16" /> 点餐助手
+    <button
+      v-else
+      class="agent-launch"
+      type="button"
+      aria-label="点餐助手"
+      title="点餐助手"
+      @click="open = true"
+    >
+      <AppIcon name="sparkle" :size="18" />
+      <span class="agent-launch-label">点餐助手</span>
     </button>
   </aside>
 </template>

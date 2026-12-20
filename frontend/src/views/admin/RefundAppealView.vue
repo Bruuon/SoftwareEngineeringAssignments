@@ -1,7 +1,10 @@
 <template>
   <div class="workspace-page">
     <header class="workspace-heading">
-      <h1>退款申诉</h1>
+      <div>
+        <p class="eyebrow">Platform admin</p>
+        <h1>退款申诉</h1>
+      </div>
     </header>
 
     <el-tabs v-model="tab" @tab-change="reloadFirstPage">

@@ -41,8 +41,13 @@
       </div>
     </div>
 
-    <div v-if="!shops.length && !loading" class="empty">
+    <div v-if="!shops.length && !loading && !loadError" class="empty">
       还没有创建店铺，请先前往「店铺管理」创建店铺后再查看经营数据。
+    </div>
+
+    <div v-else-if="loadError && !analytics" class="empty analytics-error" role="alert">
+      <p>{{ loadError }}</p>
+      <el-button type="primary" :loading="loading" @click="loadAnalytics">重新加载</el-button>
     </div>
 
     <template v-else-if="analytics">
@@ -151,6 +156,7 @@ const shops = ref([])
 const selectedShopId = ref(null)
 const days = ref(7)
 const loading = ref(false)
+const loadError = ref('')
 const analytics = ref(null)
 
 const maxDailyTurnover = computed(() => {
@@ -186,10 +192,12 @@ function topItemWidth(qty) {
 async function loadAnalytics() {
   if (!selectedShopId.value) return
   loading.value = true
+  loadError.value = ''
   try {
     analytics.value = await getMerchantShopAnalytics(selectedShopId.value, days.value)
   } catch (err) {
-    ElMessage.error(err?.message || '加载经营数据失败')
+    loadError.value = err?.message || '加载经营数据失败'
+    ElMessage.error(loadError.value)
   } finally {
     loading.value = false
   }
@@ -207,11 +215,13 @@ onMounted(async () => {
     const res = await getMerchantShopList()
     shops.value = Array.isArray(res) ? res : res?.records || []
     if (shops.value.length > 0) {
-      selectedShopId.value = shops.value[0].id
+      const preferred = shops.value.find((s) => s.businessStatus === 1) || shops.value[0]
+      selectedShopId.value = preferred.id
       await loadAnalytics()
     }
   } catch (err) {
-    ElMessage.error(err?.message || '获取店铺列表失败')
+    loadError.value = err?.message || '获取店铺列表失败'
+    ElMessage.error(loadError.value)
   } finally {
     loading.value = false
   }
@@ -245,6 +255,18 @@ onMounted(async () => {
 .range-pill.active {
   background: var(--accent, #c85524);
   color: #fff;
+}
+
+.analytics-error {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: var(--status-clay);
+}
+
+.analytics-error p {
+  margin: 0;
+  font-weight: 600;
 }
 
 .kpi-grid {

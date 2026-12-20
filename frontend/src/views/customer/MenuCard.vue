@@ -114,8 +114,10 @@ watch(
 }
 
 .product-image {
+  position: relative;
   display: grid;
   place-items: center;
+  align-self: stretch;
   min-height: 126px;
   overflow: hidden;
   border-radius: 14px;
@@ -124,6 +126,9 @@ watch(
 }
 
 .product-image img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;

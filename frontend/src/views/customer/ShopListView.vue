@@ -398,6 +398,13 @@ onMounted(() => loadPages(catalogPages))
   color: var(--ink-muted);
 }
 
+.shop-search input::-webkit-search-cancel-button,
+.shop-search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
 .search-clear {
   display: grid;
   place-items: center;
@@ -499,6 +506,9 @@ onMounted(() => loadPages(catalogPages))
 }
 
 .shop-cover img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;

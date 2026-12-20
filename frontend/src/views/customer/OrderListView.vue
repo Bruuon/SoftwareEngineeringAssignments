@@ -31,7 +31,7 @@
               <RefundStatusTag :status="order.refundStatus" />
             </div>
           </div>
-          <p class="meta">收货人 {{ order.consignee }} · {{ order.createdAt }}</p>
+          <p class="meta">收货人 {{ order.consignee }} · {{ formatTime(order.createdAt) }}</p>
           <div class="order-no meta">
             {{ order.orderNo }}
             <MomentsCopyButton v-if="order.orderNo" :text="order.orderNo" />
@@ -118,6 +118,8 @@ const goDetail = (id) => {
 }
 
 const formatMoney = (value) => Number(value || 0).toFixed(2)
+
+const formatTime = (value) => String(value || '').replace('T', ' ').slice(0, 19)
 
 const statusText = (order) => order.statusText || getOrderStatusText(order.status)
 

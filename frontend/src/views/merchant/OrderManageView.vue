@@ -68,7 +68,9 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column prop="createdAt" label="下单时间" width="180" />
+      <el-table-column label="下单时间" width="180">
+        <template #default="{ row }">{{ formatTime(row.createdAt) }}</template>
+      </el-table-column>
       <el-table-column label="操作" min-width="180">
         <template #default="{ row }">
           <el-button link type="primary" v-if="row.status === 2" @click="handleDispatch(row)"
@@ -132,11 +134,18 @@ const refundListQuery = computed(() => ({
   page: page.value > 1 ? page.value : undefined,
 }))
 
+const formatTime = (value) => String(value || '').replace('T', ' ').slice(0, 19)
+
 const loadShops = async () => {
   try {
-    shops.value = await getMerchantShopList()
+    const res = await getMerchantShopList()
+    shops.value = Array.isArray(res) ? res : res?.records || []
     if (shops.value.length > 0) {
-      shopId.value = (shops.value.find((shop) => String(shop.id) === query.shopId) || shops.value[0]).id
+      const preferred =
+        shops.value.find((shop) => String(shop.id) === query.shopId) ||
+        shops.value.find((shop) => shop.businessStatus === 1) ||
+        shops.value[0]
+      shopId.value = preferred.id
       loadOrders()
     }
   } catch (e) {

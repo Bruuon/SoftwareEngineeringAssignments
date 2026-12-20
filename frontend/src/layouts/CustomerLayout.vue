@@ -34,7 +34,7 @@
     <RouterView :key="route.params.shopId" />
   </main>
   <AgentFloatingDock
-    v-if="route.path !== '/customer/assistant'"
+    v-if="showAgentDock"
     :class="{ 'menu-dock': route.path.startsWith('/customer/shops/') }"
   />
 </template>
@@ -68,6 +68,13 @@ const currentSection = computed(() => {
   }
   return menu.find((item) => route.path === item.to || route.path.startsWith(item.to + '/'))?.to
 })
+
+const showAgentDock = computed(
+  () =>
+    route.path !== '/customer/assistant' &&
+    !route.path.startsWith('/customer/checkout/') &&
+    !route.path.endsWith('/refund'),
+)
 </script>
 
 <style scoped>

@@ -1,3 +1,4 @@
+SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS elm_alert CHARACTER SET utf8mb4;
 USE elm_alert;
 

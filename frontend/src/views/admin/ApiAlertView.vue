@@ -431,6 +431,7 @@ input {
 
 .table-scroll {
   overflow-x: auto;
+  max-width: 100%;
 }
 
 table {
@@ -441,10 +442,34 @@ table {
 
 td,
 th {
-  padding: 14px 10px;
+  padding: 12px 8px;
   text-align: left;
   border-bottom: 1px solid var(--border-hairline);
+  vertical-align: middle;
+}
+
+th,
+td[data-label='阈值'],
+td[data-label='窗口'],
+td[data-label='状态'],
+td[data-label='级别'],
+td[data-label='通知'],
+td[data-label='时间'],
+td[data-label='操作'] {
   white-space: nowrap;
+}
+
+td[data-label='名称'],
+td[data-label='指标'],
+td[data-label='接口'],
+td[data-label='渠道'],
+td[data-label='规则'],
+td[data-label='详情'] {
+  overflow-wrap: anywhere;
+}
+
+td[data-label='操作'] .el-button + .el-button {
+  margin-left: 6px;
 }
 
 th {

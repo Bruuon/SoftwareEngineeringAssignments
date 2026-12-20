@@ -76,7 +76,8 @@
   --el-fill-color: var(--bg-subtle);
   --el-fill-color-light: var(--bg-canvas);
   --el-fill-color-lighter: var(--bg-canvas);
-  --el-mask-color: rgba(35, 30, 27, 0.38);
+  --el-mask-color: rgba(35, 30, 27, 0.48);
+  --el-overlay-color-lighter: rgba(35, 30, 27, 0.48);
   --el-box-shadow-light: var(--shadow-float);
 }
 
@@ -274,10 +275,24 @@ button:enabled:active,
 }
 
 .el-overlay .el-dialog,
+.el-dialog,
 .el-message-box {
+  --el-dialog-bg-color: var(--bg-surface);
   max-width: calc(100vw - 32px);
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-hairline);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-float);
+}
+
+.dialog-fade-enter-active,
+.dialog-fade-leave-active {
+  animation-duration: 90ms !important;
+}
+
+body:has(.el-overlay:not([style*='display: none'])) .agent-dock {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .el-dialog__body {

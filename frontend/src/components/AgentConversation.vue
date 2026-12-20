@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import * as api from '../api/agent'
+import { newRequestId } from '../utils/coupon'
 import AppIcon from './ui/AppIcon.vue'
 import AgentActionCard from './AgentActionCard.vue'
 
@@ -12,7 +13,7 @@ const shopId = computed(() =>
   route.path.startsWith('/customer/shops/') ? Number(route.params.shopId) : null,
 )
 const sessionKey = 'agent-session'
-let session = sessionStorage.getItem(sessionKey) || crypto.randomUUID()
+let session = sessionStorage.getItem(sessionKey) || newRequestId()
 sessionStorage.setItem(sessionKey, session)
 const status = ref(null)
 const messages = ref([])
@@ -66,7 +67,7 @@ async function reset() {
   busy.value = true
   try {
     await api.clearAgentSession(session)
-    session = crypto.randomUUID()
+    session = newRequestId()
     sessionStorage.setItem(sessionKey, session)
     messages.value = []
     text.value = ''

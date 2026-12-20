@@ -76,25 +76,8 @@ function navigate(event, index) {
   select(props.options[target])
 }
 
-watch(selectedIndex, (next, previous) => {
+watch(selectedIndex, () => {
   flip?.cancel()
-  if (next < 0 || previous < 0 || !motionEnabled()) {
-    return
-  }
-  const turn = next > previous ? -180 : 180
-  const midpoint = (previous + next) * 50
-  flip = leaf.value?.animate?.(
-    [
-      { transform: `translateX(${previous * 100}%) rotateY(0deg)`, filter: 'brightness(1)' },
-      {
-        transform: `translateX(${midpoint}%) translateZ(14px) rotateY(${turn / 2}deg) scaleY(1.08)`,
-        filter: 'brightness(.82)',
-        offset: 0.5,
-      },
-      { transform: `translateX(${next * 100}%) rotateY(${turn}deg)`, filter: 'brightness(1)' },
-    ],
-    { duration: 460, easing: 'cubic-bezier(.45,.05,.25,1)' },
-  )
 })
 onBeforeUnmount(() => flip?.cancel())
 </script>
@@ -127,13 +110,14 @@ onBeforeUnmount(() => flip?.cancel())
   background: var(--bg-surface);
   box-shadow: var(--shadow-card);
   transform: translateX(calc(var(--index) * 100%));
+  transition: transform 180ms var(--ease-out);
   pointer-events: none;
 }
 
 .leaf-tabs button {
   position: relative;
   height: 34px;
-  padding: 0 12px;
+  padding: 0 14px;
   border: 0;
   border-radius: 9px;
   background: transparent;
